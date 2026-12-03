@@ -1,0 +1,41 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Adresse d'une connexion en trois parties : protocole, nom (ou adresse IP, suivi au besoin d'un
+   chemin) et port. Le formulaire n'envoie jamais d'URL complète, qu'un pare-feu applicatif peut prendre
+   pour une inclusion de fichier distant et bloquer (issue #143) ; le serveur rebâtit l'adresse
+   (UrlPolicy::fromParts). https_only : protocole fixé (Kubernetes). #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+{% set address_id = 'dockerinventory-url-address-' ~ random() %}
+{% set address_html %}
+    <div class="input-group">
+        {% if https_only|default(false) %}
+            <span class="input-group-text">https://</span>
+        {% else %}
+            <select class="form-select flex-grow-0 w-auto" name="_url_scheme" aria-label="{{ label }}">
+                {% for scheme in ['https', 'http'] %}
+                    <option value="{{ scheme }}" {{ url_parts.scheme == scheme ? 'selected' : '' }}>{{ scheme }}://</option>
+                {% endfor %}
+            </select>
+        {% endif %}
+        <input type="text" class="form-control" name="_url_address" id="{{ address_id }}" required
+               maxlength="240" placeholder="{{ placeholder }}" value="{{ url_parts.address }}">
+        <span class="input-group-text">:</span>
+        <input type="number" class="form-control flex-grow-0" style="width: 7rem;" name="_url_port"
+               min="1" max="65535" placeholder="{{ port_placeholder }}" aria-label="{{ __('Port') }}"
+               value="{{ url_parts.port }}">
+    </div>
+{% endset %}
+{{ fields.field('_url_address', address_html, label, {id: address_id, required: true, helper: helper}) }}

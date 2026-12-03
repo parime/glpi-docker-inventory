@@ -9,6 +9,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 - Outils de développement : php-cs-fixer 3.95.32 (Dependabot).
 
+### Fixed
+
+- Connexions bloquées par un pare-feu applicatif ([#143](https://github.com/parime/glpi-docker-inventory/issues/143)) :
+  le formulaire envoyait l'adresse complète (`https://…`), qu'un pare-feu placé devant GLPI (par
+  exemple FortiGate, Attack ID 20000008) prend pour une inclusion de fichier distant ; l'enregistrement
+  était refusé. L'adresse se saisit maintenant en trois parties : protocole (liste `https` / `http`,
+  fixé à `https` pour Kubernetes), nom ou adresse IP suivi au besoin d'un chemin, et port ; le serveur
+  rebâtit l'adresse et la contrôle comme avant (HTTPS obligatoire sauf « Autoriser HTTP »). Une adresse
+  déjà enregistrée est reprise telle quelle dans les trois champs. Le champ `url` reste accepté pour les
+  appels directs (API, scripts). Même correctif que
+  [parime/glpi-finops#48](https://github.com/parime/glpi-finops/issues/48).
+
 ## [0.17.2] - 2026-11-27
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

@@ -356,6 +356,7 @@ class Connection extends ConnectionBase
             'excluded_default' => KubernetesMapper::DEFAULT_EXCLUDED,
             'type_label'  => self::typeLabels()[(string) $this->fields['type']] ?? '',
             'has_api_key' => trim((string) ($this->fields['api_key'] ?? '')) !== '',
+            'url_parts'   => UrlPolicy::parts((string) ($this->fields['url'] ?? '')),
             'thresholds'  => self::ticketThresholdLabels(),
             'vuln_thresholds' => self::vulnThresholdLabels(),
         ]);
@@ -478,6 +479,25 @@ class Connection extends ConnectionBase
         } else {
             unset($input['ca_certificate'], $input['k8s_excluded_namespaces']);
         }
+        // Formulaire : protocole, nom et port envoyés séparément, jamais une URL complète qu'un pare-feu
+        // applicatif peut bloquer (issue #143). « url » reste accepté pour les appels directs (API, scripts).
+        if (array_key_exists('_url_address', $input)) {
+            $url = UrlPolicy::fromParts(
+                $type === self::TYPE_KUBERNETES ? 'https' : (string) ($input['_url_scheme'] ?? 'https'),
+                (string) $input['_url_address'],
+                (string) ($input['_url_port'] ?? '')
+            );
+            if ($url === null) {
+                Session::addMessageAfterRedirect(
+                    htmlescape($this->urlErrorLabel(UrlPolicy::ERROR_INVALID)),
+                    false,
+                    ERROR
+                );
+                return false;
+            }
+            $input['url'] = $url;
+        }
+        unset($input['_url_scheme'], $input['_url_address'], $input['_url_port']);
         if (array_key_exists('url', $input) || $isNew) {
             $input['url'] = UrlPolicy::normalize((string) ($input['url'] ?? ''));
             $allowHttp = (bool) ($input['allow_http'] ?? ($this->fields['allow_http'] ?? false));

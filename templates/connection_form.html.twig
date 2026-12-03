@@ -75,9 +75,11 @@
         helper: __("Une connexion inactive n'est pas importée par la tâche automatique.", 'dockerinventory'),
     }) }}
     {% if is_kubernetes %}
-        {{ fields.textField('url', item.fields['url'], __("Adresse de l'API du cluster", 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://kubernetes.exemple.test:6443',
+        {{ include('@dockerinventory/_connection_address.html.twig', {
+            label: __("Adresse de l'API du cluster", 'dockerinventory'),
+            https_only: true,
+            placeholder: 'kubernetes.exemple.test',
+            port_placeholder: '6443',
             helper: __('Champ « server » du fichier kubeconfig ; HTTPS obligatoire.', 'dockerinventory'),
         }) }}
         {{ fields.passwordField('api_key', '', __('Jeton du compte de service', 'dockerinventory'), {
@@ -114,9 +116,10 @@
             {helper: environment_helper}
         ) }}
     {% elseif is_harbor %}
-        {{ fields.textField('url', item.fields['url'], __('Adresse de Harbor', 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://harbor.exemple.test',
+        {{ include('@dockerinventory/_connection_address.html.twig', {
+            label: __('Adresse de Harbor', 'dockerinventory'),
+            placeholder: 'harbor.exemple.test',
+            port_placeholder: '443',
             helper: __('Adresse du registre Harbor, sans /v2 ni /api à la fin.', 'dockerinventory'),
         }) }}
         {% set host_label = __('Hôte dans les images', 'dockerinventory') %}
@@ -150,9 +153,10 @@
             helper: __('Déconseillé : le mot de passe circule alors en clair.', 'dockerinventory'),
         }) }}
     {% elseif is_traefik %}
-        {{ fields.textField('url', item.fields['url'], __('Adresse de l’API de Traefik', 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://traefik.exemple.test',
+        {{ include('@dockerinventory/_connection_address.html.twig', {
+            label: __('Adresse de l’API de Traefik', 'dockerinventory'),
+            placeholder: 'traefik.exemple.test',
+            port_placeholder: '443',
             helper: __(
                 'Adresse où répond /api/version, sans /api à la fin. Seule cette adresse est appelée.',
                 'dockerinventory'
@@ -177,9 +181,10 @@
             helper: __('Déconseillé : le mot de passe circule alors en clair.', 'dockerinventory'),
         }) }}
     {% elseif is_wud %}
-        {{ fields.textField('url', item.fields['url'], __('Adresse de WUD', 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://wud.exemple.test:3000',
+        {{ include('@dockerinventory/_connection_address.html.twig', {
+            label: __('Adresse de WUD', 'dockerinventory'),
+            placeholder: 'wud.exemple.test',
+            port_placeholder: '3000',
             helper: __("Adresse de l'interface de What's Up Docker, sans /api à la fin.", 'dockerinventory'),
         }) }}
         {{ fields.textField('username', item.fields['username'] ?? '', __('Utilisateur', 'dockerinventory'), {
@@ -198,9 +203,10 @@
             helper: __('Déconseillé : le mot de passe circule alors en clair.', 'dockerinventory'),
         }) }}
     {% else %}
-        {{ fields.textField('url', item.fields['url'], __('Adresse de Portainer', 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://portainer.exemple.test:9443',
+        {{ include('@dockerinventory/_connection_address.html.twig', {
+            label: __('Adresse de Portainer', 'dockerinventory'),
+            placeholder: 'portainer.exemple.test',
+            port_placeholder: '9443',
             helper: __("Adresse de l'interface Portainer, sans /api à la fin.", 'dockerinventory'),
         }) }}
         {{ fields.passwordField('api_key', '', __("Clé d'API", 'dockerinventory'), {

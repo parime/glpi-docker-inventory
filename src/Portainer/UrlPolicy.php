@@ -63,4 +63,69 @@ final class UrlPolicy
 
         return self::ERROR_INVALID;
     }
+
+    /**
+     * Adresse rebâtie à partir du protocole, du nom (ou de l'adresse IP, suivi au besoin d'un chemin) et
+     * du port saisis séparément (issue #143) : le formulaire n'envoie pas d'URL complète, qu'un pare-feu
+     * applicatif peut prendre pour une inclusion de fichier distant et bloquer. Un protocole collé au
+     * début du nom est toléré. Null si les parties ne conviennent pas ; l'adresse obtenue passe ensuite
+     * par check(), qui décide seule de HTTP et des identifiants.
+     */
+    public static function fromParts(string $scheme, string $address, string $port): ?string
+    {
+        $scheme = strtolower(trim($scheme));
+        $address = trim($address);
+        if (preg_match('#^(https?)://#i', $address, $match) === 1) {
+            $scheme = strtolower($match[1]);
+            $address = substr($address, strlen($match[0]));
+        }
+        $port = trim($port);
+        if (
+            !in_array($scheme, ['https', 'http'], true)
+            || $address === ''
+            || str_contains($address, '://')
+            || ($port !== '' && (preg_match('/^[1-9][0-9]{0,4}$/', $port) !== 1 || (int) $port > 65535))
+        ) {
+            return null;
+        }
+        $slash = strpos($address, '/');
+        $host = $slash === false ? $address : substr($address, 0, $slash);
+        $path = $slash === false ? '' : substr($address, $slash);
+        if ($host === '') {
+            return null;
+        }
+        // Une adresse IPv6 sans crochets (deux « : » ou plus) est mise entre crochets.
+        if (substr_count($host, ':') > 1 && !str_starts_with($host, '[')) {
+            $host = '[' . $host . ']';
+        }
+        if ($port !== '') {
+            // Un port écrit dans le nom (« hôte:9443 ») n'est accepté que sans port séparé.
+            if (preg_match('/:[0-9]+$/', $host) === 1) {
+                return null;
+            }
+            $host .= ':' . $port;
+        }
+
+        return self::normalize($scheme . '://' . $host . $path);
+    }
+
+    /**
+     * Protocole, nom (suivi du chemin) et port d'une adresse enregistrée, pour préremplir le formulaire.
+     *
+     * @return array{scheme: string, address: string, port: string}
+     */
+    public static function parts(string $url): array
+    {
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['host']) || $parts['host'] === '') {
+            return ['scheme' => 'https', 'address' => '', 'port' => ''];
+        }
+
+        return [
+            'scheme'  => strtolower((string) ($parts['scheme'] ?? '')) === 'http' ? 'http' : 'https',
+            'address' => $parts['host'] . rtrim((string) ($parts['path'] ?? ''), '/'),
+            'port'    => isset($parts['port']) ? (string) $parts['port'] : '',
+        ];
+    }
 }
+
