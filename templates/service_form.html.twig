@@ -80,6 +80,20 @@
 
     {{ fields.readOnlyField('name', service.name, __('Name')) }}
     {{ fields.field('status', status_html, __('Statut', 'dockerinventory')) }}
+    {% if combinations is not empty %}
+        {# #85 : service exposé qui cumule une faille grave ou une configuration dangereuse. #}
+        {% set combinations_html %}
+            {{ include('@dockerinventory/_combination_badges.html.twig') }}
+            <a href="{{ combinations_url }}" class="small ms-1">
+                {{- __('Voir toutes les combinaisons à risque', 'dockerinventory') -}}
+            </a>
+        {% endset %}
+        {{ fields.field(
+            'combinations',
+            combinations_html,
+            _n('Combinaison à risque', 'Combinaisons à risque', combinations|length, 'dockerinventory')
+        ) }}
+    {% endif %}
     {{ fields.field('kind', kind_html, __('Nature', 'dockerinventory')) }}
     {% if service.is_kubernetes %}
         {{ fields.field('appliance', appliance_html, __('Application (namespace)', 'dockerinventory')) }}

@@ -50,6 +50,13 @@
                     {{ __('Exposés sur Internet', 'dockerinventory') }}
                     <span class="badge bg-danger-subtle text-danger-emphasis ms-1">{{ counts.internet }}</span>
                 </a>
+                {# #85 : services exposés qui cumulent une vulnérabilité grave ou une configuration dangereuse. #}
+                <a href="{{ page_url }}&filter={{ combination }}"
+                   class="btn btn-sm {{ filter == combination ? 'btn-danger' : 'btn-outline-danger' }}">
+                    <i class="ti ti-alert-hexagon me-1" aria-hidden="true"></i>
+                    {{ _n('Combinaison à risque', 'Combinaisons à risque', 2, 'dockerinventory') }}
+                    <span class="badge bg-danger-subtle text-danger-emphasis ms-1">{{ counts.combination }}</span>
+                </a>
                 {% if grc.available %}
                     <a href="{{ page_url }}&filter={{ undocumented }}"
                        class="btn btn-sm {{ filter == undocumented ? 'btn-warning' : 'btn-outline-warning' }}">
@@ -64,6 +71,10 @@
             {{ include('@dockerinventory/_exposure_grc.html.twig') }}
         </div>
     </div>
+
+    {% if combinations is not empty %}
+        {{ include('@dockerinventory/_combinations.html.twig', {services: combinations, show_service: true}) }}
+    {% endif %}
 
     <div class="card mb-3">
         {% if services is empty %}

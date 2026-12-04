@@ -34,6 +34,11 @@
         </p>
         {{ include('@dockerinventory/_exposure_grc.html.twig') }}
     </div>
+    {% if service.combinations is not empty %}
+        <div class="card-body pt-0">
+            {{ include('@dockerinventory/_combinations.html.twig', {services: [service], show_service: false}) }}
+        </div>
+    {% endif %}
     {% if service.exposures is empty %}
         <div class="card-body">
             <div class="empty">

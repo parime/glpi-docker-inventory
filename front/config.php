@@ -29,6 +29,7 @@ use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
+use GlpiPlugin\Dockerinventory\RiskCombination;
 
 // Page de configuration du plugin (Configuration > Plugins > Inventaire Docker) : le seul endroit où
 // le plugin se règle (charte commune, section 9 ; #35). Onglets : connexions (Portainer, Kubernetes,
@@ -58,6 +59,11 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
         !empty($_POST['epss_enabled']),
         (int) ($_POST['epss_threshold'] ?? ExploitSignal::DEFAULT_THRESHOLD)
     );
+    Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_EXPLOITS));
+} elseif (isset($_POST['save_combinations'])) {
+    // Combinaisons à risque (#85) : exposition prise en compte (Internet seulement, ou aussi l'hôte).
+    RiskCombination::saveScopeSetting((string) ($_POST['combination_scope'] ?? ''));
     Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     Html::redirect(ConfigPage::url(ConfigPage::TAB_EXPLOITS));
 } elseif (isset($_POST['save_certificates'])) {
@@ -140,6 +146,9 @@ if ($tab === ConfigPage::TAB_CONNECTIONS) {
         'nav_title' => $navTitle,
         'settings'  => ExploitSignal::settings(),
         'page_url'  => ConfigPage::url(ConfigPage::TAB_EXPLOITS),
+        // Combinaisons à risque (#85) : seul réglage, l'exposition prise en compte.
+        'combination_scope'   => RiskCombination::scopeSetting(),
+        'combination_choices' => RiskCombination::scopeChoices(),
     ] + ExploitSignal::catalogView());
 } elseif ($tab === ConfigPage::TAB_CERTIFICATES) {
     $renderer->display('@dockerinventory/config_certificates.html.twig', [

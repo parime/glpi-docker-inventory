@@ -1,0 +1,82 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Alerte « combinaison à risque » (#85) : services (Exposure::describe(), au moins une combinaison
+   chacun), show_service : nom du service devant chaque combinaison (sous-page). Calcul local à partir
+   des données déjà relevées : rien n'est modifié ni envoyé. #}
+{% set worst = services|map(service => service.combination_worst) %}
+<div class="alert {{ 'critical' in worst ? 'alert-danger' : 'alert-warning' }} mb-3" role="alert"
+     data-dockerinventory-combinations="{{ services|length }}">
+    <div class="d-flex">
+        <div><i class="ti ti-alert-hexagon fs-2 me-2" aria-hidden="true"></i></div>
+        <div class="w-100">
+            <h3 class="alert-title">
+                {{- _n('Combinaison à risque', 'Combinaisons à risque', 2, 'dockerinventory') -}}
+            </h3>
+            <div class="text-secondary mb-2">
+                {{ __(
+    'Un service exposé qui cumule une faille grave ou une configuration dangereuse : à traiter en premier.',
+                    'dockerinventory'
+                ) }}
+            </div>
+            <ul class="list-unstyled mb-0">
+                {% for service in services %}
+                    {% for combination in service.combinations %}
+                        <li class="mb-2">
+                            <span class="badge {{ tone.badge(combination.severity_color) }} text-nowrap">
+                                <i class="{{ combination.severity_icon }} me-1" aria-hidden="true"></i>
+                                {{- combination.severity_label -}}
+                            </span>
+                            <strong class="ms-1">
+                                <i class="{{ combination.icon }} me-1" aria-hidden="true"></i>{{ combination.label }}
+                            </strong>
+                            {% if show_service %}
+                                : <a href="{{ service.url }}">{{ service.name }}</a>
+                                {% if service.stack_name %}
+                                    <span class="text-muted small">({{ service.stack_name }})</span>
+                                {% endif %}
+                            {% endif %}
+                            <div class="small">{{ combination.help }}</div>
+                            <div class="small">
+                                {{ __('Raisons', 'dockerinventory') }} :
+                                {% for reason in combination.reason_labels %}
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis me-1">
+                                        {{- reason -}}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                            <div class="small text-muted">
+                                <i class="ti ti-tool me-1" aria-hidden="true"></i>{{ combination.fix }}
+                            </div>
+                        </li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+            <div class="small text-muted mt-2">
+                <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+                {{ __(
+    'Calcul local : exposition, vulnérabilités des images (analyses importées, Harbor) et configuration à risque.',
+                    'dockerinventory'
+                ) }}
+                {{ __(
+    'Un écart couvert par une exception en cours ne compte pas ; les variables d’environnement ne sont pas lues.',
+                    'dockerinventory'
+                ) }}
+                {{ __('Rien n’est modifié ni envoyé à l’extérieur.', 'dockerinventory') }}
+            </div>
+        </div>
+    </div>
+</div>

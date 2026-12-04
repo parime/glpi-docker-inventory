@@ -29,6 +29,14 @@
                 {% if service.stack_name %}
                     <div class="small text-muted">{{ service.stack_name }}</div>
                 {% endif %}
+                {% if service.combinations is not empty %}
+                    {# #85 : combinaisons à risque du service (détail dans l'alerte au-dessus). #}
+                    <div class="mt-1">
+                        {{ include('@dockerinventory/_combination_badges.html.twig', {
+                            combinations: service.combinations,
+                        }) }}
+                    </div>
+                {% endif %}
             </td>
         {% endif %}
         <td>
