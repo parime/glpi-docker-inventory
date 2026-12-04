@@ -523,6 +523,7 @@ class Connection extends ConnectionBase
         // Champs tenus par l'import, jamais par le formulaire.
         unset($input['last_import_date'], $input['last_import_status'], $input['last_import_report']);
         unset($input['last_scan_date'], $input['last_scan_status'], $input['last_scan_report']);
+        unset($input['last_rbac_date'], $input['last_rbac_status'], $input['last_rbac_report']);
 
         return $input;
     }
@@ -639,6 +640,9 @@ class Connection extends ConnectionBase
         $where = ['plugin_dockerinventory_connections_id' => (int) $this->getID()];
         $DB->delete(HarborArtifact::getTable(), $where);
         $DB->delete(HarborImporter::PROJECTS_TABLE, $where);
+        // Revue des droits Kubernetes (#90) : lignes lues dans le cluster.
+        $DB->delete(AccessReview::BINDINGS_TABLE, $where);
+        $DB->delete(AccessReview::ACCOUNTS_TABLE, $where);
     }
 
     /**
@@ -881,6 +885,35 @@ class Connection extends ConnectionBase
             (int) ($report['services'] ?? 0),
             (int) ($report['retired'] ?? 0),
             (int) ($report['nodes'] ?? 0)
+        ) . self::warningsMessage($report) . self::errorsMessage($report);
+    }
+
+    /**
+     * Message de la lecture des droits d'un cluster Kubernetes (#90, RbacReader).
+     *
+     * @param array<string, mixed> $report
+     */
+    public static function rbacMessage(array $report): string
+    {
+        $errors = is_array($report['errors'] ?? null) ? $report['errors'] : [];
+        if ((int) ($report['status'] ?? 0) === self::STATUS_ERROR && $errors !== []) {
+            $code = (string) ($errors[0]['code'] ?? '');
+
+            return sprintf(__('Échec : %s', 'dockerinventory'), self::errorLabels()[$code] ?? $code);
+        }
+        $counts = is_array($report['counts'] ?? null) ? $report['counts'] : [];
+
+        return sprintf(
+            __(
+                'Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de service à revoir, '
+                . '%5$d écarts.',
+                'dockerinventory'
+            ),
+            self::statusLabel((int) ($report['status'] ?? 0)),
+            (int) ($counts['bindings'] ?? 0),
+            (int) ($counts['privileged'] ?? 0),
+            (int) ($counts['service_accounts'] ?? 0),
+            (int) ($counts['findings'] ?? 0)
         ) . self::warningsMessage($report) . self::errorsMessage($report);
     }
 

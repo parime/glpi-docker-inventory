@@ -1,0 +1,102 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Ligne d'une liaison de rôle pour un sujet (Parc > Inventaire Docker > Accès et activité, #90).
+   Variables : binding (AccessReview::describeBinding(), glpi_user rempli), severities, levels, powers,
+   subjects, infos. #}
+{% set level = levels[binding.role_level] %}
+{% set subject = subjects[binding.subject_kind] %}
+{% set key = binding.binding_kind ~ '/' ~ binding.binding_namespace ~ '/' ~ binding.binding_name %}
+<tr data-dockerinventory-binding="{{ key }}" data-dockerinventory-severity="{{ binding.severity }}">
+    <td>
+        {% if binding.severity %}
+            {% set severity = severities[binding.severity] %}
+            <span class="badge {{ tone.badge(severity.color) }} text-nowrap">
+                <i class="{{ severity.icon }} me-1" aria-hidden="true"></i>{{ severity.label }}
+            </span>
+        {% elseif binding.is_default %}
+            {% set default_help = __('Objet créé par Kubernetes (kubernetes.io/bootstrapping).', 'dockerinventory') %}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis text-nowrap" data-bs-toggle="tooltip"
+                  title="{{ default_help }}">
+                <i class="ti ti-settings-automation me-1" aria-hidden="true"></i>
+                {{- __('Par défaut', 'dockerinventory') }}
+            </span>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td>
+        <i class="{{ subject.icon }} me-1 text-muted" aria-hidden="true"></i>
+        <span class="visually-hidden">{{ subject.label }} :</span>
+        <code>{{ binding.subject_name }}</code>
+        {% if binding.subject_namespace %}
+            <span class="text-muted small">({{ binding.subject_namespace }})</span>
+        {% endif %}
+        {% if binding.subject_kind == 'User' and not binding.is_default %}
+            <div class="small">
+                {% if binding.glpi_user %}
+                    <i class="ti ti-user-check text-success me-1" aria-hidden="true"></i>
+                    <a href="{{ binding.glpi_user.url }}">{{ binding.glpi_user.name }}</a>
+                {% else %}
+                    <i class="ti ti-user-off text-warning me-1" aria-hidden="true"></i>
+                    <span class="text-muted">{{ __('Aucun utilisateur GLPI de ce nom', 'dockerinventory') }}</span>
+                {% endif %}
+            </div>
+        {% endif %}
+    </td>
+    <td>
+        <span class="badge {{ tone.badge(level.color) }} text-nowrap" title="{{ level.help }}" data-bs-toggle="tooltip">
+            <i class="{{ level.icon }} me-1" aria-hidden="true"></i>{{ level.label }}
+        </span>
+        <div class="small mt-1">
+            <span class="text-muted">{{ binding.role_kind }}</span> <code>{{ binding.role_name }}</code>
+        </div>
+        {% if binding.role_powers is not empty %}
+            <div class="mt-1">
+                {% for power in binding.role_powers %}
+                    {% set info = powers[power] %}
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis" title="{{ info.help }}"
+                          data-bs-toggle="tooltip">{{ info.label }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </td>
+    <td>
+        <div class="small text-muted">{{ binding.binding_kind }}</div>
+        <code>{{ binding.binding_namespace ? binding.binding_namespace ~ '/' : '' }}{{ binding.binding_name }}</code>
+        {% if binding.cluster %}
+            <div class="small text-muted">
+                <i class="ti ti-brand-kubernetes me-1" aria-hidden="true"></i>{{ binding.cluster }}
+            </div>
+        {% endif %}
+    </td>
+    <td>
+        {% if binding.findings is empty %}
+            <span class="text-muted">-</span>
+        {% else %}
+            {% for code in binding.findings %}
+                {% set info = infos[code] %}
+                <div class="mb-1">
+                    <span class="badge {{ tone.badge(severities[binding.severity].color) }}" data-bs-toggle="tooltip"
+                          title="{{ info.help }} {{ info.fix }}">
+                        <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
+                    </span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </td>
+</tr>

@@ -95,7 +95,7 @@ Puis **Configuration > Plugins**, installer et activer « Inventaire Docker ».
 
 | Écran | Chemin | Droit |
 | --- | --- | --- |
-| Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées**, **Fin de support des images**, **Exposition**, **Configuration à risque** | **Lire** (Administration > Profils, onglet « Inventaire Docker ») |
+| Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées**, **Fin de support des images** (sous l'onglet Versions), **Exposition**, **Configuration à risque**, **Accès et activité** | **Lire** (Administration > Profils, onglet « Inventaire Docker ») |
 | Réglages | **Configuration > Plugins > Inventaire Docker** : onglets **Connexions Docker** (Portainer, Kubernetes, WUD, Harbor), **Registres maîtrisés**, **Fin de support des images**, **Exploitation connue** | Configuration de GLPI en modification |
 
 Les anciennes adresses (*Configuration > Connexions Docker*, *Configuration > Fin de support des
@@ -154,6 +154,9 @@ lecture, ce que l'auditeur peut vérifier).
 6. Sous-page **Configuration à risque** : conteneurs privilégiés, en root, avec le socket Docker, le
    réseau de l'hôte ou sans limites ; exception justifiée et datée pour un écart voulu, jamais de
    correction automatique.
+7. Sous-page **Accès et activité** : revue des droits des clusters Kubernetes (liaisons
+   `cluster-admin` et à privilèges, comptes de service, jetons longue durée, sujets rapprochés des
+   utilisateurs de GLPI), lue sur clic ; rien n'est modifié dans les clusters.
 
 ## Liens avec les autres plugins
 

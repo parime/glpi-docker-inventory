@@ -35,6 +35,7 @@ use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Importer;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesClient;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesImporter;
+use GlpiPlugin\Dockerinventory\Kubernetes\RbacReader;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Tests\HarborFixture;
@@ -535,6 +536,50 @@ final class XssTest extends TestCase
         $this->assertEscaped(
             $this->capture(static fn () => Service::displayTabContentForItem($appliance)),
             'onglet Services du namespace'
+        );
+    }
+
+    /**
+     * Noms piégés lus dans les objets RBAC d'un cluster (#90) : liaison, rôle, sujet, compte de
+     * service ; page « Accès et activité », avec et sans filtre.
+     */
+    public function testRbacNamesAreEscaped(): void
+    {
+        $k8s = KubernetesFixture::load();
+        foreach ($k8s['clusterrolebindings'] as $i => $binding) {
+            if ($binding['metadata']['name'] === 'ci-robot-admin') {
+                $k8s['clusterrolebindings'][$i]['metadata']['name'] = 'ci-robot-admin' . self::SCRIPT;
+                $k8s['clusterrolebindings'][$i]['subjects'][0]['name'] = 'ci-robot' . self::IMG;
+                $k8s['clusterrolebindings'][$i]['subjects'][0]['namespace'] = 'ci' . self::SCRIPT;
+            }
+            if ($binding['metadata']['name'] === 'ops-admins') {
+                $k8s['clusterrolebindings'][$i]['subjects'][1]['name'] = 'dave' . self::IMG;
+            }
+        }
+        foreach ($k8s['clusterroles'] as $i => $role) {
+            if ($role['metadata']['name'] === 'secret-reader') {
+                $k8s['clusterroles'][$i]['metadata']['name'] = 'secret-reader' . self::SCRIPT;
+            }
+        }
+        foreach ($k8s['serviceaccounts'] as $i => $account) {
+            if ($account['metadata']['name'] === 'ci-robot') {
+                $k8s['serviceaccounts'][$i]['metadata']['name'] = 'ci-robot' . self::IMG;
+                $k8s['serviceaccounts'][$i]['metadata']['namespace'] = 'ci' . self::SCRIPT;
+            }
+        }
+        $transport = KubernetesFixture::transport($k8s);
+        $report = (new RbacReader(static fn (Connection $c): KubernetesClient => new KubernetesClient(
+            'https://kubernetes.exemple.test:6443',
+            KubernetesFixture::TOKEN,
+            '',
+            $transport
+        )))->read($this->connection($this->kubernetesId));
+        $this->assertGreaterThan(0, $report['counts']['cluster_admin_accounts']);
+
+        $this->assertEscaped($this->open('front/version.php', ['view' => 'access']), 'accès et activité');
+        $this->assertEscaped(
+            $this->open('front/version.php', ['view' => 'access', 'filter' => 'all']),
+            'accès et activité (tout)'
         );
     }
 

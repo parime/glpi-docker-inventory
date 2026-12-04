@@ -68,6 +68,8 @@ final class Installer
         'glpi_plugin_dockerinventory_exploitsignals',
         'glpi_plugin_dockerinventory_volumebackups',
         'glpi_plugin_dockerinventory_certificates',
+        'glpi_plugin_dockerinventory_rbacbindings',
+        'glpi_plugin_dockerinventory_rbacaccounts',
     ];
 
     public const CRON_NAME = 'portainerimport';
@@ -628,6 +630,50 @@ final class Installer
                 UNIQUE KEY `unicity` (`host`, `port`),
                 KEY `entities_id` (`entities_id`),
                 KEY `date_not_after` (`date_not_after`)",
+            // 0.19.0 => revue des droits Kubernetes (#90) : une ligne par liaison et par sujet, lue
+            // sur clic (RbacReader), remplacée à chaque lecture.
+            'glpi_plugin_dockerinventory_rbacbindings' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `entities_id` int {$sign} NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `binding_kind` varchar(32) NOT NULL DEFAULT '',
+                `binding_namespace` varchar(255) NOT NULL DEFAULT '',
+                `binding_name` varchar(255) NOT NULL DEFAULT '',
+                `role_kind` varchar(32) NOT NULL DEFAULT '',
+                `role_name` varchar(255) NOT NULL DEFAULT '',
+                `role_level` varchar(16) NOT NULL DEFAULT '',
+                `role_powers` varchar(255) NOT NULL DEFAULT '',
+                `subject_kind` varchar(32) NOT NULL DEFAULT '',
+                `subject_name` varchar(255) NOT NULL DEFAULT '',
+                `subject_namespace` varchar(255) NOT NULL DEFAULT '',
+                `is_default` tinyint NOT NULL DEFAULT '0',
+                `subject_known` tinyint NOT NULL DEFAULT '-1',
+                `findings` varchar(255) NOT NULL DEFAULT '',
+                `severity` varchar(16) NOT NULL DEFAULT '',
+                `date_creation` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`),
+                KEY `entities_id` (`entities_id`),
+                KEY `severity` (`severity`)",
+            // Comptes de service liés à un rôle ou porteurs d'un jeton longue durée (champ `secrets`).
+            'glpi_plugin_dockerinventory_rbacaccounts' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `entities_id` int {$sign} NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `namespace` varchar(255) NOT NULL DEFAULT '',
+                `name` varchar(255) NOT NULL DEFAULT '',
+                `automount` tinyint NOT NULL DEFAULT '-1',
+                `legacy_secrets` int NOT NULL DEFAULT '0',
+                `level` varchar(16) NOT NULL DEFAULT '',
+                `bindings` int NOT NULL DEFAULT '0',
+                `is_default` tinyint NOT NULL DEFAULT '0',
+                `findings` varchar(255) NOT NULL DEFAULT '',
+                `severity` varchar(16) NOT NULL DEFAULT '',
+                `date_creation` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`),
+                KEY `entities_id` (`entities_id`),
+                KEY `severity` (`severity`)",
         ];
 
         $created = [];
@@ -694,6 +740,18 @@ final class Installer
         $migration->addField($table, 'last_success_date', 'timestamp NULL DEFAULT NULL', [
             'after' => 'last_import_report',
         ]);
+        // 0.19.0 => revue des droits Kubernetes (#90) : dernière lecture des droits.
+        $after = 'last_scan_report';
+        foreach (
+            [
+                'last_rbac_date'   => 'timestamp NULL DEFAULT NULL',
+                'last_rbac_status' => "tinyint NOT NULL DEFAULT '0'",
+                'last_rbac_report' => 'text',
+            ] as $field => $definition
+        ) {
+            $migration->addField($table, $field, $definition, ['after' => $after]);
+            $after = $field;
+        }
         $migration->addKey($table, 'type');
         $migration->migrationOneTable($table);
         if (!$hadSuccessDate) {

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory;
 
 use GlpiPlugin\Dockerinventory\Exploit\ExploitCatalog;
+use GlpiPlugin\Dockerinventory\Kubernetes\RbacReader;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Registry\RegistryImporter;
 use Session;
@@ -28,7 +29,8 @@ use Session;
  * Lectures manuelles (« … maintenant ») des écrans d'usage de Parc > Inventaire Docker (#118) :
  * sources Portainer, Kubernetes, WUD, Traefik et registres (onglet Services), Harbor (onglet Images
  * Harbor), cycles de vie (onglet Fin de support), catalogues KEV et EPSS (onglet Analyses importées),
- * certificats TLS des routes d'entrée (onglet Exposition, #78).
+ * certificats TLS des routes d'entrée (onglet Exposition, #78), droits d'un cluster Kubernetes
+ * (onglet Accès et activité, #90).
  * Envoyées à front/source.form.php ; même droit qu'avant le déplacement (mise à jour de la
  * configuration de GLPI). La page de configuration garde les réglages et « Tester la connexion ».
  *
@@ -43,6 +45,7 @@ final class ManualRead
     public const ACTION_EXPLOITS_DOWNLOAD = 'download_exploits';
     public const ACTION_EXPLOITS_FILE = 'import_exploits';
     public const ACTION_CERTIFICATES = 'certificate_read';
+    public const ACTION_RBAC = 'rbac_read';
 
     /**
      * Seul l'administrateur de la configuration lance une lecture (contrôle d'avant #118).
@@ -88,6 +91,30 @@ final class ManualRead
 
         return [
             $connection->importMessage($report),
+            match ((int) $report['status']) {
+                Connection::STATUS_ERROR => ERROR,
+                Connection::STATUS_WARNING, Connection::STATUS_PARTIAL => WARNING,
+                default => INFO,
+            },
+        ];
+    }
+
+    /**
+     * Revue des droits d'un cluster Kubernetes (#90) : liaisons de rôles, comptes de service, jetons.
+     *
+     * @return array{0: string, 1: int}
+     */
+    public static function rbac(int $id): array
+    {
+        $connection = new Connection();
+        $connection->check($id, UPDATE);
+        if (!$connection->isKubernetes()) {
+            return [__('Cette connexion n’est pas un cluster Kubernetes.', 'dockerinventory'), ERROR];
+        }
+        $report = (new RbacReader())->read($connection);
+
+        return [
+            Connection::rbacMessage($report),
             match ((int) $report['status']) {
                 Connection::STATUS_ERROR => ERROR,
                 Connection::STATUS_WARNING, Connection::STATUS_PARTIAL => WARNING,
@@ -197,6 +224,7 @@ final class ManualRead
             isset($post[self::ACTION_EXPLOITS_DOWNLOAD]) => self::exploitsDownload(),
             isset($post[self::ACTION_EXPLOITS_FILE]) => self::exploitsFile($files['catalog'] ?? null),
             isset($post[self::ACTION_CERTIFICATES]) => self::certificates(),
+            isset($post[self::ACTION_RBAC]) => self::rbac((int) ($post['id'] ?? 0)),
             default => null,
         };
     }

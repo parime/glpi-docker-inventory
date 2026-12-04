@@ -26,8 +26,9 @@ use CommonGLPI;
  * Ses écrans sont des sous-pages reliées par une barre d'onglets commune
  * (templates/_section_nav.html.twig) : services, versions des images, images Harbor et
  * vulnérabilités, analyses importées (#73), fin de support des images, exposition, configuration
- * à risque. Visible avec le droit de lecture du plugin. Les réglages (connexions, registres
- * maîtrisés, fin de support) sont dans la page de configuration du plugin (ConfigPage).
+ * à risque, accès et activité (revue des droits Kubernetes, #90). Visible avec le droit de lecture
+ * du plugin. Les réglages (connexions, registres maîtrisés, fin de support) sont dans la page de
+ * configuration du plugin (ConfigPage).
  */
 class Menu extends CommonGLPI
 {
@@ -38,6 +39,7 @@ class Menu extends CommonGLPI
     public const TAB_EOL = 'eol';
     public const TAB_EXPOSURE = 'exposure';
     public const TAB_HARDENING = 'hardening';
+    public const TAB_ACCESS = 'access';
 
     public static function getTypeName($nb = 0)
     {
@@ -74,7 +76,7 @@ class Menu extends CommonGLPI
             return false;
         }
         $options = [];
-        foreach (self::screens() as $key => $screen) {
+        foreach (self::allScreens() as $key => $screen) {
             $options[$key] = [
                 'title' => $screen['label'],
                 'page'  => $screen['url'],
@@ -95,7 +97,8 @@ class Menu extends CommonGLPI
      * Écrans de l'entrée, dans l'ordre des onglets (adresses relatives à la racine de GLPI).
      *
      * label : titre de l'écran (menu, fil d'Ariane) ; short : libellé court de l'onglet, pour que la
-     * barre des 7 sous-pages tienne sur une ligne à 1280 px dans toutes les langues (#121).
+     * barre des sous-pages tienne sur une ligne à 1280 px dans toutes les langues (#121). Charte
+     * commune : 7 onglets au plus ; les écrans rangés sous un onglet sont dans subScreens().
      *
      * @return array<string, array{label: string, short?: string, icon: string, url: string}>
      */
@@ -125,12 +128,6 @@ class Menu extends CommonGLPI
                 'icon'  => ImageScan::getIcon(),
                 'url'   => ImageScan::getPageURL(false),
             ],
-            self::TAB_EOL => [
-                'label' => __('Fin de support des images', 'dockerinventory'),
-                'short' => __('Fin de support', 'dockerinventory'),
-                'icon'  => 'ti ti-calendar-x',
-                'url'   => ImageVersion::getEolURL(false),
-            ],
             self::TAB_EXPOSURE => [
                 'label' => Exposure::getTypeName(1),
                 'icon'  => Exposure::getIcon(),
@@ -141,7 +138,42 @@ class Menu extends CommonGLPI
                 'icon'  => Hardening::getIcon(),
                 'url'   => Hardening::getPageURL(false),
             ],
+            self::TAB_ACCESS => [
+                'label' => AccessReview::getTypeName(1),
+                'short' => __('Accès', 'dockerinventory'),
+                'icon'  => AccessReview::getIcon(),
+                'url'   => AccessReview::getPageURL(false),
+            ],
         ];
+    }
+
+    /**
+     * Écrans rangés sous l'onglet d'un autre (group), atteints par la sous-navigation de cet onglet
+     * (subtabs()) et présents dans le fil d'Ariane. Depuis #90, « Fin de support des images »
+     * (?view=eol) est rangé sous « Versions » pour laisser la place à « Accès et activité ».
+     *
+     * @return array<string, array{label: string, icon: string, url: string, group: string}>
+     */
+    private static function subScreens(): array
+    {
+        return [
+            self::TAB_EOL => [
+                'label' => __('Fin de support des images', 'dockerinventory'),
+                'icon'  => 'ti ti-calendar-x',
+                'url'   => ImageVersion::getEolURL(false),
+                'group' => self::TAB_VERSIONS,
+            ],
+        ];
+    }
+
+    /**
+     * Onglets puis écrans rangés sous un onglet (menu, fil d'Ariane, sous-navigation).
+     *
+     * @return array<string, array{label: string, short?: string, icon: string, url: string, group?: string}>
+     */
+    private static function allScreens(): array
+    {
+        return self::screens() + self::subScreens();
     }
 
     /**
@@ -153,6 +185,7 @@ class Menu extends CommonGLPI
     {
         global $CFG_GLPI;
 
+        $activeTab = self::subScreens()[$active]['group'] ?? $active;
         $tabs = [];
         foreach (self::screens() as $key => $screen) {
             $tabs[] = [
@@ -160,10 +193,44 @@ class Menu extends CommonGLPI
                 'title'  => $screen['label'],
                 'icon'   => $screen['icon'],
                 'url'    => (string) $CFG_GLPI['root_doc'] . $screen['url'],
-                'active' => $key === $active,
+                'active' => $key === $activeTab,
             ];
         }
 
         return $tabs;
+    }
+
+    /**
+     * Sous-navigation de l'onglet actif quand il regroupe plusieurs écrans (Versions et Fin de
+     * support) : l'écran principal puis ceux qui lui sont rattachés ; vide sinon.
+     *
+     * @return list<array{label: string, title: string, icon: string, url: string, active: bool}>
+     */
+    public static function subtabs(string $active): array
+    {
+        global $CFG_GLPI;
+
+        $screens = self::allScreens();
+        $parent = $screens[$active]['group'] ?? $active;
+        $members = array_filter(
+            $screens,
+            static fn (array $screen, string $key): bool => $key === $parent || ($screen['group'] ?? '') === $parent,
+            ARRAY_FILTER_USE_BOTH
+        );
+        if (count($members) < 2) {
+            return [];
+        }
+        $subtabs = [];
+        foreach ($members as $key => $screen) {
+            $subtabs[] = [
+                'label'  => $screen['label'],
+                'title'  => $screen['label'],
+                'icon'   => $screen['icon'],
+                'url'    => (string) $CFG_GLPI['root_doc'] . $screen['url'],
+                'active' => $key === $active,
+            ];
+        }
+
+        return $subtabs;
     }
 }

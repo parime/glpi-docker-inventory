@@ -257,6 +257,7 @@ msgstr ""
 #: templates/eol.html.twig templates/_certificates.html.twig
 #: src/ManualRead.php:227 src/Menu.php:106
 #: src/NotificationTargetCertificate.php:114 src/Service.php:273
+#: src/ManualRead.php:255 src/Menu.php:108 src/Menu.php:111 src/Menu.php:109
 msgid "Services"
 msgstr ""
 
@@ -494,7 +495,7 @@ msgstr ""
 #: templates/versions.html.twig templates/eol_ticket_content.html.twig
 #: templates/_version_rows.html.twig templates/eol_ticket_followup.html.twig
 #: templates/version_tab.html.twig src/LifecycleProduct.php:200
-#: src/Menu.php:130
+#: src/Menu.php:130 src/Menu.php:132 src/Menu.php:135
 msgid "Fin de support"
 msgstr ""
 
@@ -720,6 +721,7 @@ msgid "Pour un écart voulu, enregistrez une exception justifiée et datée."
 msgstr ""
 
 #: templates/hardening.html.twig templates/image_scans.html.twig
+#: templates/access.html.twig
 msgid "Le plugin ne modifie rien sur les plateformes."
 msgstr ""
 
@@ -889,6 +891,8 @@ msgstr ""
 
 #: templates/image_scans.html.twig templates/_image_scan_service.html.twig
 #: src/ManualRead.php:242 src/ManualRead.php:247 src/Menu.php:123
+#: src/ManualRead.php:270 src/ManualRead.php:275 src/Menu.php:125
+#: src/Menu.php:128 src/Menu.php:126
 msgid "Analyses importées"
 msgstr ""
 
@@ -1008,7 +1012,7 @@ msgstr ""
 
 #: templates/image_scans.html.twig templates/_hardening_head.html.twig
 #: templates/harbor_images.html.twig templates/_image_scan_findings.html.twig
-#: src/NotificationTargetHardeningException.php:154
+#: src/NotificationTargetHardeningException.php:154 templates/access.html.twig
 msgid "Gravité"
 msgstr ""
 
@@ -1965,7 +1969,8 @@ msgid ""
 msgstr ""
 
 #: templates/eol.html.twig front/version.php:192 src/ManualRead.php:237
-#: src/Menu.php:129
+#: src/Menu.php:129 front/version.php:226 src/ManualRead.php:265
+#: src/Menu.php:131 front/version.php:222 src/Menu.php:134 src/Menu.php:161
 msgid "Fin de support des images"
 msgstr ""
 
@@ -2166,7 +2171,8 @@ msgid ""
 "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
 msgstr ""
 
-#: templates/connection_form.html.twig
+#: templates/connection_form.html.twig src/AccessReview.php:206
+#: src/AccessReview.php:207
 msgid "Utilisateur"
 msgstr ""
 
@@ -2350,11 +2356,12 @@ msgstr ""
 msgid "Connexion"
 msgstr ""
 
-#: templates/_sources.html.twig
+#: templates/_sources.html.twig templates/access.html.twig
 msgid "Résultat"
 msgstr ""
 
 #: templates/_sources.html.twig templates/volume_backups_tab.html.twig
+#: templates/access.html.twig
 msgid "Actions"
 msgstr ""
 
@@ -2452,6 +2459,7 @@ msgid "Faites reconstruire ou remplacer les images non maîtrisées."
 msgstr ""
 
 #: templates/harbor_images.html.twig src/ManualRead.php:231 src/Menu.php:117
+#: src/ManualRead.php:259 src/Menu.php:119 src/Menu.php:122 src/Menu.php:120
 msgid "Images Harbor et vulnérabilités"
 msgstr ""
 
@@ -2747,6 +2755,7 @@ msgid ""
 msgstr ""
 
 #: templates/harbor_actions.html.twig src/Connection.php:1034
+#: src/Connection.php:1067
 msgid "Vérifiez « Hôte dans les images » et l’entité de la connexion Harbor."
 msgstr ""
 
@@ -3133,6 +3142,7 @@ msgid "Certificat"
 msgstr ""
 
 #: templates/_certificates.html.twig src/NotificationTargetCertificate.php:110
+#: templates/access.html.twig
 msgid "Sujet"
 msgstr ""
 
@@ -3325,487 +3335,492 @@ msgid ""
 "CERTIFICATE-----...)."
 msgstr ""
 
-#: src/Connection.php:619
+#: src/Connection.php:619 src/Connection.php:620
 #, php-format
 msgid ""
 "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
 msgstr ""
 
-#: src/Connection.php:622
+#: src/Connection.php:622 src/Connection.php:623
 msgid "Port invalide : un nombre de 1 à 65535, ou vide."
 msgstr ""
 
-#: src/Connection.php:624
+#: src/Connection.php:624 src/Connection.php:625
 msgid ""
 "Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement "
 "(exemple : /portainer)."
 msgstr ""
 
-#: src/Connection.php:756 src/Connection.php:816
+#: src/Connection.php:756 src/Connection.php:816 src/Connection.php:760
+#: src/Connection.php:820 src/Connection.php:902
 #, php-format
 msgid "Échec : %s"
 msgstr ""
 
-#: src/Connection.php:764
+#: src/Connection.php:764 src/Connection.php:768
 #, php-format
 msgid ""
 "Harbor lu (%1$s) : %2$d projets, %3$d dépôts, %4$d artefacts dont %5$d "
 "analysés, %6$d retirés."
 msgstr ""
 
-#: src/Connection.php:774
+#: src/Connection.php:774 src/Connection.php:778
 #, php-format
 msgid "Tickets de vulnérabilité : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr ""
 
-#: src/Connection.php:837
+#: src/Connection.php:837 src/Connection.php:841
 #, php-format
 msgid ""
 "Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds "
 "ou hôtes."
 msgstr ""
 
-#: src/Connection.php:875
+#: src/Connection.php:875 src/Connection.php:879
 #, php-format
 msgid ""
 "Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, "
 "%5$d retirés, %6$d nœuds."
 msgstr ""
 
-#: src/Connection.php:917
+#: src/Connection.php:917 src/Connection.php:950
 msgid ""
 "Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer "
 "(voir README)."
 msgstr ""
 
-#: src/Connection.php:921
+#: src/Connection.php:921 src/Connection.php:954
 msgid ""
 "Portainer annonce des services ou des conteneurs que ce compte ne voit pas."
 msgstr ""
 
-#: src/Connection.php:924
+#: src/Connection.php:924 src/Connection.php:957
 msgid ""
 "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir "
 "README)."
 msgstr ""
 
-#: src/Connection.php:928
+#: src/Connection.php:928 src/Connection.php:961
 msgid ""
 "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été "
 "retiré."
 msgstr ""
 
-#: src/Connection.php:930
+#: src/Connection.php:930 src/Connection.php:963
 msgid "Vérifiez les accès du compte dans Portainer (voir README)."
 msgstr ""
 
-#: src/Connection.php:932
+#: src/Connection.php:932 src/Connection.php:965
 msgid ""
 "Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:936
+#: src/Connection.php:936 src/Connection.php:969
 msgid "Lecture refusée au compte de service (403) : rien n’en a été retiré."
 msgstr ""
 
-#: src/Connection.php:938
+#: src/Connection.php:938 src/Connection.php:971
 msgid "Vérifiez son ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:940
+#: src/Connection.php:940 src/Connection.php:973
 msgid ""
 "Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été "
 "retiré."
 msgstr ""
 
-#: src/Connection.php:942
+#: src/Connection.php:942 src/Connection.php:975
 msgid "Vérifiez les droits du compte de service (voir README)."
 msgstr ""
 
-#: src/Connection.php:944
+#: src/Connection.php:944 src/Connection.php:977
 msgid "Liste trop longue, lue en partie : rien n’en a été retiré."
 msgstr ""
 
-#: src/Connection.php:964
+#: src/Connection.php:964 src/Connection.php:997
 #, php-format
 msgid "Tickets de mise à jour : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr ""
 
-#: src/Connection.php:977
+#: src/Connection.php:977 src/Connection.php:1010
 #, php-format
 msgid ""
 "Lecture de WUD terminée (%1$s) : %2$d conteneurs, %3$d services suivis, %4$d "
 "sans service."
 msgstr ""
 
-#: src/Connection.php:999
+#: src/Connection.php:999 src/Connection.php:1032
 msgid "Rien à vérifier : aucun service de l’inventaire n’a d’image."
 msgstr ""
 
-#: src/Connection.php:1000
+#: src/Connection.php:1000 src/Connection.php:1033
 msgid "La vérification lit les tags des images des services inventoriés."
 msgstr ""
 
-#: src/Connection.php:1001
+#: src/Connection.php:1001 src/Connection.php:1034
 msgid ""
 "Ajoutez une connexion Portainer, Docker ou Kubernetes et lisez-la d’abord."
 msgstr ""
 
-#: src/Connection.php:1002
+#: src/Connection.php:1002 src/Connection.php:1035
 msgid "Images et vulnérabilités de Harbor : « Lire Harbor maintenant »."
 msgstr ""
 
-#: src/Connection.php:1008
+#: src/Connection.php:1008 src/Connection.php:1041
 #, php-format
 msgid "Rien à vérifier : les %d services avec une image sont suivis par WUD."
 msgstr ""
 
-#: src/Connection.php:1011
+#: src/Connection.php:1011 src/Connection.php:1044
 msgid "Leurs versions viennent de What’s Up Docker, pas du registre."
 msgstr ""
 
-#: src/Connection.php:1016
+#: src/Connection.php:1016 src/Connection.php:1049
 #, php-format
 msgid ""
 "Registres lus (%1$s) : %2$d versions trouvées, %3$d non suivables, %4$d non "
 "vérifiées, %5$d requêtes."
 msgstr ""
 
-#: src/Connection.php:1027
+#: src/Connection.php:1027 src/Connection.php:1060
 #, php-format
 msgid "%d services suivis par WUD laissés à WUD."
 msgstr ""
 
-#: src/Connection.php:1031
+#: src/Connection.php:1031 src/Connection.php:1064
 #, php-format
 msgid "Aucun service n’utilise une image de %s/ (Harbor)."
 msgstr ""
 
-#: src/Connection.php:1086
+#: src/Connection.php:1086 src/Connection.php:1119
 msgid "Connexion réussie : le registre Harbor accepte ce compte."
 msgstr ""
 
-#: src/Connection.php:1088
+#: src/Connection.php:1088 src/Connection.php:1121
 msgid ""
 "Connexion réussie : registre joignable sans compte (projets publics "
 "seulement)."
 msgstr ""
 
-#: src/Connection.php:1094
+#: src/Connection.php:1094 src/Connection.php:1127
 #, php-format
 msgid "API de Harbor : %d projet(s) visible(s) avec ce compte."
 msgstr ""
 
-#: src/Connection.php:1099
+#: src/Connection.php:1099 src/Connection.php:1132
 #, php-format
 msgid "API de Harbor non lue (projets, analyses) : %s"
 msgstr ""
 
-#: src/Connection.php:1136
+#: src/Connection.php:1136 src/Connection.php:1169
 #, php-format
 msgid ""
 "Connexion réussie : Kubernetes %1$s, %2$d namespace(s) visible(s) avec ce "
 "jeton."
 msgstr ""
 
-#: src/Connection.php:1149
+#: src/Connection.php:1149 src/Connection.php:1182
 #, php-format
 msgid "Lecture refusée (403) : %s. Complétez le ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:1158 src/Connection.php:1298
+#: src/Connection.php:1158 src/Connection.php:1298 src/Connection.php:1191
+#: src/Connection.php:1331
 #, php-format
 msgid "Connexion établie, mais à vérifier : %s"
 msgstr ""
 
-#: src/Connection.php:1179
+#: src/Connection.php:1179 src/Connection.php:1212
 #, php-format
 msgid ""
 "Traefik lu (%1$s) : %2$d route(s), %3$d signalement(s), %4$d déclarée(s) non "
 "appliquée(s)."
 msgstr ""
 
-#: src/Connection.php:1198
+#: src/Connection.php:1198 src/Connection.php:1231
 msgid "Conforme aux étiquettes"
 msgstr ""
 
-#: src/Connection.php:1199
+#: src/Connection.php:1199 src/Connection.php:1232
 msgid "Différente des étiquettes"
 msgstr ""
 
-#: src/Connection.php:1200
+#: src/Connection.php:1200 src/Connection.php:1233
 msgid "Service non inventorié"
 msgstr ""
 
-#: src/Connection.php:1201
+#: src/Connection.php:1201 src/Connection.php:1234
 msgid "Hors étiquettes Docker"
 msgstr ""
 
-#: src/Connection.php:1202
+#: src/Connection.php:1202 src/Connection.php:1235
 msgid "Interne à Traefik"
 msgstr ""
 
-#: src/Connection.php:1206
+#: src/Connection.php:1206 src/Connection.php:1239
 msgid "Tableau de bord ou API de Traefik sans authentification"
 msgstr ""
 
-#: src/Connection.php:1209
+#: src/Connection.php:1209 src/Connection.php:1242
 msgid "Route publique sans TLS ni redirection HTTPS"
 msgstr ""
 
-#: src/Connection.php:1210
+#: src/Connection.php:1210 src/Connection.php:1243
 msgid "Route d'administration sans authentification"
 msgstr ""
 
-#: src/Connection.php:1211
+#: src/Connection.php:1211 src/Connection.php:1244
 msgid "Route publique sans en-têtes de sécurité"
 msgstr ""
 
-#: src/Connection.php:1234
+#: src/Connection.php:1234 src/Connection.php:1267
 #, php-format
 msgid "Connexion réussie : Traefik %1$s, %2$d route(s) HTTP."
 msgstr ""
 
-#: src/Connection.php:1259
+#: src/Connection.php:1259 src/Connection.php:1292
 #, php-format
 msgid "Connexion réussie : WUD %1$s, %2$d conteneur(s) suivi(s)."
 msgstr ""
 
-#: src/Connection.php:1326
+#: src/Connection.php:1326 src/Connection.php:1359
 #, php-format
 msgid ""
 "Connexion réussie : %d environnement(s) Portainer visible(s) avec cette clé."
 msgstr ""
 
-#: src/Connection.php:1337
+#: src/Connection.php:1337 src/Connection.php:1370
 #, php-format
 msgid "À vérifier (%1$s) : %2$s"
 msgstr ""
 
-#: src/Connection.php:1430
+#: src/Connection.php:1430 src/Connection.php:1463
 msgid "Réussi"
 msgstr ""
 
-#: src/Connection.php:1431
+#: src/Connection.php:1431 src/Connection.php:1464
 msgid "Partiel"
 msgstr ""
 
-#: src/Connection.php:1432
+#: src/Connection.php:1432 src/Connection.php:1465
 msgid "Échec"
 msgstr ""
 
-#: src/Connection.php:1433
+#: src/Connection.php:1433 src/Connection.php:1466
 msgid "Avertissement"
 msgstr ""
 
-#: src/Connection.php:1434
+#: src/Connection.php:1434 src/Connection.php:1467
 msgid "Jamais lancé"
 msgstr ""
 
-#: src/Connection.php:1444
+#: src/Connection.php:1444 src/Connection.php:1477
 msgid "Clé d'API refusée par Portainer (401)."
 msgstr ""
 
-#: src/Connection.php:1445
+#: src/Connection.php:1445 src/Connection.php:1478
 msgid "Accès refusé par Portainer (403) pour cette clé."
 msgstr ""
 
-#: src/Connection.php:1446 src/Connection.php:1469
+#: src/Connection.php:1446 src/Connection.php:1469 src/Connection.php:1479
+#: src/Connection.php:1502
 msgid "Adresse introuvable (404) : vérifier l'adresse."
 msgstr ""
 
-#: src/Connection.php:1447
+#: src/Connection.php:1447 src/Connection.php:1480
 msgid "Cet environnement n'est pas un cluster Swarm."
 msgstr ""
 
 #: src/Connection.php:1448 src/Connection.php:1459 src/Connection.php:1471
-#: src/Connection.php:1510 src/Connection.php:1544
+#: src/Connection.php:1510 src/Connection.php:1544 src/Connection.php:1481
+#: src/Connection.php:1492 src/Connection.php:1504 src/Connection.php:1543
+#: src/Connection.php:1577
 msgid "Réseau privé refusé par GLPI (voir README)."
 msgstr ""
 
-#: src/Connection.php:1449
+#: src/Connection.php:1449 src/Connection.php:1482
 msgid "Réponse inattendue : est-ce bien Portainer ?"
 msgstr ""
 
-#: src/Connection.php:1450
+#: src/Connection.php:1450 src/Connection.php:1483
 msgid "Portainer injoignable (réseau, certificat...)."
 msgstr ""
 
-#: src/Connection.php:1451
+#: src/Connection.php:1451 src/Connection.php:1484
 msgid "Identifiants refusés par WUD (401)."
 msgstr ""
 
-#: src/Connection.php:1452
+#: src/Connection.php:1452 src/Connection.php:1485
 msgid "Identifiants ou jeton refusés par Traefik (401)."
 msgstr ""
 
-#: src/Connection.php:1453
+#: src/Connection.php:1453 src/Connection.php:1486
 msgid "Accès refusé par Traefik (403)."
 msgstr ""
 
-#: src/Connection.php:1455
+#: src/Connection.php:1455 src/Connection.php:1488
 msgid "API introuvable (404) : l'API de Traefik est-elle activée ?"
 msgstr ""
 
-#: src/Connection.php:1458
+#: src/Connection.php:1458 src/Connection.php:1491
 msgid "Traefik a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1461
+#: src/Connection.php:1461 src/Connection.php:1494
 msgid "Réponse inattendue : est-ce bien l'API de Traefik ?"
 msgstr ""
 
-#: src/Connection.php:1465
+#: src/Connection.php:1465 src/Connection.php:1498
 msgid "Traefik injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1468
+#: src/Connection.php:1468 src/Connection.php:1501
 msgid "Accès refusé par WUD (403)."
 msgstr ""
 
-#: src/Connection.php:1470
+#: src/Connection.php:1470 src/Connection.php:1503
 msgid "WUD a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1472
+#: src/Connection.php:1472 src/Connection.php:1505
 msgid "Réponse inattendue : est-ce bien What's Up Docker ?"
 msgstr ""
 
-#: src/Connection.php:1473
+#: src/Connection.php:1473 src/Connection.php:1506
 msgid "WUD injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1486
+#: src/Connection.php:1486 src/Connection.php:1519
 msgid ""
 "Jeton refusé par le cluster (401) : jeton expiré ou compte de service "
 "supprimé ?"
 msgstr ""
 
-#: src/Connection.php:1490
+#: src/Connection.php:1490 src/Connection.php:1523
 msgid ""
 "Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir "
 "README)."
 msgstr ""
 
-#: src/Connection.php:1494
+#: src/Connection.php:1494 src/Connection.php:1527
 msgid ""
 "Adresse introuvable (404) : indiquer l'adresse de l'API du cluster (port "
 "6443 en général)."
 msgstr ""
 
-#: src/Connection.php:1498
+#: src/Connection.php:1498 src/Connection.php:1531
 msgid ""
 "Liste modifiée pendant la lecture (410) : nouvel essai au prochain import."
 msgstr ""
 
-#: src/Connection.php:1502
+#: src/Connection.php:1502 src/Connection.php:1535
 msgid ""
 "Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain "
 "import."
 msgstr ""
 
-#: src/Connection.php:1506
+#: src/Connection.php:1506 src/Connection.php:1539
 msgid "L'API du cluster a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1514
+#: src/Connection.php:1514 src/Connection.php:1547
 msgid ""
 "Certificat du cluster non reconnu : coller le certificat d'autorité du "
 "cluster (voir README)."
 msgstr ""
 
-#: src/Connection.php:1518
+#: src/Connection.php:1518 src/Connection.php:1551
 msgid "Réponse inattendue : est-ce bien l'API d'un cluster Kubernetes ?"
 msgstr ""
 
-#: src/Connection.php:1521
+#: src/Connection.php:1521 src/Connection.php:1554
 msgid "Cluster injoignable (réseau, nom, délai...)."
 msgstr ""
 
-#: src/Connection.php:1533
+#: src/Connection.php:1533 src/Connection.php:1566
 msgid "Compte refusé par le registre (401)."
 msgstr ""
 
-#: src/Connection.php:1534
+#: src/Connection.php:1534 src/Connection.php:1567
 msgid "Accès refusé par le registre (403)."
 msgstr ""
 
-#: src/Connection.php:1535
+#: src/Connection.php:1535 src/Connection.php:1568
 msgid "Image introuvable dans le registre, ou privée."
 msgstr ""
 
-#: src/Connection.php:1537
+#: src/Connection.php:1537 src/Connection.php:1570
 msgid "Limite de requêtes du registre atteinte (429) : nouvel essai plus tard."
 msgstr ""
 
-#: src/Connection.php:1541
+#: src/Connection.php:1541 src/Connection.php:1574
 msgid "Le registre a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1545
+#: src/Connection.php:1545 src/Connection.php:1578
 msgid "Réponse inattendue du registre."
 msgstr ""
 
-#: src/Connection.php:1547
+#: src/Connection.php:1547 src/Connection.php:1580
 msgid "Registre injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1551
+#: src/Connection.php:1551 src/Connection.php:1584
 msgid "Registre non pris en charge : ni Docker Hub, ni un Harbor déclaré."
 msgstr ""
 
-#: src/Connection.php:1555
+#: src/Connection.php:1555 src/Connection.php:1588
 msgid "Registre privé : renseigner un compte robot sur la connexion Harbor."
 msgstr ""
 
-#: src/Connection.php:1559
+#: src/Connection.php:1559 src/Connection.php:1592
 msgid ""
 "Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus "
 "tard."
 msgstr ""
 
-#: src/Connection.php:1568
+#: src/Connection.php:1568 src/Connection.php:1601
 msgid "HTTPS obligatoire (sauf « Utiliser HTTP »)."
 msgstr ""
 
-#: src/Connection.php:1569
+#: src/Connection.php:1569 src/Connection.php:1602
 msgid "L'adresse ne doit pas contenir d'identifiants."
 msgstr ""
 
-#: src/Connection.php:1570
+#: src/Connection.php:1570 src/Connection.php:1603
 #, php-format
 msgid "Adresse invalide (exemple : %s)."
 msgstr ""
 
-#: src/Connection.php:1598
+#: src/Connection.php:1598 src/Connection.php:1631
 msgid ""
 "Dernières versions dans les registres (Docker Hub, Harbor) pour les services "
 "sans WUD"
 msgstr ""
 
-#: src/Connection.php:1604
+#: src/Connection.php:1604 src/Connection.php:1637
 msgid "Projets, artefacts et analyses de vulnérabilités depuis Harbor"
 msgstr ""
 
-#: src/Connection.php:1610
+#: src/Connection.php:1610 src/Connection.php:1643
 msgid "Import des namespaces, charges de travail et nœuds depuis Kubernetes"
 msgstr ""
 
-#: src/Connection.php:1615
+#: src/Connection.php:1615 src/Connection.php:1648
 msgid "Lecture des versions des images depuis What's Up Docker"
 msgstr ""
 
-#: src/Connection.php:1619
+#: src/Connection.php:1619 src/Connection.php:1652
 msgid ""
 "Import des stacks et services Docker (Swarm et Compose) depuis Portainer"
 msgstr ""
 
-#: src/Connection.php:1711
+#: src/Connection.php:1711 src/Connection.php:1744
 #, php-format
 msgid "%1$s : %2$s (%3$d conteneurs, %4$d services suivis, %5$d sans service)"
 msgstr ""
 
-#: src/Connection.php:1741
+#: src/Connection.php:1741 src/Connection.php:1774
 #, php-format
 msgid "%1$s : %2$s (%3$d services, %4$d retirés, %5$d nœuds ou hôtes)"
 msgstr ""
@@ -3905,7 +3920,8 @@ msgstr ""
 msgid "Image Harbor"
 msgstr ""
 
-#: src/HarborArtifact.php:107 src/Hardening.php:131
+#: src/HarborArtifact.php:107 src/Hardening.php:131 src/AccessReview.php:84
+#: src/AccessReview.php:85
 msgid "Critique"
 msgstr ""
 
@@ -3913,7 +3929,8 @@ msgstr ""
 msgid "Au moins une vulnérabilité critique."
 msgstr ""
 
-#: src/HarborArtifact.php:113 src/Hardening.php:137
+#: src/HarborArtifact.php:113 src/Hardening.php:137 src/AccessReview.php:89
+#: src/AccessReview.php:90
 msgid "Haute"
 msgstr ""
 
@@ -3921,7 +3938,8 @@ msgstr ""
 msgid "Au moins une vulnérabilité haute, aucune critique."
 msgstr ""
 
-#: src/HarborArtifact.php:119 src/Hardening.php:143
+#: src/HarborArtifact.php:119 src/Hardening.php:143 src/AccessReview.php:94
+#: src/AccessReview.php:95
 msgid "Moyenne"
 msgstr ""
 
@@ -3929,7 +3947,8 @@ msgstr ""
 msgid "Vulnérabilités moyennes au plus."
 msgstr ""
 
-#: src/HarborArtifact.php:125 src/Hardening.php:149
+#: src/HarborArtifact.php:125 src/Hardening.php:149 src/AccessReview.php:99
+#: src/AccessReview.php:100
 msgid "Basse"
 msgstr ""
 
@@ -4423,7 +4442,8 @@ msgstr ""
 msgid "Mise à jour disponible"
 msgstr ""
 
-#: src/ImageVersion.php:359 src/Menu.php:112
+#: src/ImageVersion.php:359 src/Menu.php:112 src/Menu.php:114 src/Menu.php:117
+#: src/Menu.php:115
 msgid "Versions"
 msgstr ""
 
@@ -4588,25 +4608,25 @@ msgid ""
 "fin de support"
 msgstr ""
 
-#: src/ManualRead.php:78
+#: src/ManualRead.php:78 src/ManualRead.php:81
 msgid "Cette connexion n’est pas un registre Harbor."
 msgstr ""
 
-#: src/ManualRead.php:174
+#: src/ManualRead.php:174 src/ManualRead.php:201
 #, php-format
 msgid "%1$s importé : %2$d CVE."
 msgstr ""
 
-#: src/ManualRead.php:259
+#: src/ManualRead.php:259 src/ManualRead.php:287
 #, php-format
 msgid "Cette lecture se lance désormais depuis Parc > Inventaire Docker > %s."
 msgstr ""
 
-#: src/Menu.php:44 src/Profile.php:35
+#: src/Menu.php:44 src/Profile.php:35 src/Menu.php:46
 msgid "Inventaire Docker"
 msgstr ""
 
-#: src/Menu.php:124
+#: src/Menu.php:124 src/Menu.php:126 src/Menu.php:129 src/Menu.php:127
 msgid "Analyses"
 msgstr ""
 
@@ -4828,4 +4848,464 @@ msgstr ""
 
 #: src/VolumeBackup.php:268
 msgid "La déclaration n’a pas pu être enregistrée."
+msgstr ""
+
+#: src/AccessReview.php:46 src/AccessReview.php:47
+msgid "Accès et activité"
+msgstr ""
+
+#: src/AccessReview.php:115 src/AccessReview.php:116
+msgid "Administrateur du cluster"
+msgstr ""
+
+#: src/AccessReview.php:119 src/AccessReview.php:120
+msgid ""
+"Toute action sur toute ressource (cluster-admin ou règle « * » sur « * »)."
+msgstr ""
+
+#: src/AccessReview.php:124 src/AccessReview.php:125
+msgid "À privilèges"
+msgstr ""
+
+#: src/AccessReview.php:128 src/AccessReview.php:129
+msgid ""
+"Joker, lecture des secrets, exécution dans les pods, création de charges ou "
+"escalade."
+msgstr ""
+
+#: src/AccessReview.php:133 src/AccessReview.php:134
+msgid "Limité"
+msgstr ""
+
+#: src/AccessReview.php:137 src/AccessReview.php:138
+msgid ""
+"Aucun des pouvoirs relevés : rôle à vérifier seulement s’il est inattendu."
+msgstr ""
+
+#: src/AccessReview.php:142 src/AccessReview.php:143
+msgid "Inconnu"
+msgstr ""
+
+#: src/AccessReview.php:146 src/AccessReview.php:147
+msgid "Rôle introuvable ou liste des rôles non lue par le compte du plugin."
+msgstr ""
+
+#: src/AccessReview.php:162 src/AccessReview.php:163
+msgid "tout"
+msgstr ""
+
+#: src/AccessReview.php:164 src/AccessReview.php:165
+msgid "Tous les verbes sur toutes les ressources de tous les groupes d’API."
+msgstr ""
+
+#: src/AccessReview.php:169 src/AccessReview.php:170
+msgid "joker"
+msgstr ""
+
+#: src/AccessReview.php:170 src/AccessReview.php:171
+msgid "« * » dans les verbes ou les ressources : accès trop large."
+msgstr ""
+
+#: src/AccessReview.php:173 src/AccessReview.php:174
+msgid "secrets"
+msgstr ""
+
+#: src/AccessReview.php:174 src/AccessReview.php:175
+msgid "Lecture des secrets : donne les jetons des comptes de service."
+msgstr ""
+
+#: src/AccessReview.php:177 src/AccessReview.php:178
+msgid "exec"
+msgstr ""
+
+#: src/AccessReview.php:178 src/AccessReview.php:179
+msgid "Exécution de commandes dans les pods (exec, attach, port-forward)."
+msgstr ""
+
+#: src/AccessReview.php:181 src/AccessReview.php:182
+msgid "charges"
+msgstr ""
+
+#: src/AccessReview.php:183 src/AccessReview.php:184
+msgid ""
+"Création de pods ou de charges : exécution sous n’importe quel compte du "
+"namespace."
+msgstr ""
+
+#: src/AccessReview.php:188 src/AccessReview.php:189
+msgid "escalade"
+msgstr ""
+
+#: src/AccessReview.php:190 src/AccessReview.php:191
+msgid ""
+"Verbes bind, escalate ou impersonate, ou écriture des rôles et liaisons."
+msgstr ""
+
+#: src/AccessReview.php:210 src/AccessReview.php:211
+msgid "Groupe"
+msgstr ""
+
+#: src/AccessReview.php:214 templates/access.html.twig src/AccessReview.php:215
+msgid "Compte de service"
+msgstr ""
+
+#: src/AccessReview.php:229 src/AccessReview.php:230
+msgid "Compte de service administrateur du cluster"
+msgstr ""
+
+#: src/AccessReview.php:232 src/AccessReview.php:233
+msgid ""
+"Un programme a tous les droits sur tout le cluster : son jeton vaut le "
+"cluster."
+msgstr ""
+
+#: src/AccessReview.php:235 src/AccessReview.php:236
+msgid "Remplacer cluster-admin par un rôle limité aux ressources utiles."
+msgstr ""
+
+#: src/AccessReview.php:238 src/AccessReview.php:239
+msgid "Compte de service à privilèges"
+msgstr ""
+
+#: src/AccessReview.php:241 src/AccessReview.php:242
+msgid "Le compte peut lire des secrets, exécuter dans des pods ou escalader."
+msgstr ""
+
+#: src/AccessReview.php:245 src/AccessReview.php:246
+msgid "Vérifier que chaque pouvoir est nécessaire ; sinon restreindre le rôle."
+msgstr ""
+
+#: src/AccessReview.php:250 src/AccessReview.php:251
+msgid "Utilisateur ou groupe administrateur du cluster"
+msgstr ""
+
+#: src/AccessReview.php:253 src/AccessReview.php:254
+msgid "Un accès super-utilisateur accordé en dehors des liaisons par défaut."
+msgstr ""
+
+#: src/AccessReview.php:257 src/AccessReview.php:258
+msgid ""
+"Confirmer que la personne est connue et toujours en poste ; sinon retirer."
+msgstr ""
+
+#: src/AccessReview.php:262 src/AccessReview.php:263
+msgid "Sujet trop large"
+msgstr ""
+
+#: src/AccessReview.php:265 src/AccessReview.php:266
+msgid ""
+"Tous les utilisateurs authentifiés, anonymes ou tous les comptes de service "
+"reçoivent le rôle."
+msgstr ""
+
+#: src/AccessReview.php:268 src/AccessReview.php:269
+msgid "Lier le rôle à des sujets nommés."
+msgstr ""
+
+#: src/AccessReview.php:271 src/AccessReview.php:272
+msgid "Sujet inconnu"
+msgstr ""
+
+#: src/AccessReview.php:273 src/AccessReview.php:274
+msgid "La liaison vise un compte de service qui n’existe pas (ou plus)."
+msgstr ""
+
+#: src/AccessReview.php:275 src/AccessReview.php:276
+msgid ""
+"Supprimer la liaison orpheline : un compte recréé du même nom hériterait du "
+"rôle."
+msgstr ""
+
+#: src/AccessReview.php:280 src/AccessReview.php:281
+msgid "Compte de service par défaut avec droits"
+msgstr ""
+
+#: src/AccessReview.php:283 src/AccessReview.php:284
+msgid ""
+"Le compte « default » sert à tout pod qui n’en nomme pas : chacun reçoit ces "
+"droits."
+msgstr ""
+
+#: src/AccessReview.php:287 src/AccessReview.php:288
+msgid ""
+"Créer un compte de service dédié à l’application et retirer la liaison du "
+"compte « default »."
+msgstr ""
+
+#: src/AccessReview.php:292 src/AccessReview.php:293
+msgid "Rôle introuvable"
+msgstr ""
+
+#: src/AccessReview.php:295 src/AccessReview.php:296
+msgid "La liaison vise un rôle qui n’existe pas : sans effet, mais trompeuse."
+msgstr ""
+
+#: src/AccessReview.php:298 src/AccessReview.php:299
+msgid "Supprimer la liaison ou recréer le rôle voulu."
+msgstr ""
+
+#: src/AccessReview.php:301 src/AccessReview.php:302
+msgid "Jeton longue durée"
+msgstr ""
+
+#: src/AccessReview.php:304 src/AccessReview.php:305
+msgid ""
+"Le compte référence un secret de type jeton (champ secrets) : ce jeton ne "
+"périme jamais."
+msgstr ""
+
+#: src/AccessReview.php:308 src/AccessReview.php:309
+msgid ""
+"Préférer des jetons courts (TokenRequest) ; supprimer les secrets inutiles."
+msgstr ""
+
+#: src/AccessReview.php:313 src/AccessReview.php:314
+msgid "Jeton monté d’office"
+msgstr ""
+
+#: src/AccessReview.php:316 src/AccessReview.php:317
+msgid ""
+"Les pods de ce compte à privilèges reçoivent son jeton sans le demander."
+msgstr ""
+
+#: src/AccessReview.php:320 src/AccessReview.php:321
+msgid ""
+"Mettre automountServiceAccountToken à false si les pods n’appellent pas "
+"l’API."
+msgstr ""
+
+#: src/Connection.php:908
+#, php-format
+msgid ""
+"Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de "
+"service à revoir, %5$d écarts."
+msgstr ""
+
+#: src/ManualRead.php:112
+msgid "Cette connexion n’est pas un cluster Kubernetes."
+msgstr ""
+
+#: src/Menu.php:148 src/Menu.php:152 src/Menu.php:143
+msgid "Accès"
+msgstr ""
+
+#: templates/_access_account_row.html.twig
+#, php-format
+msgid "%d liaison"
+msgid_plural "%d liaisons"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/_access_account_row.html.twig
+#, php-format
+msgid "%d secret de jeton référencé par le compte"
+msgid_plural "%d secrets de jeton référencés par le compte"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/_access_account_row.html.twig
+msgid "Aucun jeton longue durée référencé"
+msgstr ""
+
+#: templates/_access_account_row.html.twig
+msgid "jeton non monté d’office"
+msgstr ""
+
+#: templates/_access_binding_row.html.twig
+msgid "Aucun utilisateur GLPI de ce nom"
+msgstr ""
+
+#: templates/_access_binding_row.html.twig
+msgid "Objet créé par Kubernetes (kubernetes.io/bootstrapping)."
+msgstr ""
+
+#: templates/_access_binding_row.html.twig
+msgid "Par défaut"
+msgstr ""
+
+#: templates/access.html.twig
+#, php-format
+msgid "%1$d liaisons lues, %2$d par défaut de Kubernetes"
+msgstr ""
+
+#: templates/access.html.twig
+#, php-format
+msgid "%1$d utilisateurs nommés, %2$d sans compte GLPI"
+msgstr ""
+
+#: templates/access.html.twig
+#, php-format
+msgid "%d comptes de service à revoir"
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Aucun compte de service ne correspond à ce filtre."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Aucun secret n’est lu, rien n’est modifié."
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"Aucune connexion Kubernetes : l’administrateur les ajoute dans la "
+"configuration du plugin."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Aucune liaison ne correspond à ce filtre."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Cluster"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Clusters Kubernetes"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Comptes de service administrateurs"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Comptes de service liés à un rôle ou porteurs d’un jeton longue durée."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Comptes de service à revoir"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Confirmez chaque accès à privilèges ou retirez-le sur le cluster."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Dernière lecture des droits"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Inactive"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Jamais"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Jetons"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Jetons longue durée"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "La revue précédente, s’il y en a une, reste affichée."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Le compte du plugin n’a pas le droit de lire :"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Lecture seule des rôles, liaisons et comptes de service du cluster."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Les droits sont relus à chaque clic sur « Lire les droits maintenant »."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Les jetons courts (TokenRequest) ne laissent aucun secret."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Liaison"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Liaisons de rôles"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Liaisons à privilèges"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Lire les droits maintenant"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Lisez les droits de chaque cluster."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Niveau"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Revoir qui a des droits étendus sur les clusters Kubernetes."
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"Revue des droits d’accès et droits privilégiés (ISO 27001, mesures A.5.18 et "
+"A.8.2)."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Rôle"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Sujets inconnus"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Tout"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "cluster-admin lié à un programme"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "« Tout » les montre."
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"« À revoir » cache les liaisons créées par Kubernetes lui-même et les rôles "
+"limités sans écart."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "À revoir"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Écarts"
+msgstr ""
+
+#: templates/_section_nav.html.twig
+msgid "Écrans de cet onglet"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Voir la documentation administrateur, section Kubernetes."
 msgstr ""

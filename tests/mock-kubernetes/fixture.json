@@ -181,5 +181,52 @@
               "rules": [{"host": "boutique.exemple.test",
                          "http": {"paths": [{"path": "/", "pathType": "Prefix",
                                              "backend": {"service": {"name": "vitrine", "port": {"number": 80}}}}]}}]}}
+  ],
+  "clusterroles": [
+    {"metadata": {"name": "cluster-admin", "uid": "cr-0001", "labels": {"kubernetes.io/bootstrapping": "rbac-defaults"}}, "rules": [{"apiGroups": ["*"], "resources": ["*"], "verbs": ["*"]}, {"nonResourceURLs": ["*"], "verbs": ["*"]}]},
+    {"metadata": {"name": "admin", "uid": "cr-0002", "labels": {"kubernetes.io/bootstrapping": "rbac-defaults"}}, "aggregationRule": {"clusterRoleSelectors": [{"matchLabels": {"rbac.authorization.k8s.io/aggregate-to-admin": "true"}}]}, "rules": [{"apiGroups": [""], "resources": ["pods", "pods/exec", "secrets", "configmaps", "services"], "verbs": ["create", "delete", "deletecollection", "get", "list", "patch", "update", "watch"]}, {"apiGroups": ["rbac.authorization.k8s.io"], "resources": ["rolebindings", "roles"], "verbs": ["create", "delete", "deletecollection", "get", "list", "patch", "update", "watch"]}]},
+    {"metadata": {"name": "edit", "uid": "cr-0003", "labels": {"kubernetes.io/bootstrapping": "rbac-defaults"}}, "rules": [{"apiGroups": [""], "resources": ["pods", "pods/exec", "secrets", "configmaps", "services"], "verbs": ["create", "delete", "deletecollection", "get", "list", "patch", "update", "watch"]}, {"apiGroups": ["apps"], "resources": ["deployments", "statefulsets", "daemonsets"], "verbs": ["create", "delete", "get", "list", "patch", "update", "watch"]}]},
+    {"metadata": {"name": "view", "uid": "cr-0004", "labels": {"kubernetes.io/bootstrapping": "rbac-defaults"}}, "rules": [{"apiGroups": [""], "resources": ["pods", "configmaps", "services"], "verbs": ["get", "list", "watch"]}, {"apiGroups": ["apps"], "resources": ["deployments", "statefulsets", "daemonsets"], "verbs": ["get", "list", "watch"]}]},
+    {"metadata": {"name": "system:basic-user", "uid": "cr-0005", "labels": {"kubernetes.io/bootstrapping": "rbac-defaults"}}, "rules": [{"apiGroups": ["authorization.k8s.io"], "resources": ["selfsubjectaccessreviews"], "verbs": ["create"]}]},
+    {"metadata": {"name": "glpi-inventaire-lecture", "uid": "cr-0006"}, "rules": [{"apiGroups": [""], "resources": ["namespaces", "nodes", "pods", "services", "serviceaccounts"], "verbs": ["get", "list", "watch"]}, {"apiGroups": ["apps"], "resources": ["deployments", "statefulsets", "daemonsets", "replicasets"], "verbs": ["get", "list", "watch"]}, {"apiGroups": ["batch"], "resources": ["cronjobs"], "verbs": ["get", "list", "watch"]}, {"apiGroups": ["networking.k8s.io"], "resources": ["ingresses"], "verbs": ["get", "list", "watch"]}, {"apiGroups": ["rbac.authorization.k8s.io"], "resources": ["clusterroles", "clusterrolebindings", "roles", "rolebindings"], "verbs": ["get", "list", "watch"]}]},
+    {"metadata": {"name": "secret-reader", "uid": "cr-0007"}, "rules": [{"apiGroups": [""], "resources": ["secrets"], "verbs": ["get", "watch", "list"]}]},
+    {"metadata": {"name": "pod-exec", "uid": "cr-0008"}, "rules": [{"apiGroups": [""], "resources": ["pods/exec"], "verbs": ["create"]}]},
+    {"metadata": {"name": "ci-robot-full", "uid": "cr-0009"}, "rules": [{"apiGroups": ["*"], "resources": ["*"], "verbs": ["*"]}]},
+    {"metadata": {"name": "config-lecture", "uid": "cr-0010"}, "rules": [{"apiGroups": [""], "resources": ["configmaps"], "verbs": ["get", "list", "watch"]}]}
+  ],
+  "roles": [
+    {"metadata": {"namespace": "default", "name": "pod-reader", "uid": "r-0001"}, "rules": [{"apiGroups": [""], "resources": ["pods"], "verbs": ["get", "watch", "list"]}]},
+    {"metadata": {"namespace": "ci", "name": "deployer", "uid": "r-0002"}, "rules": [{"apiGroups": ["apps"], "resources": ["deployments"], "verbs": ["create", "update", "patch", "get", "list"]}]}
+  ],
+  "clusterrolebindings": [
+    {"metadata": {"name": "cluster-admin", "uid": "crb-0001", "labels": {"kubernetes.io/bootstrapping": "rbac-defaults"}}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "cluster-admin"}, "subjects": [{"apiGroup": "rbac.authorization.k8s.io", "kind": "Group", "name": "system:masters"}]},
+    {"metadata": {"name": "system:basic-user", "uid": "crb-0002", "labels": {"kubernetes.io/bootstrapping": "rbac-defaults"}}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "system:basic-user"}, "subjects": [{"apiGroup": "rbac.authorization.k8s.io", "kind": "Group", "name": "system:authenticated"}]},
+    {"metadata": {"name": "glpi-inventaire-lecture", "uid": "crb-0003"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "glpi-inventaire-lecture"}, "subjects": [{"kind": "ServiceAccount", "name": "glpi-lecture", "namespace": "glpi-inventaire"}]},
+    {"metadata": {"name": "ci-robot-admin", "uid": "crb-0004"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "cluster-admin"}, "subjects": [{"kind": "ServiceAccount", "name": "ci-robot", "namespace": "ci"}]},
+    {"metadata": {"name": "ci-robot-full", "uid": "crb-0005"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "ci-robot-full"}, "subjects": [{"kind": "ServiceAccount", "name": "ci-robot", "namespace": "ci"}]},
+    {"metadata": {"name": "read-secrets-global", "uid": "crb-0006"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "secret-reader"}, "subjects": [{"apiGroup": "rbac.authorization.k8s.io", "kind": "Group", "name": "manager"}]},
+    {"metadata": {"name": "ops-admins", "uid": "crb-0007"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "cluster-admin"}, "subjects": [{"apiGroup": "rbac.authorization.k8s.io", "kind": "User", "name": "jane@exemple.test"}, {"apiGroup": "rbac.authorization.k8s.io", "kind": "User", "name": "dave"}]},
+    {"metadata": {"name": "ancien-robot", "uid": "crb-0008"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "cluster-admin"}, "subjects": [{"kind": "ServiceAccount", "name": "ancien-robot", "namespace": "outils"}]},
+    {"metadata": {"name": "tout-le-monde-lit-les-secrets", "uid": "crb-0009"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "secret-reader"}, "subjects": [{"apiGroup": "rbac.authorization.k8s.io", "kind": "Group", "name": "system:authenticated"}]},
+    {"metadata": {"name": "role-fantome", "uid": "crb-0010"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "supprime"}, "subjects": [{"apiGroup": "rbac.authorization.k8s.io", "kind": "User", "name": "bob"}]},
+    {"metadata": {"name": "config-lecture-robot", "uid": "crb-0011"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "config-lecture"}, "subjects": [{"kind": "ServiceAccount", "name": "config-robot", "namespace": "boutique"}]}
+  ],
+  "rolebindings": [
+    {"metadata": {"namespace": "default", "name": "read-pods", "uid": "rb-0001"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "Role", "name": "pod-reader"}, "subjects": [{"apiGroup": "rbac.authorization.k8s.io", "kind": "User", "name": "jane@exemple.test"}]},
+    {"metadata": {"namespace": "ci", "name": "deployer-binding", "uid": "rb-0002"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "Role", "name": "deployer"}, "subjects": [{"kind": "ServiceAccount", "name": "deployer", "namespace": "ci"}]},
+    {"metadata": {"namespace": "boutique", "name": "exec-support", "uid": "rb-0003"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "pod-exec"}, "subjects": [{"apiGroup": "rbac.authorization.k8s.io", "kind": "Group", "name": "support"}]},
+    {"metadata": {"namespace": "boutique", "name": "admin-ns", "uid": "rb-0004"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "admin"}, "subjects": [{"kind": "ServiceAccount", "name": "boutique-admin"}]},
+    {"metadata": {"namespace": "boutique", "name": "default-config", "uid": "rb-0005"}, "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "ClusterRole", "name": "config-lecture"}, "subjects": [{"kind": "ServiceAccount", "name": "default", "namespace": "boutique"}]}
+  ],
+  "serviceaccounts": [
+    {"metadata": {"namespace": "glpi-inventaire", "name": "glpi-lecture", "uid": "sa-0001"}},
+    {"metadata": {"namespace": "ci", "name": "ci-robot", "uid": "sa-0002"}, "automountServiceAccountToken": true, "secrets": [{"name": "ci-robot-token"}]},
+    {"metadata": {"namespace": "ci", "name": "deployer", "uid": "sa-0003"}, "automountServiceAccountToken": false},
+    {"metadata": {"namespace": "boutique", "name": "boutique-admin", "uid": "sa-0004"}},
+    {"metadata": {"namespace": "boutique", "name": "config-robot", "uid": "sa-0005"}},
+    {"metadata": {"namespace": "default", "name": "build-robot", "uid": "sa-0006"}, "secrets": [{"name": "build-robot-token-abc12"}]},
+    {"metadata": {"namespace": "default", "name": "default", "uid": "sa-0007"}},
+    {"metadata": {"namespace": "boutique", "name": "default", "uid": "sa-0008"}},
+    {"metadata": {"namespace": "ci", "name": "default", "uid": "sa-0009"}}
   ]
 }

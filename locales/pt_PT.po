@@ -4067,3 +4067,325 @@ msgstr "Protocolo adicionado pelo plugin"
 #: templates/connection_form.html.twig
 msgid "Utiliser HTTP (sans chiffrement)"
 msgstr "Usar HTTP (sem criptografia)"
+
+msgid "Accès et activité"
+msgstr "Acesso e atividade"
+
+msgid "Administrateur du cluster"
+msgstr "Administrador do cluster"
+
+msgid "Toute action sur toute ressource (cluster-admin ou règle « * » sur « * »)."
+msgstr "Qualquer ação sobre qualquer recurso (cluster-admin ou regra «*» sobre «*»)."
+
+msgid "À privilèges"
+msgstr "Privilegiado"
+
+msgid "Joker, lecture des secrets, exécution dans les pods, création de charges ou escalade."
+msgstr "Curinga, leitura de secrets, execução nos pods, criação de cargas ou escalada."
+
+msgid "Limité"
+msgstr "Limitado"
+
+msgid "Aucun des pouvoirs relevés : rôle à vérifier seulement s’il est inattendu."
+msgstr "Nenhum dos poderes detetados: verificar o papel apenas se for inesperado."
+
+msgid "Inconnu"
+msgstr "Desconhecido"
+
+msgid "Rôle introuvable ou liste des rôles non lue par le compte du plugin."
+msgstr "Papel não encontrado ou lista de papéis não lida pela conta do plugin."
+
+msgid "tout"
+msgstr "tudo"
+
+msgid "Tous les verbes sur toutes les ressources de tous les groupes d’API."
+msgstr "Todos os verbos sobre todos os recursos de todos os grupos de API."
+
+msgid "joker"
+msgstr "curinga"
+
+msgid "« * » dans les verbes ou les ressources : accès trop large."
+msgstr "«*» nos verbos ou nos recursos: acesso demasiado amplo."
+
+msgid "secrets"
+msgstr "secrets"
+
+msgid "Lecture des secrets : donne les jetons des comptes de service."
+msgstr "Leitura de secrets: dá os tokens das contas de serviço."
+
+msgid "exec"
+msgstr "exec"
+
+msgid "Exécution de commandes dans les pods (exec, attach, port-forward)."
+msgstr "Execução de comandos nos pods (exec, attach, port-forward)."
+
+msgid "charges"
+msgstr "cargas"
+
+msgid "Création de pods ou de charges : exécution sous n’importe quel compte du namespace."
+msgstr "Criação de pods ou cargas: execução com qualquer conta do namespace."
+
+msgid "escalade"
+msgstr "escalada"
+
+msgid "Verbes bind, escalate ou impersonate, ou écriture des rôles et liaisons."
+msgstr "Verbos bind, escalate ou impersonate, ou escrita de papéis e vinculações."
+
+msgid "Groupe"
+msgstr "Grupo"
+
+msgid "Compte de service"
+msgstr "Conta de serviço"
+
+msgid "Compte de service administrateur du cluster"
+msgstr "Conta de serviço administradora do cluster"
+
+msgid "Un programme a tous les droits sur tout le cluster : son jeton vaut le cluster."
+msgstr "Um programa tem todos os direitos sobre todo o cluster: o seu token vale o cluster."
+
+msgid "Remplacer cluster-admin par un rôle limité aux ressources utiles."
+msgstr "Substituir cluster-admin por um papel limitado aos recursos necessários."
+
+msgid "Compte de service à privilèges"
+msgstr "Conta de serviço privilegiada"
+
+msgid "Le compte peut lire des secrets, exécuter dans des pods ou escalader."
+msgstr "A conta pode ler secrets, executar em pods ou escalar."
+
+msgid "Vérifier que chaque pouvoir est nécessaire ; sinon restreindre le rôle."
+msgstr "Verificar que cada poder é necessário; caso contrário, restringir o papel."
+
+msgid "Utilisateur ou groupe administrateur du cluster"
+msgstr "Utilizador ou grupo administrador do cluster"
+
+msgid "Un accès super-utilisateur accordé en dehors des liaisons par défaut."
+msgstr "Acesso de superutilizador concedido fora das vinculações por omissão."
+
+msgid "Confirmer que la personne est connue et toujours en poste ; sinon retirer."
+msgstr "Confirmar que a pessoa é conhecida e continua em funções; caso contrário, retirar."
+
+msgid "Sujet trop large"
+msgstr "Sujeito demasiado amplo"
+
+msgid "Tous les utilisateurs authentifiés, anonymes ou tous les comptes de service reçoivent le rôle."
+msgstr "Todos os utilizadores autenticados, anónimos ou todas as contas de serviço recebem o papel."
+
+msgid "Lier le rôle à des sujets nommés."
+msgstr "Vincular o papel a sujeitos nomeados."
+
+msgid "Sujet inconnu"
+msgstr "Sujeito desconhecido"
+
+msgid "La liaison vise un compte de service qui n’existe pas (ou plus)."
+msgstr "A vinculação aponta para uma conta de serviço que não existe (ou já não existe)."
+
+msgid "Supprimer la liaison orpheline : un compte recréé du même nom hériterait du rôle."
+msgstr "Eliminar a vinculação órfã: uma conta recriada com o mesmo nome herdaria o papel."
+
+msgid "Compte de service par défaut avec droits"
+msgstr "Conta de serviço por omissão com direitos"
+
+msgid "Le compte « default » sert à tout pod qui n’en nomme pas : chacun reçoit ces droits."
+msgstr "A conta «default» é usada por qualquer pod que não indique outra: cada um recebe estes direitos."
+
+msgid "Créer un compte de service dédié à l’application et retirer la liaison du compte « default »."
+msgstr "Criar uma conta de serviço dedicada à aplicação e retirar a vinculação da conta «default»."
+
+msgid "Rôle introuvable"
+msgstr "Papel não encontrado"
+
+msgid "La liaison vise un rôle qui n’existe pas : sans effet, mais trompeuse."
+msgstr "A vinculação aponta para um papel que não existe: sem efeito, mas enganadora."
+
+msgid "Supprimer la liaison ou recréer le rôle voulu."
+msgstr "Eliminar a vinculação ou recriar o papel pretendido."
+
+msgid "Jeton longue durée"
+msgstr "Token de longa duração"
+
+msgid "Le compte référence un secret de type jeton (champ secrets) : ce jeton ne périme jamais."
+msgstr "A conta referencia um secret do tipo token (campo secrets): este token nunca expira."
+
+msgid "Préférer des jetons courts (TokenRequest) ; supprimer les secrets inutiles."
+msgstr "Preferir tokens curtos (TokenRequest); eliminar os secrets desnecessários."
+
+msgid "Jeton monté d’office"
+msgstr "Token montado por omissão"
+
+msgid "Les pods de ce compte à privilèges reçoivent son jeton sans le demander."
+msgstr "Os pods desta conta privilegiada recebem o seu token sem o pedir."
+
+msgid "Mettre automountServiceAccountToken à false si les pods n’appellent pas l’API."
+msgstr "Definir automountServiceAccountToken como false se os pods não chamam a API."
+
+#, php-format
+msgid "Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de service à revoir, %5$d écarts."
+msgstr "Direitos lidos (%1$s): %2$d vinculações, das quais %3$d privilegiadas, %4$d contas de serviço a rever, %5$d desvios."
+
+msgid "Cette connexion n’est pas un cluster Kubernetes."
+msgstr "Esta ligação não é um cluster Kubernetes."
+
+msgid "Accès"
+msgstr "Acesso"
+
+#, php-format
+msgid "%d liaison"
+msgid_plural "%d liaisons"
+msgstr[0] "%d vinculação"
+msgstr[1] "%d vinculações"
+
+#, php-format
+msgid "%d secret de jeton référencé par le compte"
+msgid_plural "%d secrets de jeton référencés par le compte"
+msgstr[0] "%d secret de token referenciado pela conta"
+msgstr[1] "%d secrets de token referenciados pela conta"
+
+msgid "Aucun jeton longue durée référencé"
+msgstr "Nenhum token de longa duração referenciado"
+
+msgid "jeton non monté d’office"
+msgstr "token não montado por omissão"
+
+msgid "Aucun utilisateur GLPI de ce nom"
+msgstr "Nenhum utilizador GLPI com este nome"
+
+msgid "Objet créé par Kubernetes (kubernetes.io/bootstrapping)."
+msgstr "Objeto criado pelo Kubernetes (kubernetes.io/bootstrapping)."
+
+msgid "Par défaut"
+msgstr "Por omissão"
+
+#, php-format
+msgid "%1$d liaisons lues, %2$d par défaut de Kubernetes"
+msgstr "%1$d vinculações lidas, %2$d por omissão do Kubernetes"
+
+#, php-format
+msgid "%1$d utilisateurs nommés, %2$d sans compte GLPI"
+msgstr "%1$d utilizadores nomeados, %2$d sem conta GLPI"
+
+#, php-format
+msgid "%d comptes de service à revoir"
+msgstr "%d contas de serviço a rever"
+
+msgid "Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
+msgstr "Administradores, contas de serviço privilegiadas, tokens que não expiram."
+
+msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte."
+msgstr "Adicione get e list sobre estes recursos ao ClusterRole da conta."
+
+msgid "Voir la documentation administrateur, section Kubernetes."
+msgstr "Ver o guia do administrador, secção Kubernetes."
+
+msgid "Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
+msgstr "Ainda nenhum cluster foi lido: clique em «Ler os direitos agora»."
+
+msgid "Aucun compte de service ne correspond à ce filtre."
+msgstr "Nenhuma conta de serviço corresponde a este filtro."
+
+msgid "Aucun secret n’est lu, rien n’est modifié."
+msgstr "Nenhum secret é lido, nada é modificado."
+
+msgid "Aucune connexion Kubernetes : l’administrateur les ajoute dans la configuration du plugin."
+msgstr "Nenhuma ligação Kubernetes: o administrador adiciona-as na configuração do plugin."
+
+msgid "Aucune liaison ne correspond à ce filtre."
+msgstr "Nenhuma vinculação corresponde a este filtro."
+
+msgid "Cluster"
+msgstr "Cluster"
+
+msgid "Clusters Kubernetes"
+msgstr "Clusters Kubernetes"
+
+msgid "Comptes de service administrateurs"
+msgstr "Contas de serviço administradoras"
+
+msgid "Comptes de service liés à un rôle ou porteurs d’un jeton longue durée."
+msgstr "Contas de serviço vinculadas a um papel ou portadoras de um token de longa duração."
+
+msgid "Comptes de service à revoir"
+msgstr "Contas de serviço a rever"
+
+msgid "Confirmez chaque accès à privilèges ou retirez-le sur le cluster."
+msgstr "Confirme cada acesso privilegiado ou retire-o no cluster."
+
+msgid "Dernière lecture des droits"
+msgstr "Última leitura dos direitos"
+
+msgid "Inactive"
+msgstr "Inativa"
+
+msgid "Jamais"
+msgstr "Nunca"
+
+msgid "Jetons"
+msgstr "Tokens"
+
+msgid "Jetons longue durée"
+msgstr "Tokens de longa duração"
+
+msgid "La revue précédente, s’il y en a une, reste affichée."
+msgstr "A revisão anterior, se existir, continua visível."
+
+msgid "Le compte du plugin n’a pas le droit de lire :"
+msgstr "A conta do plugin não tem o direito de ler:"
+
+msgid "Lecture seule des rôles, liaisons et comptes de service du cluster."
+msgstr "Apenas leitura dos papéis, vinculações e contas de serviço do cluster."
+
+msgid "Les droits sont relus à chaque clic sur « Lire les droits maintenant »."
+msgstr "Os direitos são relidos a cada clique em «Ler os direitos agora»."
+
+msgid "Les jetons courts (TokenRequest) ne laissent aucun secret."
+msgstr "Os tokens curtos (TokenRequest) não deixam nenhum secret."
+
+msgid "Liaison"
+msgstr "Vinculação"
+
+msgid "Liaisons de rôles"
+msgstr "Vinculações de papéis"
+
+msgid "Liaisons à privilèges"
+msgstr "Vinculações privilegiadas"
+
+msgid "Lire les droits maintenant"
+msgstr "Ler os direitos agora"
+
+msgid "Lisez les droits de chaque cluster."
+msgstr "Leia os direitos de cada cluster."
+
+msgid "Niveau"
+msgstr "Nível"
+
+msgid "Revoir qui a des droits étendus sur les clusters Kubernetes."
+msgstr "Rever quem tem direitos alargados nos clusters Kubernetes."
+
+msgid "Revue des droits d’accès et droits privilégiés (ISO 27001, mesures A.5.18 et A.8.2)."
+msgstr "Revisão dos direitos de acesso e dos direitos privilegiados (ISO 27001, controlos A.5.18 e A.8.2)."
+
+msgid "Rôle"
+msgstr "Papel"
+
+msgid "Sujets inconnus"
+msgstr "Sujeitos desconhecidos"
+
+msgid "Tout"
+msgstr "Tudo"
+
+msgid "cluster-admin lié à un programme"
+msgstr "cluster-admin vinculado a um programa"
+
+msgid "« Tout » les montre."
+msgstr "«Tudo» mostra-as."
+
+msgid "« À revoir » cache les liaisons créées par Kubernetes lui-même et les rôles limités sans écart."
+msgstr "«A rever» oculta as vinculações criadas pelo próprio Kubernetes e os papéis limitados sem desvios."
+
+msgid "À revoir"
+msgstr "A rever"
+
+msgid "Écarts"
+msgstr "Desvios"
+
+msgid "Écrans de cet onglet"
+msgstr "Telas desta aba"

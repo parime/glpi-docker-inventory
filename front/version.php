@@ -16,6 +16,7 @@
  */
 
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Dockerinventory\AccessReview;
 use GlpiPlugin\Dockerinventory\Certificate;
 use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
@@ -42,24 +43,24 @@ use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 
 // Sous-pages « Versions des images » (par défaut), « Images Harbor et vulnérabilités »
 // (?view=harbor), « Analyses importées » (?view=scans, #73), « Fin de support des images »
-// (?view=eol), « Exposition » (?view=exposure, #72) et « Configuration à risque » (?view=hardening,
-// #71) de l'entrée Parc > Inventaire Docker : lecture seule, droit de lecture du plugin, entités actives.
+// (?view=eol), « Exposition » (?view=exposure, #72), « Configuration à risque » (?view=hardening,
+// #71) et « Accès et activité » (?view=access, #90) de l'entrée Parc > Inventaire Docker : lecture
+// seule, droit de lecture du plugin, entités actives.
 Session::checkRight(Service::RIGHTNAME, READ);
 
 $hasHarbor = countElementsInTable(Connection::getTable(), ['type' => Connection::TYPE_HARBOR]) > 0;
 $view = (string) ($_GET['view'] ?? '');
+$activeView = in_array(
+    $view,
+    [Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING, Menu::TAB_ACCESS],
+    true
+) ? $view : Menu::TAB_VERSIONS;
 $tabs = [
     'versions_url' => ImageVersion::getOverviewURL(),
     'harbor_url'   => HarborArtifact::getPageURL(),
-    'tabs'         => Menu::tabs(
-        in_array(
-            $view,
-            [Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING],
-            true
-        )
-            ? $view
-            : Menu::TAB_VERSIONS
-    ),
+    'tabs'         => Menu::tabs($activeView),
+    // Versions et Fin de support partagent un onglet (#90) : sous-navigation entre les deux.
+    'subtabs'      => Menu::subtabs($activeView),
 ];
 
 if ($view === Menu::TAB_EXPOSURE) {
@@ -139,6 +140,35 @@ if ($view === Menu::TAB_SCANS) {
         'form_url'      => ImageScan::getFormURLForActions(),
         'can_create'    => ImageScan::canCreate(),
         'can_purge'     => ImageScan::canPurge(),
+    ]);
+    Html::footer();
+
+    return;
+}
+if ($view === Menu::TAB_ACCESS) {
+    // Accès et activité : revue des droits des clusters Kubernetes (#90), lue sur clic
+    // (front/source.form.php, ManualRead::ACTION_RBAC). Aucune écriture dans les clusters.
+    $filter = AccessReview::filter((string) ($_GET['filter'] ?? ''));
+    $data = AccessReview::overview($filter);
+
+    Html::header(AccessReview::getTypeName(1), '', 'assets', Menu::class, Menu::TAB_ACCESS);
+    TemplateRenderer::getInstance()->display('@dockerinventory/access.html.twig', $tabs + [
+        'bindings'    => $data['bindings'],
+        'accounts'    => $data['accounts'],
+        'counts'      => $data['counts'],
+        'clusters'    => $data['clusters'],
+        'filter'      => $filter,
+        'all_filter'  => AccessReview::FILTER_ALL,
+        'severities'  => AccessReview::severityInfos(),
+        'levels'      => AccessReview::levelInfos(),
+        'powers'      => AccessReview::powerInfos(),
+        'subjects'    => AccessReview::subjectInfos(),
+        'infos'       => AccessReview::infos(),
+        'page_url'    => AccessReview::getPageURL(),
+        'read_url'    => ManualRead::formURL(),
+        'rbac_action' => ManualRead::ACTION_RBAC,
+        'can_run'     => ManualRead::canRun(),
+        'form_url'    => Connection::canView() ? Connection::getFormURL() : '',
     ]);
     Html::footer();
 

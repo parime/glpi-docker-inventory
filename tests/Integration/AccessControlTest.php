@@ -507,7 +507,7 @@ final class AccessControlTest extends TestCase
         yield 'lecture : page' => ['front/source.form.php', [], []];
         $reads = [
             'read', 'harbor_read', 'registry_check', 'eol_refresh', 'download_exploits', 'import_exploits',
-            'certificate_read',
+            'certificate_read', 'rbac_read',
         ];
         foreach ($reads as $action) {
             yield 'lecture : ' . $action => ['front/source.form.php', [], [$action => 1, 'id' => 1]];
@@ -529,6 +529,9 @@ final class AccessControlTest extends TestCase
         yield 'configuration à risque critique' => [
             'front/version.php', ['view' => 'hardening', 'filter' => 'critical'], [],
         ];
+        // Accès et activité (#90) : revue des droits Kubernetes.
+        yield 'accès et activité' => ['front/version.php', ['view' => 'access'], []];
+        yield 'accès et activité, tout' => ['front/version.php', ['view' => 'access', 'filter' => 'all'], []];
         yield 'exceptions : page' => ['front/hardening.form.php', [], []];
         yield 'exceptions : ajout' => ['front/hardening.form.php', [], ['add_exception' => 1, 'code' => 'root_user']];
         yield 'exceptions : suppression' => ['front/hardening.form.php', [], ['purge_exception' => 1, 'id' => 1]];
@@ -629,6 +632,14 @@ final class AccessControlTest extends TestCase
         $this->assertSame(0, countElementsInTable(HardeningException::getTable(), [
             'plugin_dockerinventory_services_id' => $this->serviceA,
         ]));
+        // Accès et activité (#90) : lecture seule, ni bouton de lecture ni lien vers la configuration.
+        $access = $this->open('front/version.php', ['view' => 'access']);
+        $this->assertStringContainsString('ti-user-shield', $access);
+        $this->assertStringContainsString('dockerinventory-rbac-clusters', $access);
+        $this->assertStringNotContainsString('rbac_read', $access);
+        $this->assertStringNotContainsString('front/config.php', $access);
+        $this->assertStringNotContainsString('connection.form.php', $access);
+        $this->assertRefused('front/source.form.php', [], ['rbac_read' => 1, 'id' => $this->kubernetesB]);
         // Analyses importées (#73) : lecture sans formulaire d'import ni suppression.
         $scans = $this->open('front/version.php', ['view' => 'scans']);
         $this->assertStringContainsString('analyse-a-' . $this->suffix, $scans);
@@ -809,6 +820,7 @@ final class AccessControlTest extends TestCase
             ['front/version.php', ['view' => 'eol']],
             ['front/version.php', ['view' => 'exposure']],
             ['front/version.php', ['view' => 'scans']],
+            ['front/version.php', ['view' => 'access']],
         ];
         foreach ($pages as [$page, $get]) {
             $html = $this->open($page, $get);
@@ -816,6 +828,25 @@ final class AccessControlTest extends TestCase
                 $this->assertStringContainsString(htmlescape($tab['url']), $html, $page . json_encode($get));
             }
         }
+        // Charte commune : 7 onglets au plus (#90) ; Fin de support est rangée sous Versions, atteinte
+        // par la sous-navigation des deux écrans.
+        $this->assertLessThanOrEqual(7, count(Menu::tabs('')));
+        $this->assertNotContains(ImageVersion::getEolURL(), array_column(Menu::tabs(''), 'url'));
+        $this->assertSame([], Menu::subtabs(Menu::TAB_HARBOR));
+        foreach ([Menu::TAB_VERSIONS, Menu::TAB_EOL] as $view) {
+            $subtabs = Menu::subtabs($view);
+            $this->assertCount(2, $subtabs);
+            $expected = [$view === Menu::TAB_VERSIONS, $view === Menu::TAB_EOL];
+            $this->assertSame($expected, array_column($subtabs, 'active'));
+            $active = array_values(array_filter(Menu::tabs($view), static fn (array $t): bool => $t['active']));
+            $this->assertCount(1, $active);
+            $this->assertSame(ImageVersion::getOverviewURL(), $active[0]['url']);
+        }
+        $this->assertStringContainsString(htmlescape(ImageVersion::getEolURL()), $this->open('front/version.php', []));
+        $this->assertStringContainsString(
+            htmlescape(ImageVersion::getOverviewURL()),
+            $this->open('front/version.php', ['view' => 'eol'])
+        );
 
         // Administrateur sans droit sur l'inventaire : pas d'entrée Parc, mais la configuration.
         $this->setRights(0, READ | UPDATE);
@@ -852,7 +883,7 @@ final class AccessControlTest extends TestCase
         $forbidden = [
             // Le menu de GLPI, dans l'en-tête, mène aux écrans d'usage : seuls les liens du contenu comptent.
             'name="import"', 'harbor_import', 'name="refresh"', 'download_exploits', 'import_exploits',
-            'source.form.php', 'front/service.form.php', 'filter=kev',
+            'source.form.php', 'front/service.form.php', 'filter=kev', 'rbac_read',
         ];
         $pages = [];
         foreach (ConfigPage::TABS as $tab) {
@@ -884,9 +915,22 @@ final class AccessControlTest extends TestCase
         }
         $this->assertSame(Service::getSearchURL(), $this->redirectionOf('front/source.form.php'));
 
+        // Revue des droits (#90) : le bouton n'apparaît qu'avec un cluster visible.
+        $this->assertStringNotContainsString(
+            'name="rbac_read"',
+            $this->open('front/version.php', ['view' => 'access'])
+        );
+        \Session::changeActiveEntities(0, true);
+        $this->assertStringContainsString('name="rbac_read"', $this->open('front/version.php', ['view' => 'access']));
+        \Session::changeActiveEntities($this->entityA, false);
+
         // Connexion d'une autre entité : lecture refusée, rien n'est lu.
         $this->assertRefused('front/source.form.php', [], ['read' => 1, 'id' => $this->harbors['b']]);
         $this->assertRefused('front/source.form.php', [], ['harbor_read' => 1, 'id' => $this->harbors['b']]);
+        $this->assertRefused('front/source.form.php', [], ['rbac_read' => 1, 'id' => $this->kubernetesB]);
+        $kubernetes = new Connection();
+        $this->assertTrue($kubernetes->getFromDB($this->kubernetesB));
+        $this->assertNull($kubernetes->fields['last_rbac_date']);
         $connection = new Connection();
         $this->assertTrue($connection->getFromDB($this->harbors['b']));
         $this->assertNull($connection->fields['last_scan_date']);

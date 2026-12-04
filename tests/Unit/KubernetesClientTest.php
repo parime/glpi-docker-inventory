@@ -174,4 +174,26 @@ final class KubernetesClientTest extends TestCase
         $this->assertSame($file, KubernetesClient::caFile($pem));
         unlink($file);
     }
+
+    /**
+     * Revue des droits (#90) : les listes RBAC se lisent comme les autres, en GET, sans jamais
+     * demander les secrets.
+     */
+    public function testRbacListsAreReadLikeOtherLists(): void
+    {
+        $log = [];
+        $headers = [];
+        $client = $this->client([], $log, $headers, 500);
+        $bindings = $client->list('clusterrolebindings');
+        $this->assertTrue($bindings['complete']);
+        $this->assertCount(11, $bindings['items']);
+        $this->assertTrue($client->canList('serviceaccounts'));
+        $this->assertSame('/apis/rbac.authorization.k8s.io/v1/clusterrolebindings', $log[0]);
+        $this->assertSame('/api/v1/serviceaccounts', end($log));
+        $this->assertArrayNotHasKey('secrets', KubernetesClient::RBAC_RESOURCES);
+        $this->assertArrayNotHasKey('secrets', KubernetesClient::RESOURCES);
+        foreach ($log as $path) {
+            $this->assertStringNotContainsString('secrets', $path);
+        }
+    }
 }
