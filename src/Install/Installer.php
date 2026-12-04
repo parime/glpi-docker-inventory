@@ -682,7 +682,7 @@ final class Installer
                 `id` int {$sign} NOT NULL AUTO_INCREMENT,
                 `entities_id` int {$sign} NOT NULL DEFAULT '0',
                 `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
-                `portainer_id` int NOT NULL DEFAULT '0',
+                `portainer_id` int {$sign} NOT NULL DEFAULT '0',
                 `username` varchar(255) NOT NULL DEFAULT '',
                 `role` varchar(16) NOT NULL DEFAULT '',
                 `is_initial_admin` tinyint NOT NULL DEFAULT '0',

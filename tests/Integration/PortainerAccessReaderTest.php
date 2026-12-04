@@ -41,7 +41,7 @@ use UserEmail;
  */
 final class PortainerAccessReaderTest extends TestCase
 {
-    private const KEY = 'ptr_fictive_cle_revue_0123456789';
+    private const KEY = 'jeton-fictif';
 
     private string $suffix = '';
 
@@ -169,13 +169,13 @@ final class PortainerAccessReaderTest extends TestCase
 
     /**
      * @param array<string, int> $fail Code HTTP par chemin.
-     * @param list<string>|null $log
+     * @param list<string> $log Chemins demandés, remplis par la lecture.
      * @param array<string, mixed>|null $fixture
      */
     private function reader(
         array $fail = [],
         ?array $fixture = null,
-        ?array &$log = null,
+        array &$log = [],
         bool $standard = false
     ): PortainerAccessReader {
         $fixture ??= $this->fixture();
