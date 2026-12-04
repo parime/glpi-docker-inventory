@@ -227,7 +227,10 @@
         {{ include('@dockerinventory/_address_fields.html.twig', {
             item: item,
             label: __('Adresse de Portainer', 'dockerinventory'),
-            helper: __("Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin.", 'dockerinventory'),
+            helper: __(
+                "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin.",
+                'dockerinventory'
+            ),
             host_placeholder: 'portainer.exemple.test',
             port_placeholder: '9443',
         }, with_context = false) }}
