@@ -75,11 +75,16 @@
         helper: __("Une connexion inactive n'est pas importée par la tâche automatique.", 'dockerinventory'),
     }) }}
     {% if is_kubernetes %}
-        {{ fields.textField('url', item.fields['url'], __("Adresse de l'API du cluster", 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://kubernetes.exemple.test:6443',
-            helper: __('Champ « server » du fichier kubeconfig ; HTTPS obligatoire.', 'dockerinventory'),
-        }) }}
+        {{ include('@dockerinventory/_address_fields.html.twig', {
+            item: item,
+            label: __("Adresse de l'API du cluster", 'dockerinventory'),
+            helper: __(
+                'Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS.',
+                'dockerinventory'
+            ),
+            host_placeholder: 'kubernetes.exemple.test',
+            port_placeholder: '6443',
+        }, with_context = false) }}
         {{ fields.passwordField('api_key', '', __('Jeton du compte de service', 'dockerinventory'), {
             required: item.isNewItem(),
             clearable: false,
@@ -114,11 +119,16 @@
             {helper: environment_helper}
         ) }}
     {% elseif is_harbor %}
-        {{ fields.textField('url', item.fields['url'], __('Adresse de Harbor', 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://harbor.exemple.test',
-            helper: __('Adresse du registre Harbor, sans /v2 ni /api à la fin.', 'dockerinventory'),
-        }) }}
+        {{ include('@dockerinventory/_address_fields.html.twig', {
+            item: item,
+            label: __('Adresse de Harbor', 'dockerinventory'),
+            helper: __(
+                'Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard.',
+                'dockerinventory'
+            ),
+            host_placeholder: 'harbor.exemple.test',
+            port_placeholder: '443',
+        }, with_context = false) }}
         {% set host_label = __('Hôte dans les images', 'dockerinventory') %}
         {{ fields.textField('registry_host', item.fields['registry_host'] ?? '', host_label, {
             placeholder: 'harbor.exemple.test',
@@ -146,18 +156,21 @@
                 ),
             }) }}
         {% endif %}
-        {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0, __('Autoriser HTTP', 'dockerinventory'), {
+        {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0,
+            __('Utiliser HTTP (sans chiffrement)', 'dockerinventory'), {
             helper: __('Déconseillé : le mot de passe circule alors en clair.', 'dockerinventory'),
         }) }}
     {% elseif is_traefik %}
-        {{ fields.textField('url', item.fields['url'], __('Adresse de l’API de Traefik', 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://traefik.exemple.test',
+        {{ include('@dockerinventory/_address_fields.html.twig', {
+            item: item,
+            label: __('Adresse de l’API de Traefik', 'dockerinventory'),
             helper: __(
-                'Adresse où répond /api/version, sans /api à la fin. Seule cette adresse est appelée.',
+                'Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée.',
                 'dockerinventory'
             ),
-        }) }}
+            host_placeholder: 'traefik.exemple.test',
+            port_placeholder: '8080',
+        }, with_context = false) }}
         {{ fields.textField('username', item.fields['username'] ?? '', __('Utilisateur', 'dockerinventory'), {
             helper: __(
                 'Pour une API protégée par basicAuth. Vide : le secret est envoyé comme jeton (Bearer).',
@@ -170,18 +183,27 @@
         }) }}
         {% if has_api_key %}
             {{ fields.dropdownYesNo('_clear_api_key', 0, __('Effacer le mot de passe', 'dockerinventory'), {
-                helper: __('Oui : le secret enregistré est supprimé (API sans authentification).', 'dockerinventory'),
+                helper: __(
+                    'Oui : le secret enregistré est supprimé (API sans authentification).',
+                    'dockerinventory'
+                ),
             }) }}
         {% endif %}
-        {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0, __('Autoriser HTTP', 'dockerinventory'), {
+        {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0,
+            __('Utiliser HTTP (sans chiffrement)', 'dockerinventory'), {
             helper: __('Déconseillé : le mot de passe circule alors en clair.', 'dockerinventory'),
         }) }}
     {% elseif is_wud %}
-        {{ fields.textField('url', item.fields['url'], __('Adresse de WUD', 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://wud.exemple.test:3000',
-            helper: __("Adresse de l'interface de What's Up Docker, sans /api à la fin.", 'dockerinventory'),
-        }) }}
+        {{ include('@dockerinventory/_address_fields.html.twig', {
+            item: item,
+            label: __('Adresse de WUD', 'dockerinventory'),
+            helper: __(
+                "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin.",
+                'dockerinventory'
+            ),
+            host_placeholder: 'wud.exemple.test',
+            port_placeholder: '3000',
+        }, with_context = false) }}
         {{ fields.textField('username', item.fields['username'] ?? '', __('Utilisateur', 'dockerinventory'), {
             helper: __("Laisser vide si WUD n'a pas d'authentification.", 'dockerinventory'),
         }) }}
@@ -191,24 +213,34 @@
         }) }}
         {% if has_api_key %}
             {{ fields.dropdownYesNo('_clear_api_key', 0, __('Effacer le mot de passe', 'dockerinventory'), {
-                helper: __('Oui : le mot de passe enregistré est supprimé (WUD sans mot de passe).', 'dockerinventory'),
+                helper: __(
+                    'Oui : le mot de passe enregistré est supprimé (WUD sans mot de passe).',
+                    'dockerinventory'
+                ),
             }) }}
         {% endif %}
-        {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0, __('Autoriser HTTP', 'dockerinventory'), {
+        {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0,
+            __('Utiliser HTTP (sans chiffrement)', 'dockerinventory'), {
             helper: __('Déconseillé : le mot de passe circule alors en clair.', 'dockerinventory'),
         }) }}
     {% else %}
-        {{ fields.textField('url', item.fields['url'], __('Adresse de Portainer', 'dockerinventory'), {
-            required: true,
-            placeholder: 'https://portainer.exemple.test:9443',
-            helper: __("Adresse de l'interface Portainer, sans /api à la fin.", 'dockerinventory'),
-        }) }}
+        {{ include('@dockerinventory/_address_fields.html.twig', {
+            item: item,
+            label: __('Adresse de Portainer', 'dockerinventory'),
+            helper: __(
+                "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin.",
+                'dockerinventory'
+            ),
+            host_placeholder: 'portainer.exemple.test',
+            port_placeholder: '9443',
+        }, with_context = false) }}
         {{ fields.passwordField('api_key', '', __("Clé d'API", 'dockerinventory'), {
             required: item.isNewItem(),
             clearable: false,
             helper: key_helper,
         }) }}
-        {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0, __('Autoriser HTTP', 'dockerinventory'), {
+        {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0,
+            __('Utiliser HTTP (sans chiffrement)', 'dockerinventory'), {
             helper: __("Déconseillé : la clé d'API circule alors en clair.", 'dockerinventory'),
         }) }}
         {{ fields.dropdownField(
@@ -243,7 +275,10 @@
         }) }}
         {{ fields.dropdownField('TicketTemplate', 'ticket_tickettemplates_id',
             item.fields['ticket_tickettemplates_id'] ?? 0, __('Modèle de ticket', 'dockerinventory'), {
-            helper: __('Ses champs prédéfinis (type, urgence, demandeur...) servent de départ.', 'dockerinventory'),
+            helper: __(
+                'Ses champs prédéfinis (type, urgence, demandeur...) servent de départ.',
+                'dockerinventory'
+            ),
         }) }}
         {# Tickets de fin de support (#26) : mêmes catégorie, groupe et modèle de ticket. #}
         {{ fields.largeTitle(__('Tickets de fin de support', 'dockerinventory'), 'ti ti-calendar-x') }}

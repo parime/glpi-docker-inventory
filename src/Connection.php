@@ -33,6 +33,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
+use GlpiPlugin\Dockerinventory\Portainer\ServerAddress;
 use GlpiPlugin\Dockerinventory\Portainer\UrlPolicy;
 use GlpiPlugin\Dockerinventory\Registry\RegistryClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryContext;
@@ -478,21 +479,9 @@ class Connection extends ConnectionBase
         } else {
             unset($input['ca_certificate'], $input['k8s_excluded_namespaces']);
         }
-        if (array_key_exists('url', $input) || $isNew) {
-            $input['url'] = UrlPolicy::normalize((string) ($input['url'] ?? ''));
-            $allowHttp = (bool) ($input['allow_http'] ?? ($this->fields['allow_http'] ?? false));
-            $error = UrlPolicy::check($input['url'], $allowHttp);
-            if ($error !== null) {
-                Session::addMessageAfterRedirect(htmlescape($this->urlErrorLabel($error)), false, ERROR);
-                return false;
-            }
-        } elseif (array_key_exists('allow_http', $input) && !(bool) $input['allow_http']) {
-            // HTTP retiré : l'adresse enregistrée doit alors être en HTTPS.
-            $error = UrlPolicy::check((string) ($this->fields['url'] ?? ''), false);
-            if ($error !== null) {
-                Session::addMessageAfterRedirect(htmlescape($this->urlErrorLabel($error)), false, ERROR);
-                return false;
-            }
+        $input = $this->prepareAddress($input, $isNew, $type);
+        if ($input === false) {
+            return false;
         }
 
         // Clé (ou mot de passe WUD) laissée vide en modification : celle enregistrée est conservée.
@@ -536,6 +525,108 @@ class Connection extends ConnectionBase
         unset($input['last_scan_date'], $input['last_scan_status'], $input['last_scan_report']);
 
         return $input;
+    }
+
+    /**
+     * Adresse de la source (issue #143). Le formulaire envoie l'hôte, le port et le chemin de base
+     * séparément, sans URL : le schéma est ajouté ici (https, ou http si « Utiliser HTTP » est
+     * choisi, jamais pour Kubernetes). Un appel direct (API, scripts) peut encore donner `url`
+     * complète : ses champs sont alors déduits. Les deux formes restent cohérentes : `url` est
+     * toujours l'adresse calculée, et `allow_http` vaut 1 seulement pour une adresse en http.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>|false
+     */
+    private function prepareAddress(array $input, bool $isNew, string $type): array|false
+    {
+        $split = array_intersect(['host', 'port', 'base_path'], array_keys($input)) !== [];
+        $http = $type !== self::TYPE_KUBERNETES
+            && (bool) ($input['allow_http'] ?? ($this->fields['allow_http'] ?? false));
+
+        if (!$split && (array_key_exists('url', $input) || $isNew)) {
+            // Adresse complète (appel direct) : contrôle d'origine, puis champs déduits.
+            $url = UrlPolicy::normalize((string) ($input['url'] ?? ''));
+            $error = UrlPolicy::check($url, $http);
+            $parts = $error === null ? ServerAddress::split($url) : null;
+            if ($parts === null) {
+                $this->refuseAddress($error ?? UrlPolicy::ERROR_INVALID);
+                return false;
+            }
+
+            return array_merge($input, [
+                'url'        => $url,
+                'host'       => $parts['host'],
+                'port'       => $parts['port'],
+                'base_path'  => $parts['base_path'],
+                'allow_http' => $parts['http'] ? 1 : 0,
+            ]);
+        }
+        if (!$split && !array_key_exists('allow_http', $input)) {
+            return $input;
+        }
+
+        // Champs séparés (formulaire), ou seul le protocole change : les champs non envoyés sont
+        // ceux de la connexion enregistrée.
+        $current = $this->currentAddress();
+        $result = ServerAddress::compose(
+            (string) ($input['host'] ?? $current['host']),
+            (string) ($input['port'] ?? $current['port']),
+            (string) ($input['base_path'] ?? $current['base_path']),
+            $http
+        );
+        if (is_string($result)) {
+            $this->refuseAddress($result);
+            return false;
+        }
+        $error = UrlPolicy::check($result['url'], $http);
+        if ($error !== null) {
+            $this->refuseAddress($error);
+            return false;
+        }
+        unset($input['url']);
+
+        return array_merge($input, $result, ['allow_http' => $http ? 1 : 0]);
+    }
+
+    /**
+     * Hôte, port et chemin enregistrés ; déduits de l'adresse complète s'ils manquent.
+     *
+     * @return array{host: string, port: int, base_path: string}
+     */
+    private function currentAddress(): array
+    {
+        $host = (string) ($this->fields['host'] ?? '');
+        if ($host !== '') {
+            return [
+                'host'      => $host,
+                'port'      => (int) ($this->fields['port'] ?? 0),
+                'base_path' => (string) ($this->fields['base_path'] ?? ''),
+            ];
+        }
+        $parts = ServerAddress::split((string) ($this->fields['url'] ?? ''));
+
+        return [
+            'host'      => $parts['host'] ?? '',
+            'port'      => $parts['port'] ?? 0,
+            'base_path' => $parts['base_path'] ?? '',
+        ];
+    }
+
+    private function refuseAddress(string $error): void
+    {
+        $label = match ($error) {
+            ServerAddress::ERROR_HOST => sprintf(
+                __('Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s).', 'dockerinventory'),
+                $this->exampleHost()
+            ),
+            ServerAddress::ERROR_PORT => __('Port invalide : un nombre de 1 à 65535, ou vide.', 'dockerinventory'),
+            ServerAddress::ERROR_PATH => __(
+                'Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement (exemple : /portainer).',
+                'dockerinventory'
+            ),
+            default => $this->urlErrorLabel($error),
+        };
+        Session::addMessageAfterRedirect(htmlescape($label), false, ERROR);
     }
 
     /**
@@ -1474,7 +1565,7 @@ class Connection extends ConnectionBase
     private function urlErrorLabel(string $error): string
     {
         return match ($error) {
-            UrlPolicy::ERROR_HTTPS_REQUIRED => __('HTTPS obligatoire (sauf « Autoriser HTTP »).', 'dockerinventory'),
+            UrlPolicy::ERROR_HTTPS_REQUIRED => __('HTTPS obligatoire (sauf « Utiliser HTTP »).', 'dockerinventory'),
             UrlPolicy::ERROR_CREDENTIALS => __("L'adresse ne doit pas contenir d'identifiants.", 'dockerinventory'),
             default => sprintf(__('Adresse invalide (exemple : %s).', 'dockerinventory'), $this->exampleUrl()),
         };
@@ -1489,6 +1580,12 @@ class Connection extends ConnectionBase
             $this->isTraefik() => 'https://traefik.exemple.test',
             default           => 'https://portainer.exemple.test:9443',
         };
+    }
+
+    /** Nom d'hôte d'exemple, sans schéma ni port, pour le message d'un hôte refusé. */
+    private function exampleHost(): string
+    {
+        return (string) parse_url($this->exampleUrl(), PHP_URL_HOST);
     }
 
     /**

@@ -234,6 +234,68 @@ final class InstallerTest extends TestCase
     }
 
     /**
+     * Adresse en champs séparés (#143) : l'hôte, le port et le chemin des connexions existantes
+     * sont déduits de leur adresse complète ; « Utiliser HTTP » ne reste coché que pour une adresse
+     * en http ; relancer la mise à jour ne change plus rien.
+     */
+    public function testUpgradeSplitsStoredAddresses(): void
+    {
+        global $DB;
+
+        $table = Connection::getTable();
+        $ids = [];
+        foreach (
+            [
+                'harbor'  => [Connection::TYPE_HARBOR, 'https://harbor.exemple.test:8443', 1],
+                'wud'     => [Connection::TYPE_WUD, 'http://wud.exemple.test:3000/wud', 1],
+                'k8s'     => [Connection::TYPE_KUBERNETES, 'https://[2001:db8::6]:6443', 0],
+            ] as $key => [$type, $url, $allowHttp]
+        ) {
+            $ids[$key] = (int) (new Connection())->add([
+                'name'       => 'Adresse fictive (mise à jour) ' . $key,
+                'type'       => $type,
+                'is_active'  => 0,
+                'url'        => $url,
+                'allow_http' => str_starts_with($url, 'http:') ? 1 : 0,
+                'api_key'    => 'cle_fictive_migration',
+            ]);
+            $this->assertGreaterThan(0, $ids[$key], $key);
+            // Forme d'avant : « Autoriser HTTP » pouvait rester coché sur une adresse en https.
+            $DB->update($table, ['allow_http' => $allowHttp], ['id' => $ids[$key]]);
+        }
+        try {
+            $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
+            foreach (['host', 'port', 'base_path'] as $field) {
+                $migration->dropField($table, $field);
+            }
+            $migration->migrationOneTable($table);
+            $this->assertFalse($DB->fieldExists($table, 'host', false));
+
+            $expected = [
+                'harbor' => ['harbor.exemple.test', 8443, '', 0, 'https://harbor.exemple.test:8443'],
+                'wud'    => ['wud.exemple.test', 3000, '/wud', 1, 'http://wud.exemple.test:3000/wud'],
+                'k8s'    => ['2001:db8::6', 6443, '', 0, 'https://[2001:db8::6]:6443'],
+            ];
+            for ($run = 1; $run <= 2; $run++) {
+                $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+                foreach ($expected as $key => [$host, $port, $path, $allowHttp, $url]) {
+                    $connection = new Connection();
+                    $this->assertTrue($connection->getFromDB($ids[$key]));
+                    $this->assertSame($host, $connection->fields['host'], $key . ' ' . $run);
+                    $this->assertSame($port, (int) $connection->fields['port'], $key . ' ' . $run);
+                    $this->assertSame($path, $connection->fields['base_path'], $key . ' ' . $run);
+                    $this->assertSame($allowHttp, (int) $connection->fields['allow_http'], $key . ' ' . $run);
+                    $this->assertSame($url, $connection->fields['url'], $key . ' ' . $run);
+                }
+            }
+        } finally {
+            foreach ($ids as $id) {
+                (new Connection())->delete(['id' => $id], true);
+            }
+        }
+    }
+
+    /**
      * Forme 0.3.0 des tables des stacks et des services (colonnes et clé d'unicité).
      */
     private function downgradeTo030(): void

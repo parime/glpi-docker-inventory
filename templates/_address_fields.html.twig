@@ -1,0 +1,48 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Adresse d'une source en champs séparés (issue #143) : hôte, port et chemin de base. Aucune URL
+   complète n'est envoyée (un pare-feu applicatif bloque les formulaires qui en contiennent) ; le
+   schéma est ajouté par le serveur. Paramètres : item, label, helper, host_placeholder,
+   port_placeholder. #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+{% set address_id = 'dockerinventory-host-' ~ random() %}
+{% set scheme = (item.fields['allow_http'] ?? 0) ? 'http://' : 'https://' %}
+{% set address_html %}
+    <div class="input-group">
+        <span class="input-group-text" title="{{ __('Protocole ajouté par le plugin', 'dockerinventory') }}">
+            <i class="ti ti-lock me-1" aria-hidden="true"></i>{{ scheme }}
+        </span>
+        <input type="text" class="form-control" name="host" id="{{ address_id }}" required maxlength="253"
+               autocomplete="off" spellcheck="false" placeholder="{{ host_placeholder }}"
+               value="{{ item.fields['host'] ?? '' }}">
+        <span class="input-group-text">:</span>
+        <input type="number" class="form-control" style="max-width: 8rem;" name="port" min="1" max="65535"
+               placeholder="{{ port_placeholder }}" aria-label="{{ __('Port', 'dockerinventory') }}"
+               value="{{ (item.fields['port'] ?? 0) > 0 ? item.fields['port'] : '' }}">
+    </div>
+{% endset %}
+{{ fields.field('host', address_html, label, {
+    id: address_id,
+    required: true,
+    helper: helper,
+}) }}
+{{ fields.textField('base_path', item.fields['base_path'] ?? '', __('Chemin de base', 'dockerinventory'), {
+    placeholder: '/',
+    helper: __(
+        'Facultatif : seulement si la source est publiée sous un chemin (exemple : /portainer).',
+        'dockerinventory'
+    ),
+}) }}

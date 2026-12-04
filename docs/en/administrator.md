@@ -96,11 +96,20 @@ The plugin detects an account that sees nothing: "Test the connection" and the i
 services or containers that the account does not see. Nothing is then retired from the inventory:
 a loss of rights never empties the inventory.
 
+## Address of a source
+
+The address of each source is entered in three fields: **host** (name or IP address, without
+`https://`), **port** (empty: standard port) and, only if the source is published under a path,
+**base path** (`/portainer`, `/k8s/clusters/c-ab12`). The plugin adds `https://` itself (or
+`http://` if "Use HTTP" is chosen, not recommended and impossible for Kubernetes): the form sends
+no URL, which some web application firewalls (FortiGate, FortiWeb) block as a remote file
+inclusion ([#143](https://github.com/parime/glpi-docker-inventory/issues/143)).
+
 ## Portainer connection
 
 1. **Setup > Plugins > Docker Inventory**, **Docker connections** tab: "Add a connection", choose
    **Portainer**.
-2. Enter the address (`https://portainer.example.org:9443`) and the key, choose the
+2. Enter the host and port (`portainer.example.org`, `9443`) and the key, choose the
    **environment** (Production, Staging...) given to the applications the import will create,
    "Add".
 3. "**Test the connection**". The import then runs every hour (automatic action
@@ -118,8 +127,8 @@ Environment variable values and secret contents are never read.
 each image. The plugin reads this result without changing anything in WUD.
 
 1. Import Portainer first: containers seen by WUD are linked to the imported services.
-2. **Docker connections** tab: "Add a connection", choose **What's Up Docker**, enter the address
-   (`https://wud.example.org:3000`) and, if needed, the user and password.
+2. **Docker connections** tab: "Add a connection", choose **What's Up Docker**, enter the host
+   and port (`wud.example.org`, `3000`) and, if needed, the user and password.
 3. "Test the connection" (WUD version, number of watched containers). Read every hour
    (`wudimport`), or at once with "**Read now**" in **Assets > Docker Inventory > Services**, "Sources" block.
 
@@ -142,8 +151,8 @@ compares it with the label routes collected at import (#72).
 
 1. Enable the Traefik API **without** `api.insecure`: publish it through a protected router
    (`basicAuth` or `forwardAuth` middleware), for example `https://traefik.example.org`.
-2. **Docker connections** tab: "Add a connection", choose **Traefik**, enter the address (without
-   `/api`), then the `basicAuth` user and password. Without a user, the secret is sent as a token
+2. **Docker connections** tab: "Add a connection", choose **Traefik**, enter the host and port
+   (without `/api`), then the `basicAuth` user and password. Without a user, the secret is sent as a token
    (`Authorization: Bearer`). The secret is encrypted and never displayed again.
 3. "Test the connection" (Traefik version, number of HTTP routes). There is no automatic action:
    "**Read Traefik now**" is in **Assets > Docker Inventory > Exposure**, which also shows the routes
@@ -159,8 +168,8 @@ displayed.
 
 ## Harbor connection (versions and vulnerabilities)
 
-1. **Docker connections** tab: "Add a connection", choose **Harbor**, enter the address
-   (`https://harbor.example.org`), the read-only robot account and, if different, the host as
+1. **Docker connections** tab: "Add a connection", choose **Harbor**, enter the host
+   (`harbor.example.org`), the read-only robot account and, if different, the host as
    written in the images (`registry.example.org:5000`). The connection covers the services of its
    entity and sub-entities.
 2. "Test the connection" (number of visible projects). Read every hour (`registrycheck`,
@@ -248,8 +257,8 @@ kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
 kubectl auth can-i create deployments -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture
 ```
 
-2. **Docker connections** tab: "Add a connection", choose **Kubernetes**, enter the API address
-   (`https://k8s.example.org:6443`, HTTPS required), the token and, if the cluster has its own
+2. **Docker connections** tab: "Add a connection", choose **Kubernetes**, enter the API host and port
+   (`k8s.example.org`, `6443`, always over HTTPS), the token and, if the cluster has its own
    authority, the content of `ca.crt`. The `kube-system`, `kube-public` and `kube-node-lease`
    namespaces are ignored by default (editable list, `*` accepted: `cattle-*`).
 3. "**Test the connection**" shows the cluster version and the number of visible namespaces, or a

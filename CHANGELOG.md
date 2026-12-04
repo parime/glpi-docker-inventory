@@ -5,6 +5,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Fixed
+
+- Pare-feu applicatif ([#143](https://github.com/parime/glpi-docker-inventory/issues/143)) : un
+  FortiGate (signature 20000008) bloquait l'enregistrement d'une source Harbor, car le champ
+  « Adresse » envoyait `https://...`, motif d'inclusion de fichier distant. Le formulaire de toutes
+  les sources (Harbor, Portainer, What's Up Docker, Traefik, Kubernetes) envoie désormais l'**hôte**
+  (nom ou adresse IP), le **port** et, si besoin, le **chemin de base**, sans URL ; le serveur
+  ajoute `https://` (ou `http://` si « Utiliser HTTP » est choisi, jamais pour Kubernetes) et
+  contrôle strictement l'hôte (nom, IPv4, IPv6), le port (1 à 65535) et le chemin. Même correction
+  que FinOps 0.3.0 (glpi-finops#48). L'adresse complète reste acceptée par les appels directs.
+- Mise à jour : l'hôte, le port et le chemin des connexions existantes sont déduits de leur adresse
+  enregistrée (relancer la mise à jour ne change plus rien) ; « Autoriser HTTP » devient « Utiliser
+  HTTP » et ne reste coché que pour une adresse en `http://`.
+
 ### Changed
 
 - Outils de développement : php-cs-fixer 3.95.32 (Dependabot).

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 00:00+0000\n"
+"POT-Creation-Date: 2026-12-04 17:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -200,7 +200,7 @@ msgid "Version de Docker"
 msgstr ""
 
 #: templates/computer_nodes.html.twig templates/_exploit_catalogs.html.twig
-#: src/Connection.php:228
+#: src/Connection.php:229
 msgid "Adresse"
 msgstr ""
 
@@ -236,7 +236,7 @@ msgid ""
 msgstr ""
 
 #: templates/kubernetes_actions.html.twig
-#: templates/connection_actions.html.twig src/Connection.php:251
+#: templates/connection_actions.html.twig src/Connection.php:252
 msgid "Dernier import"
 msgstr ""
 
@@ -483,7 +483,7 @@ msgid ""
 msgstr ""
 
 #: templates/versions.html.twig templates/version_tab.html.twig
-#: src/Connection.php:110
+#: src/Connection.php:111
 msgid "Connexions Docker"
 msgstr ""
 
@@ -2040,7 +2040,7 @@ msgid ""
 msgstr ""
 
 #: templates/connection_form.html.twig templates/_sources.html.twig
-#: src/Connection.php:235
+#: src/Connection.php:236
 msgid "Type"
 msgstr ""
 
@@ -2073,7 +2073,9 @@ msgid "Adresse de l'API du cluster"
 msgstr ""
 
 #: templates/connection_form.html.twig
-msgid "Champ « server » du fichier kubeconfig ; HTTPS obligatoire."
+msgid ""
+"Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en "
+"HTTPS."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2100,7 +2102,7 @@ msgid ""
 "du système."
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:259
+#: templates/connection_form.html.twig src/Connection.php:260
 msgid "Environnement des applications créées"
 msgstr ""
 
@@ -2109,7 +2111,9 @@ msgid "Adresse de Harbor"
 msgstr ""
 
 #: templates/connection_form.html.twig
-msgid "Adresse du registre Harbor, sans /v2 ni /api à la fin."
+msgid ""
+"Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il "
+"n’est pas standard."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2146,7 +2150,7 @@ msgid ""
 msgstr ""
 
 #: templates/connection_form.html.twig
-msgid "Autoriser HTTP"
+msgid "Utiliser HTTP (sans chiffrement)"
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2159,8 +2163,7 @@ msgstr ""
 
 #: templates/connection_form.html.twig
 msgid ""
-"Adresse où répond /api/version, sans /api à la fin. Seule cette adresse est "
-"appelée."
+"Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2186,7 +2189,9 @@ msgid "Adresse de WUD"
 msgstr ""
 
 #: templates/connection_form.html.twig
-msgid "Adresse de l'interface de What's Up Docker, sans /api à la fin."
+msgid ""
+"Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est "
+"ajouté par le plugin."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2202,7 +2207,9 @@ msgid "Adresse de Portainer"
 msgstr ""
 
 #: templates/connection_form.html.twig
-msgid "Adresse de l'interface Portainer, sans /api à la fin."
+msgid ""
+"Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le "
+"plugin."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2213,7 +2220,7 @@ msgstr ""
 msgid "Déconseillé : la clé d'API circule alors en clair."
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:266
+#: templates/connection_form.html.twig src/Connection.php:267
 msgid "Tickets de mise à jour"
 msgstr ""
 
@@ -2287,7 +2294,7 @@ msgstr ""
 msgid "Réglages communs"
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:274
+#: templates/connection_form.html.twig src/Connection.php:275
 msgid "Tickets de vulnérabilité"
 msgstr ""
 
@@ -2730,6 +2737,20 @@ msgid "Services de ce registre"
 msgstr ""
 
 #: templates/harbor_actions.html.twig
+msgid "Aucun service de l’inventaire n’utilise une image de ce registre."
+msgstr ""
+
+#: templates/harbor_actions.html.twig
+msgid ""
+"Seuls les services importés depuis Portainer, Docker ou Kubernetes sont "
+"vérifiés."
+msgstr ""
+
+#: templates/harbor_actions.html.twig src/Connection.php:1034
+msgid "Vérifiez « Hôte dans les images » et l’entité de la connexion Harbor."
+msgstr ""
+
+#: templates/harbor_actions.html.twig
 msgid "Harbor sur un réseau privé (GLPI 12)"
 msgstr ""
 
@@ -2871,6 +2892,25 @@ msgstr ""
 msgid ""
 "Destinataires du rappel : Configuration > Notifications, « Certificat TLS "
 "qui expire bientôt »."
+msgstr ""
+
+#: templates/_address_fields.html.twig
+msgid "Protocole ajouté par le plugin"
+msgstr ""
+
+#: templates/_address_fields.html.twig
+#: src/NotificationTargetCertificate.php:109
+msgid "Port"
+msgstr ""
+
+#: templates/_address_fields.html.twig
+msgid "Chemin de base"
+msgstr ""
+
+#: templates/_address_fields.html.twig
+msgid ""
+"Facultatif : seulement si la source est publiée sous un chemin (exemple : /"
+"portainer)."
 msgstr ""
 
 #: templates/_image_scan_service.html.twig
@@ -3243,477 +3283,529 @@ msgid_plural "%d rappels d’expiration envoyés"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Connection.php:110
+#: src/Connection.php:111
 msgid "Connexion Docker"
 msgstr ""
 
-#: src/Connection.php:140
+#: src/Connection.php:141
 msgid "Version majeure seulement"
 msgstr ""
 
-#: src/Connection.php:141
+#: src/Connection.php:142
 msgid "Version mineure ou majeure"
 msgstr ""
 
-#: src/Connection.php:142
+#: src/Connection.php:143
 msgid "Tout écart de version, correctifs compris"
 msgstr ""
 
-#: src/Connection.php:154
+#: src/Connection.php:155
 msgid "Vulnérabilités critiques"
 msgstr ""
 
-#: src/Connection.php:155
+#: src/Connection.php:156
 msgid "Vulnérabilités critiques ou hautes"
 msgstr ""
 
-#: src/Connection.php:399
+#: src/Connection.php:400
 msgid "La clé d'API Portainer est obligatoire."
 msgstr ""
 
-#: src/Connection.php:408
+#: src/Connection.php:409
 msgid "Le jeton du compte de service Kubernetes est obligatoire."
 msgstr ""
 
-#: src/Connection.php:446
+#: src/Connection.php:447
 msgid "Hôte du registre invalide (exemple : registry.exemple.test:5000)."
 msgstr ""
 
-#: src/Connection.php:463
+#: src/Connection.php:464
 msgid ""
 "Certificat d'autorité invalide : coller le contenu PEM (-----BEGIN "
 "CERTIFICATE-----...)."
 msgstr ""
 
-#: src/Connection.php:665 src/Connection.php:725
+#: src/Connection.php:619
+#, php-format
+msgid ""
+"Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
+msgstr ""
+
+#: src/Connection.php:622
+msgid "Port invalide : un nombre de 1 à 65535, ou vide."
+msgstr ""
+
+#: src/Connection.php:624
+msgid ""
+"Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement "
+"(exemple : /portainer)."
+msgstr ""
+
+#: src/Connection.php:756 src/Connection.php:816
 #, php-format
 msgid "Échec : %s"
 msgstr ""
 
-#: src/Connection.php:673
+#: src/Connection.php:764
 #, php-format
 msgid ""
 "Harbor lu (%1$s) : %2$d projets, %3$d dépôts, %4$d artefacts dont %5$d "
 "analysés, %6$d retirés."
 msgstr ""
 
-#: src/Connection.php:683
+#: src/Connection.php:774
 #, php-format
 msgid "Tickets de vulnérabilité : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr ""
 
-#: src/Connection.php:746
+#: src/Connection.php:837
 #, php-format
 msgid ""
 "Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds "
 "ou hôtes."
 msgstr ""
 
-#: src/Connection.php:784
+#: src/Connection.php:875
 #, php-format
 msgid ""
 "Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, "
 "%5$d retirés, %6$d nœuds."
 msgstr ""
 
-#: src/Connection.php:826
+#: src/Connection.php:917
 msgid ""
 "Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer "
 "(voir README)."
 msgstr ""
 
-#: src/Connection.php:830
+#: src/Connection.php:921
 msgid ""
 "Portainer annonce des services ou des conteneurs que ce compte ne voit pas."
 msgstr ""
 
-#: src/Connection.php:833
+#: src/Connection.php:924
 msgid ""
 "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir "
 "README)."
 msgstr ""
 
-#: src/Connection.php:837
+#: src/Connection.php:928
 msgid ""
 "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été "
 "retiré."
 msgstr ""
 
-#: src/Connection.php:839
+#: src/Connection.php:930
 msgid "Vérifiez les accès du compte dans Portainer (voir README)."
 msgstr ""
 
-#: src/Connection.php:841
+#: src/Connection.php:932
 msgid ""
 "Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:845
+#: src/Connection.php:936
 msgid "Lecture refusée au compte de service (403) : rien n’en a été retiré."
 msgstr ""
 
-#: src/Connection.php:847
+#: src/Connection.php:938
 msgid "Vérifiez son ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:849
+#: src/Connection.php:940
 msgid ""
 "Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été "
 "retiré."
 msgstr ""
 
-#: src/Connection.php:851
+#: src/Connection.php:942
 msgid "Vérifiez les droits du compte de service (voir README)."
 msgstr ""
 
-#: src/Connection.php:853
+#: src/Connection.php:944
 msgid "Liste trop longue, lue en partie : rien n’en a été retiré."
 msgstr ""
 
-#: src/Connection.php:873
+#: src/Connection.php:964
 #, php-format
 msgid "Tickets de mise à jour : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr ""
 
-#: src/Connection.php:886
+#: src/Connection.php:977
 #, php-format
 msgid ""
 "Lecture de WUD terminée (%1$s) : %2$d conteneurs, %3$d services suivis, %4$d "
 "sans service."
 msgstr ""
 
-#: src/Connection.php:905
+#: src/Connection.php:999
+msgid "Rien à vérifier : aucun service de l’inventaire n’a d’image."
+msgstr ""
+
+#: src/Connection.php:1000
+msgid "La vérification lit les tags des images des services inventoriés."
+msgstr ""
+
+#: src/Connection.php:1001
+msgid ""
+"Ajoutez une connexion Portainer, Docker ou Kubernetes et lisez-la d’abord."
+msgstr ""
+
+#: src/Connection.php:1002
+msgid "Images et vulnérabilités de Harbor : « Lire Harbor maintenant »."
+msgstr ""
+
+#: src/Connection.php:1008
+#, php-format
+msgid "Rien à vérifier : les %d services avec une image sont suivis par WUD."
+msgstr ""
+
+#: src/Connection.php:1011
+msgid "Leurs versions viennent de What’s Up Docker, pas du registre."
+msgstr ""
+
+#: src/Connection.php:1016
 #, php-format
 msgid ""
 "Registres lus (%1$s) : %2$d versions trouvées, %3$d non suivables, %4$d non "
 "vérifiées, %5$d requêtes."
 msgstr ""
 
-#: src/Connection.php:932
+#: src/Connection.php:1027
+#, php-format
+msgid "%d services suivis par WUD laissés à WUD."
+msgstr ""
+
+#: src/Connection.php:1031
+#, php-format
+msgid "Aucun service n’utilise une image de %s/ (Harbor)."
+msgstr ""
+
+#: src/Connection.php:1086
 msgid "Connexion réussie : le registre Harbor accepte ce compte."
 msgstr ""
 
-#: src/Connection.php:934
+#: src/Connection.php:1088
 msgid ""
 "Connexion réussie : registre joignable sans compte (projets publics "
 "seulement)."
 msgstr ""
 
-#: src/Connection.php:940
+#: src/Connection.php:1094
 #, php-format
 msgid "API de Harbor : %d projet(s) visible(s) avec ce compte."
 msgstr ""
 
-#: src/Connection.php:945
+#: src/Connection.php:1099
 #, php-format
 msgid "API de Harbor non lue (projets, analyses) : %s"
 msgstr ""
 
-#: src/Connection.php:982
+#: src/Connection.php:1136
 #, php-format
 msgid ""
 "Connexion réussie : Kubernetes %1$s, %2$d namespace(s) visible(s) avec ce "
 "jeton."
 msgstr ""
 
-#: src/Connection.php:995
+#: src/Connection.php:1149
 #, php-format
 msgid "Lecture refusée (403) : %s. Complétez le ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:1004 src/Connection.php:1144
+#: src/Connection.php:1158 src/Connection.php:1298
 #, php-format
 msgid "Connexion établie, mais à vérifier : %s"
 msgstr ""
 
-#: src/Connection.php:1025
+#: src/Connection.php:1179
 #, php-format
 msgid ""
 "Traefik lu (%1$s) : %2$d route(s), %3$d signalement(s), %4$d déclarée(s) non "
 "appliquée(s)."
 msgstr ""
 
-#: src/Connection.php:1044
+#: src/Connection.php:1198
 msgid "Conforme aux étiquettes"
 msgstr ""
 
-#: src/Connection.php:1045
+#: src/Connection.php:1199
 msgid "Différente des étiquettes"
 msgstr ""
 
-#: src/Connection.php:1046
+#: src/Connection.php:1200
 msgid "Service non inventorié"
 msgstr ""
 
-#: src/Connection.php:1047
+#: src/Connection.php:1201
 msgid "Hors étiquettes Docker"
 msgstr ""
 
-#: src/Connection.php:1048
+#: src/Connection.php:1202
 msgid "Interne à Traefik"
 msgstr ""
 
-#: src/Connection.php:1052
+#: src/Connection.php:1206
 msgid "Tableau de bord ou API de Traefik sans authentification"
 msgstr ""
 
-#: src/Connection.php:1055
+#: src/Connection.php:1209
 msgid "Route publique sans TLS ni redirection HTTPS"
 msgstr ""
 
-#: src/Connection.php:1056
+#: src/Connection.php:1210
 msgid "Route d'administration sans authentification"
 msgstr ""
 
-#: src/Connection.php:1057
+#: src/Connection.php:1211
 msgid "Route publique sans en-têtes de sécurité"
 msgstr ""
 
-#: src/Connection.php:1080
+#: src/Connection.php:1234
 #, php-format
 msgid "Connexion réussie : Traefik %1$s, %2$d route(s) HTTP."
 msgstr ""
 
-#: src/Connection.php:1105
+#: src/Connection.php:1259
 #, php-format
 msgid "Connexion réussie : WUD %1$s, %2$d conteneur(s) suivi(s)."
 msgstr ""
 
-#: src/Connection.php:1172
+#: src/Connection.php:1326
 #, php-format
 msgid ""
 "Connexion réussie : %d environnement(s) Portainer visible(s) avec cette clé."
 msgstr ""
 
-#: src/Connection.php:1183
+#: src/Connection.php:1337
 #, php-format
 msgid "À vérifier (%1$s) : %2$s"
 msgstr ""
 
-#: src/Connection.php:1276
+#: src/Connection.php:1430
 msgid "Réussi"
 msgstr ""
 
-#: src/Connection.php:1277
+#: src/Connection.php:1431
 msgid "Partiel"
 msgstr ""
 
-#: src/Connection.php:1278
+#: src/Connection.php:1432
 msgid "Échec"
 msgstr ""
 
-#: src/Connection.php:1279
+#: src/Connection.php:1433
 msgid "Avertissement"
 msgstr ""
 
-#: src/Connection.php:1280
+#: src/Connection.php:1434
 msgid "Jamais lancé"
 msgstr ""
 
-#: src/Connection.php:1290
+#: src/Connection.php:1444
 msgid "Clé d'API refusée par Portainer (401)."
 msgstr ""
 
-#: src/Connection.php:1291
+#: src/Connection.php:1445
 msgid "Accès refusé par Portainer (403) pour cette clé."
 msgstr ""
 
-#: src/Connection.php:1292 src/Connection.php:1315
+#: src/Connection.php:1446 src/Connection.php:1469
 msgid "Adresse introuvable (404) : vérifier l'adresse."
 msgstr ""
 
-#: src/Connection.php:1293
+#: src/Connection.php:1447
 msgid "Cet environnement n'est pas un cluster Swarm."
 msgstr ""
 
-#: src/Connection.php:1294 src/Connection.php:1305 src/Connection.php:1317
-#: src/Connection.php:1356 src/Connection.php:1390
+#: src/Connection.php:1448 src/Connection.php:1459 src/Connection.php:1471
+#: src/Connection.php:1510 src/Connection.php:1544
 msgid "Réseau privé refusé par GLPI (voir README)."
 msgstr ""
 
-#: src/Connection.php:1295
+#: src/Connection.php:1449
 msgid "Réponse inattendue : est-ce bien Portainer ?"
 msgstr ""
 
-#: src/Connection.php:1296
+#: src/Connection.php:1450
 msgid "Portainer injoignable (réseau, certificat...)."
 msgstr ""
 
-#: src/Connection.php:1297
+#: src/Connection.php:1451
 msgid "Identifiants refusés par WUD (401)."
 msgstr ""
 
-#: src/Connection.php:1298
+#: src/Connection.php:1452
 msgid "Identifiants ou jeton refusés par Traefik (401)."
 msgstr ""
 
-#: src/Connection.php:1299
+#: src/Connection.php:1453
 msgid "Accès refusé par Traefik (403)."
 msgstr ""
 
-#: src/Connection.php:1301
+#: src/Connection.php:1455
 msgid "API introuvable (404) : l'API de Traefik est-elle activée ?"
 msgstr ""
 
-#: src/Connection.php:1304
+#: src/Connection.php:1458
 msgid "Traefik a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1307
+#: src/Connection.php:1461
 msgid "Réponse inattendue : est-ce bien l'API de Traefik ?"
 msgstr ""
 
-#: src/Connection.php:1311
+#: src/Connection.php:1465
 msgid "Traefik injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1314
+#: src/Connection.php:1468
 msgid "Accès refusé par WUD (403)."
 msgstr ""
 
-#: src/Connection.php:1316
+#: src/Connection.php:1470
 msgid "WUD a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1318
+#: src/Connection.php:1472
 msgid "Réponse inattendue : est-ce bien What's Up Docker ?"
 msgstr ""
 
-#: src/Connection.php:1319
+#: src/Connection.php:1473
 msgid "WUD injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1332
+#: src/Connection.php:1486
 msgid ""
 "Jeton refusé par le cluster (401) : jeton expiré ou compte de service "
 "supprimé ?"
 msgstr ""
 
-#: src/Connection.php:1336
+#: src/Connection.php:1490
 msgid ""
 "Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir "
 "README)."
 msgstr ""
 
-#: src/Connection.php:1340
+#: src/Connection.php:1494
 msgid ""
 "Adresse introuvable (404) : indiquer l'adresse de l'API du cluster (port "
 "6443 en général)."
 msgstr ""
 
-#: src/Connection.php:1344
+#: src/Connection.php:1498
 msgid ""
 "Liste modifiée pendant la lecture (410) : nouvel essai au prochain import."
 msgstr ""
 
-#: src/Connection.php:1348
+#: src/Connection.php:1502
 msgid ""
 "Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain "
 "import."
 msgstr ""
 
-#: src/Connection.php:1352
+#: src/Connection.php:1506
 msgid "L'API du cluster a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1360
+#: src/Connection.php:1514
 msgid ""
 "Certificat du cluster non reconnu : coller le certificat d'autorité du "
 "cluster (voir README)."
 msgstr ""
 
-#: src/Connection.php:1364
+#: src/Connection.php:1518
 msgid "Réponse inattendue : est-ce bien l'API d'un cluster Kubernetes ?"
 msgstr ""
 
-#: src/Connection.php:1367
+#: src/Connection.php:1521
 msgid "Cluster injoignable (réseau, nom, délai...)."
 msgstr ""
 
-#: src/Connection.php:1379
+#: src/Connection.php:1533
 msgid "Compte refusé par le registre (401)."
 msgstr ""
 
-#: src/Connection.php:1380
+#: src/Connection.php:1534
 msgid "Accès refusé par le registre (403)."
 msgstr ""
 
-#: src/Connection.php:1381
+#: src/Connection.php:1535
 msgid "Image introuvable dans le registre, ou privée."
 msgstr ""
 
-#: src/Connection.php:1383
+#: src/Connection.php:1537
 msgid "Limite de requêtes du registre atteinte (429) : nouvel essai plus tard."
 msgstr ""
 
-#: src/Connection.php:1387
+#: src/Connection.php:1541
 msgid "Le registre a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1391
+#: src/Connection.php:1545
 msgid "Réponse inattendue du registre."
 msgstr ""
 
-#: src/Connection.php:1393
+#: src/Connection.php:1547
 msgid "Registre injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1397
+#: src/Connection.php:1551
 msgid "Registre non pris en charge : ni Docker Hub, ni un Harbor déclaré."
 msgstr ""
 
-#: src/Connection.php:1401
+#: src/Connection.php:1555
 msgid "Registre privé : renseigner un compte robot sur la connexion Harbor."
 msgstr ""
 
-#: src/Connection.php:1405
+#: src/Connection.php:1559
 msgid ""
 "Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus "
 "tard."
 msgstr ""
 
-#: src/Connection.php:1414
-msgid "HTTPS obligatoire (sauf « Autoriser HTTP »)."
+#: src/Connection.php:1568
+msgid "HTTPS obligatoire (sauf « Utiliser HTTP »)."
 msgstr ""
 
-#: src/Connection.php:1415
+#: src/Connection.php:1569
 msgid "L'adresse ne doit pas contenir d'identifiants."
 msgstr ""
 
-#: src/Connection.php:1416
+#: src/Connection.php:1570
 #, php-format
 msgid "Adresse invalide (exemple : %s)."
 msgstr ""
 
-#: src/Connection.php:1438
+#: src/Connection.php:1598
 msgid ""
 "Dernières versions dans les registres (Docker Hub, Harbor) pour les services "
 "sans WUD"
 msgstr ""
 
-#: src/Connection.php:1444
+#: src/Connection.php:1604
 msgid "Projets, artefacts et analyses de vulnérabilités depuis Harbor"
 msgstr ""
 
-#: src/Connection.php:1450
+#: src/Connection.php:1610
 msgid "Import des namespaces, charges de travail et nœuds depuis Kubernetes"
 msgstr ""
 
-#: src/Connection.php:1455
+#: src/Connection.php:1615
 msgid "Lecture des versions des images depuis What's Up Docker"
 msgstr ""
 
-#: src/Connection.php:1459
+#: src/Connection.php:1619
 msgid ""
 "Import des stacks et services Docker (Swarm et Compose) depuis Portainer"
 msgstr ""
 
-#: src/Connection.php:1551
+#: src/Connection.php:1711
 #, php-format
 msgid "%1$s : %2$s (%3$d conteneurs, %4$d services suivis, %5$d sans service)"
 msgstr ""
 
-#: src/Connection.php:1581
+#: src/Connection.php:1741
 #, php-format
 msgid "%1$s : %2$s (%3$d services, %4$d retirés, %5$d nœuds ou hôtes)"
 msgstr ""
@@ -4540,10 +4632,6 @@ msgid ""
 "plugin ne le fait pas."
 msgstr ""
 
-#: src/NotificationTargetCertificate.php:109
-msgid "Port"
-msgstr ""
-
 #: src/NotificationTargetCertificate.php:111
 msgid "Émetteur"
 msgstr ""
@@ -4740,40 +4828,4 @@ msgstr ""
 
 #: src/VolumeBackup.php:268
 msgid "La déclaration n’a pas pu être enregistrée."
-msgstr ""
-
-msgid "Rien à vérifier : aucun service de l’inventaire n’a d’image."
-msgstr ""
-
-msgid "La vérification lit les tags des images des services inventoriés."
-msgstr ""
-
-msgid "Ajoutez une connexion Portainer, Docker ou Kubernetes et lisez-la d’abord."
-msgstr ""
-
-msgid "Images et vulnérabilités de Harbor : « Lire Harbor maintenant »."
-msgstr ""
-
-#, php-format
-msgid "Rien à vérifier : les %d services avec une image sont suivis par WUD."
-msgstr ""
-
-msgid "Leurs versions viennent de What’s Up Docker, pas du registre."
-msgstr ""
-
-#, php-format
-msgid "%d services suivis par WUD laissés à WUD."
-msgstr ""
-
-#, php-format
-msgid "Aucun service n’utilise une image de %s/ (Harbor)."
-msgstr ""
-
-msgid "Vérifiez « Hôte dans les images » et l’entité de la connexion Harbor."
-msgstr ""
-
-msgid "Aucun service de l’inventaire n’utilise une image de ce registre."
-msgstr ""
-
-msgid "Seuls les services importés depuis Portainer, Docker ou Kubernetes sont vérifiés."
 msgstr ""
