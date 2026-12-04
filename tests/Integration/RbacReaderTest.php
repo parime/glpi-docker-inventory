@@ -133,7 +133,8 @@ final class RbacReaderTest extends TestCase
         $this->assertSame([], $report['warnings']);
         $this->assertSame(17, $report['counts']['bindings']);
         $this->assertSame(2, $report['counts']['defaults']);
-        $this->assertSame(2, $report['counts']['cluster_admin_accounts']);
+        // ci-robot-admin, ci-robot-full (règle * sur * : vaut cluster-admin) et ancien-robot.
+        $this->assertSame(3, $report['counts']['cluster_admin_accounts']);
         $this->assertSame(1, $report['counts']['unknown_subjects']);
         $this->assertSame(2, $report['counts']['long_lived_tokens']);
         // Cinq listes, chacune une seule requête (pages de 500) ; jamais les secrets, ni /version.
@@ -235,7 +236,7 @@ final class RbacReaderTest extends TestCase
         $this->assertSame(1, $data['counts']['clusters_read']);
         $this->assertSame(17, $data['counts']['bindings']);
         $this->assertSame(2, $data['counts']['defaults']);
-        $this->assertSame(2, $data['counts']['cluster_admin_accounts']);
+        $this->assertSame(3, $data['counts']['cluster_admin_accounts']);
         $this->assertSame(1, $data['counts']['unknown_subjects']);
         $this->assertSame(2, $data['counts']['long_lived_tokens']);
         $this->assertSame(3, $data['counts']['users']);
@@ -281,10 +282,13 @@ final class RbacReaderTest extends TestCase
         $this->assertSame('', AccessReview::filter('inconnu'));
         $this->assertSame(RbacMapper::SEVERITY_HIGH, AccessReview::filter('high'));
 
-        // Lecture manuelle (#118) : même message que le compte rendu ; refusée hors Kubernetes.
+        // Lecture manuelle (#118) avec le vrai client : serveur injoignable (exemple.test), message
+        // d'erreur, et la revue précédente reste en place.
         $result = ManualRead::rbac($this->connectionA);
-        $this->assertSame(INFO, $result[1]);
-        $this->assertStringContainsString('17', $result[0]);
+        $this->assertSame(ERROR, $result[1]);
+        $this->assertSame(17, countElementsInTable(AccessReview::BINDINGS_TABLE, [
+            'plugin_dockerinventory_connections_id' => $this->connectionA,
+        ]));
     }
 
     public function testPurgingTheConnectionRemovesItsReview(): void
