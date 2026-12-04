@@ -40,6 +40,7 @@ class Menu extends CommonGLPI
     public const TAB_EXPOSURE = 'exposure';
     public const TAB_HARDENING = 'hardening';
     public const TAB_ACCESS = 'access';
+    public const TAB_ACCESS_PORTAINER = 'access_portainer';
 
     public static function getTypeName($nb = 0)
     {
@@ -100,7 +101,9 @@ class Menu extends CommonGLPI
      * barre des sous-pages tienne sur une ligne à 1280 px dans toutes les langues (#121). Charte
      * commune : 7 onglets au plus ; les écrans rangés sous un onglet sont dans subScreens().
      *
-     * @return array<string, array{label: string, short?: string, icon: string, url: string}>
+     * sub : libellé de l'écran dans la sous-navigation de son onglet, s'il diffère du titre.
+     *
+     * @return array<string, array{label: string, short?: string, sub?: string, icon: string, url: string}>
      */
     private static function screens(): array
     {
@@ -141,6 +144,8 @@ class Menu extends CommonGLPI
             self::TAB_ACCESS => [
                 'label' => AccessReview::getTypeName(1),
                 'short' => __('Accès', 'dockerinventory'),
+                // Libellé dans la sous-navigation de l'onglet (#81) : l'écran des droits Kubernetes.
+                'sub'   => __('Droits Kubernetes', 'dockerinventory'),
                 'icon'  => AccessReview::getIcon(),
                 'url'   => AccessReview::getPageURL(false),
             ],
@@ -150,7 +155,8 @@ class Menu extends CommonGLPI
     /**
      * Écrans rangés sous l'onglet d'un autre (group), atteints par la sous-navigation de cet onglet
      * (subtabs()) et présents dans le fil d'Ariane. Depuis #90, « Fin de support des images »
-     * (?view=eol) est rangé sous « Versions » pour laisser la place à « Accès et activité ».
+     * (?view=eol) est rangé sous « Versions » pour laisser la place à « Accès et activité » ; depuis
+     * #81, « Utilisateurs Portainer » (?view=access_portainer) est rangé sous « Accès et activité ».
      *
      * @return array<string, array{label: string, icon: string, url: string, group: string}>
      */
@@ -163,13 +169,20 @@ class Menu extends CommonGLPI
                 'url'   => ImageVersion::getEolURL(false),
                 'group' => self::TAB_VERSIONS,
             ],
+            self::TAB_ACCESS_PORTAINER => [
+                'label' => PortainerAccess::getTypeName(1),
+                'icon'  => PortainerAccess::getIcon(),
+                'url'   => PortainerAccess::getPageURL(false),
+                'group' => self::TAB_ACCESS,
+            ],
         ];
     }
 
     /**
      * Onglets puis écrans rangés sous un onglet (menu, fil d'Ariane, sous-navigation).
      *
-     * @return array<string, array{label: string, short?: string, icon: string, url: string, group?: string}>
+     * @return array<string, array{label: string, short?: string, sub?: string, icon: string, url: string,
+     *     group?: string}>
      */
     private static function allScreens(): array
     {
@@ -223,7 +236,7 @@ class Menu extends CommonGLPI
         $subtabs = [];
         foreach ($members as $key => $screen) {
             $subtabs[] = [
-                'label'  => $screen['label'],
+                'label'  => $screen['sub'] ?? $screen['label'],
                 'title'  => $screen['label'],
                 'icon'   => $screen['icon'],
                 'url'    => (string) $CFG_GLPI['root_doc'] . $screen['url'],

@@ -36,6 +36,7 @@ use GlpiPlugin\Dockerinventory\Importer;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesClient;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesImporter;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacReader;
+use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessReader;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Tests\HarborFixture;
@@ -580,6 +581,37 @@ final class XssTest extends TestCase
         $this->assertEscaped(
             $this->open('front/version.php', ['view' => 'access', 'filter' => 'all']),
             'accès et activité (tout)'
+        );
+    }
+
+    /**
+     * Noms piégés lus dans Portainer (#81) : utilisateur, équipe, environnement, groupe ; page
+     * « Utilisateurs Portainer », avec et sans filtre.
+     */
+    public function testPortainerAccessNamesAreEscaped(): void
+    {
+        $fixture = PortainerFixture::load();
+        $fixture['access']['users'][3]['Username'] = 'dev-equipe' . self::SCRIPT;
+        $fixture['access']['users'][4]['Username'] = 'stagiaire' . self::IMG;
+        $fixture['access']['teams'][0]['Name'] = 'developpeurs' . self::IMG;
+        $fixture['access']['endpoint_groups'][1]['Name'] = 'production' . self::SCRIPT;
+        $fixture['endpoints'][2]['Name'] = 'k8s-labo' . self::IMG;
+        $transport = static fn (string $url): string
+            => PortainerFixture::respond($fixture, (string) parse_url($url, PHP_URL_PATH));
+        $report = (new PortainerAccessReader(static fn (Connection $c): PortainerClient => new PortainerClient(
+            'https://portainer.exemple.test',
+            'ptr_fictive_cle_xss',
+            $transport
+        )))->read($this->connection($this->portainerId));
+        $this->assertSame(6, $report['counts']['users']);
+
+        $this->assertEscaped(
+            $this->open('front/version.php', ['view' => 'access_portainer']),
+            'utilisateurs Portainer'
+        );
+        $this->assertEscaped(
+            $this->open('front/version.php', ['view' => 'access_portainer', 'filter' => 'all']),
+            'utilisateurs Portainer (tout)'
         );
     }
 

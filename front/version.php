@@ -37,6 +37,7 @@ use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
+use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
@@ -44,15 +45,19 @@ use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 // Sous-pages « Versions des images » (par défaut), « Images Harbor et vulnérabilités »
 // (?view=harbor), « Analyses importées » (?view=scans, #73), « Fin de support des images »
 // (?view=eol), « Exposition » (?view=exposure, #72), « Configuration à risque » (?view=hardening,
-// #71) et « Accès et activité » (?view=access, #90) de l'entrée Parc > Inventaire Docker : lecture
-// seule, droit de lecture du plugin, entités actives.
+// #71), « Accès et activité » (?view=access, #90) et « Utilisateurs Portainer » (?view=access_portainer,
+// #81, rangé sous Accès et activité) de l'entrée Parc > Inventaire Docker : lecture seule, droit de
+// lecture du plugin, entités actives.
 Session::checkRight(Service::RIGHTNAME, READ);
 
 $hasHarbor = countElementsInTable(Connection::getTable(), ['type' => Connection::TYPE_HARBOR]) > 0;
 $view = (string) ($_GET['view'] ?? '');
 $activeView = in_array(
     $view,
-    [Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING, Menu::TAB_ACCESS],
+    [
+        Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING, Menu::TAB_ACCESS,
+        Menu::TAB_ACCESS_PORTAINER,
+    ],
     true
 ) ? $view : Menu::TAB_VERSIONS;
 $tabs = [
@@ -165,6 +170,33 @@ if ($view === Menu::TAB_ACCESS) {
         'subjects'    => AccessReview::subjectInfos(),
         'infos'       => AccessReview::infos(),
         'page_url'    => AccessReview::getPageURL(),
+        'read_url'    => ManualRead::formURL(),
+        'rbac_action' => ManualRead::ACTION_RBAC,
+        'can_run'     => ManualRead::canRun(),
+        'form_url'    => Connection::canView() ? Connection::getFormURL() : '',
+    ]);
+    Html::footer();
+
+    return;
+}
+if ($view === Menu::TAB_ACCESS_PORTAINER) {
+    // Utilisateurs Portainer : revue des accès des serveurs Portainer (#81), lue sur clic (même
+    // action que les droits Kubernetes, ManualRead::ACTION_RBAC). Aucune écriture dans Portainer.
+    $filter = PortainerAccess::filter((string) ($_GET['filter'] ?? ''));
+    $data = PortainerAccess::overview($filter);
+
+    Html::header(PortainerAccess::getTypeName(1), '', 'assets', Menu::class, Menu::TAB_ACCESS_PORTAINER);
+    TemplateRenderer::getInstance()->display('@dockerinventory/access_portainer.html.twig', $tabs + [
+        'users'       => $data['users'],
+        'counts'      => $data['counts'],
+        'connections' => $data['connections'],
+        'filter'      => $filter,
+        'all_filter'  => AccessReview::FILTER_ALL,
+        'severities'  => AccessReview::severityInfos(),
+        'infos'       => PortainerAccess::infos(),
+        'auths'       => PortainerAccess::authInfos(),
+        'tokens'      => PortainerAccess::tokenInfos(),
+        'page_url'    => PortainerAccess::getPageURL(),
         'read_url'    => ManualRead::formURL(),
         'rbac_action' => ManualRead::ACTION_RBAC,
         'can_run'     => ManualRead::canRun(),

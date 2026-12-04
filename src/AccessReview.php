@@ -29,9 +29,10 @@ use User;
  * Sous-page « Accès et activité » de l'entrée Parc > Inventaire Docker : revue des droits des
  * clusters Kubernetes (#90), lue sur clic (RbacReader) et gardée dans deux tables, une ligne par
  * liaison et par sujet, un compte rendu par compte de service lié ou porteur d'un jeton longue
- * durée. Onglet prévu pour accueillir aussi la revue Portainer (#81). Les sujets de type
- * utilisateur sont rapprochés des utilisateurs de GLPI (identifiant ou adresse de courriel) pour
- * la revue des accès (ISO 27001, A.5.18 revue des droits, A.8.2 droits d'accès privilégiés).
+ * durée. La revue Portainer (#81, PortainerAccess) est un écran rangé sous le même onglet. Les
+ * sujets de type utilisateur sont rapprochés des utilisateurs de GLPI (identifiant ou adresse de
+ * courriel) pour la revue des accès (ISO 27001, A.5.18 revue des droits, A.8.2 droits d'accès
+ * privilégiés).
  * Le plugin constate ; rien n'est modifié dans les clusters.
  */
 class AccessReview extends CommonGLPI

@@ -243,12 +243,54 @@ utilisateur sont rapprochés des utilisateurs de GLPI (identifiant ou adresse de
 sans compte GLPI est à vérifier (personne partie ?). Les secrets ne sont jamais lus : un jeton longue
 durée est repéré par le champ `secrets` du compte de service. Si le compte du plugin n'a pas le droit
 de lire une liste RBAC, la page le dit et nomme la liste. Aucun réglage nouveau : la connexion
-Kubernetes existante sert. Le plugin ne modifie rien dans les clusters. La reprise dans GRC Manager
-(revues des accès) viendra avec celle de la revue Portainer (#81).
+Kubernetes existante sert. Le plugin ne modifie rien dans les clusters. Reprise dans GRC Manager :
+voir « Accès Portainer » ci-dessous.
 
 Références : [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) et
 [comptes de service](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/)
 (documentation officielle de Kubernetes).
+
+## Accès Portainer (A.5.18, A.8.2)
+
+**Parc > Inventaire Docker > Accès et activité > Utilisateurs Portainer** : revue des accès de chaque
+serveur Portainer, lue sur clic (« Lire les accès maintenant », droit **Configuration**), en lecture
+seule. Une ligne par utilisateur : rôle (administrateur ou utilisateur standard), compte local ou
+d'annuaire, équipes, environnements atteints et par où (directement, par une équipe, par un groupe
+d'environnements), nombre de jetons d'API et leur dernière utilisation.
+
+Écarts signalés, du plus grave au moins grave :
+
+| Écart | Gravité |
+| --- | --- |
+| Personne désactivée dans GLPI (compte GLPI rapproché désactivé, supprimé ou arrivé à sa date de fin) | Critique |
+| Administrateur Portainer (tous les environnements, tous les réglages) | Haute |
+| Compte local de secours (administrateur initial, qui se connecte toujours avec le mot de passe de Portainer, même avec LDAP ou OAuth) | Moyenne |
+| Accès à tous les environnements (utilisateur standard) | Moyenne |
+| Jeton d'API inutilisé depuis plus de 90 jours, ou jamais utilisé | Moyenne |
+| Sans utilisateur GLPI (ni identifiant ni courriel) | Moyenne |
+| Aucun environnement (compte sans usage) | Basse |
+| Compte local (Portainer en authentification interne : un départ ne ferme pas le compte) | Basse |
+
+**Ce que Portainer CE ne donne pas** : la date de dernière connexion d'un utilisateur et les journaux
+d'activité et d'authentification (réservés à Portainer Business, non lus par le plugin). L'écran le
+dit ; l'inactivité se juge par le compte GLPI rapproché et par la dernière utilisation des jetons
+d'API.
+
+**Droits du jeton** : Portainer refuse la liste des utilisateurs à un utilisateur standard (403) et
+la filtre pour un chef d'équipe ; Portainer CE n'a pas de rôle en lecture seule. La revue complète
+demande donc le jeton d'un **administrateur Portainer dédié** (voir le guide de l'administrateur,
+section Portainer). Avec un autre jeton, l'écran le dit et garde la revue précédente. Les jetons
+d'API d'un autre administrateur ne sont jamais montrés par Portainer (« non lus »). Le plugin
+n'envoie que des GET et ne modifie rien dans Portainer.
+
+**Reprise dans GRC Manager** : `Evidence::accessReview()` donne les comptes Portainer et les sujets
+Kubernetes à revoir, avec leurs écarts et l'utilisateur GLPI rapproché, pour une campagne de revue
+des accès.
+
+Références : [API Portainer CE 2.45](https://api-docs.portainer.io/?edition=ce&version=2.45.4),
+[code source](https://github.com/portainer/portainer/tree/develop/api/http/handler) (droits de
+chaque route), [utilisateurs](https://docs.portainer.io/admin/user/users) et
+[journaux, Business Edition](https://docs.portainer.io/admin/logs/activity).
 
 ## Ce que l'auditeur peut vérifier
 

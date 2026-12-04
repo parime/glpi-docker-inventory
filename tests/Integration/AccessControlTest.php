@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 use Appliance;
 use Glpi\Exception\RedirectException;
 use Glpi\Plugin\Hooks;
+use GlpiPlugin\Dockerinventory\AccessReview;
 use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Exposure;
@@ -35,6 +36,7 @@ use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Menu;
+use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -532,6 +534,11 @@ final class AccessControlTest extends TestCase
         // Accès et activité (#90) : revue des droits Kubernetes.
         yield 'accès et activité' => ['front/version.php', ['view' => 'access'], []];
         yield 'accès et activité, tout' => ['front/version.php', ['view' => 'access', 'filter' => 'all'], []];
+        // Utilisateurs Portainer (#81), rangé sous Accès et activité.
+        yield 'utilisateurs Portainer' => ['front/version.php', ['view' => 'access_portainer'], []];
+        yield 'utilisateurs Portainer, tout' => [
+            'front/version.php', ['view' => 'access_portainer', 'filter' => 'all'], [],
+        ];
         yield 'exceptions : page' => ['front/hardening.form.php', [], []];
         yield 'exceptions : ajout' => ['front/hardening.form.php', [], ['add_exception' => 1, 'code' => 'root_user']];
         yield 'exceptions : suppression' => ['front/hardening.form.php', [], ['purge_exception' => 1, 'id' => 1]];
@@ -640,6 +647,15 @@ final class AccessControlTest extends TestCase
         $this->assertStringNotContainsString('front/config.php', $access);
         $this->assertStringNotContainsString('connection.form.php', $access);
         $this->assertRefused('front/source.form.php', [], ['rbac_read' => 1, 'id' => $this->kubernetesB]);
+        // Utilisateurs Portainer (#81) : même règle, lecture seule sans bouton ni lien de configuration.
+        $portainer = $this->open('front/version.php', ['view' => 'access_portainer']);
+        $this->assertStringContainsString('ti-users-group', $portainer);
+        $this->assertStringContainsString('dockerinventory-portainer-servers', $portainer);
+        $this->assertStringContainsString('data-dockerinventory-portainer-limits', $portainer);
+        $this->assertStringNotContainsString('rbac_read', $portainer);
+        $this->assertStringNotContainsString('front/config.php', $portainer);
+        $this->assertStringNotContainsString('connection.form.php', $portainer);
+        $this->assertRefused('front/source.form.php', [], ['rbac_read' => 1, 'id' => $this->connectionB]);
         // Analyses importées (#73) : lecture sans formulaire d'import ni suppression.
         $scans = $this->open('front/version.php', ['view' => 'scans']);
         $this->assertStringContainsString('analyse-a-' . $this->suffix, $scans);
@@ -821,6 +837,7 @@ final class AccessControlTest extends TestCase
             ['front/version.php', ['view' => 'exposure']],
             ['front/version.php', ['view' => 'scans']],
             ['front/version.php', ['view' => 'access']],
+            ['front/version.php', ['view' => 'access_portainer']],
         ];
         foreach ($pages as [$page, $get]) {
             $html = $this->open($page, $get);
@@ -833,6 +850,25 @@ final class AccessControlTest extends TestCase
         $this->assertLessThanOrEqual(7, count(Menu::tabs('')));
         $this->assertNotContains(ImageVersion::getEolURL(), array_column(Menu::tabs(''), 'url'));
         $this->assertSame([], Menu::subtabs(Menu::TAB_HARBOR));
+        // Utilisateurs Portainer (#81) : écran rangé sous Accès et activité, pas un onglet de plus.
+        $this->assertNotContains(PortainerAccess::getPageURL(), array_column(Menu::tabs(''), 'url'));
+        foreach ([Menu::TAB_ACCESS, Menu::TAB_ACCESS_PORTAINER] as $view) {
+            $subtabs = Menu::subtabs($view);
+            $this->assertSame(
+                [AccessReview::getPageURL(), PortainerAccess::getPageURL()],
+                array_column($subtabs, 'url')
+            );
+            $this->assertSame(
+                [$view === Menu::TAB_ACCESS, $view === Menu::TAB_ACCESS_PORTAINER],
+                array_column($subtabs, 'active')
+            );
+            $active = array_values(array_filter(Menu::tabs($view), static fn (array $t): bool => $t['active']));
+            $this->assertSame([AccessReview::getPageURL()], array_column($active, 'url'));
+        }
+        $this->assertStringContainsString(
+            htmlescape(PortainerAccess::getPageURL()),
+            $this->open('front/version.php', ['view' => 'access'])
+        );
         foreach ([Menu::TAB_VERSIONS, Menu::TAB_EOL] as $view) {
             $subtabs = Menu::subtabs($view);
             $this->assertCount(2, $subtabs);
@@ -931,6 +967,11 @@ final class AccessControlTest extends TestCase
         $kubernetes = new Connection();
         $this->assertTrue($kubernetes->getFromDB($this->kubernetesB));
         $this->assertNull($kubernetes->fields['last_rbac_date']);
+        // Revue des accès Portainer (#81) : serveur d'une autre entité, rien n'est lu.
+        $this->assertRefused('front/source.form.php', [], ['rbac_read' => 1, 'id' => $this->connectionB]);
+        $portainer = new Connection();
+        $this->assertTrue($portainer->getFromDB($this->connectionB));
+        $this->assertNull($portainer->fields['last_rbac_date']);
         $connection = new Connection();
         $this->assertTrue($connection->getFromDB($this->harbors['b']));
         $this->assertNull($connection->fields['last_scan_date']);

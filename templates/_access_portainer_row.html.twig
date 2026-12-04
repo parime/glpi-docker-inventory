@@ -1,0 +1,144 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Ligne d'un utilisateur Portainer (Accès et activité > Utilisateurs Portainer, #81).
+   Variables : user (PortainerAccess::describe()), severities, infos. #}
+<tr data-dockerinventory-portainer-user="{{ user.connections_id }}/{{ user.portainer_id }}"
+    data-dockerinventory-severity="{{ user.severity }}">
+    <td>
+        {% if user.severity %}
+            {% set severity = severities[user.severity] %}
+            <span class="badge {{ tone.badge(severity.color) }} text-nowrap">
+                <i class="{{ severity.icon }} me-1" aria-hidden="true"></i>{{ severity.label }}
+            </span>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td>
+        <i class="ti ti-user me-1 text-muted" aria-hidden="true"></i><code>{{ user.username }}</code>
+        <div class="small">
+            {% if user.glpi_user %}
+                {% if user.glpi_user.active %}
+                    <i class="ti ti-user-check text-success me-1" aria-hidden="true"></i>
+                {% else %}
+                    <i class="ti ti-user-x text-danger me-1" aria-hidden="true"></i>
+                {% endif %}
+                <a href="{{ user.glpi_user.url }}">{{ user.glpi_user.name }}</a>
+                {% if not user.glpi_user.active %}
+                    <span class="badge bg-danger-subtle text-danger-emphasis ms-1">
+                        {{- __('Désactivé', 'dockerinventory') -}}
+                    </span>
+                {% endif %}
+            {% else %}
+                <i class="ti ti-user-off text-warning me-1" aria-hidden="true"></i>
+                <span class="text-muted">{{ __('Aucun utilisateur GLPI de ce nom', 'dockerinventory') }}</span>
+            {% endif %}
+        </div>
+        {% if user.server %}
+            <div class="small text-muted">
+                <i class="ti ti-brand-docker me-1" aria-hidden="true"></i>{{ user.server }}
+            </div>
+        {% endif %}
+    </td>
+    <td>
+        {% if user.role == 'admin' %}
+            <span class="badge bg-orange-subtle text-orange-emphasis text-nowrap">
+                <i class="ti ti-crown me-1" aria-hidden="true"></i>{{ __('Administrateur', 'dockerinventory') }}
+            </span>
+        {% else %}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis text-nowrap">
+                <i class="ti ti-user me-1" aria-hidden="true"></i>{{ __('Utilisateur standard', 'dockerinventory') }}
+            </span>
+        {% endif %}
+        {% if user.is_local %}
+            <span class="badge bg-warning-subtle text-warning-emphasis text-nowrap">
+                <i class="ti ti-home me-1" aria-hidden="true"></i>{{ __('Local', 'dockerinventory') }}
+            </span>
+        {% else %}
+            <span class="badge bg-success-subtle text-success-emphasis text-nowrap">
+                <i class="ti ti-address-book me-1" aria-hidden="true"></i>{{ __('Annuaire', 'dockerinventory') }}
+            </span>
+        {% endif %}
+        {% for team in user.teams %}
+            <div class="small mt-1">
+                <i class="ti ti-users me-1 text-muted" aria-hidden="true"></i>{{ team.name }}
+                {% if team.leader %}
+                    <span class="text-muted">({{ __('chef d’équipe', 'dockerinventory') }})</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </td>
+    <td>
+        {% if user.role == 'admin' %}
+            <span class="text-muted small">{{ __('Tous, par son rôle', 'dockerinventory') }}</span>
+        {% elseif user.environments is empty %}
+            <span class="text-muted">-</span>
+        {% else %}
+            {% for environment in user.environments %}
+                <div class="small">
+                    <code>{{ environment.name }}</code>
+                    {% for via in environment.via %}
+                        <span class="text-muted">
+                            {%- if via.kind == 'team' -%}
+                                {{ ' ' ~ __('par l’équipe %s', 'dockerinventory')|format(via.team) }}
+                            {%- else -%}
+                                {{ ' ' ~ __('directement', 'dockerinventory') }}
+                            {%- endif -%}
+                            {%- if via.group -%}
+                                {{ ' ' ~ __('(groupe %s)', 'dockerinventory')|format(via.group) }}
+                            {%- endif -%}
+                            {{- not loop.last ? ',' -}}
+                        </span>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </td>
+    <td>
+        {% if user.tokens < 0 %}
+            {% set hidden_tokens = __('Jetons d’un autre administrateur : non montrés.', 'dockerinventory') %}
+            <span class="text-muted small" data-bs-toggle="tooltip" title="{{ hidden_tokens }}">
+                {{- __('Non lus', 'dockerinventory') -}}
+            </span>
+        {% elseif user.tokens == 0 %}
+            <span class="text-muted">0</span>
+        {% else %}
+            {{ user.tokens }}
+            {% if user.token_last_used %}
+                <div class="small text-muted">
+                    {{ __('Dernier usage : %s', 'dockerinventory')|format(user.token_last_used|formatted_datetime) }}
+                </div>
+            {% endif %}
+        {% endif %}
+    </td>
+    <td>
+        {% if user.findings is empty %}
+            <span class="text-muted">-</span>
+        {% else %}
+            {% for code in user.findings %}
+                {% set info = infos[code] %}
+                <div class="mb-1">
+                    <span class="badge {{ tone.badge(severities[info.severity].color) }}" data-bs-toggle="tooltip"
+                          title="{{ info.help }} {{ info.fix }}">
+                        <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
+                    </span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </td>
+</tr>

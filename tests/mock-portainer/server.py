@@ -5,7 +5,7 @@ relu à chaque requête (on peut donc retirer un service pendant un test en modi
 Refuse toute requête sans l'en-tête X-API-Key attendu (401). N'écrit jamais la clé dans le
 journal : seulement le chemin demandé et si la clé était valide.
 
-Usage : MOCK_API_KEY=... python server.py fixture.json [port]
+Usage : MOCK_API_KEY=... [MOCK_STANDARD_KEY=...] python server.py fixture.json [port]
 """
 import json
 import os
@@ -16,6 +16,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 FIXTURE = sys.argv[1]
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 9000
 API_KEY = os.environ.get('MOCK_API_KEY', '')
+STANDARD_KEY = os.environ.get('MOCK_STANDARD_KEY', '')
+TOKENS = re.compile(r'^/api/users/(\d+)/tokens$')
 DOCKER = re.compile(r'^/api/endpoints/(\d+)/docker/(services|nodes|tasks|networks)$')
 # Hôte Docker autonome : informations, conteneurs, images, détail d'un conteneur.
 STANDALONE = re.compile(r'^/api/endpoints/(\d+)/docker/(info|containers/json|images/json|containers/([0-9a-f]+)/json)$')
@@ -35,7 +37,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split('?', 1)[0]
-        authorized = API_KEY != '' and self.headers.get('X-API-Key') == API_KEY
+        key = self.headers.get('X-API-Key')
+        authorized = key in {k for k in (API_KEY, STANDARD_KEY) if k != ''}
         print(f'GET {path} key_ok={authorized}', flush=True)
         if not authorized:
             return self.reply(401, {'message': 'Unauthorized'})
@@ -43,6 +46,29 @@ class Handler(BaseHTTPRequestHandler):
             data = json.load(handle)
         if path == '/api/endpoints':
             return self.reply(200, data['endpoints'])
+        # Revue des accès (#81) : MOCK_STANDARD_KEY joue le jeton d'un utilisateur standard.
+        access = data.get('access', {})
+        standard = STANDARD_KEY != '' and self.headers.get('X-API-Key') == STANDARD_KEY
+        me = access.get('me_standard' if standard else 'me', {})
+        routes = {
+            '/api/settings/public': access.get('settings_public', {}),
+            '/api/users/me': me,
+            '/api/teams': access.get('teams', []),
+            '/api/team_memberships': [] if standard else access.get('team_memberships', []),
+            '/api/endpoint_groups': access.get('endpoint_groups', []),
+        }
+        if path in routes:
+            return self.reply(200, routes[path])
+        if path == '/api/users':
+            if standard:
+                return self.reply(403, {'message': 'Permission denied to access users list'})
+            return self.reply(200, access.get('users', []))
+        match = TOKENS.match(path)
+        if match:
+            tokens = access.get('tokens', {}).get(match.group(1))
+            if tokens is None or (standard and int(match.group(1)) != me.get('Id')):
+                return self.reply(403, {'message': 'Permission denied to get user access tokens'})
+            return self.reply(200, tokens)
         if path == '/api/stacks':
             return self.reply(200, data['stacks'])
         match = DOCKER.match(path)

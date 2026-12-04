@@ -4216,9 +4216,6 @@ msgstr "Set automountServiceAccountToken to false if the pods do not call the AP
 msgid "Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de service à revoir, %5$d écarts."
 msgstr "Rights read (%1$s): %2$d bindings including %3$d privileged, %4$d service accounts to review, %5$d findings."
 
-msgid "Cette connexion n’est pas un cluster Kubernetes."
-msgstr "This connection is not a Kubernetes cluster."
-
 msgid "Accès"
 msgstr "Access"
 
@@ -4383,3 +4380,317 @@ msgstr "Findings"
 
 msgid "Écrans de cet onglet"
 msgstr "Screens of this tab"
+
+msgid "Administrateur"
+msgstr "Administrator"
+
+msgid "Utilisateur standard"
+msgstr "Standard user"
+
+msgid "Tout le cluster"
+msgstr "Whole cluster"
+
+#, php-format
+msgid ""
+"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes"
+" locaux, %5$d jetons d’API inutilisés."
+msgstr ""
+"Access read (%1$s): %2$d users including %3$d administrators, %4$d local "
+"accounts, %5$d unused API tokens."
+
+msgid "Lecture refusée par Portainer (403) : revue faite sans cette liste."
+msgstr "Read refused by Portainer (403): review done without this list."
+
+msgid ""
+"Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre "
+"qu’une partie des utilisateurs."
+msgstr ""
+"The token is not an administrator's: Portainer only shows it part of the "
+"users."
+
+msgid ""
+"Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
+msgstr ""
+"This connection is neither a Kubernetes cluster nor a Portainer server."
+
+msgid "Droits Kubernetes"
+msgstr "Kubernetes rights"
+
+msgid "Utilisateurs Portainer"
+msgstr "Portainer users"
+
+msgid "Personne désactivée dans GLPI"
+msgstr "Person disabled in GLPI"
+
+msgid ""
+"Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date"
+" de fin."
+msgstr "This person's GLPI account is disabled, deleted or past its end date."
+
+msgid "Supprimer le compte Portainer ou le confier à une personne en poste."
+msgstr "Delete the Portainer account or hand it to a person still in post."
+
+msgid "Administrateur Portainer"
+msgstr "Portainer administrator"
+
+msgid ""
+"Tous les environnements, tous les réglages, tous les utilisateurs : accès à "
+"privilèges."
+msgstr "Every environment, every setting, every user: privileged access."
+
+msgid ""
+"Garder le moins d’administrateurs possible ; les autres en utilisateurs "
+"standard."
+msgstr "Keep as few administrators as possible; the others as standard users."
+
+msgid "Compte local de secours"
+msgstr "Local fallback account"
+
+msgid ""
+"L’administrateur initial se connecte toujours avec le mot de passe de "
+"Portainer, même avec l’annuaire."
+msgstr ""
+"The initial administrator always logs in with the Portainer password, even "
+"with the directory."
+
+msgid ""
+"Mot de passe long gardé au coffre, usage tracé, revu à chaque départ "
+"d’administrateur."
+msgstr ""
+"Long password kept in the vault, use traced, reviewed at each administrator "
+"departure."
+
+msgid "Accès à tous les environnements"
+msgstr "Access to every environment"
+
+msgid ""
+"Cet utilisateur standard atteint chaque environnement, directement ou par "
+"une équipe."
+msgstr ""
+"This standard user reaches every environment, directly or through a team."
+
+msgid "Limiter l’accès aux environnements utiles à son travail."
+msgstr "Limit access to the environments needed for their work."
+
+msgid "Jeton d’API inutilisé"
+msgstr "Unused API token"
+
+msgid "Un jeton d’API n’a pas servi depuis plus de 90 jours, ou jamais."
+msgstr "An API token has not been used for more than 90 days, or never."
+
+msgid "Supprimer le jeton dans Portainer s’il ne sert plus."
+msgstr "Delete the token in Portainer if it is no longer used."
+
+msgid "Sans utilisateur GLPI"
+msgstr "No GLPI user"
+
+msgid ""
+"Aucun utilisateur GLPI ne porte cet identifiant ou cette adresse de "
+"courriel."
+msgstr "No GLPI user has this login or email address."
+
+msgid ""
+"Identifier le titulaire (compte technique ou personne) ; supprimer le compte"
+" s’il est orphelin."
+msgstr ""
+"Identify the holder (technical account or person); delete the account if it "
+"is orphaned."
+
+msgid "Aucun environnement"
+msgstr "No environment"
+
+msgid "Le compte existe mais n’a accès à aucun environnement."
+msgstr "The account exists but has access to no environment."
+
+msgid "Supprimer le compte s’il ne sert plus."
+msgstr "Delete the account if it is no longer used."
+
+msgid "Compte local"
+msgstr "Local account"
+
+msgid ""
+"Portainer authentifie lui-même ce compte, hors annuaire : un départ ne le "
+"ferme pas."
+msgstr ""
+"Portainer authenticates this account itself, outside the directory: a "
+"departure does not close it."
+
+msgid ""
+"Brancher Portainer sur l’annuaire (LDAP ou OAuth), ou fermer le compte à "
+"chaque départ."
+msgstr ""
+"Connect Portainer to the directory (LDAP or OAuth), or close the account at "
+"each departure."
+
+msgid "Comptes internes de Portainer"
+msgstr "Portainer internal accounts"
+
+msgid "Annuaire LDAP"
+msgstr "LDAP directory"
+
+msgid "OAuth"
+msgstr "OAuth"
+
+msgid "Administrateur : revue complète"
+msgstr "Administrator: full review"
+
+msgid "Chef d’équipe : seulement ses équipes"
+msgstr "Team leader: only their teams"
+
+msgid "Utilisateur standard : liste refusée"
+msgstr "Standard user: list refused"
+
+#, php-format
+msgid "(groupe %s)"
+msgstr "(group %s)"
+
+msgid "Annuaire"
+msgstr "Directory"
+
+#, php-format
+msgid "Dernier usage : %s"
+msgstr "Last used: %s"
+
+msgid "Désactivé"
+msgstr "Disabled"
+
+msgid "Jetons d’un autre administrateur : non montrés."
+msgstr "Tokens of another administrator: not shown."
+
+msgid "Local"
+msgstr "Local"
+
+msgid "Non lus"
+msgstr "Not read"
+
+msgid "Tous, par son rôle"
+msgstr "All, through their role"
+
+msgid "chef d’équipe"
+msgstr "team leader"
+
+msgid "directement"
+msgstr "directly"
+
+#, php-format
+msgid "par l’équipe %s"
+msgstr "through team %s"
+
+#, php-format
+msgid "%d comptes sans utilisateur GLPI"
+msgstr "%d accounts without a GLPI user"
+
+#, php-format
+msgid "%d utilisateurs lus"
+msgstr "%d users read"
+
+msgid "Administrateurs Portainer"
+msgstr "Portainer administrators"
+
+msgid ""
+"Administrateurs, comptes locaux, accès à tous les environnements, jetons "
+"inutilisés."
+msgstr ""
+"Administrators, local accounts, access to every environment, unused tokens."
+
+msgid "Aucun mot de passe ni jeton n’est lu, rien n’est modifié."
+msgstr "No password or token is read, nothing is changed."
+
+msgid ""
+"Aucun serveur n’a encore été lu : cliquez sur « Lire les accès maintenant »."
+msgstr "No server has been read yet: click “Read access now”."
+
+msgid "Aucun utilisateur ne correspond à ce filtre."
+msgstr "No user matches this filter."
+
+msgid ""
+"Aucune connexion Portainer : l’administrateur les ajoute dans la "
+"configuration du plugin."
+msgstr ""
+"No Portainer connection: the administrator adds them in the plugin "
+"configuration."
+
+msgid "Authentification"
+msgstr "Authentication"
+
+msgid "Comptes locaux"
+msgstr "Local accounts"
+
+msgid "Confirmez chaque compte ou supprimez-le dans Portainer."
+msgstr "Confirm each account or delete it in Portainer."
+
+msgid "Dernière lecture des accès"
+msgstr "Last access read"
+
+msgid "Environnements"
+msgstr "Environments"
+
+msgid "Et par la dernière utilisation des jetons d’API."
+msgstr "And by the last use of API tokens."
+
+msgid "Jetons d’API"
+msgstr "API tokens"
+
+msgid "Jetons d’API inutilisés"
+msgstr "Unused API tokens"
+
+msgid "Le jeton du plugin n’a pas le droit de lire :"
+msgstr "The plugin token is not allowed to read:"
+
+msgid "Lecture seule des utilisateurs, équipes, accès et jetons d’API."
+msgstr "Read-only access to users, teams, access and API tokens."
+
+msgid "Les accès sont relus à chaque clic sur « Lire les accès maintenant »."
+msgstr "Access is read again at each click on “Read access now”."
+
+msgid "Lire les accès maintenant"
+msgstr "Read access now"
+
+msgid "Lisez les accès de chaque serveur Portainer."
+msgstr "Read the access of each Portainer server."
+
+msgid "L’inactivité se juge donc par le compte GLPI rapproché."
+msgstr "Inactivity is therefore judged from the matched GLPI account."
+
+msgid "Personnes désactivées dans GLPI"
+msgstr "Persons disabled in GLPI"
+
+msgid "Portainer CE ne publie pas la date de dernière connexion."
+msgstr "Portainer CE does not publish the last login date."
+
+msgid "Portainer CE n’a pas de rôle en lecture seule."
+msgstr "Portainer CE has no read-only role."
+
+msgid "Portainer réserve la liste des utilisateurs à ses administrateurs."
+msgstr "Portainer keeps the user list for its administrators."
+
+msgid "Pour la revue, utilisez le jeton d’un administrateur dédié."
+msgstr "For the review, use the token of a dedicated administrator."
+
+msgid "Revoir qui peut agir sur les conteneurs par Portainer."
+msgstr "Review who can act on containers through Portainer."
+
+msgid "Rôle et équipes"
+msgstr "Role and teams"
+
+msgid "Serveur"
+msgstr "Server"
+
+msgid "Serveurs Portainer"
+msgstr "Portainer servers"
+
+msgid ""
+"Ses journaux d’activité et de connexion sont réservés à Portainer Business."
+msgstr "Its activity and login logs are reserved for Portainer Business."
+
+msgid "Voir la documentation administrateur, section Portainer."
+msgstr "See the administrator guide, Portainer section."
+
+msgid "hors annuaire LDAP ou OAuth"
+msgstr "outside the LDAP or OAuth directory"
+
+msgid "plus de 90 jours sans usage"
+msgstr "more than 90 days without use"
+
+msgid "« À revoir » cache les comptes sans écart."
+msgstr "“To review” hides accounts without findings."

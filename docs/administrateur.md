@@ -125,6 +125,22 @@ dans l'entité de la connexion. Une application existante, un ordinateur ou un e
 sont jamais modifiés ni créés. Les valeurs des variables d'environnement et le contenu des secrets
 ne sont jamais lus.
 
+### Revue des accès Portainer (lecture sur clic)
+
+**Parc > Inventaire Docker > Accès et activité > Utilisateurs Portainer**, « **Lire les accès
+maintenant** » : utilisateurs, équipes, groupes d'environnements, accès par environnement et jetons
+d'API (nombre, dernière utilisation), en GET seulement (`/api/settings/public`, `/api/users/me`,
+`/api/users`, `/api/teams`, `/api/team_memberships`, `/api/endpoint_groups`, `/api/endpoints`,
+`/api/users/{id}/tokens`). Aucun réglage nouveau : la connexion Portainer sert.
+
+Portainer refuse la liste des utilisateurs à un **utilisateur standard** (403) et la filtre pour un
+**chef d'équipe** ; Portainer CE n'a pas de rôle en lecture seule. Pour une revue complète, créer un
+**administrateur Portainer dédié** (par exemple `glpi-revue`), sans autre usage, avec un mot de passe
+long gardé au coffre, et lui créer un jeton d'API (**My account > Access tokens**) ; le plugin
+n'envoie que des GET. On peut garder une connexion avec le jeton d'un utilisateur standard pour
+l'inventaire et en ajouter une seconde, même adresse, avec ce jeton administrateur pour la revue.
+Avec un jeton insuffisant, l'écran le dit et garde la revue précédente.
+
 ## Connexion What's Up Docker
 
 [What's Up Docker](https://github.com/getwud/wud) (WUD) connaît la dernière version publiée de
