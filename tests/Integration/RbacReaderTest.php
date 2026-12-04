@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 
 use GlpiPlugin\Dockerinventory\AccessReview;
-use GlpiPlugin\Dockerinventory\Api\Evidence;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesClient;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesException;
