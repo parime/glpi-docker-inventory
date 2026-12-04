@@ -32,6 +32,7 @@ use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
+use GlpiPlugin\Dockerinventory\Portainer\ServerAddress;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 use Migration;
@@ -214,6 +215,9 @@ final class Installer
                 `is_active` tinyint NOT NULL DEFAULT '1',
                 `type` varchar(32) NOT NULL DEFAULT 'portainer',
                 `url` varchar(255) NOT NULL DEFAULT '',
+                `host` varchar(255) NOT NULL DEFAULT '',
+                `port` int NOT NULL DEFAULT '0',
+                `base_path` varchar(255) NOT NULL DEFAULT '',
                 `username` varchar(255) NOT NULL DEFAULT '',
                 `api_key` text,
                 `registry_host` varchar(255) NOT NULL DEFAULT '',
@@ -697,6 +701,7 @@ final class Installer
         }
 
         $this->migrateStandaloneHosts($migration);
+        $this->migrateAddressParts($migration);
 
         // 0.16.0 => rappel avant l'expiration d'une exception (#99) : date de fin déjà rappelée.
         $exceptions = HardeningException::getTable();
@@ -734,6 +739,42 @@ final class Installer
             ]) as $row
         ) {
             $DB->update($table, ['last_success_date' => $row['last_import_date']], ['id' => (int) $row['id']]);
+        }
+    }
+
+    /**
+     * Adresse des sources en champs séparés (#143) : hôte, port et chemin de base déduits
+     * de l'adresse complète enregistrée, pour les connexions qui ne les ont pas encore (relancer la
+     * mise à jour ne change plus rien). `allow_http` ne vaut plus 1 que pour une adresse en http :
+     * c'est désormais le choix du protocole. Une adresse illisible est laissée telle quelle (le
+     * formulaire demandera de la saisir à nouveau).
+     */
+    private function migrateAddressParts(Migration $migration): void
+    {
+        global $DB;
+
+        $table = Connection::getTable();
+        $migration->addField($table, 'host', "varchar(255) NOT NULL DEFAULT ''", ['after' => 'url']);
+        $migration->addField($table, 'port', "int NOT NULL DEFAULT '0'", ['after' => 'host']);
+        $migration->addField($table, 'base_path', "varchar(255) NOT NULL DEFAULT ''", ['after' => 'port']);
+        $migration->migrationOneTable($table);
+
+        $rows = $DB->request([
+            'SELECT' => ['id', 'url'],
+            'FROM'   => $table,
+            'WHERE'  => ['host' => '', 'NOT' => ['url' => '']],
+        ]);
+        foreach ($rows as $row) {
+            $parts = ServerAddress::split((string) $row['url']);
+            if ($parts === null) {
+                continue;
+            }
+            $DB->update($table, [
+                'host'       => $parts['host'],
+                'port'       => $parts['port'],
+                'base_path'  => $parts['base_path'],
+                'allow_http' => $parts['http'] ? 1 : 0,
+            ], ['id' => (int) $row['id']]);
         }
     }
 
