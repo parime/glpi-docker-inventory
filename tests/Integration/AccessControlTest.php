@@ -836,7 +836,8 @@ final class AccessControlTest extends TestCase
         foreach ([Menu::TAB_VERSIONS, Menu::TAB_EOL] as $view) {
             $subtabs = Menu::subtabs($view);
             $this->assertCount(2, $subtabs);
-            $this->assertSame([$view === Menu::TAB_VERSIONS, $view === Menu::TAB_EOL], array_column($subtabs, 'active'));
+            $expected = [$view === Menu::TAB_VERSIONS, $view === Menu::TAB_EOL];
+            $this->assertSame($expected, array_column($subtabs, 'active'));
             $active = array_values(array_filter(Menu::tabs($view), static fn (array $t): bool => $t['active']));
             $this->assertCount(1, $active);
             $this->assertSame(ImageVersion::getOverviewURL(), $active[0]['url']);
