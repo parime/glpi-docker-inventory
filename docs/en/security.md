@@ -245,6 +245,47 @@ References: [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/
 [service accounts](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/)
 (official Kubernetes documentation).
 
+## Portainer access (A.5.18, A.8.2)
+
+**Assets > Docker Inventory > Access and activity > Portainer users**: access review of each
+Portainer server, read on click ("Read access now", **Setup** right), read-only. One row per user:
+role (administrator or standard user), local or directory account, teams, environments reached and
+how (directly, through a team, through an environment group), number of API tokens and their last
+use.
+
+Findings, from the most to the least serious:
+
+| Finding | Severity |
+| --- | --- |
+| Person disabled in GLPI (matched GLPI account disabled, deleted or past its end date) | Critical |
+| Portainer administrator (every environment, every setting) | High |
+| Local fallback account (initial administrator, who always logs in with the Portainer password, even with LDAP or OAuth) | Medium |
+| Access to every environment (standard user) | Medium |
+| API token unused for more than 90 days, or never used | Medium |
+| No GLPI user (neither login nor email) | Medium |
+| No environment (unused account) | Low |
+| Local account (Portainer internal authentication: a departure does not close the account) | Low |
+
+**What Portainer CE does not provide**: a user's last login date and the activity and
+authentication logs (Portainer Business only, not read by the plugin). The screen says so;
+inactivity is judged from the matched GLPI account and the last use of API tokens.
+
+**Token rights**: Portainer refuses the user list to a standard user (403) and filters it for a
+team leader; Portainer CE has no read-only role. A full review therefore needs the token of a
+**dedicated Portainer administrator** (see the administrator guide, Portainer section). With
+another token, the screen says so and keeps the previous review. Portainer never shows the API
+tokens of another administrator ("not read"). The plugin only sends GET requests and changes
+nothing in Portainer.
+
+**Reuse in GRC Manager**: `Evidence::accessReview()` returns the Portainer accounts and the
+Kubernetes subjects to review, with their findings and matched GLPI user, for an access review
+campaign.
+
+References: [Portainer CE 2.45 API](https://api-docs.portainer.io/?edition=ce&version=2.45.4),
+[source code](https://github.com/portainer/portainer/tree/develop/api/http/handler) (rights of
+each route), [users](https://docs.portainer.io/admin/user/users) and
+[logs, Business Edition](https://docs.portainer.io/admin/logs/activity).
+
 ## What the auditor can check
 
 - **Read only**: the plugin only sends read requests to the sources, with dedicated accounts with

@@ -88,4 +88,35 @@ final class PortainerClientTest extends TestCase
         $this->expectExceptionMessage(PortainerException::UNEXPECTED);
         $client->endpoints();
     }
+
+    /**
+     * Revue des accès (#81) : uniquement des lectures, aux chemins de l'API Portainer CE.
+     */
+    public function testAccessReviewReadsOnlyKnownPaths(): void
+    {
+        $calls = [];
+        $client = new PortainerClient(
+            'https://portainer.exemple.test',
+            self::KEY,
+            static function (string $url) use (&$calls): string {
+                $calls[] = $url;
+
+                return str_ends_with($url, '/settings/public') || str_ends_with($url, '/users/me')
+                    ? '{"AuthenticationMethod": 2, "Id": 2}'
+                    : '[{"Id": 1}]';
+            }
+        );
+        $this->assertSame(2, $client->publicSettings()['AuthenticationMethod']);
+        $this->assertSame(2, $client->me()['Id']);
+        $client->users();
+        $client->teams();
+        $client->teamMemberships();
+        $client->endpointGroups();
+        $client->userTokens(7);
+        $base = 'https://portainer.exemple.test/api/';
+        $this->assertSame([
+            $base . 'settings/public', $base . 'users/me', $base . 'users', $base . 'teams',
+            $base . 'team_memberships', $base . 'endpoint_groups', $base . 'users/7/tokens',
+        ], $calls);
+    }
 }

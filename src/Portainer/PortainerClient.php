@@ -154,6 +154,80 @@ final class PortainerClient
     }
 
     /**
+     * Réglages publics (#81) : méthode d'authentification (AuthenticationMethod : 1 interne, 2 LDAP,
+     * 3 OAuth). Route « public » de Portainer, sans donnée sensible.
+     *
+     * @return array<string, mixed>
+     */
+    public function publicSettings(): array
+    {
+        return $this->getObject('/api/settings/public');
+    }
+
+    /**
+     * Utilisateur du jeton (#81) : Id, Username, Role, pour savoir si la revue est complète.
+     *
+     * @return array<string, mixed>
+     */
+    public function me(): array
+    {
+        return $this->getObject('/api/users/me');
+    }
+
+    /**
+     * Utilisateurs (#81) : Id, Username, Role ; sans mot de passe. Refusé (403) à un utilisateur
+     * standard, filtré pour un chef d'équipe.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function users(): array
+    {
+        return $this->getList('/api/users');
+    }
+
+    /**
+     * Équipes (#81) : Id, Name.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function teams(): array
+    {
+        return $this->getList('/api/teams');
+    }
+
+    /**
+     * Appartenances aux équipes (#81) : UserID, TeamID, Role (1 chef d'équipe, 2 membre).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function teamMemberships(): array
+    {
+        return $this->getList('/api/team_memberships');
+    }
+
+    /**
+     * Groupes d'environnements (#81) : Id, Name, UserAccessPolicies, TeamAccessPolicies.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function endpointGroups(): array
+    {
+        return $this->getList('/api/endpoint_groups');
+    }
+
+    /**
+     * Jetons d'API d'un utilisateur (#81) : description, préfixe, dateCreated, lastUsed. Portainer
+     * ne renvoie jamais la valeur du jeton (empreinte vidée) ; refusé (403) pour un autre
+     * administrateur.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function userTokens(int $userId): array
+    {
+        return $this->getList(sprintf('/api/users/%d/tokens', $userId));
+    }
+
+    /**
      * @param array<string, scalar> $query
      * @return list<array<string, mixed>>
      * @throws PortainerException

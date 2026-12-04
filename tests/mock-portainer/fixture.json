@@ -1,8 +1,11 @@
 {
   "endpoints": [
-    {"Id": 1, "Name": "swarm-production", "Type": 2, "Status": 1, "URL": "tcp://swarm-node-01.exemple.test:9001"},
-    {"Id": 2, "Name": "docker-recette", "Type": 1, "Status": 1, "URL": "tcp://docker-recette-01.exemple.test:2376"},
-    {"Id": 3, "Name": "k8s-labo", "Type": 5, "Status": 1, "URL": "https://kubernetes.default.svc"}
+    {"Id": 1, "Name": "swarm-production", "Type": 2, "Status": 1, "URL": "tcp://swarm-node-01.exemple.test:9001", "GroupId": 2,
+     "UserAccessPolicies": {"3": {"RoleId": 0}}, "TeamAccessPolicies": {}},
+    {"Id": 2, "Name": "docker-recette", "Type": 1, "Status": 1, "URL": "tcp://docker-recette-01.exemple.test:2376", "GroupId": 2,
+     "UserAccessPolicies": {}, "TeamAccessPolicies": {}},
+    {"Id": 3, "Name": "k8s-labo", "Type": 5, "Status": 1, "URL": "https://kubernetes.default.svc", "GroupId": 1,
+     "UserAccessPolicies": {"4": {"RoleId": 0}}, "TeamAccessPolicies": {}}
   ],
   "stacks": [
     {"Id": 11, "Name": "boutique", "Type": 1, "EndpointId": 1, "SwarmId": "swarm-exemple-0001", "Status": 1},
@@ -180,6 +183,35 @@
         "0f000000000000000000000000000000000000000000000000000000000000f2": {"Id": "0f000000000000000000000000000000000000000000000000000000000000f2", "Name": "/wiki-interne-indexeur-2", "Config": {"Image": "registry.exemple.test:5000/outils/wiki-indexeur:3.2.0", "Env": ["MOT_DE_PASSE_FICTIF=ne-doit-jamais-etre-importe", "PATH=/usr/local/bin:/usr/bin"]}, "HostConfig": {"RestartPolicy": {"Name": "on-failure", "MaximumRetryCount": 5}}},
         "0b000000000000000000000000000000000000000000000000000000000000b0": {"Id": "0b000000000000000000000000000000000000000000000000000000000000b0", "Name": "/sauvegarde-nocturne", "Config": {"Image": "registry.exemple.test:5000/outils/sauvegarde:0.17.1", "User": "", "Env": ["MOT_DE_PASSE_FICTIF=ne-doit-jamais-etre-importe", "PATH=/usr/local/bin:/usr/bin"]}, "HostConfig": {"RestartPolicy": {"Name": "always", "MaximumRetryCount": 0}, "Privileged": true, "Memory": 536870912, "NanoCpus": 1000000000, "ReadonlyRootfs": true}, "Mounts": [{"Type": "bind", "Source": "/var/run/docker.sock", "Destination": "/var/run/docker.sock"}, {"Type": "volume", "Name": "sauvegardes", "Destination": "/backup"}]}
       }
+    }
+  },
+  "access": {
+    "settings_public": {"LogoURL": "", "AuthenticationMethod": 2, "RequiredPasswordLength": 12, "EnableEdgeComputeFeatures": false, "TeamSync": false},
+    "me": {"Id": 2, "Username": "jane.durand", "Role": 1, "TokenIssueAt": 0, "UseCache": false},
+    "me_standard": {"Id": 3, "Username": "glpi-lecture", "Role": 2, "TokenIssueAt": 0, "UseCache": false},
+    "users": [
+      {"Id": 1, "Username": "admin", "Role": 1},
+      {"Id": 2, "Username": "jane.durand", "Role": 1},
+      {"Id": 3, "Username": "glpi-lecture", "Role": 2},
+      {"Id": 4, "Username": "dev-equipe", "Role": 2},
+      {"Id": 5, "Username": "stagiaire", "Role": 2},
+      {"Id": 6, "Username": "chef-ops", "Role": 2}
+    ],
+    "teams": [{"Id": 1, "Name": "developpeurs"}, {"Id": 2, "Name": "ops"}],
+    "team_memberships": [
+      {"Id": 1, "UserID": 4, "TeamID": 1, "Role": 2},
+      {"Id": 2, "UserID": 6, "TeamID": 2, "Role": 1}
+    ],
+    "endpoint_groups": [
+      {"Id": 1, "Name": "Unassigned", "Description": "Unassigned environments", "UserAccessPolicies": {}, "TeamAccessPolicies": {}},
+      {"Id": 2, "Name": "production", "Description": "Environnements de production", "UserAccessPolicies": {}, "TeamAccessPolicies": {"1": {"RoleId": 0}}}
+    ],
+    "tokens": {
+      "2": [],
+      "3": [{"id": 1, "userId": 3, "description": "glpi-inventaire-docker", "prefix": "ptr_ab/", "dateCreated": 1761991200, "lastUsed": 1780128000}],
+      "4": [],
+      "5": [{"id": 2, "userId": 5, "description": "essai", "prefix": "ptr_cd/", "dateCreated": 1736935200, "lastUsed": 0}],
+      "6": []
     }
   }
 }

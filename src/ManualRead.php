@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory;
 use GlpiPlugin\Dockerinventory\Exploit\ExploitCatalog;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacReader;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
+use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessReader;
 use GlpiPlugin\Dockerinventory\Registry\RegistryImporter;
 use Session;
 
@@ -100,7 +101,8 @@ final class ManualRead
     }
 
     /**
-     * Revue des droits d'un cluster Kubernetes (#90) : liaisons de rôles, comptes de service, jetons.
+     * Revue des droits d'un cluster Kubernetes (#90) : liaisons de rôles, comptes de service, jetons ;
+     * ou revue des accès d'un serveur Portainer (#81) : utilisateurs, équipes, accès, jetons d'API.
      *
      * @return array{0: string, 1: int}
      */
@@ -108,13 +110,22 @@ final class ManualRead
     {
         $connection = new Connection();
         $connection->check($id, UPDATE);
-        if (!$connection->isKubernetes()) {
-            return [__('Cette connexion n’est pas un cluster Kubernetes.', 'dockerinventory'), ERROR];
+        if (($connection->fields['type'] ?? '') === Connection::TYPE_PORTAINER) {
+            // Revue des accès d'un serveur Portainer (#81) : même action, même droit.
+            $report = (new PortainerAccessReader())->read($connection);
+            $message = Connection::portainerAccessMessage($report);
+        } elseif ($connection->isKubernetes()) {
+            $report = (new RbacReader())->read($connection);
+            $message = Connection::rbacMessage($report);
+        } else {
+            return [
+                __('Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer.', 'dockerinventory'),
+                ERROR,
+            ];
         }
-        $report = (new RbacReader())->read($connection);
 
         return [
-            Connection::rbacMessage($report),
+            $message,
             match ((int) $report['status']) {
                 Connection::STATUS_ERROR => ERROR,
                 Connection::STATUS_WARNING, Connection::STATUS_PARTIAL => WARNING,

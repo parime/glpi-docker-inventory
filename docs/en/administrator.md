@@ -121,6 +121,22 @@ once, of the **Appliance** of a stack when no appliance of that name exists in t
 entity. An existing appliance, a computer or an environment are never modified or created.
 Environment variable values and secret contents are never read.
 
+### Portainer access review (read on click)
+
+**Assets > Docker Inventory > Access and activity > Portainer users**, "**Read access now**": users,
+teams, environment groups, access per environment and API tokens (count, last use), with GET
+requests only (`/api/settings/public`, `/api/users/me`, `/api/users`, `/api/teams`,
+`/api/team_memberships`, `/api/endpoint_groups`, `/api/endpoints`, `/api/users/{id}/tokens`). No new
+setting: the Portainer connection is used.
+
+Portainer refuses the user list to a **standard user** (403) and filters it for a **team leader**;
+Portainer CE has no read-only role. For a full review, create a **dedicated Portainer
+administrator** (for example `glpi-review`), with no other use and a long password kept in the
+vault, and create an API token for it (**My account > Access tokens**); the plugin only sends GET
+requests. You can keep a connection with a standard user's token for the inventory and add a second
+one, same address, with this administrator token for the review. With an insufficient token, the
+screen says so and keeps the previous review.
+
 ## What's Up Docker connection
 
 [What's Up Docker](https://github.com/getwud/wud) (WUD) knows the latest published version of
