@@ -707,7 +707,8 @@ final class XssTest extends TestCase
             $tab = $this->capture(static fn () => Exposure::displayTabContentForItem($item));
             $this->assertStringContainsString('data-dockerinventory-combinations="1"', $tab);
             $this->assertEscaped($tab, 'onglet Exposition : combinaisons à risque', false);
-            $form = $this->open('front/service.form.php', ['id' => $serviceId]);
+            // Fiche du service (onglet principal, chargé en AJAX par la page).
+            $form = $this->capture(static fn () => $item->showForm($serviceId));
             $this->assertStringContainsString('data-dockerinventory-combination="exposed_host_control"', $form);
             $this->assertEscaped($form, 'fiche du service : combinaisons à risque');
         } finally {

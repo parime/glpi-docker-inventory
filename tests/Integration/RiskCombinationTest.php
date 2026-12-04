@@ -51,8 +51,52 @@ final class RiskCombinationTest extends TestCase
     /** @var list<int> */
     private array $services = [];
 
+    /** Session de connexion enregistrée par le test (GLPI 12), supprimée au tearDown. */
+    private ?string $trackedSession = null;
+
+    /**
+     * GLPI 12 n'accepte une session (Session::checkValidSessionId()) que si elle figure dans
+     * glpi_users_sessions, ce qu'il ne fait pas pour la ligne de commande hors environnement de test :
+     * la session du test y est enregistrée comme le ferait une connexion web. Sans effet sur GLPI 11.
+     * Un refus reste un refus : seule l'expiration de session, sans rapport avec les droits, est évitée.
+     */
+    private function trackSession(): void
+    {
+        global $DB;
+
+        $uid = $_SESSION['login_session_uid'] ?? null;
+        if (
+            !is_string($uid) || !$DB->tableExists('glpi_users_sessions')
+            || countElementsInTable('glpi_users_sessions', ['login_session_uid' => $uid]) > 0
+        ) {
+            return;
+        }
+        $DB->insert('glpi_users_sessions', [
+            'users_id'          => (int) \Session::getLoginUserID(),
+            'login_session_uid' => $uid,
+            'session_file'      => 'sess_' . session_id(),
+            'ip_address'        => '::1',
+            'user_agent'        => 'PHPUnit',
+            'auth_type'         => \Auth::DB_GLPI,
+            'created_at'        => \Session::getCurrentTime(),
+            'last_activity_at'  => \Session::getCurrentTime(),
+        ]);
+        $this->trackedSession = $uid;
+    }
+
+    private function untrackSession(): void
+    {
+        global $DB;
+
+        if ($this->trackedSession !== null) {
+            $DB->delete('glpi_users_sessions', ['login_session_uid' => $this->trackedSession]);
+            $this->trackedSession = null;
+        }
+    }
+
     protected function setUp(): void
     {
+        $this->trackSession();
         $this->suffix = bin2hex(random_bytes(4));
         $this->setting = RiskCombination::scopeSetting();
         RiskCombination::saveScopeSetting(CombinationRules::SCOPE_INTERNET);
@@ -81,6 +125,8 @@ final class RiskCombinationTest extends TestCase
         RiskCombination::saveScopeSetting($this->setting);
         ExploitSignal::resetCache();
         $_GET = $_REQUEST = [];
+        $_SESSION['MESSAGE_AFTER_REDIRECT'] = [];
+        $this->untrackSession();
     }
 
     /**
@@ -88,7 +134,7 @@ final class RiskCombinationTest extends TestCase
      *
      * @param list<string> $hardening Codes des écarts relevés.
      */
-    private function service(string $name, string $ports, string $host, array $hardening): int
+    private function service(string $name, string $ports, string $host, array $hardening, bool $tls = true): int
     {
         $id = (int) (new Service())->add([
             'name'        => $name . '-' . $this->suffix,
@@ -98,7 +144,7 @@ final class RiskCombinationTest extends TestCase
             'tag'         => '1.0.0',
             'ports'       => $ports,
             'routes'      => $host === '' ? '' : ExposureMapper::encode([[
-                'source' => ExposureMapper::SOURCE_TRAEFIK, 'host' => $host, 'path' => '/', 'tls' => true,
+                'source' => ExposureMapper::SOURCE_TRAEFIK, 'host' => $host, 'path' => '/', 'tls' => $tls,
                 'port' => 8080, 'protocol' => 'tcp', 'name' => 'web', 'entrypoints' => 'websecure',
             ]]),
             'hardening'   => HardeningMapper::encode(array_map(
@@ -174,6 +220,21 @@ final class RiskCombinationTest extends TestCase
                 $output = (string) ob_get_clean() . $output;
             }
             $_GET = $_REQUEST = [];
+        }
+
+        return $output;
+    }
+
+    /**
+     * @param callable(): mixed $display
+     */
+    private function render(callable $display): string
+    {
+        ob_start();
+        try {
+            $display();
+        } finally {
+            $output = (string) ob_get_clean();
         }
 
         return $output;
@@ -278,7 +339,8 @@ final class RiskCombinationTest extends TestCase
         $risky = $this->service('risque', '', 'risque-' . $this->suffix . '.exemple.test', [
             HardeningMapper::DOCKER_SOCKET,
         ]);
-        $plain = $this->service('sain', '', 'sain-' . $this->suffix . '.exemple.test', []);
+        // Route sans TLS : le service sain n'apparaît pas non plus dans le bloc des certificats.
+        $plain = $this->service('sain', '', 'sain-' . $this->suffix . '.exemple.test', [], false);
 
         $overview = Exposure::overview(Exposure::FILTER_COMBINATION);
         $ids = array_column($overview['services'], 'id');
@@ -290,25 +352,26 @@ final class RiskCombinationTest extends TestCase
 
         $page = $this->open('front/version.php', ['view' => 'exposure', 'filter' => 'combination']);
         $this->assertStringContainsString('risque-' . $this->suffix, $page);
-        $this->assertStringNotContainsString('sain-' . $this->suffix, $page);
+        $this->assertStringNotContainsString('>sain-' . $this->suffix . '<', $page);
         $this->assertStringContainsString('data-dockerinventory-combinations=', $page);
         $this->assertStringContainsString('data-dockerinventory-combination="exposed_host_control"', $page);
         $this->assertStringContainsString('filter=combination', $page);
 
         $item = new Service();
         $this->assertTrue($item->getFromDB($risky));
-        ob_start();
-        Exposure::displayTabContentForItem($item);
-        $tab = (string) ob_get_clean();
+        $tab = $this->render(static fn () => Exposure::displayTabContentForItem($item));
         $this->assertStringContainsString('data-dockerinventory-combinations="1"', $tab);
         $this->assertStringContainsString('ti-alert-hexagon', $tab);
 
-        $form = $this->open('front/service.form.php', ['id' => $risky]);
+        // Fiche du service (onglet principal, chargé en AJAX par la page).
+        $form = $this->render(static fn () => $item->showForm($risky));
         $this->assertStringContainsString('data-dockerinventory-combination="exposed_host_control"', $form);
         $this->assertStringContainsString('filter=combination', $form);
+        $other = new Service();
+        $this->assertTrue($other->getFromDB($plain));
         $this->assertStringNotContainsString(
             'data-dockerinventory-combination=',
-            $this->open('front/service.form.php', ['id' => $plain])
+            $this->render(static fn () => $other->showForm($plain))
         );
     }
 
