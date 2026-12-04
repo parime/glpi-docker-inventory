@@ -86,11 +86,11 @@ final class PortainerAccessReaderTest extends TestCase
         // Noms Portainer suffixés (instance de test partagée) : jane.durand est un utilisateur GLPI
         // actif, stagiaire est désactivé (parti), glpi-lecture est rapproché par son adresse de
         // courriel ; les autres n'existent pas dans GLPI.
-        $this->users[] = $this->user($this->name('jane.durand'), 1);
-        $this->users[] = $this->user($this->name('stagiaire'), 0);
+        $this->users[] = $this->user($this->named('jane.durand'), 1);
+        $this->users[] = $this->user($this->named('stagiaire'), 0);
         $mail = $this->user('lecture-' . $this->suffix, 1);
         $this->users[] = $mail;
-        (new UserEmail())->add(['users_id' => $mail, 'email' => $this->name('glpi-lecture'), 'is_default' => 1]);
+        (new UserEmail())->add(['users_id' => $mail, 'email' => $this->named('glpi-lecture'), 'is_default' => 1]);
     }
 
     protected function tearDown(): void
@@ -108,9 +108,15 @@ final class PortainerAccessReaderTest extends TestCase
         \Session::changeActiveEntities(0, true);
     }
 
-    private function name(string $username): string
+    /**
+     * Nom Portainer suffixé ; glpi-lecture prend la forme d'une adresse de courriel (rapprochée
+     * par l'adresse du compte GLPI, que GLPI n'enregistre que valide).
+     */
+    private function named(string $username): string
     {
-        return $username . '-' . $this->suffix;
+        $named = $username . '-' . $this->suffix;
+
+        return $username === 'glpi-lecture' ? $named . '@exemple.test' : $named;
     }
 
     /**
@@ -122,7 +128,7 @@ final class PortainerAccessReaderTest extends TestCase
     {
         $fixture = PortainerFixture::load();
         foreach ($fixture['access']['users'] as $i => $user) {
-            $fixture['access']['users'][$i]['Username'] = $this->name((string) $user['Username']);
+            $fixture['access']['users'][$i]['Username'] = $this->named((string) $user['Username']);
         }
 
         return $fixture;
@@ -138,7 +144,8 @@ final class PortainerAccessReaderTest extends TestCase
     {
         $byName = [];
         foreach ($users as $user) {
-            $byName[str_replace('-' . $this->suffix, '', (string) $user['username'])] = $user;
+            $name = str_replace(['-' . $this->suffix, '@exemple.test'], '', (string) $user['username']);
+            $byName[$name] = $user;
         }
 
         return $byName;
@@ -215,7 +222,7 @@ final class PortainerAccessReaderTest extends TestCase
         $this->assertSame(6, countElementsInTable(PortainerAccess::TABLE, $where));
         $row = $DB->request([
             'FROM'  => PortainerAccess::TABLE,
-            'WHERE' => $where + ['username' => $this->name('admin')],
+            'WHERE' => $where + ['username' => $this->named('admin')],
         ])->current();
         $this->assertIsArray($row);
         $this->assertSame($this->entityA, (int) $row['entities_id']);
@@ -230,7 +237,7 @@ final class PortainerAccessReaderTest extends TestCase
         $fixture = $this->fixture();
         $fixture['access']['users'] = array_values(array_filter(
             $fixture['access']['users'],
-            fn (array $u): bool => $u['Username'] !== $this->name('stagiaire')
+            fn (array $u): bool => $u['Username'] !== $this->named('stagiaire')
         ));
         $report = $this->reader([], $fixture)->read($connection);
         $this->assertSame(5, $report['counts']['users']);
@@ -291,7 +298,7 @@ final class PortainerAccessReaderTest extends TestCase
         }
         $byName = $this->byName($data['users']);
         // stagiaire : compte GLPI désactivé, en tête (critique).
-        $this->assertSame($this->name('stagiaire'), $data['users'][0]['username']);
+        $this->assertSame($this->named('stagiaire'), $data['users'][0]['username']);
         $this->assertSame(RbacMapper::SEVERITY_CRITICAL, $byName['stagiaire']['severity']);
         $this->assertSame(Mapper::GLPI_DISABLED, $byName['stagiaire']['findings'][0]);
         $this->assertFalse($byName['stagiaire']['glpi_user']['active']);
@@ -321,12 +328,12 @@ final class PortainerAccessReaderTest extends TestCase
         $this->assertCount(6, $portainer);
         foreach ($portainer as $account) {
             $this->assertSame($this->entityA, $account['entities_id']);
-            if ($account['account'] === $this->name('stagiaire')) {
+            if ($account['account'] === $this->named('stagiaire')) {
                 $this->assertSame($this->users[1], $account['glpi_users_id']);
                 $this->assertFalse($account['glpi_user_active']);
                 $this->assertSame(RbacMapper::SEVERITY_CRITICAL, $account['severity']);
             }
-            if ($account['account'] === $this->name('admin')) {
+            if ($account['account'] === $this->named('admin')) {
                 $this->assertTrue($account['privileged']);
             }
         }

@@ -43,7 +43,8 @@ use GlpiPlugin\Dockerinventory\VolumeBackup;
 
 /**
  * API de lecture publique et stable (#10), pour les autres plugins (preuves de GRC Manager :
- * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2). Lecture seule : aucune méthode n'écrit.
+ * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2).
+ * Lecture seule : aucune méthode n'écrit.
  *
  * Contrat :
  * - chaque méthode renvoie null si l'utilisateur n'a pas le droit de lecture des services du

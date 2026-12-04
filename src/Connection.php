@@ -1014,7 +1014,8 @@ class Connection extends ConnectionBase
                 'dockerinventory'
             ),
             PortainerAccessReader::WARNING_PARTIAL_USERS => __(
-                'Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre qu’une partie des utilisateurs.',
+                'Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre qu’une partie des '
+                . 'utilisateurs.',
                 'dockerinventory'
             ),
         ];

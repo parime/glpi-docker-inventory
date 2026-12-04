@@ -118,7 +118,10 @@ final class ManualRead
             $report = (new RbacReader())->read($connection);
             $message = Connection::rbacMessage($report);
         } else {
-            return [__('Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer.', 'dockerinventory'), ERROR];
+            return [
+                __('Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer.', 'dockerinventory'),
+                ERROR,
+            ];
         }
 
         return [

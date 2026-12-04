@@ -5081,10 +5081,6 @@ msgid ""
 "service à revoir, %5$d écarts."
 msgstr ""
 
-#: src/ManualRead.php:112
-msgid "Cette connexion n’est pas un cluster Kubernetes."
-msgstr ""
-
 #: src/Menu.php:148 src/Menu.php:152 src/Menu.php:143
 msgid "Accès"
 msgstr ""
@@ -5308,4 +5304,385 @@ msgstr ""
 
 #: templates/access.html.twig
 msgid "Voir la documentation administrateur, section Kubernetes."
+msgstr ""
+
+#: src/Api/Evidence.php templates/_access_portainer_row.html.twig
+msgid "Administrateur"
+msgstr ""
+
+#: src/Api/Evidence.php templates/_access_portainer_row.html.twig
+msgid "Utilisateur standard"
+msgstr ""
+
+#: src/Api/Evidence.php
+msgid "Tout le cluster"
+msgstr ""
+
+#: src/Connection.php
+#, php-format
+msgid ""
+"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes"
+" locaux, %5$d jetons d’API inutilisés."
+msgstr ""
+
+#: src/Connection.php
+msgid "Lecture refusée par Portainer (403) : revue faite sans cette liste."
+msgstr ""
+
+#: src/Connection.php
+msgid ""
+"Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre "
+"qu’une partie des utilisateurs."
+msgstr ""
+
+#: src/ManualRead.php
+msgid ""
+"Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
+msgstr ""
+
+#: src/Menu.php
+msgid "Droits Kubernetes"
+msgstr ""
+
+#: src/PortainerAccess.php templates/access_portainer.html.twig
+msgid "Utilisateurs Portainer"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Personne désactivée dans GLPI"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date"
+" de fin."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Supprimer le compte Portainer ou le confier à une personne en poste."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Administrateur Portainer"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Tous les environnements, tous les réglages, tous les utilisateurs : accès à "
+"privilèges."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Garder le moins d’administrateurs possible ; les autres en utilisateurs "
+"standard."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Compte local de secours"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"L’administrateur initial se connecte toujours avec le mot de passe de "
+"Portainer, même avec l’annuaire."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Mot de passe long gardé au coffre, usage tracé, revu à chaque départ "
+"d’administrateur."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Accès à tous les environnements"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Cet utilisateur standard atteint chaque environnement, directement ou par "
+"une équipe."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Limiter l’accès aux environnements utiles à son travail."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Jeton d’API inutilisé"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Un jeton d’API n’a pas servi depuis plus de 90 jours, ou jamais."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Supprimer le jeton dans Portainer s’il ne sert plus."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Sans utilisateur GLPI"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Aucun utilisateur GLPI ne porte cet identifiant ou cette adresse de "
+"courriel."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Identifier le titulaire (compte technique ou personne) ; supprimer le compte"
+" s’il est orphelin."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Aucun environnement"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Le compte existe mais n’a accès à aucun environnement."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Supprimer le compte s’il ne sert plus."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Compte local"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Portainer authentifie lui-même ce compte, hors annuaire : un départ ne le "
+"ferme pas."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid ""
+"Brancher Portainer sur l’annuaire (LDAP ou OAuth), ou fermer le compte à "
+"chaque départ."
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Comptes internes de Portainer"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Annuaire LDAP"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "OAuth"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Administrateur : revue complète"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Chef d’équipe : seulement ses équipes"
+msgstr ""
+
+#: src/PortainerAccess.php
+msgid "Utilisateur standard : liste refusée"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+#, php-format
+msgid "(groupe %s)"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Annuaire"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+#, php-format
+msgid "Dernier usage : %s"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Désactivé"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Jetons d’un autre administrateur : non montrés."
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Local"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Non lus"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Tous, par son rôle"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "chef d’équipe"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "directement"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+#, php-format
+msgid "par l’équipe %s"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+#, php-format
+msgid "%d comptes sans utilisateur GLPI"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+#, php-format
+msgid "%d utilisateurs lus"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Administrateurs Portainer"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid ""
+"Administrateurs, comptes locaux, accès à tous les environnements, jetons "
+"inutilisés."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Aucun mot de passe ni jeton n’est lu, rien n’est modifié."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid ""
+"Aucun serveur n’a encore été lu : cliquez sur « Lire les accès maintenant »."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Aucun utilisateur ne correspond à ce filtre."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid ""
+"Aucune connexion Portainer : l’administrateur les ajoute dans la "
+"configuration du plugin."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Authentification"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Comptes locaux"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Confirmez chaque compte ou supprimez-le dans Portainer."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Dernière lecture des accès"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Environnements"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Et par la dernière utilisation des jetons d’API."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Jetons d’API"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Jetons d’API inutilisés"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Le jeton du plugin n’a pas le droit de lire :"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Lecture seule des utilisateurs, équipes, accès et jetons d’API."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Les accès sont relus à chaque clic sur « Lire les accès maintenant »."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Lire les accès maintenant"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Lisez les accès de chaque serveur Portainer."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "L’inactivité se juge donc par le compte GLPI rapproché."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Personnes désactivées dans GLPI"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Portainer CE ne publie pas la date de dernière connexion."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Portainer CE n’a pas de rôle en lecture seule."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Portainer réserve la liste des utilisateurs à ses administrateurs."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Pour la revue, utilisez le jeton d’un administrateur dédié."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Revoir qui peut agir sur les conteneurs par Portainer."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Rôle et équipes"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Serveur"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Serveurs Portainer"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid ""
+"Ses journaux d’activité et de connexion sont réservés à Portainer Business."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Voir la documentation administrateur, section Portainer."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "hors annuaire LDAP ou OAuth"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "plus de 90 jours sans usage"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "« À revoir » cache les comptes sans écart."
 msgstr ""

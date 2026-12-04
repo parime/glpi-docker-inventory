@@ -89,7 +89,9 @@ final class PortainerAccessReader
         $settings = $this->call(static fn (): array => $client->publicSettings(), 'settings/public', $report);
         $report['auth_method'] = PortainerAccessMapper::authMethod($settings ?? []);
         $me = $this->call(static fn (): array => $client->me(), 'users/me', $report);
-        $users = $settings === null ? null : $this->call(static fn (): array => $client->users(), 'users', $report, true);
+        $users = $settings === null
+            ? null
+            : $this->call(static fn (): array => $client->users(), 'users', $report, true);
 
         if ($users === null) {
             // Rien à revoir (jeton refusé, standard, serveur injoignable) : la revue précédente est gardée.

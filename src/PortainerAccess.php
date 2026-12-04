@@ -85,7 +85,10 @@ class PortainerAccess extends CommonGLPI
                     'Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date de fin.',
                     'dockerinventory'
                 ),
-                'fix'   => __('Supprimer le compte Portainer ou le confier à une personne en poste.', 'dockerinventory'),
+                'fix'   => __(
+                    'Supprimer le compte Portainer ou le confier à une personne en poste.',
+                    'dockerinventory'
+                ),
             ],
             Mapper::ADMIN => [
                 'label' => __('Administrateur Portainer', 'dockerinventory'),
@@ -103,7 +106,8 @@ class PortainerAccess extends CommonGLPI
                 'label' => __('Compte local de secours', 'dockerinventory'),
                 'icon'  => 'ti ti-lifebuoy',
                 'help'  => __(
-                    'L’administrateur initial se connecte toujours avec le mot de passe de Portainer, même avec l’annuaire.',
+                    'L’administrateur initial se connecte toujours avec le mot de passe de Portainer, '
+                    . 'même avec l’annuaire.',
                     'dockerinventory'
                 ),
                 'fix'   => __(
@@ -448,7 +452,12 @@ class PortainerAccess extends CommonGLPI
 
         return [
             'id'     => $id,
-            'name'   => formatUserName($id, (string) $row['name'], (string) $row['realname'], (string) $row['firstname']),
+            'name'   => formatUserName(
+                $id,
+                (string) $row['name'],
+                (string) $row['realname'],
+                (string) $row['firstname']
+            ),
             'url'    => User::getFormURLWithID($id),
             'active' => (bool) $row['is_active'] && !(bool) $row['is_deleted'] && !$ended,
         ];
