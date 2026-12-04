@@ -4268,8 +4268,11 @@ msgstr "%d comptes de service à revoir"
 msgid "Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
 msgstr "Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
 
-msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte (voir la documentation administrateur, section Kubernetes)."
-msgstr "Ajoutez get et list sur ces ressources au ClusterRole du compte (voir la documentation administrateur, section Kubernetes)."
+msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte."
+msgstr "Ajoutez get et list sur ces ressources au ClusterRole du compte."
+
+msgid "Voir la documentation administrateur, section Kubernetes."
+msgstr "Voir la documentation administrateur, section Kubernetes."
 
 msgid "Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
 msgstr "Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."

@@ -14,6 +14,9 @@
  #}
 
 {% import '@dockerinventory/_tone.html.twig' as tone %}
+{# Droits RBAC manquants au compte du plugin : règle à ajouter (affichée par cluster refusé). #}
+{% set rbac_fix = __('Ajoutez get et list sur ces ressources au ClusterRole du compte.', 'dockerinventory')
+    ~ ' ' ~ __('Voir la documentation administrateur, section Kubernetes.', 'dockerinventory') %}
 
 {# Sous-page « Accès et activité » de l'entrée Inventaire Docker (#90) : revue des droits des
    clusters Kubernetes. Clusters et lecture sur clic, cartes de synthèse, filtres par gravité,
@@ -124,10 +127,7 @@
                                                     <code>{{ list }}</code>{{ not loop.last ? ', ' }}
                                                 {% endfor %}
                                                 <div class="mt-1">
-                                                    {{ __(
-                                                        'Ajoutez get et list sur ces ressources au ClusterRole du compte (voir la documentation administrateur, section Kubernetes).',
-                                                        'dockerinventory'
-                                                    ) }}
+                                                    {{ rbac_fix }}
                                                     {{ __(
                                                         'La revue précédente, s’il y en a une, reste affichée.',
                                                         'dockerinventory'

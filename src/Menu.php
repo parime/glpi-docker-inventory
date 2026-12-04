@@ -76,7 +76,7 @@ class Menu extends CommonGLPI
             return false;
         }
         $options = [];
-        foreach (self::screens() as $key => $screen) {
+        foreach (self::allScreens() as $key => $screen) {
             $options[$key] = [
                 'title' => $screen['label'],
                 'page'  => $screen['url'],
@@ -97,12 +97,10 @@ class Menu extends CommonGLPI
      * Écrans de l'entrée, dans l'ordre des onglets (adresses relatives à la racine de GLPI).
      *
      * label : titre de l'écran (menu, fil d'Ariane) ; short : libellé court de l'onglet, pour que la
-     * barre des sous-pages tienne sur une ligne à 1280 px dans toutes les langues (#121) ; group :
-     * écran rangé sous l'onglet d'un autre (charte commune : 7 onglets au plus), atteint par la
-     * sous-navigation de cet onglet (subtabs()). Depuis #90, « Fin de support des images » est rangé
-     * sous « Versions » pour laisser la place à « Accès et activité ».
+     * barre des sous-pages tienne sur une ligne à 1280 px dans toutes les langues (#121). Charte
+     * commune : 7 onglets au plus ; les écrans rangés sous un onglet sont dans subScreens().
      *
-     * @return array<string, array{label: string, short?: string, icon: string, url: string, group?: string}>
+     * @return array<string, array{label: string, short?: string, icon: string, url: string}>
      */
     private static function screens(): array
     {
@@ -130,13 +128,6 @@ class Menu extends CommonGLPI
                 'icon'  => ImageScan::getIcon(),
                 'url'   => ImageScan::getPageURL(false),
             ],
-            self::TAB_EOL => [
-                'label' => __('Fin de support des images', 'dockerinventory'),
-                'short' => __('Fin de support', 'dockerinventory'),
-                'icon'  => 'ti ti-calendar-x',
-                'url'   => ImageVersion::getEolURL(false),
-                'group' => self::TAB_VERSIONS,
-            ],
             self::TAB_EXPOSURE => [
                 'label' => Exposure::getTypeName(1),
                 'icon'  => Exposure::getIcon(),
@@ -157,6 +148,35 @@ class Menu extends CommonGLPI
     }
 
     /**
+     * Écrans rangés sous l'onglet d'un autre (group), atteints par la sous-navigation de cet onglet
+     * (subtabs()) et présents dans le fil d'Ariane. Depuis #90, « Fin de support des images »
+     * (?view=eol) est rangé sous « Versions » pour laisser la place à « Accès et activité ».
+     *
+     * @return array<string, array{label: string, icon: string, url: string, group: string}>
+     */
+    private static function subScreens(): array
+    {
+        return [
+            self::TAB_EOL => [
+                'label' => __('Fin de support des images', 'dockerinventory'),
+                'icon'  => 'ti ti-calendar-x',
+                'url'   => ImageVersion::getEolURL(false),
+                'group' => self::TAB_VERSIONS,
+            ],
+        ];
+    }
+
+    /**
+     * Onglets puis écrans rangés sous un onglet (menu, fil d'Ariane, sous-navigation).
+     *
+     * @return array<string, array{label: string, short?: string, icon: string, url: string, group?: string}>
+     */
+    private static function allScreens(): array
+    {
+        return self::screens() + self::subScreens();
+    }
+
+    /**
      * Onglets des sous-pages, pour templates/_section_nav.html.twig (adresses complètes).
      *
      * @return list<array{label: string, title: string, icon: string, url: string, active: bool}>
@@ -165,13 +185,9 @@ class Menu extends CommonGLPI
     {
         global $CFG_GLPI;
 
-        $screens = self::screens();
-        $activeTab = $screens[$active]['group'] ?? $active;
+        $activeTab = self::subScreens()[$active]['group'] ?? $active;
         $tabs = [];
-        foreach ($screens as $key => $screen) {
-            if (isset($screen['group'])) {
-                continue;
-            }
+        foreach (self::screens() as $key => $screen) {
             $tabs[] = [
                 'label'  => $screen['short'] ?? $screen['label'],
                 'title'  => $screen['label'],
@@ -194,7 +210,7 @@ class Menu extends CommonGLPI
     {
         global $CFG_GLPI;
 
-        $screens = self::screens();
+        $screens = self::allScreens();
         $parent = $screens[$active]['group'] ?? $active;
         $members = array_filter(
             $screens,

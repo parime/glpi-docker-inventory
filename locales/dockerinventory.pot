@@ -257,7 +257,7 @@ msgstr ""
 #: templates/eol.html.twig templates/_certificates.html.twig
 #: src/ManualRead.php:227 src/Menu.php:106
 #: src/NotificationTargetCertificate.php:114 src/Service.php:273
-#: src/ManualRead.php:255 src/Menu.php:108 src/Menu.php:111
+#: src/ManualRead.php:255 src/Menu.php:108 src/Menu.php:111 src/Menu.php:109
 msgid "Services"
 msgstr ""
 
@@ -892,7 +892,7 @@ msgstr ""
 #: templates/image_scans.html.twig templates/_image_scan_service.html.twig
 #: src/ManualRead.php:242 src/ManualRead.php:247 src/Menu.php:123
 #: src/ManualRead.php:270 src/ManualRead.php:275 src/Menu.php:125
-#: src/Menu.php:128
+#: src/Menu.php:128 src/Menu.php:126
 msgid "Analyses importées"
 msgstr ""
 
@@ -1970,7 +1970,7 @@ msgstr ""
 
 #: templates/eol.html.twig front/version.php:192 src/ManualRead.php:237
 #: src/Menu.php:129 front/version.php:226 src/ManualRead.php:265
-#: src/Menu.php:131 front/version.php:222 src/Menu.php:134
+#: src/Menu.php:131 front/version.php:222 src/Menu.php:134 src/Menu.php:161
 msgid "Fin de support des images"
 msgstr ""
 
@@ -2459,7 +2459,7 @@ msgid "Faites reconstruire ou remplacer les images non maîtrisées."
 msgstr ""
 
 #: templates/harbor_images.html.twig src/ManualRead.php:231 src/Menu.php:117
-#: src/ManualRead.php:259 src/Menu.php:119 src/Menu.php:122
+#: src/ManualRead.php:259 src/Menu.php:119 src/Menu.php:122 src/Menu.php:120
 msgid "Images Harbor et vulnérabilités"
 msgstr ""
 
@@ -4443,6 +4443,7 @@ msgid "Mise à jour disponible"
 msgstr ""
 
 #: src/ImageVersion.php:359 src/Menu.php:112 src/Menu.php:114 src/Menu.php:117
+#: src/Menu.php:115
 msgid "Versions"
 msgstr ""
 
@@ -4625,7 +4626,7 @@ msgstr ""
 msgid "Inventaire Docker"
 msgstr ""
 
-#: src/Menu.php:124 src/Menu.php:126 src/Menu.php:129
+#: src/Menu.php:124 src/Menu.php:126 src/Menu.php:129 src/Menu.php:127
 msgid "Analyses"
 msgstr ""
 
@@ -5084,7 +5085,7 @@ msgstr ""
 msgid "Cette connexion n’est pas un cluster Kubernetes."
 msgstr ""
 
-#: src/Menu.php:148 src/Menu.php:152
+#: src/Menu.php:148 src/Menu.php:152 src/Menu.php:143
 msgid "Accès"
 msgstr ""
 
@@ -5140,12 +5141,6 @@ msgstr ""
 #: templates/access.html.twig
 msgid ""
 "Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
-msgstr ""
-
-#: templates/access.html.twig
-msgid ""
-"Ajoutez get et list sur ces ressources au ClusterRole du compte (voir la "
-"documentation administrateur, section Kubernetes)."
 msgstr ""
 
 #: templates/access.html.twig
@@ -5305,4 +5300,12 @@ msgstr ""
 
 #: templates/_section_nav.html.twig
 msgid "Écrans de cet onglet"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Voir la documentation administrateur, section Kubernetes."
 msgstr ""

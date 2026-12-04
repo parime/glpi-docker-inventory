@@ -4271,8 +4271,11 @@ msgstr "%d zu prüfende Dienstkonten"
 msgid "Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
 msgstr "Administratoren, privilegierte Dienstkonten, Token ohne Ablauf."
 
-msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte (voir la documentation administrateur, section Kubernetes)."
-msgstr "get und list auf diese Ressourcen zur ClusterRole des Kontos hinzufügen (siehe Administratorhandbuch, Abschnitt Kubernetes)."
+msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte."
+msgstr "get und list auf diese Ressourcen zur ClusterRole des Kontos hinzufügen."
+
+msgid "Voir la documentation administrateur, section Kubernetes."
+msgstr "Siehe Administratorhandbuch, Abschnitt Kubernetes."
 
 msgid "Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
 msgstr "Noch kein Cluster gelesen: auf „Rechte jetzt lesen“ klicken."
