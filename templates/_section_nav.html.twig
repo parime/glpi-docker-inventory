@@ -42,3 +42,17 @@
     {% endfor %}
 </ul>
 {% endif %}
+{# subtabs (facultatif, Menu::subtabs()) : écrans rangés sous l'onglet actif (charte : 7 onglets
+   au plus), par exemple Versions des images et Fin de support des images (#90). #}
+{% if subtabs is defined and subtabs|length > 1 %}
+<ul class="nav nav-pills mb-3" aria-label="{{ __('Écrans de cet onglet', 'dockerinventory') }}">
+    {% for tab in subtabs %}
+        <li class="nav-item">
+            <a href="{{ tab.url }}" class="nav-link py-1 {{ tab.active ? 'active' : 'text-body' }}"
+               {% if tab.active %}aria-current="page"{% endif %}>
+                <i class="{{ tab.icon }} me-1" aria-hidden="true"></i>{{ tab.label }}
+            </a>
+        </li>
+    {% endfor %}
+</ul>
+{% endif %}

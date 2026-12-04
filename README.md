@@ -95,7 +95,7 @@ Puis **Configuration > Plugins**, installer et activer « Inventaire Docker ».
 
 | Écran | Chemin | Droit |
 | --- | --- | --- |
-| Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées**, **Fin de support des images**, **Exposition**, **Configuration à risque**, **Accès et activité** | **Lire** (Administration > Profils, onglet « Inventaire Docker ») |
+| Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées**, **Fin de support des images** (sous l'onglet Versions), **Exposition**, **Configuration à risque**, **Accès et activité** | **Lire** (Administration > Profils, onglet « Inventaire Docker ») |
 | Réglages | **Configuration > Plugins > Inventaire Docker** : onglets **Connexions Docker** (Portainer, Kubernetes, WUD, Harbor), **Registres maîtrisés**, **Fin de support des images**, **Exploitation connue** | Configuration de GLPI en modification |
 
 Les anciennes adresses (*Configuration > Connexions Docker*, *Configuration > Fin de support des

@@ -257,7 +257,7 @@ msgstr ""
 #: templates/eol.html.twig templates/_certificates.html.twig
 #: src/ManualRead.php:227 src/Menu.php:106
 #: src/NotificationTargetCertificate.php:114 src/Service.php:273
-#: src/ManualRead.php:255 src/Menu.php:108
+#: src/ManualRead.php:255 src/Menu.php:108 src/Menu.php:111
 msgid "Services"
 msgstr ""
 
@@ -495,7 +495,7 @@ msgstr ""
 #: templates/versions.html.twig templates/eol_ticket_content.html.twig
 #: templates/_version_rows.html.twig templates/eol_ticket_followup.html.twig
 #: templates/version_tab.html.twig src/LifecycleProduct.php:200
-#: src/Menu.php:130 src/Menu.php:132
+#: src/Menu.php:130 src/Menu.php:132 src/Menu.php:135
 msgid "Fin de support"
 msgstr ""
 
@@ -892,6 +892,7 @@ msgstr ""
 #: templates/image_scans.html.twig templates/_image_scan_service.html.twig
 #: src/ManualRead.php:242 src/ManualRead.php:247 src/Menu.php:123
 #: src/ManualRead.php:270 src/ManualRead.php:275 src/Menu.php:125
+#: src/Menu.php:128
 msgid "Analyses importées"
 msgstr ""
 
@@ -1969,7 +1970,7 @@ msgstr ""
 
 #: templates/eol.html.twig front/version.php:192 src/ManualRead.php:237
 #: src/Menu.php:129 front/version.php:226 src/ManualRead.php:265
-#: src/Menu.php:131
+#: src/Menu.php:131 front/version.php:222 src/Menu.php:134
 msgid "Fin de support des images"
 msgstr ""
 
@@ -2171,6 +2172,7 @@ msgid ""
 msgstr ""
 
 #: templates/connection_form.html.twig src/AccessReview.php:206
+#: src/AccessReview.php:207
 msgid "Utilisateur"
 msgstr ""
 
@@ -2457,7 +2459,7 @@ msgid "Faites reconstruire ou remplacer les images non maîtrisées."
 msgstr ""
 
 #: templates/harbor_images.html.twig src/ManualRead.php:231 src/Menu.php:117
-#: src/ManualRead.php:259 src/Menu.php:119
+#: src/ManualRead.php:259 src/Menu.php:119 src/Menu.php:122
 msgid "Images Harbor et vulnérabilités"
 msgstr ""
 
@@ -3919,6 +3921,7 @@ msgid "Image Harbor"
 msgstr ""
 
 #: src/HarborArtifact.php:107 src/Hardening.php:131 src/AccessReview.php:84
+#: src/AccessReview.php:85
 msgid "Critique"
 msgstr ""
 
@@ -3927,6 +3930,7 @@ msgid "Au moins une vulnérabilité critique."
 msgstr ""
 
 #: src/HarborArtifact.php:113 src/Hardening.php:137 src/AccessReview.php:89
+#: src/AccessReview.php:90
 msgid "Haute"
 msgstr ""
 
@@ -3935,6 +3939,7 @@ msgid "Au moins une vulnérabilité haute, aucune critique."
 msgstr ""
 
 #: src/HarborArtifact.php:119 src/Hardening.php:143 src/AccessReview.php:94
+#: src/AccessReview.php:95
 msgid "Moyenne"
 msgstr ""
 
@@ -3943,6 +3948,7 @@ msgid "Vulnérabilités moyennes au plus."
 msgstr ""
 
 #: src/HarborArtifact.php:125 src/Hardening.php:149 src/AccessReview.php:99
+#: src/AccessReview.php:100
 msgid "Basse"
 msgstr ""
 
@@ -4436,7 +4442,7 @@ msgstr ""
 msgid "Mise à jour disponible"
 msgstr ""
 
-#: src/ImageVersion.php:359 src/Menu.php:112 src/Menu.php:114
+#: src/ImageVersion.php:359 src/Menu.php:112 src/Menu.php:114 src/Menu.php:117
 msgid "Versions"
 msgstr ""
 
@@ -4619,7 +4625,7 @@ msgstr ""
 msgid "Inventaire Docker"
 msgstr ""
 
-#: src/Menu.php:124 src/Menu.php:126
+#: src/Menu.php:124 src/Menu.php:126 src/Menu.php:129
 msgid "Analyses"
 msgstr ""
 
@@ -4843,225 +4849,225 @@ msgstr ""
 msgid "La déclaration n’a pas pu être enregistrée."
 msgstr ""
 
-#: src/AccessReview.php:46
+#: src/AccessReview.php:46 src/AccessReview.php:47
 msgid "Accès et activité"
 msgstr ""
 
-#: src/AccessReview.php:115
+#: src/AccessReview.php:115 src/AccessReview.php:116
 msgid "Administrateur du cluster"
 msgstr ""
 
-#: src/AccessReview.php:119
+#: src/AccessReview.php:119 src/AccessReview.php:120
 msgid ""
 "Toute action sur toute ressource (cluster-admin ou règle « * » sur « * »)."
 msgstr ""
 
-#: src/AccessReview.php:124
+#: src/AccessReview.php:124 src/AccessReview.php:125
 msgid "À privilèges"
 msgstr ""
 
-#: src/AccessReview.php:128
+#: src/AccessReview.php:128 src/AccessReview.php:129
 msgid ""
 "Joker, lecture des secrets, exécution dans les pods, création de charges ou "
 "escalade."
 msgstr ""
 
-#: src/AccessReview.php:133
+#: src/AccessReview.php:133 src/AccessReview.php:134
 msgid "Limité"
 msgstr ""
 
-#: src/AccessReview.php:137
+#: src/AccessReview.php:137 src/AccessReview.php:138
 msgid ""
 "Aucun des pouvoirs relevés : rôle à vérifier seulement s’il est inattendu."
 msgstr ""
 
-#: src/AccessReview.php:142
+#: src/AccessReview.php:142 src/AccessReview.php:143
 msgid "Inconnu"
 msgstr ""
 
-#: src/AccessReview.php:146
+#: src/AccessReview.php:146 src/AccessReview.php:147
 msgid "Rôle introuvable ou liste des rôles non lue par le compte du plugin."
 msgstr ""
 
-#: src/AccessReview.php:162
+#: src/AccessReview.php:162 src/AccessReview.php:163
 msgid "tout"
 msgstr ""
 
-#: src/AccessReview.php:164
+#: src/AccessReview.php:164 src/AccessReview.php:165
 msgid "Tous les verbes sur toutes les ressources de tous les groupes d’API."
 msgstr ""
 
-#: src/AccessReview.php:169
+#: src/AccessReview.php:169 src/AccessReview.php:170
 msgid "joker"
 msgstr ""
 
-#: src/AccessReview.php:170
+#: src/AccessReview.php:170 src/AccessReview.php:171
 msgid "« * » dans les verbes ou les ressources : accès trop large."
 msgstr ""
 
-#: src/AccessReview.php:173
+#: src/AccessReview.php:173 src/AccessReview.php:174
 msgid "secrets"
 msgstr ""
 
-#: src/AccessReview.php:174
+#: src/AccessReview.php:174 src/AccessReview.php:175
 msgid "Lecture des secrets : donne les jetons des comptes de service."
 msgstr ""
 
-#: src/AccessReview.php:177
+#: src/AccessReview.php:177 src/AccessReview.php:178
 msgid "exec"
 msgstr ""
 
-#: src/AccessReview.php:178
+#: src/AccessReview.php:178 src/AccessReview.php:179
 msgid "Exécution de commandes dans les pods (exec, attach, port-forward)."
 msgstr ""
 
-#: src/AccessReview.php:181
+#: src/AccessReview.php:181 src/AccessReview.php:182
 msgid "charges"
 msgstr ""
 
-#: src/AccessReview.php:183
+#: src/AccessReview.php:183 src/AccessReview.php:184
 msgid ""
 "Création de pods ou de charges : exécution sous n’importe quel compte du "
 "namespace."
 msgstr ""
 
-#: src/AccessReview.php:188
+#: src/AccessReview.php:188 src/AccessReview.php:189
 msgid "escalade"
 msgstr ""
 
-#: src/AccessReview.php:190
+#: src/AccessReview.php:190 src/AccessReview.php:191
 msgid ""
 "Verbes bind, escalate ou impersonate, ou écriture des rôles et liaisons."
 msgstr ""
 
-#: src/AccessReview.php:210
+#: src/AccessReview.php:210 src/AccessReview.php:211
 msgid "Groupe"
 msgstr ""
 
-#: src/AccessReview.php:214 templates/access.html.twig
+#: src/AccessReview.php:214 templates/access.html.twig src/AccessReview.php:215
 msgid "Compte de service"
 msgstr ""
 
-#: src/AccessReview.php:229
+#: src/AccessReview.php:229 src/AccessReview.php:230
 msgid "Compte de service administrateur du cluster"
 msgstr ""
 
-#: src/AccessReview.php:232
+#: src/AccessReview.php:232 src/AccessReview.php:233
 msgid ""
 "Un programme a tous les droits sur tout le cluster : son jeton vaut le "
 "cluster."
 msgstr ""
 
-#: src/AccessReview.php:235
+#: src/AccessReview.php:235 src/AccessReview.php:236
 msgid "Remplacer cluster-admin par un rôle limité aux ressources utiles."
 msgstr ""
 
-#: src/AccessReview.php:238
+#: src/AccessReview.php:238 src/AccessReview.php:239
 msgid "Compte de service à privilèges"
 msgstr ""
 
-#: src/AccessReview.php:241
+#: src/AccessReview.php:241 src/AccessReview.php:242
 msgid "Le compte peut lire des secrets, exécuter dans des pods ou escalader."
 msgstr ""
 
-#: src/AccessReview.php:245
+#: src/AccessReview.php:245 src/AccessReview.php:246
 msgid "Vérifier que chaque pouvoir est nécessaire ; sinon restreindre le rôle."
 msgstr ""
 
-#: src/AccessReview.php:250
+#: src/AccessReview.php:250 src/AccessReview.php:251
 msgid "Utilisateur ou groupe administrateur du cluster"
 msgstr ""
 
-#: src/AccessReview.php:253
+#: src/AccessReview.php:253 src/AccessReview.php:254
 msgid "Un accès super-utilisateur accordé en dehors des liaisons par défaut."
 msgstr ""
 
-#: src/AccessReview.php:257
+#: src/AccessReview.php:257 src/AccessReview.php:258
 msgid ""
 "Confirmer que la personne est connue et toujours en poste ; sinon retirer."
 msgstr ""
 
-#: src/AccessReview.php:262
+#: src/AccessReview.php:262 src/AccessReview.php:263
 msgid "Sujet trop large"
 msgstr ""
 
-#: src/AccessReview.php:265
+#: src/AccessReview.php:265 src/AccessReview.php:266
 msgid ""
 "Tous les utilisateurs authentifiés, anonymes ou tous les comptes de service "
 "reçoivent le rôle."
 msgstr ""
 
-#: src/AccessReview.php:268
+#: src/AccessReview.php:268 src/AccessReview.php:269
 msgid "Lier le rôle à des sujets nommés."
 msgstr ""
 
-#: src/AccessReview.php:271
+#: src/AccessReview.php:271 src/AccessReview.php:272
 msgid "Sujet inconnu"
 msgstr ""
 
-#: src/AccessReview.php:273
+#: src/AccessReview.php:273 src/AccessReview.php:274
 msgid "La liaison vise un compte de service qui n’existe pas (ou plus)."
 msgstr ""
 
-#: src/AccessReview.php:275
+#: src/AccessReview.php:275 src/AccessReview.php:276
 msgid ""
 "Supprimer la liaison orpheline : un compte recréé du même nom hériterait du "
 "rôle."
 msgstr ""
 
-#: src/AccessReview.php:280
+#: src/AccessReview.php:280 src/AccessReview.php:281
 msgid "Compte de service par défaut avec droits"
 msgstr ""
 
-#: src/AccessReview.php:283
+#: src/AccessReview.php:283 src/AccessReview.php:284
 msgid ""
 "Le compte « default » sert à tout pod qui n’en nomme pas : chacun reçoit ces "
 "droits."
 msgstr ""
 
-#: src/AccessReview.php:287
+#: src/AccessReview.php:287 src/AccessReview.php:288
 msgid ""
 "Créer un compte de service dédié à l’application et retirer la liaison du "
 "compte « default »."
 msgstr ""
 
-#: src/AccessReview.php:292
+#: src/AccessReview.php:292 src/AccessReview.php:293
 msgid "Rôle introuvable"
 msgstr ""
 
-#: src/AccessReview.php:295
+#: src/AccessReview.php:295 src/AccessReview.php:296
 msgid "La liaison vise un rôle qui n’existe pas : sans effet, mais trompeuse."
 msgstr ""
 
-#: src/AccessReview.php:298
+#: src/AccessReview.php:298 src/AccessReview.php:299
 msgid "Supprimer la liaison ou recréer le rôle voulu."
 msgstr ""
 
-#: src/AccessReview.php:301
+#: src/AccessReview.php:301 src/AccessReview.php:302
 msgid "Jeton longue durée"
 msgstr ""
 
-#: src/AccessReview.php:304
+#: src/AccessReview.php:304 src/AccessReview.php:305
 msgid ""
 "Le compte référence un secret de type jeton (champ secrets) : ce jeton ne "
 "périme jamais."
 msgstr ""
 
-#: src/AccessReview.php:308
+#: src/AccessReview.php:308 src/AccessReview.php:309
 msgid ""
 "Préférer des jetons courts (TokenRequest) ; supprimer les secrets inutiles."
 msgstr ""
 
-#: src/AccessReview.php:313
+#: src/AccessReview.php:313 src/AccessReview.php:314
 msgid "Jeton monté d’office"
 msgstr ""
 
-#: src/AccessReview.php:316
+#: src/AccessReview.php:316 src/AccessReview.php:317
 msgid ""
 "Les pods de ce compte à privilèges reçoivent son jeton sans le demander."
 msgstr ""
 
-#: src/AccessReview.php:320
+#: src/AccessReview.php:320 src/AccessReview.php:321
 msgid ""
 "Mettre automountServiceAccountToken à false si les pods n’appellent pas "
 "l’API."
@@ -5078,7 +5084,7 @@ msgstr ""
 msgid "Cette connexion n’est pas un cluster Kubernetes."
 msgstr ""
 
-#: src/Menu.php:148
+#: src/Menu.php:148 src/Menu.php:152
 msgid "Accès"
 msgstr ""
 
@@ -5295,4 +5301,8 @@ msgstr ""
 
 #: templates/access.html.twig
 msgid "Écarts"
+msgstr ""
+
+#: templates/_section_nav.html.twig
+msgid "Écrans de cet onglet"
 msgstr ""

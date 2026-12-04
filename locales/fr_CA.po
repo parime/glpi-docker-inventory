@@ -4381,3 +4381,6 @@ msgstr "À revoir"
 
 msgid "Écarts"
 msgstr "Écarts"
+
+msgid "Écrans de cet onglet"
+msgstr "Écrans de cet onglet"

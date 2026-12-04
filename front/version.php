@@ -50,21 +50,17 @@ Session::checkRight(Service::RIGHTNAME, READ);
 
 $hasHarbor = countElementsInTable(Connection::getTable(), ['type' => Connection::TYPE_HARBOR]) > 0;
 $view = (string) ($_GET['view'] ?? '');
+$activeView = in_array(
+    $view,
+    [Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING, Menu::TAB_ACCESS],
+    true
+) ? $view : Menu::TAB_VERSIONS;
 $tabs = [
     'versions_url' => ImageVersion::getOverviewURL(),
     'harbor_url'   => HarborArtifact::getPageURL(),
-    'tabs'         => Menu::tabs(
-        in_array(
-            $view,
-            [
-                Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING,
-                Menu::TAB_ACCESS,
-            ],
-            true
-        )
-            ? $view
-            : Menu::TAB_VERSIONS
-    ),
+    'tabs'         => Menu::tabs($activeView),
+    // Versions et Fin de support partagent un onglet (#90) : sous-navigation entre les deux.
+    'subtabs'      => Menu::subtabs($activeView),
 ];
 
 if ($view === Menu::TAB_EXPOSURE) {

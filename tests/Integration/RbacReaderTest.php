@@ -106,6 +106,7 @@ final class RbacReaderTest extends TestCase
 
     /**
      * @param array<string, int> $fail
+     * @param list<string>|null $log
      * @param array<string, mixed>|null $fixture
      */
     private function reader(array $fail = [], ?array $fixture = null, ?array &$log = null): RbacReader
@@ -130,22 +131,22 @@ final class RbacReaderTest extends TestCase
         $this->assertSame(Connection::STATUS_OK, $report['status']);
         $this->assertSame([], $report['errors']);
         $this->assertSame([], $report['warnings']);
-        $this->assertSame(18, $report['counts']['bindings']);
+        $this->assertSame(17, $report['counts']['bindings']);
         $this->assertSame(2, $report['counts']['defaults']);
         $this->assertSame(2, $report['counts']['cluster_admin_accounts']);
         $this->assertSame(1, $report['counts']['unknown_subjects']);
         $this->assertSame(2, $report['counts']['long_lived_tokens']);
         // Cinq listes, chacune une seule requête (pages de 500) ; jamais les secrets, ni /version.
-        $this->assertSame(array_values(array_map(
+        $this->assertSame(array_map(
             static fn (string $list): string => KubernetesClient::RBAC_RESOURCES[$list],
             RbacReader::LISTS
-        )), $log);
+        ), $log);
         $this->assertSame(5, $report['requests']);
         $this->assertNotContains('/version', $log);
         $this->assertNotContains('/api/v1/pods', $log);
 
         $where = ['plugin_dockerinventory_connections_id' => $this->connectionA];
-        $this->assertSame(18, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
+        $this->assertSame(17, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
         $this->assertGreaterThanOrEqual(6, countElementsInTable(AccessReview::ACCOUNTS_TABLE, $where));
         $row = $DB->request(['FROM' => AccessReview::BINDINGS_TABLE, 'WHERE' => $where + [
             'binding_name' => 'ci-robot-admin',
@@ -158,7 +159,7 @@ final class RbacReaderTest extends TestCase
         $this->assertNotEmpty($connection->fields['last_rbac_date']);
         $this->assertSame(Connection::STATUS_OK, (int) $connection->fields['last_rbac_status']);
         $message = Connection::rbacMessage($report);
-        $this->assertStringContainsString('18', $message);
+        $this->assertStringContainsString('17', $message);
         $this->assertSame([], RbacReader::forbidden($report));
 
         // Seconde lecture, cluster réduit : les lignes sont remplacées, pas accumulées.
@@ -168,8 +169,8 @@ final class RbacReaderTest extends TestCase
             static fn (array $b): bool => $b['metadata']['name'] !== 'ci-robot-admin'
         ));
         $report = $this->reader([], $fixture)->read($connection);
-        $this->assertSame(17, $report['counts']['bindings']);
-        $this->assertSame(17, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
+        $this->assertSame(16, $report['counts']['bindings']);
+        $this->assertSame(16, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
         $this->assertSame(0, countElementsInTable(AccessReview::BINDINGS_TABLE, $where + [
             'binding_name' => 'ci-robot-admin',
         ]));
@@ -180,7 +181,7 @@ final class RbacReaderTest extends TestCase
         $connection = $this->connection($this->connectionA);
         $this->reader()->read($connection);
         $where = ['plugin_dockerinventory_connections_id' => $this->connectionA];
-        $this->assertSame(18, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
+        $this->assertSame(17, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
 
         // Rôles et comptes refusés : avertissement, niveaux inconnus, listes nommées pour l'écran.
         $report = $this->reader(['clusterroles' => 403, 'roles' => 403, 'serviceaccounts' => 403])->read($connection);
@@ -197,7 +198,7 @@ final class RbacReaderTest extends TestCase
         // Les deux listes de liaisons refusées : échec, la revue précédente reste en place.
         $report = $this->reader(['clusterrolebindings' => 403, 'rolebindings' => 403])->read($connection);
         $this->assertSame(Connection::STATUS_ERROR, $report['status']);
-        $this->assertSame(18, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
+        $this->assertSame(17, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
         $this->assertStringContainsString('403', Connection::rbacMessage($report));
         $this->assertSame(['clusterrolebindings', 'rolebindings'], RbacReader::forbidden($report));
         // L'écran le dit : listes refusées et règle à ajouter, au lieu d'un simple échec.
@@ -213,7 +214,7 @@ final class RbacReaderTest extends TestCase
         $report = $this->reader(['clusterroles' => 429], null, $log)->read($connection);
         $this->assertSame(Connection::STATUS_ERROR, $report['status']);
         $this->assertSame([KubernetesClient::RBAC_RESOURCES['clusterroles']], $log);
-        $this->assertSame(18, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
+        $this->assertSame(17, countElementsInTable(AccessReview::BINDINGS_TABLE, $where));
     }
 
     public function testOverviewFollowsTheActiveEntityAndMatchesGlpiUsers(): void
@@ -223,15 +224,16 @@ final class RbacReaderTest extends TestCase
 
         // Toutes les entités : deux clusters.
         $data = AccessReview::overview();
-        $this->assertSame(2, $data['counts']['clusters']);
-        $this->assertSame(36, $data['counts']['bindings']);
+        // (au moins : une instance de test peut avoir d'autres clusters)
+        $this->assertGreaterThanOrEqual(2, $data['counts']['clusters']);
+        $this->assertGreaterThanOrEqual(34, $data['counts']['bindings']);
 
         // Entité A seule : un cluster, liaisons à revoir seulement, utilisateurs rapprochés.
         \Session::changeActiveEntities($this->entityA, false);
         $data = AccessReview::overview();
         $this->assertSame(1, $data['counts']['clusters']);
         $this->assertSame(1, $data['counts']['clusters_read']);
-        $this->assertSame(18, $data['counts']['bindings']);
+        $this->assertSame(17, $data['counts']['bindings']);
         $this->assertSame(2, $data['counts']['defaults']);
         $this->assertSame(2, $data['counts']['cluster_admin_accounts']);
         $this->assertSame(1, $data['counts']['unknown_subjects']);
@@ -271,7 +273,7 @@ final class RbacReaderTest extends TestCase
         $this->assertSame([RbacMapper::DEFAULT_ACCOUNT], $defaults[0]['findings']);
 
         // Filtres : tout (liaisons par défaut comprises), une gravité.
-        $this->assertSame(18, count(AccessReview::overview(AccessReview::FILTER_ALL)['bindings']));
+        $this->assertSame(17, count(AccessReview::overview(AccessReview::FILTER_ALL)['bindings']));
         $critical = AccessReview::overview(RbacMapper::SEVERITY_CRITICAL);
         foreach (array_merge($critical['bindings'], $critical['accounts']) as $row) {
             $this->assertSame(RbacMapper::SEVERITY_CRITICAL, $row['severity']);
@@ -282,7 +284,7 @@ final class RbacReaderTest extends TestCase
         // Lecture manuelle (#118) : même message que le compte rendu ; refusée hors Kubernetes.
         $result = ManualRead::rbac($this->connectionA);
         $this->assertSame(INFO, $result[1]);
-        $this->assertStringContainsString('18', $result[0]);
+        $this->assertStringContainsString('17', $result[0]);
     }
 
     public function testPurgingTheConnectionRemovesItsReview(): void

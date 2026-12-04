@@ -4383,3 +4383,6 @@ msgstr "A rever"
 
 msgid "Écarts"
 msgstr "Desvios"
+
+msgid "Écrans de cet onglet"
+msgstr "Telas desta aba"

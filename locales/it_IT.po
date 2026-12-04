@@ -4381,3 +4381,6 @@ msgstr "Da rivedere"
 
 msgid "Écarts"
 msgstr "Scostamenti"
+
+msgid "Écrans de cet onglet"
+msgstr "Schermate di questa scheda"

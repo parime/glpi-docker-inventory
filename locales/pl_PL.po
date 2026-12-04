@@ -4394,3 +4394,6 @@ msgstr "Do przeglądu"
 
 msgid "Écarts"
 msgstr "Odstępstwa"
+
+msgid "Écrans de cet onglet"
+msgstr "Ekrany tej karty"

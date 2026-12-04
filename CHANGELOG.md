@@ -25,6 +25,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   du guide complété (rbac, serviceaccounts) ; faux serveur `tests/mock-kubernetes` étendu aux objets
   RBAC. La reprise dans GRC Manager (revues des accès) viendra avec la revue Portainer (#81).
 
+### Changed
+
+- Navigation de **Parc > Inventaire Docker** (charte commune : 7 onglets au plus) : **Fin de support
+  des images** est rangée sous l'onglet **Versions**, avec une sous-navigation « Versions des images
+  | Fin de support des images » ; l'adresse de la page ne change pas.
+
 ## [0.18.0] - 2026-12-04
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

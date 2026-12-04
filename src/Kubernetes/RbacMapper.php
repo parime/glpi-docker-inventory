@@ -146,7 +146,7 @@ final class RbacMapper
     /**
      * Pouvoirs donnés par les règles d'un rôle (PolicyRule : apiGroups, resources, verbs, resourceNames).
      *
-     * @param list<array<string, mixed>> $rules
+     * @param array<mixed> $rules Règles lues dans le JSON du cluster (formes non garanties).
      * @return list<string>
      */
     public static function powers(array $rules): array
@@ -220,8 +220,8 @@ final class RbacMapper
     /**
      * Rôles connus, par clé « kind/namespace/name » (namespace vide pour un ClusterRole).
      *
-     * @param list<array<string, mixed>>|null $clusterRoles null : liste non lue.
-     * @param list<array<string, mixed>>|null $roles null : liste non lue.
+     * @param array<mixed>|null $clusterRoles null : liste non lue.
+     * @param array<mixed>|null $roles null : liste non lue.
      * @return array<string, RoleInfo>
      */
     public static function roles(?array $clusterRoles, ?array $roles): array
@@ -262,9 +262,9 @@ final class RbacMapper
      * Revue complète : une ligne par liaison et par sujet, un compte rendu par compte de service lié
      * ou porteur d'un jeton longue durée (référencé dans son champ `secrets`).
      *
-     * @param array{clusterroles?: list<array<string, mixed>>|null, roles?: list<array<string, mixed>>|null,
-     *     clusterrolebindings?: list<array<string, mixed>>|null, rolebindings?: list<array<string, mixed>>|null,
-     *     serviceaccounts?: list<array<string, mixed>>|null} $lists
+     * @param array{clusterroles?: array<mixed>|null, roles?: array<mixed>|null,
+     *     clusterrolebindings?: array<mixed>|null, rolebindings?: array<mixed>|null,
+     *     serviceaccounts?: array<mixed>|null} $lists
      *     Une liste absente ou null n'a pas été lue (rien n'en est déduit).
      * @return array{bindings: list<Binding>, service_accounts: list<Account>, roles: array<string, RoleInfo>}
      */
@@ -312,7 +312,7 @@ final class RbacMapper
             self::KIND_ROLE_BINDING         => $lists['rolebindings'] ?? [],
         ];
         foreach ($sources as $bindingKind => $items) {
-            foreach ($items ?? [] as $item) {
+            foreach ($items as $item) {
                 if (!is_array($item)) {
                     continue;
                 }

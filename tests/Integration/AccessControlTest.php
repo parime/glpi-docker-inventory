@@ -820,6 +820,7 @@ final class AccessControlTest extends TestCase
             ['front/version.php', ['view' => 'eol']],
             ['front/version.php', ['view' => 'exposure']],
             ['front/version.php', ['view' => 'scans']],
+            ['front/version.php', ['view' => 'access']],
         ];
         foreach ($pages as [$page, $get]) {
             $html = $this->open($page, $get);
@@ -827,6 +828,24 @@ final class AccessControlTest extends TestCase
                 $this->assertStringContainsString(htmlescape($tab['url']), $html, $page . json_encode($get));
             }
         }
+        // Charte commune : 7 onglets au plus (#90) ; Fin de support est rangée sous Versions, atteinte
+        // par la sous-navigation des deux écrans.
+        $this->assertLessThanOrEqual(7, count(Menu::tabs('')));
+        $this->assertNotContains(ImageVersion::getEolURL(), array_column(Menu::tabs(''), 'url'));
+        $this->assertSame([], Menu::subtabs(Menu::TAB_HARBOR));
+        foreach ([Menu::TAB_VERSIONS, Menu::TAB_EOL] as $view) {
+            $subtabs = Menu::subtabs($view);
+            $this->assertCount(2, $subtabs);
+            $this->assertSame([$view === Menu::TAB_VERSIONS, $view === Menu::TAB_EOL], array_column($subtabs, 'active'));
+            $active = array_values(array_filter(Menu::tabs($view), static fn (array $t): bool => $t['active']));
+            $this->assertCount(1, $active);
+            $this->assertSame(ImageVersion::getOverviewURL(), $active[0]['url']);
+        }
+        $this->assertStringContainsString(htmlescape(ImageVersion::getEolURL()), $this->open('front/version.php', []));
+        $this->assertStringContainsString(
+            htmlescape(ImageVersion::getOverviewURL()),
+            $this->open('front/version.php', ['view' => 'eol'])
+        );
 
         // Administrateur sans droit sur l'inventaire : pas d'entrée Parc, mais la configuration.
         $this->setRights(0, READ | UPDATE);

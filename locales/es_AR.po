@@ -4382,3 +4382,6 @@ msgstr "Por revisar"
 
 msgid "Écarts"
 msgstr "Desviaciones"
+
+msgid "Écrans de cet onglet"
+msgstr "Pantallas de esta pestaña"

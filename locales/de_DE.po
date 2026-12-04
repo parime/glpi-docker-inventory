@@ -4384,3 +4384,6 @@ msgstr "Zu prüfen"
 
 msgid "Écarts"
 msgstr "Abweichungen"
+
+msgid "Écrans de cet onglet"
+msgstr "Ansichten dieser Registerkarte"

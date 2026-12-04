@@ -4377,3 +4377,6 @@ msgstr "To review"
 
 msgid "Écarts"
 msgstr "Findings"
+
+msgid "Écrans de cet onglet"
+msgstr "Screens of this tab"

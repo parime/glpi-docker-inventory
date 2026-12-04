@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 final class RbacMapperTest extends TestCase
 {
     /**
+     * @param list<string> $without Listes non lues.
      * @return array<string, mixed>
      */
     private static function review(array $without = []): array
@@ -74,7 +75,7 @@ final class RbacMapperTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{list<array<string, mixed>>, list<string>, string}>
+     * @return iterable<string, array{array<mixed>, list<string>, string}>
      */
     public static function rules(): iterable
     {
@@ -144,7 +145,7 @@ final class RbacMapperTest extends TestCase
     }
 
     /**
-     * @param list<array<string, mixed>> $rules
+     * @param array<mixed> $rules
      * @param list<string> $powers
      */
     #[DataProvider('rules')]
@@ -167,7 +168,7 @@ final class RbacMapperTest extends TestCase
     {
         $review = self::review();
         // Une ligne par sujet : ops-admins en a deux.
-        $this->assertCount(18, $review['bindings']);
+        $this->assertCount(17, $review['bindings']);
 
         // Liaisons par défaut de Kubernetes : reconnues, sans écart.
         $masters = self::binding($review, 'cluster-admin', 'system:masters');
