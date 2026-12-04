@@ -5,6 +5,26 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- Revue des droits Kubernetes ([#90](https://github.com/parime/glpi-docker-inventory/issues/90)) :
+  nouvelle sous-page **Accès et activité** de **Parc > Inventaire Docker** (ISO 27001, A.5.18 et
+  A.8.2). « Lire les droits maintenant » lit en lecture seule les ClusterRole, Role,
+  ClusterRoleBinding, RoleBinding et ServiceAccount du cluster
+  ([RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)) et montre une ligne par
+  liaison et par sujet : niveau du rôle (administrateur du cluster, à privilèges, limité) et
+  pouvoirs relevés (joker `*`, lecture des secrets, exec, création de charges, `bind`, `escalate`,
+  `impersonate`), écarts du plus grave au moins grave (compte de service `cluster-admin`, sujet trop
+  large, utilisateur ou groupe `cluster-admin`, compte de service à privilèges, sujet inconnu,
+  compte de service `default` avec droits, jeton longue durée, rôle introuvable). Les objets par
+  défaut de Kubernetes (`kubernetes.io/bootstrapping`) sont reconnus et cachés sauf avec « Tout » ;
+  les sujets de type utilisateur sont rapprochés des utilisateurs de GLPI (identifiant ou courriel).
+  Aucun réglage nouveau : la connexion Kubernetes existante sert ; les secrets ne sont jamais lus.
+  Si le compte du plugin n'a pas le droit de lire une liste RBAC, la page nomme les listes refusées
+  et la règle à ajouter au ClusterRole ; une perte de droits garde la revue précédente. ClusterRole
+  du guide complété (rbac, serviceaccounts) ; faux serveur `tests/mock-kubernetes` étendu aux objets
+  RBAC. La reprise dans GRC Manager (revues des accès) viendra avec la revue Portainer (#81).
+
 ## [0.18.0] - 2026-12-04
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

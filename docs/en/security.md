@@ -213,6 +213,38 @@ The alert delay is set in the plugin configuration; the `certificatecheck` actio
 default) reads the certificates again every day and sends the **TLS certificate expiring soon**
 notification, once per expiry date. The plugin renews nothing. Evidence: `Evidence::certificates()`.
 
+## Kubernetes rights (A.5.18, A.8.2)
+
+**Assets > Docker Inventory > Access and activity**: rights review of each Kubernetes cluster, read
+on click ("Read rights now", **Configuration** right) from the cluster's RBAC objects (ClusterRole,
+Role, ClusterRoleBinding, RoleBinding, ServiceAccount), read only. One row per binding and per
+subject (user, group, service account), with the role level and its powers:
+
+| Level | Role |
+| --- | --- |
+| Cluster administrator | `cluster-admin`, or a `*` on `*` rule in every API group |
+| Privileged | wildcard in verbs or resources; reading secrets; `pods/exec`, `attach`, `port-forward`; creating pods or workloads; `bind`, `escalate`, `impersonate` verbs or writing roles and bindings |
+| Limited | none of these powers |
+
+Findings, from most to least severe: **cluster administrator service account** (critical), **too
+broad subject** (`system:authenticated`, `system:unauthenticated`, `system:serviceaccounts`,
+critical), **cluster administrator user or group** and **privileged service account** (high),
+**unknown subject** (binding to a service account that no longer exists), **default service account
+with rights** (`default` account bound to a role: every pod of the namespace inherits it) and
+**long-lived token** (medium; high for a privileged account), **missing role** and **token mounted
+by default** on a privileged account (low). Objects created by Kubernetes itself (label
+`kubernetes.io/bootstrapping=rbac-defaults`, including `cluster-admin` for `system:masters`) are
+recognised and hidden by default ("All" filter). User subjects are matched with GLPI users (login
+or e-mail address): a name without a GLPI account is to be checked (someone who left?). Secrets are
+never read: a long-lived token is spotted through the `secrets` field of the service account. If the
+plugin account may not read an RBAC list, the page says so and names the list. No new setting: the
+existing Kubernetes connection is used. The plugin changes nothing in the clusters. The GRC Manager
+follow-up (access reviews) will come with the Portainer review (#81).
+
+References: [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) and
+[service accounts](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/)
+(official Kubernetes documentation).
+
 ## What the auditor can check
 
 - **Read only**: the plugin only sends read requests to the sources, with dedicated accounts with

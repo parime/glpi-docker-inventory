@@ -73,6 +73,9 @@ final class KubernetesFixture
                 throw new \RuntimeException('HTTP 401 returned for "' . $url . '".');
             }
             $resource = array_search($path, KubernetesClient::RESOURCES, true);
+            if ($resource === false) {
+                $resource = array_search($path, KubernetesClient::RBAC_RESOURCES, true);
+            }
             foreach ([$path, (string) $resource] as $key) {
                 if ($key !== '' && isset($fail[$key])) {
                     throw new \RuntimeException('HTTP ' . $fail[$key] . ' returned for "' . $url . '?limit=500".');

@@ -95,7 +95,7 @@ Then **Setup > Plugins**, install and enable "Docker Inventory".
 
 | Screen | Path | Right |
 | --- | --- | --- |
-| Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans**, **Image end of support**, **Exposure**, **Risky configuration** sub-pages | **Read** (Administration > Profiles, "Docker Inventory" tab) |
+| Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans**, **Image end of support**, **Exposure**, **Risky configuration**, **Access and activity** sub-pages | **Read** (Administration > Profiles, "Docker Inventory" tab) |
 | Settings | **Setup > Plugins > Docker Inventory**: **Docker connections** (Portainer, Kubernetes, WUD, Harbor), **Managed registries**, **Image end of support**, **Known exploitation** tabs | GLPI setup, update |
 
 The former addresses (*Setup > Docker connections*, *Setup > Image end of support*, up to version
@@ -154,6 +154,9 @@ API, what the auditor can check).
 6. **Risky configuration** sub-page: privileged containers, running as root, with the Docker socket,
    the host network or no limits; justified and dated exception for an intended finding, never an
    automatic fix.
+7. **Access and activity** sub-page: rights review of the Kubernetes clusters (`cluster-admin` and
+   privileged bindings, service accounts, long-lived tokens, subjects matched with GLPI users), read
+   on click; nothing is changed in the clusters.
 
 ## Links with the other plugins
 

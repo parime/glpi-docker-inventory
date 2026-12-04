@@ -5,7 +5,10 @@ requête (on peut donc ajouter une charge ou changer un état pendant un test) :
   GET /version                                   version du cluster ;
   GET /api/v1/{namespaces,nodes,pods}            listes de tout le cluster ;
   GET /apis/apps/v1/{deployments,statefulsets,daemonsets,replicasets} ;
-  GET /apis/batch/v1/cronjobs.
+  GET /apis/batch/v1/cronjobs ;
+  GET /api/v1/{services,serviceaccounts}, /apis/networking.k8s.io/v1/ingresses ;
+  GET /apis/rbac.authorization.k8s.io/v1/{clusterroles,clusterrolebindings,roles,rolebindings}.
+Aucun secret n'est servi : le plugin ne les lit jamais.
 Pagination comme l'API : paramètre limit, jeton metadata.continue à renvoyer en paramètre continue.
 Toute autre méthode (POST, PUT, PATCH, DELETE...) est refusée (405) : le plugin ne doit jamais rien
 modifier dans le cluster. Aucun « watch » n'est servi.
@@ -52,6 +55,11 @@ RESOURCES = {
     '/apis/batch/v1/cronjobs': 'cronjobs',
     '/api/v1/services': 'services',
     '/apis/networking.k8s.io/v1/ingresses': 'ingresses',
+    '/apis/rbac.authorization.k8s.io/v1/clusterroles': 'clusterroles',
+    '/apis/rbac.authorization.k8s.io/v1/clusterrolebindings': 'clusterrolebindings',
+    '/apis/rbac.authorization.k8s.io/v1/roles': 'roles',
+    '/apis/rbac.authorization.k8s.io/v1/rolebindings': 'rolebindings',
+    '/api/v1/serviceaccounts': 'serviceaccounts',
 }
 
 

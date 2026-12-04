@@ -227,6 +227,13 @@ rules:
   - apiGroups: ["networking.k8s.io"]
     resources: ["ingresses"]
     verbs: ["get", "list", "watch"]
+  # Revue des droits (Accès et activité) : rôles, liaisons et comptes de service, en lecture.
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["rbac.authorization.k8s.io"]
+    resources: ["clusterroles", "clusterrolebindings", "roles", "rolebindings"]
+    verbs: ["get", "list", "watch"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -276,6 +283,21 @@ kubectl auth can-i create deployments -A --as=system:serviceaccount:glpi-inventa
 
 Limites connues : init containers, Jobs isolés et pods sans contrôleur ne sont pas inventoriés ;
 aucun « watch » n'est ouvert, chaque import est une lecture ponctuelle.
+
+**Revue des droits du cluster** (sous-page **Accès et activité**, « Lire les droits maintenant ») :
+aucun réglage en plus, la connexion Kubernetes sert telle quelle ; le ClusterRole ci-dessus lit
+aussi, en lecture seule, les rôles, les liaisons de rôles et les comptes de service
+([RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)). Les secrets ne sont jamais
+lus : les jetons longue durée sont vus par le champ `secrets` des comptes de service
+([comptes de service](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/)).
+Pour un compte créé avant cette version, ajouter les deux dernières règles au ClusterRole ; sinon la
+page **Accès et activité** nomme les listes refusées (`clusterroles`, `rolebindings`...) au lieu
+d'échouer. Vérification :
+
+```bash
+kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
+kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
+```
 
 ## Registres maîtrisés
 

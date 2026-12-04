@@ -1,0 +1,81 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Ligne d'un compte de service à revoir (Parc > Inventaire Docker > Accès et activité, #90).
+   Variables : account (AccessReview::describeAccount()), severities, levels, infos. #}
+{% set level = levels[account.level] %}
+<tr data-dockerinventory-account="{{ account.namespace }}/{{ account.name }}"
+    data-dockerinventory-severity="{{ account.severity }}">
+    <td>
+        {% if account.severity %}
+            {% set severity = severities[account.severity] %}
+            <span class="badge {{ tone.badge(severity.color) }} text-nowrap">
+                <i class="{{ severity.icon }} me-1" aria-hidden="true"></i>{{ severity.label }}
+            </span>
+        {% else %}
+            <span class="text-muted">-</span>
+        {% endif %}
+    </td>
+    <td>
+        <code>{{ account.namespace }}/{{ account.name }}</code>
+        {% if account.cluster %}
+            <div class="small text-muted">
+                <i class="ti ti-brand-kubernetes me-1" aria-hidden="true"></i>{{ account.cluster }}
+            </div>
+        {% endif %}
+    </td>
+    <td>
+        <span class="badge {{ tone.badge(level.color) }} text-nowrap" title="{{ level.help }}" data-bs-toggle="tooltip">
+            <i class="{{ level.icon }} me-1" aria-hidden="true"></i>{{ level.label }}
+        </span>
+        <div class="small text-muted mt-1">
+            {{ _n('%d liaison', '%d liaisons', account.bindings, 'dockerinventory')|format(account.bindings) }}
+            {% if account.automount is same as(false) %}
+                · {{ __('jeton non monté d’office', 'dockerinventory') }}
+            {% endif %}
+        </div>
+    </td>
+    <td>
+        {% if account.legacy_secrets == 0 %}
+            <span class="text-muted">{{ __('Aucun jeton longue durée référencé', 'dockerinventory') }}</span>
+        {% else %}
+            <div class="small">
+                {{ _n(
+                    '%d secret de jeton référencé par le compte',
+                    '%d secrets de jeton référencés par le compte',
+                    account.legacy_secrets,
+                    'dockerinventory'
+                )|format(account.legacy_secrets) }}
+            </div>
+        {% endif %}
+    </td>
+    <td>
+        {% if account.findings is empty %}
+            <span class="text-muted">-</span>
+        {% else %}
+            {% for code in account.findings %}
+                {% set info = infos[code] %}
+                <div class="mb-1">
+                    <span class="badge {{ tone.badge(severities[account.severity].color) }}" data-bs-toggle="tooltip"
+                          title="{{ info.help }} {{ info.fix }}">
+                        <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
+                    </span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </td>
+</tr>

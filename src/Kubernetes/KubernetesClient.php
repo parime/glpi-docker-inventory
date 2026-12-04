@@ -28,7 +28,9 @@ use GlpiPlugin\Dockerinventory\Compat\Http;
  * - GET /api/v1/{namespaces,nodes,pods} ;
  * - GET /apis/apps/v1/{deployments,statefulsets,daemonsets,replicasets} ;
  * - GET /apis/batch/v1/cronjobs ;
- * - GET /api/v1/services et /apis/networking.k8s.io/v1/ingresses (exposition, #72).
+ * - GET /api/v1/services et /apis/networking.k8s.io/v1/ingresses (exposition, #72) ;
+ * - GET /apis/rbac.authorization.k8s.io/v1/{clusterroles,clusterrolebindings,roles,rolebindings} et
+ *   GET /api/v1/serviceaccounts (revue des droits, #90). Jamais les secrets.
  * Listes de tout le cluster (ClusterRole get/list/watch), paginées par l'API (limit, continue) : au
  * plus MAX_PAGES pages par liste, au-delà la liste est « incomplète » et rien n'en est retiré.
  *
@@ -58,6 +60,19 @@ final class KubernetesClient
         // Exposition (#72) : services (NodePort, LoadBalancer, sélecteurs) et ingress.
         'services'     => '/api/v1/services',
         'ingresses'    => '/apis/networking.k8s.io/v1/ingresses',
+    ];
+
+    /**
+     * Listes de la revue des droits (#90), hors import : nom de la ressource => chemin de l'API
+     * (https://kubernetes.io/docs/reference/kubernetes-api/authorization-resources/ et
+     * https://kubernetes.io/docs/reference/kubernetes-api/authentication-resources/service-account-v1/).
+     */
+    public const RBAC_RESOURCES = [
+        'clusterroles'        => '/apis/rbac.authorization.k8s.io/v1/clusterroles',
+        'clusterrolebindings' => '/apis/rbac.authorization.k8s.io/v1/clusterrolebindings',
+        'roles'               => '/apis/rbac.authorization.k8s.io/v1/roles',
+        'rolebindings'        => '/apis/rbac.authorization.k8s.io/v1/rolebindings',
+        'serviceaccounts'     => '/api/v1/serviceaccounts',
     ];
 
     /** @var callable(string, array<string, scalar>, array<string, string>): string */
@@ -109,15 +124,25 @@ final class KubernetesClient
     }
 
     /**
+     * Chemin de l'API d'une ressource lue par le plugin (import ou revue des droits).
+     *
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES> $resource
+     */
+    public static function pathOf(string $resource): string
+    {
+        return self::RESOURCES[$resource] ?? self::RBAC_RESOURCES[$resource];
+    }
+
+    /**
      * Liste complète d'une ressource du cluster (toutes les pages).
      *
-     * @param key-of<self::RESOURCES> $resource
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES> $resource
      * @return Page
      * @throws KubernetesException
      */
     public function list(string $resource): array
     {
-        $path = self::RESOURCES[$resource];
+        $path = self::pathOf($resource);
         $items = [];
         $continue = '';
         for ($page = 1; $page <= self::MAX_PAGES; $page++) {
@@ -144,13 +169,13 @@ final class KubernetesClient
     /**
      * Le compte peut-il lister cette ressource ? Une seule requête (limit=1).
      *
-     * @param key-of<self::RESOURCES> $resource
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES> $resource
      * @throws KubernetesException Toute erreur autre qu'un refus (403).
      */
     public function canList(string $resource): bool
     {
         try {
-            $this->get(self::RESOURCES[$resource], ['limit' => 1]);
+            $this->get(self::pathOf($resource), ['limit' => 1]);
         } catch (KubernetesException $e) {
             if ($e->getMessage() === KubernetesException::FORBIDDEN) {
                 return false;

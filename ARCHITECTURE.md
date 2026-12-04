@@ -51,6 +51,8 @@ dockerinventory/
 │   │   └── ScanReportException.php codes stables, jamais le contenu du fichier
 │   ├── VolumeBackup.php       sauvegarde déclarée d'un volume (#78) : onglet « Volumes et sauvegarde »
 │   │                          des services, droit propre (CREATE, PURGE), compteur volumes_unbacked
+│   ├── AccessReview.php       accès et activité (#90) : revue des droits Kubernetes (sous-page,
+│   │                          synthèse, rapprochement des utilisateurs GLPI)
 │   ├── Certificate.php        certificat TLS d'une route HTTPS (#78) : lecture sur clic (Exposition),
 │   │                          tâche certificatecheck (désactivée par défaut), rappel avant l'expiration
 │   ├── Tls/
@@ -112,7 +114,9 @@ dockerinventory/
 │   │   ├── KubernetesException.php codes stables, jamais le texte d'origine ni le jeton
 │   │   ├── KubernetesMapper.php    réponses => nœuds, charges (une par conteneur), pods => empreintes et
 │   │   │                           répartition, états (fonctions pures)
-│   │   └── KubernetesImporter.php  lecture d'une connexion Kubernetes, retraits, garde-fous
+│   │   ├── KubernetesImporter.php  lecture d'une connexion Kubernetes, retraits, garde-fous
+│   │   ├── RbacMapper.php          objets RBAC => liaisons par sujet, niveaux, pouvoirs, écarts (#90)
+│   │   └── RbacReader.php          lecture sur clic des droits d'un cluster, lignes remplacées
 │   ├── Wud/
 │   │   ├── WudClient.php      lecture seule de /api/app et /api/containers, authentification basique
 │   │   ├── WudContext.php     contexte réseau (réseaux privés autorisés sous GLPI 12)
@@ -185,6 +189,8 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_exploitsignals` | Exploitation connue (#84) : pour chaque CVE des analyses importées présente dans les fichiers en cache, présence au catalogue CISA KEV (date d'ajout, échéance, rançongiciel, nom) et score EPSS (probabilité, centile) ; refaite depuis le cache |
 | `glpi_plugin_dockerinventory_volumebackups` | Sauvegarde déclarée d'un volume (#78) : service, volume, « sauvegardé par », date de dernière vérification, auteur, entité du service ; une par service et par volume. La colonne `volumes_unbacked` des services (volumes sans déclaration) est recalculée à l'import et à chaque déclaration |
 | `glpi_plugin_dockerinventory_certificates` | Certificat TLS d'une route HTTPS (#78) : hôte, port, sujet, émetteur, noms alternatifs, numéro de série, dates de validité, auto-signé, code d'erreur de la dernière lecture, dates de lecture, date d'expiration déjà rappelée ; un par hôte et par port |
+| `glpi_plugin_dockerinventory_rbacbindings` | Revue des droits Kubernetes (#90) : une ligne par liaison (ClusterRoleBinding, RoleBinding) et par sujet (utilisateur, groupe, compte de service), rôle, niveau et pouvoirs du rôle, objet par défaut de Kubernetes, sujet connu, écarts, gravité ; remplacée à chaque lecture de la connexion |
+| `glpi_plugin_dockerinventory_rbacaccounts` | Comptes de service liés à un rôle ou porteurs d'un jeton longue durée (champ `secrets` du compte) : namespace, nom, montage automatique du jeton, nombre de secrets référencés, niveau, nombre de liaisons, compte `default`, écarts, gravité ; les secrets eux-mêmes ne sont jamais lus |
 | `glpi_plugin_dockerinventory_registrytags` | Cache des tags de Docker Hub : dépôt, tags et empreintes (JSON), raison d'un échec durable (introuvable), date de lecture ; valable un jour |
 
 ## Portainer (lot 1)

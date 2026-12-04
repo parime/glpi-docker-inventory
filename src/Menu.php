@@ -26,8 +26,9 @@ use CommonGLPI;
  * Ses écrans sont des sous-pages reliées par une barre d'onglets commune
  * (templates/_section_nav.html.twig) : services, versions des images, images Harbor et
  * vulnérabilités, analyses importées (#73), fin de support des images, exposition, configuration
- * à risque. Visible avec le droit de lecture du plugin. Les réglages (connexions, registres
- * maîtrisés, fin de support) sont dans la page de configuration du plugin (ConfigPage).
+ * à risque, accès et activité (revue des droits Kubernetes, #90). Visible avec le droit de lecture
+ * du plugin. Les réglages (connexions, registres maîtrisés, fin de support) sont dans la page de
+ * configuration du plugin (ConfigPage).
  */
 class Menu extends CommonGLPI
 {
@@ -38,6 +39,7 @@ class Menu extends CommonGLPI
     public const TAB_EOL = 'eol';
     public const TAB_EXPOSURE = 'exposure';
     public const TAB_HARDENING = 'hardening';
+    public const TAB_ACCESS = 'access';
 
     public static function getTypeName($nb = 0)
     {
@@ -140,6 +142,12 @@ class Menu extends CommonGLPI
                 'label' => Hardening::getTypeName(1),
                 'icon'  => Hardening::getIcon(),
                 'url'   => Hardening::getPageURL(false),
+            ],
+            self::TAB_ACCESS => [
+                'label' => AccessReview::getTypeName(1),
+                'short' => __('Accès', 'dockerinventory'),
+                'icon'  => AccessReview::getIcon(),
+                'url'   => AccessReview::getPageURL(false),
             ],
         ];
     }

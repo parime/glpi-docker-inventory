@@ -216,6 +216,40 @@ expiré, auto-signé, non lu). Le délai d'alerte se règle dans la configuratio
 notification **Certificat TLS qui expire bientôt**, une fois par date d'expiration. Rien n'est
 renouvelé par le plugin. Preuve : `Evidence::certificates()`.
 
+## Droits Kubernetes (A.5.18, A.8.2)
+
+**Parc > Inventaire Docker > Accès et activité** : revue des droits de chaque cluster Kubernetes,
+lue sur clic (« Lire les droits maintenant », droit **Configuration**) à partir des objets RBAC du
+cluster (ClusterRole, Role, ClusterRoleBinding, RoleBinding, ServiceAccount), en lecture seule.
+Une ligne par liaison et par sujet (utilisateur, groupe, compte de service), avec le niveau du rôle
+et ses pouvoirs :
+
+| Niveau | Rôle |
+| --- | --- |
+| Administrateur du cluster | `cluster-admin`, ou règle `*` sur `*` dans tous les groupes d'API |
+| À privilèges | joker dans les verbes ou les ressources ; lecture des secrets ; `pods/exec`, `attach`, `port-forward` ; création de pods ou de charges ; verbes `bind`, `escalate`, `impersonate` ou écriture des rôles et liaisons |
+| Limité | aucun de ces pouvoirs |
+
+Écarts signalés, du plus grave au moins grave : **compte de service administrateur du cluster**
+(critique), **sujet trop large** (`system:authenticated`, `system:unauthenticated`,
+`system:serviceaccounts`, critique), **utilisateur ou groupe administrateur du cluster** et **compte
+de service à privilèges** (haute), **sujet inconnu** (liaison vers un compte de service qui n'existe
+plus), **compte de service par défaut avec droits** (compte `default` lié à un rôle : tout pod du
+namespace en hérite) et **jeton longue durée** (moyenne ; haute pour un compte à privilèges), **rôle
+introuvable** et **jeton monté d'office** sur un compte à privilèges (basse). Les objets créés par
+Kubernetes lui-même (étiquette `kubernetes.io/bootstrapping=rbac-defaults`, dont `cluster-admin`
+pour `system:masters`) sont reconnus et cachés par défaut (filtre « Tout »). Les sujets de type
+utilisateur sont rapprochés des utilisateurs de GLPI (identifiant ou adresse de courriel) : un nom
+sans compte GLPI est à vérifier (personne partie ?). Les secrets ne sont jamais lus : un jeton longue
+durée est repéré par le champ `secrets` du compte de service. Si le compte du plugin n'a pas le droit
+de lire une liste RBAC, la page le dit et nomme la liste. Aucun réglage nouveau : la connexion
+Kubernetes existante sert. Le plugin ne modifie rien dans les clusters. La reprise dans GRC Manager
+(revues des accès) viendra avec celle de la revue Portainer (#81).
+
+Références : [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) et
+[comptes de service](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/)
+(documentation officielle de Kubernetes).
+
 ## Ce que l'auditeur peut vérifier
 
 - **Lecture seule** : le plugin n'envoie que des requêtes de lecture aux sources, avec des comptes
