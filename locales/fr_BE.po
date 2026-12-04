@@ -416,10 +416,6 @@ msgid "Adresse de Harbor"
 msgstr "Adresse de Harbor"
 
 #: templates/connection_form.html.twig
-msgid "Adresse du registre Harbor, sans /v2 ni /api à la fin."
-msgstr "Adresse du registre Harbor, sans /v2 ni /api à la fin."
-
-#: templates/connection_form.html.twig
 msgid "Hôte dans les images"
 msgstr "Hôte dans les images"
 
@@ -448,20 +444,12 @@ msgid "Oui : le mot de passe enregistré est supprimé (projets publics seulemen
 msgstr "Oui : le mot de passe enregistré est supprimé (projets publics seulement)."
 
 #: templates/connection_form.html.twig
-msgid "Autoriser HTTP"
-msgstr "Autoriser HTTP"
-
-#: templates/connection_form.html.twig
 msgid "Déconseillé : le mot de passe circule alors en clair."
 msgstr "Déconseillé : le mot de passe circule alors en clair."
 
 #: templates/connection_form.html.twig
 msgid "Adresse de WUD"
 msgstr "Adresse de WUD"
-
-#: templates/connection_form.html.twig
-msgid "Adresse de l'interface de What's Up Docker, sans /api à la fin."
-msgstr "Adresse de l'interface de What's Up Docker, sans /api à la fin."
 
 #: templates/connection_form.html.twig
 msgid "Utilisateur"
@@ -478,10 +466,6 @@ msgstr "Oui : le mot de passe enregistré est supprimé (WUD sans mot de passe).
 #: templates/connection_form.html.twig
 msgid "Adresse de Portainer"
 msgstr "Adresse de Portainer"
-
-#: templates/connection_form.html.twig
-msgid "Adresse de l'interface Portainer, sans /api à la fin."
-msgstr "Adresse de l'interface Portainer, sans /api à la fin."
 
 #: templates/connection_form.html.twig
 msgid "Clé d'API"
@@ -1640,10 +1624,6 @@ msgid "Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai p
 msgstr "Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus tard."
 
 #: src/Connection.php
-msgid "HTTPS obligatoire (sauf « Autoriser HTTP »)."
-msgstr "HTTPS obligatoire (sauf « Autoriser HTTP »)."
-
-#: src/Connection.php
 msgid "L'adresse ne doit pas contenir d'identifiants."
 msgstr "L'adresse ne doit pas contenir d'identifiants."
 
@@ -2288,9 +2268,6 @@ msgstr "Nom libre, par exemple « Cluster production »."
 msgid "Adresse de l'API du cluster"
 msgstr "Adresse de l'API du cluster"
 
-msgid "Champ « server » du fichier kubeconfig ; HTTPS obligatoire."
-msgstr "Champ « server » du fichier kubeconfig ; HTTPS obligatoire."
-
 msgid "Jeton du compte de service"
 msgstr "Jeton du compte de service"
 
@@ -2923,9 +2900,6 @@ msgstr "Traefik injoignable (réseau, certificat, délai...)."
 
 msgid "Adresse de l’API de Traefik"
 msgstr "Adresse de l’API de Traefik"
-
-msgid "Adresse où répond /api/version, sans /api à la fin. Seule cette adresse est appelée."
-msgstr "Adresse où répond /api/version, sans /api à la fin. Seule cette adresse est appelée."
 
 msgid "Facultatif : seulement si l’API de Traefik est protégée."
 msgstr "Facultatif : seulement si l’API de Traefik est protégée."
@@ -4038,3 +4012,56 @@ msgstr "Aucun service de l’inventaire n’utilise une image de ce registre."
 
 msgid "Seuls les services importés depuis Portainer, Docker ou Kubernetes sont vérifiés."
 msgstr "Seuls les services importés depuis Portainer, Docker ou Kubernetes sont vérifiés."
+
+#: templates/_address_fields.html.twig
+msgid "Chemin de base"
+msgstr "Chemin de base"
+
+#: src/Connection.php
+msgid "Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement (exemple : /portainer)."
+msgstr "Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement (exemple : /portainer)."
+
+#: templates/_address_fields.html.twig
+msgid "Facultatif : seulement si la source est publiée sous un chemin (exemple : /portainer)."
+msgstr "Facultatif : seulement si la source est publiée sous un chemin (exemple : /portainer)."
+
+#: src/Connection.php
+msgid "HTTPS obligatoire (sauf « Utiliser HTTP »)."
+msgstr "HTTPS obligatoire (sauf « Utiliser HTTP »)."
+
+#: src/Connection.php
+#, php-format
+msgid "Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
+msgstr "Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
+
+#: templates/connection_form.html.twig
+msgid "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
+msgstr "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
+
+#: templates/connection_form.html.twig
+msgid "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
+msgstr "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
+
+#: templates/connection_form.html.twig
+msgid "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
+msgstr "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
+
+#: templates/connection_form.html.twig
+msgid "Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard."
+msgstr "Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard."
+
+#: templates/connection_form.html.twig
+msgid "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
+msgstr "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
+
+#: src/Connection.php
+msgid "Port invalide : un nombre de 1 à 65535, ou vide."
+msgstr "Port invalide : un nombre de 1 à 65535, ou vide."
+
+#: templates/_address_fields.html.twig
+msgid "Protocole ajouté par le plugin"
+msgstr "Protocole ajouté par le plugin"
+
+#: templates/connection_form.html.twig
+msgid "Utiliser HTTP (sans chiffrement)"
+msgstr "Utiliser HTTP (sans chiffrement)"

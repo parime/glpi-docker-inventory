@@ -99,11 +99,21 @@ un **avertissement**, et non un succès, quand le compte ne voit aucun environne
 Portainer annonce des services ou des conteneurs que le compte ne voit pas. Rien n'est alors retiré
 de l'inventaire : une perte de droits ne vide jamais l'inventaire.
 
+## Adresse d'une source
+
+L'adresse de chaque source se saisit en trois champs : **hôte** (nom ou adresse IP, sans
+`https://`), **port** (vide : port standard) et, seulement si la source est publiée sous un chemin,
+**chemin de base** (`/portainer`, `/k8s/clusters/c-ab12`). Le plugin ajoute lui-même `https://`
+(ou `http://` si « Utiliser HTTP » est choisi, déconseillé et impossible pour Kubernetes) : le
+formulaire n'envoie aucune URL, que certains pare-feu applicatifs (FortiGate, FortiWeb) bloquent
+comme une inclusion de fichier distant
+([#143](https://github.com/parime/glpi-docker-inventory/issues/143)).
+
 ## Connexion Portainer
 
 1. **Configuration > Plugins > Inventaire Docker**, onglet **Connexions Docker** : « Ajouter une
    connexion », choisir **Portainer**.
-2. Saisir l'adresse (`https://portainer.example.org:9443`) et la clé, choisir l'**environnement**
+2. Saisir l'hôte et le port (`portainer.example.org`, `9443`) et la clé, choisir l'**environnement**
    (Production, Préproduction...) à donner aux applications que l'import créera, « Ajouter ».
 3. « **Tester la connexion** ». L'import tourne ensuite toutes les heures (action automatique
    `portainerimport`) ; « **Lire maintenant** » dans **Parc > Inventaire Docker > Services**, bloc « Sources » le lance tout de suite.
@@ -121,8 +131,8 @@ ne sont jamais lus.
 chaque image. Le plugin lit ce résultat sans rien modifier dans WUD.
 
 1. Importer d'abord Portainer : les conteneurs vus par WUD sont rattachés aux services importés.
-2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **What's Up Docker**, saisir l'adresse
-   (`https://wud.example.org:3000`) et, si besoin, l'utilisateur et le mot de passe.
+2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **What's Up Docker**, saisir l'hôte
+   et le port (`wud.example.org`, `3000`) et, si besoin, l'utilisateur et le mot de passe.
 3. « Tester la connexion » (version de WUD, nombre de conteneurs suivis). Lecture toutes les
    heures (`wudimport`), ou tout de suite par « **Lire maintenant** » dans **Parc > Inventaire Docker > Services**, bloc « Sources ».
 
@@ -145,8 +155,8 @@ les routes définies hors des étiquettes Docker (fichiers, Kubernetes, Consul).
 
 1. Activer l'API de Traefik **sans** `api.insecure` : la publier par un routeur protégé
    (middleware `basicAuth` ou `forwardAuth`), par exemple `https://traefik.example.org`.
-2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Traefik**, saisir l'adresse
-   (sans `/api`), puis l'utilisateur et le mot de passe du `basicAuth`. Sans utilisateur, le secret
+2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Traefik**, saisir l'hôte
+   et le port (sans `/api`), puis l'utilisateur et le mot de passe du `basicAuth`. Sans utilisateur, le secret
    est envoyé comme jeton (`Authorization: Bearer`). Le secret est chiffré et jamais réaffiché.
 3. « Tester la connexion » (version de Traefik, nombre de routes HTTP). Il n'y a pas de tâche
    automatique : « **Lire Traefik maintenant** » est dans **Parc > Inventaire Docker > Exposition**,
@@ -162,8 +172,8 @@ services ne sont jamais appelées. Au plus 100 routes sont affichées.
 
 ## Connexion Harbor (versions et vulnérabilités)
 
-1. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Harbor**, saisir l'adresse
-   (`https://harbor.example.org`), le compte robot en lecture seule et, s'il diffère, l'hôte tel
+1. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Harbor**, saisir l'hôte
+   (`harbor.example.org`), le compte robot en lecture seule et, s'il diffère, l'hôte tel
    qu'il est écrit dans les images (`registry.example.org:5000`). La connexion couvre les services
    de son entité et de ses sous-entités.
 2. « Tester la connexion » (nombre de projets visibles). Lectures toutes les heures
@@ -253,8 +263,8 @@ kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}'
 kubectl auth can-i create deployments -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture
 ```
 
-2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Kubernetes**, saisir l'adresse de l'API
-   (`https://k8s.example.org:6443`, HTTPS obligatoire), le jeton et, si le cluster a sa propre
+2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Kubernetes**, saisir l'hôte et le port de l'API
+   (`k8s.example.org`, `6443`, toujours en HTTPS), le jeton et, si le cluster a sa propre
    autorité, le contenu de `ca.crt`. Les namespaces `kube-system`, `kube-public` et
    `kube-node-lease` sont ignorés par défaut (liste modifiable, `*` accepté : `cattle-*`).
 3. « **Tester la connexion** » affiche la version du cluster et le nombre de namespaces visibles,
