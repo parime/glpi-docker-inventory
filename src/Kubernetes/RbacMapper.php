@@ -361,7 +361,9 @@ final class RbacMapper
                         if ($accountsRead) {
                             $known = isset($accounts[$accountKey]) ? 1 : 0;
                         }
-                        if (isset($accounts[$accountKey])) {
+                        // Liaisons par défaut de Kubernetes (contrôleurs de kube-system) : ni niveau ni
+                        // compte à revoir, sinon chaque contrôleur ressort (constaté sur k3s).
+                        if (isset($accounts[$accountKey]) && !$isDefault) {
                             $accounts[$accountKey]['bindings']++;
                             if (self::LEVEL_RANK[$level] < self::LEVEL_RANK[$accounts[$accountKey]['level']]) {
                                 $accounts[$accountKey]['level'] = $level;

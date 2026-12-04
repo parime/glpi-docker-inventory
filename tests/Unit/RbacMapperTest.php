@@ -297,6 +297,30 @@ final class RbacMapperTest extends TestCase
         $this->assertSame(RbacMapper::SEVERITY_LOW, $admin['severity']);
     }
 
+    public function testControllersBoundByDefaultBindingsAreNotReviewed(): void
+    {
+        $fixture = KubernetesFixture::load();
+        $lists = [];
+        foreach (['clusterroles', 'roles', 'clusterrolebindings', 'rolebindings', 'serviceaccounts'] as $key) {
+            $lists[$key] = $fixture[$key];
+        }
+        // Comme sur k3s : contrôleur de kube-system lié par une liaison créée par Kubernetes.
+        $lists['serviceaccounts'][] = ['metadata' => ['namespace' => 'kube-system', 'name' => 'job-controller']];
+        $lists['clusterrolebindings'][] = [
+            'metadata' => [
+                'name'   => 'system:controller:job-controller',
+                'labels' => [RbacMapper::BOOTSTRAP_LABEL => RbacMapper::BOOTSTRAP_VALUE],
+            ],
+            'roleRef'  => ['kind' => 'ClusterRole', 'name' => 'edit'],
+            'subjects' => [['kind' => 'ServiceAccount', 'name' => 'job-controller', 'namespace' => 'kube-system']],
+        ];
+        $review = RbacMapper::evaluate($lists);
+        $this->assertNull(self::account($review, 'kube-system', 'job-controller'));
+        $binding = self::binding($review, 'system:controller:job-controller', 'job-controller');
+        $this->assertTrue($binding['is_default']);
+        $this->assertSame([], $binding['findings']);
+    }
+
     public function testUnreadListsDeduceNothing(): void
     {
         // Sans les comptes de service : aucun sujet « inconnu », aucune fiche de compte.
