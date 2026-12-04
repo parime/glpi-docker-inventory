@@ -262,7 +262,10 @@ final class RbacReaderTest extends TestCase
         $accounts = array_map(static fn (array $a): string => $a['name'], $data['accounts']);
         $this->assertContains('ci-robot', $accounts);
         // Seul le compte « default » lié à un rôle (boutique) est à revoir.
-        $defaults = array_values(array_filter($data['accounts'], static fn (array $a): bool => $a['name'] === 'default'));
+        $defaults = array_values(array_filter(
+            $data['accounts'],
+            static fn (array $a): bool => $a['name'] === 'default'
+        ));
         $this->assertCount(1, $defaults);
         $this->assertSame('boutique', $defaults[0]['namespace']);
         $this->assertSame([RbacMapper::DEFAULT_ACCOUNT], $defaults[0]['findings']);

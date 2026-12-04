@@ -346,9 +346,8 @@ final class RbacMapper
                     }
                     $subjectKind = self::name($subject['kind'] ?? null);
                     $subjectName = self::name($subject['name'] ?? null);
-                    if ($subjectName === '' || !in_array($subjectKind, [
-                        self::SUBJECT_USER, self::SUBJECT_GROUP, self::SUBJECT_SERVICE_ACCOUNT,
-                    ], true)) {
+                    $kinds = [self::SUBJECT_USER, self::SUBJECT_GROUP, self::SUBJECT_SERVICE_ACCOUNT];
+                    if ($subjectName === '' || !in_array($subjectKind, $kinds, true)) {
                         continue;
                     }
                     $subjectNamespace = '';
