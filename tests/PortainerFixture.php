@@ -22,7 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Tests;
 /**
  * Jeu de données fictif du faux Portainer (tests/mock-portainer/fixture.json), servi en mémoire
  * comme le fait tests/mock-portainer/server.py : environnement Swarm (1), hôte Docker autonome (2),
- * Kubernetes ignoré (3).
+ * Kubernetes ignoré (3) ; utilisateurs, équipes, groupes et jetons d'API de la revue des accès (#81).
  */
 final class PortainerFixture
 {
@@ -40,10 +40,40 @@ final class PortainerFixture
      * Corps de la réponse à un chemin de l'API Portainer. Les erreurs sont levées comme celles du
      * client HTTP de GLPI (« HTTP 503 returned... »), que PortainerException traduit.
      *
+     * Revue des accès (#81) : $standard simule le jeton d'un utilisateur standard, à qui Portainer
+     * refuse la liste des utilisateurs (403) et ne montre que ses propres jetons.
+     *
      * @param array<string, mixed> $fixture
      */
-    public static function respond(array $fixture, string $path): string
+    public static function respond(array $fixture, string $path, bool $standard = false): string
     {
+        $access = $fixture['access'] ?? [];
+        $me = $standard ? $access['me_standard'] : $access['me'];
+        $routes = [
+            '/api/settings/public' => $access['settings_public'] ?? [],
+            '/api/users/me'        => $me,
+            '/api/teams'           => $access['teams'] ?? [],
+            '/api/team_memberships' => $standard ? [] : ($access['team_memberships'] ?? []),
+            '/api/endpoint_groups' => $access['endpoint_groups'] ?? [],
+        ];
+        if (array_key_exists($path, $routes)) {
+            return (string) json_encode($routes[$path]);
+        }
+        if ($path === '/api/users') {
+            if ($standard) {
+                throw new \RuntimeException('HTTP 403 returned for "' . $path . '".');
+            }
+
+            return (string) json_encode($access['users']);
+        }
+        if (preg_match('#^/api/users/(\d+)/tokens$#', $path, $m) === 1) {
+            $tokens = $access['tokens'][$m[1]] ?? null;
+            if ($tokens === null || ($standard && (int) $m[1] !== (int) $me['Id'])) {
+                throw new \RuntimeException('HTTP 403 returned for "' . $path . '".');
+            }
+
+            return (string) json_encode($tokens);
+        }
         if ($path === '/api/endpoints') {
             return (string) json_encode($fixture['endpoints']);
         }

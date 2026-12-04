@@ -70,6 +70,7 @@ final class Installer
         'glpi_plugin_dockerinventory_certificates',
         'glpi_plugin_dockerinventory_rbacbindings',
         'glpi_plugin_dockerinventory_rbacaccounts',
+        'glpi_plugin_dockerinventory_portainerusers',
     ];
 
     public const CRON_NAME = 'portainerimport';
@@ -667,6 +668,31 @@ final class Installer
                 `level` varchar(16) NOT NULL DEFAULT '',
                 `bindings` int NOT NULL DEFAULT '0',
                 `is_default` tinyint NOT NULL DEFAULT '0',
+                `findings` varchar(255) NOT NULL DEFAULT '',
+                `severity` varchar(16) NOT NULL DEFAULT '',
+                `date_creation` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`),
+                KEY `entities_id` (`entities_id`),
+                KEY `severity` (`severity`)",
+            // 0.19.0 => revue des accès Portainer (#81) : une ligne par utilisateur et par serveur,
+            // lue sur clic (PortainerAccessReader), remplacée à chaque lecture. Ni mot de passe ni
+            // jeton : seulement le nombre de jetons d'API et leur dernière utilisation.
+            'glpi_plugin_dockerinventory_portainerusers' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `entities_id` int {$sign} NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `portainer_id` int NOT NULL DEFAULT '0',
+                `username` varchar(255) NOT NULL DEFAULT '',
+                `role` varchar(16) NOT NULL DEFAULT '',
+                `is_initial_admin` tinyint NOT NULL DEFAULT '0',
+                `is_local` tinyint NOT NULL DEFAULT '0',
+                `teams` text,
+                `environments` mediumtext,
+                `environments_count` int NOT NULL DEFAULT '0',
+                `tokens` int NOT NULL DEFAULT '-1',
+                `tokens_idle` int NOT NULL DEFAULT '0',
+                `token_last_used` timestamp NULL DEFAULT NULL,
                 `findings` varchar(255) NOT NULL DEFAULT '',
                 `severity` varchar(16) NOT NULL DEFAULT '',
                 `date_creation` timestamp NULL DEFAULT NULL,

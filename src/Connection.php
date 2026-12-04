@@ -30,6 +30,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesException;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesImporter;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
+use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessReader;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
@@ -643,6 +644,8 @@ class Connection extends ConnectionBase
         // Revue des droits Kubernetes (#90) : lignes lues dans le cluster.
         $DB->delete(AccessReview::BINDINGS_TABLE, $where);
         $DB->delete(AccessReview::ACCOUNTS_TABLE, $where);
+        // Revue des accès Portainer (#81) : utilisateurs lus sur le serveur.
+        $DB->delete(PortainerAccess::TABLE, $where);
     }
 
     /**
@@ -918,6 +921,35 @@ class Connection extends ConnectionBase
     }
 
     /**
+     * Message de la lecture des accès d'un serveur Portainer (#81, PortainerAccessReader).
+     *
+     * @param array<string, mixed> $report
+     */
+    public static function portainerAccessMessage(array $report): string
+    {
+        $errors = is_array($report['errors'] ?? null) ? $report['errors'] : [];
+        if ((int) ($report['status'] ?? 0) === self::STATUS_ERROR && $errors !== []) {
+            $code = (string) ($errors[0]['code'] ?? '');
+
+            return sprintf(__('Échec : %s', 'dockerinventory'), self::errorLabels()[$code] ?? $code);
+        }
+        $counts = is_array($report['counts'] ?? null) ? $report['counts'] : [];
+
+        return sprintf(
+            __(
+                'Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes locaux, '
+                . '%5$d jetons d’API inutilisés.',
+                'dockerinventory'
+            ),
+            self::statusLabel((int) ($report['status'] ?? 0)),
+            (int) ($counts['users'] ?? 0),
+            (int) ($counts['admins'] ?? 0),
+            (int) ($counts['local'] ?? 0),
+            (int) ($counts['idle_tokens'] ?? 0)
+        ) . self::warningsMessage($report) . self::errorsMessage($report);
+    }
+
+    /**
      * Fin du message d'un import partiel : ses erreurs, ressource par ressource.
      *
      * @param array<string, mixed> $report
@@ -975,6 +1007,14 @@ class Connection extends ConnectionBase
             ) . ' ' . __('Vérifiez les droits du compte de service (voir README).', 'dockerinventory'),
             KubernetesImporter::WARNING_INCOMPLETE => __(
                 'Liste trop longue, lue en partie : rien n’en a été retiré.',
+                'dockerinventory'
+            ),
+            PortainerAccessReader::WARNING_FORBIDDEN => __(
+                'Lecture refusée par Portainer (403) : revue faite sans cette liste.',
+                'dockerinventory'
+            ),
+            PortainerAccessReader::WARNING_PARTIAL_USERS => __(
+                'Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre qu’une partie des utilisateurs.',
                 'dockerinventory'
             ),
         ];

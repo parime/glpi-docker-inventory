@@ -23,13 +23,34 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   Si le compte du plugin n'a pas le droit de lire une liste RBAC, la page nomme les listes refusées
   et la règle à ajouter au ClusterRole ; une perte de droits garde la revue précédente. ClusterRole
   du guide complété (rbac, serviceaccounts) ; faux serveur `tests/mock-kubernetes` étendu aux objets
-  RBAC. La reprise dans GRC Manager (revues des accès) viendra avec la revue Portainer (#81).
+  RBAC. La reprise dans GRC Manager passe par `Evidence::accessReview()` (#81).
+- Revue des accès Portainer ([#81](https://github.com/parime/glpi-docker-inventory/issues/81)) :
+  nouvel écran **Utilisateurs Portainer**, rangé sous l'onglet **Accès et activité** de **Parc >
+  Inventaire Docker** (sous-navigation « Droits Kubernetes | Utilisateurs Portainer », ISO 27001,
+  A.5.18 et A.8.2). « Lire les accès maintenant » lit en lecture seule (GET) les utilisateurs, les
+  équipes et leurs membres, les groupes d'environnements, les accès par environnement et les jetons
+  d'API de chaque utilisateur (nombre et dernière utilisation, jamais leur valeur), et la méthode
+  d'authentification de l'instance. Une ligne par utilisateur : rôle, compte local ou d'annuaire,
+  équipes, environnements atteints (directement, par une équipe, par un groupe), écarts du plus grave
+  au moins grave (personne désactivée ou supprimée dans GLPI, administrateur Portainer, compte local
+  de secours de l'administrateur initial, accès à tous les environnements, jeton d'API inutilisé
+  depuis 90 jours, sans utilisateur GLPI, aucun environnement, compte local). Les utilisateurs sont
+  rapprochés des utilisateurs de GLPI (identifiant ou courriel). Un jeton qui n'est pas celui d'un
+  administrateur est signalé dans l'écran (Portainer refuse la liste des utilisateurs à un
+  utilisateur standard et la filtre pour un chef d'équipe) ; la revue précédente est gardée.
+  Portainer CE ne publie ni dernière connexion ni journal d'activité (réservé à Portainer Business,
+  non lu) : l'écran le dit. Aucun réglage nouveau : la connexion Portainer existante sert ; faux
+  serveur `tests/mock-portainer` étendu (utilisateurs, équipes, groupes, jetons, jeton standard).
+- API de lecture : `Evidence::accessReview()` donne les comptes Portainer et les sujets Kubernetes à
+  revoir (plateforme, source, rôle, portée, écarts, gravité, utilisateur GLPI rapproché et s'il est
+  actif), pour la reprise dans les revues des accès de GRC Manager. Clé ajoutée : `VERSION` reste 1.
 
 ### Changed
 
 - Navigation de **Parc > Inventaire Docker** (charte commune : 7 onglets au plus) : **Fin de support
   des images** est rangée sous l'onglet **Versions**, avec une sous-navigation « Versions des images
-  | Fin de support des images » ; l'adresse de la page ne change pas.
+  | Fin de support des images » ; l'adresse de la page ne change pas. **Utilisateurs Portainer**
+  (#81) est de même rangé sous l'onglet **Accès et activité**.
 
 ## [0.18.0] - 2026-12-04
 

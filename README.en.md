@@ -156,7 +156,9 @@ API, what the auditor can check).
    automatic fix.
 7. **Access and activity** sub-page: rights review of the Kubernetes clusters (`cluster-admin` and
    privileged bindings, service accounts, long-lived tokens, subjects matched with GLPI users), read
-   on click; nothing is changed in the clusters.
+   on click; nothing is changed in the clusters. **Portainer users** screen of the same tab:
+   administrators, local accounts, access per environment, unused API tokens, accounts matched
+   with GLPI users (disabled ones flagged).
 
 ## Links with the other plugins
 

@@ -156,7 +156,9 @@ lecture, ce que l'auditeur peut vérifier).
    correction automatique.
 7. Sous-page **Accès et activité** : revue des droits des clusters Kubernetes (liaisons
    `cluster-admin` et à privilèges, comptes de service, jetons longue durée, sujets rapprochés des
-   utilisateurs de GLPI), lue sur clic ; rien n'est modifié dans les clusters.
+   utilisateurs de GLPI), lue sur clic ; rien n'est modifié dans les clusters. Écran **Utilisateurs
+   Portainer** du même onglet : administrateurs, comptes locaux, accès par environnement, jetons
+   d'API inutilisés, comptes rapprochés des utilisateurs de GLPI (désactivés signalés).
 
 ## Liens avec les autres plugins
 

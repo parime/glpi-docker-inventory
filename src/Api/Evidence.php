@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Api;
 
 use DbUtils;
+use GlpiPlugin\Dockerinventory\AccessReview;
 use GlpiPlugin\Dockerinventory\Certificate;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Exposure;
@@ -30,7 +31,10 @@ use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\ImageVersion;
+use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
 use GlpiPlugin\Dockerinventory\Node;
+use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessMapper;
+use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Version\VersionChange;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
@@ -39,7 +43,7 @@ use GlpiPlugin\Dockerinventory\VolumeBackup;
 
 /**
  * API de lecture publique et stable (#10), pour les autres plugins (preuves de GRC Manager :
- * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32). Lecture seule : aucune méthode n'écrit.
+ * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2). Lecture seule : aucune méthode n'écrit.
  *
  * Contrat :
  * - chaque méthode renvoie null si l'utilisateur n'a pas le droit de lecture des services du
@@ -51,6 +55,10 @@ use GlpiPlugin\Dockerinventory\VolumeBackup;
 final class Evidence
 {
     public const VERSION = 1;
+
+    /** Plateformes de la revue des accès (accessReview()). */
+    public const PLATFORM_PORTAINER = 'portainer';
+    public const PLATFORM_KUBERNETES = 'kubernetes';
 
     /** Écarts de version qui demandent une mise à jour (correctif, mineure, majeure). */
     public const OUTDATED_GAPS = [
@@ -617,5 +625,166 @@ final class Evidence
     private static function entityCriteria(string $table): array
     {
         return (new DbUtils())->getEntitiesRestrictCriteria($table, '', '', true);
+    }
+
+    /**
+     * Revue des accès aux plateformes (#81, #90 ; A.5.18, A.8.2), pour une campagne de revue des
+     * accès (GRC Manager, Personnes et accès > Revues des accès) : utilisateurs Portainer et
+     * sujets Kubernetes à revoir (liaisons à privilèges ou avec écart, hors objets par défaut de
+     * Kubernetes), chacun avec sa plateforme, sa source, ses écarts, sa gravité et, quand il est
+     * rapproché, l'utilisateur GLPI (identifiant, actif ou non). Rien n'est décidé ici : l'appelant
+     * fige la liste et le relecteur garde ou retire chaque accès sur la plateforme.
+     *
+     * @return array{accounts: list<array{platform: string, source: string, connections_id: int,
+     *     account: string, kind: string, privileged: bool, role: string, scope: string,
+     *     findings: list<array{code: string, label: string, severity: string}>, severity: string,
+     *     glpi_users_id: int, glpi_user_active: bool|null, entities_id: int, url: string}>,
+     *     accounts_total: int, counts: array{portainer: int, kubernetes: int, privileged: int,
+     *     unmatched: int, disabled: int}, sources: list<array{platform: string, connections_id: int,
+     *     name: string, date: string, status: int, status_label: string}>,
+     *     severities: array<string, array{label: string, color: string, icon: string}>,
+     *     page_urls: array{kubernetes: string, portainer: string}}|null
+     */
+    public static function accessReview(int $limit = 500): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $accounts = [];
+        $counts = ['portainer' => 0, 'kubernetes' => 0, 'privileged' => 0, 'unmatched' => 0, 'disabled' => 0];
+        $sources = [];
+
+        $portainer = PortainerAccess::overview(AccessReview::FILTER_ALL);
+        $portainerInfos = PortainerAccess::infos();
+        $portainerUrl = PortainerAccess::getPageURL();
+        foreach ($portainer['connections'] as $connection) {
+            $sources[] = self::source(self::PLATFORM_PORTAINER, $connection);
+        }
+        foreach ($portainer['users'] as $user) {
+            $findings = [];
+            foreach ($user['findings'] as $code) {
+                $findings[] = [
+                    'code'     => $code,
+                    'label'    => $portainerInfos[$code]['label'] ?? $code,
+                    'severity' => PortainerAccessMapper::severityOf($code),
+                ];
+            }
+            $glpi = $user['glpi_user'];
+            $privileged = $user['role'] === PortainerAccessMapper::ROLE_ADMIN;
+            $accounts[] = [
+                'platform'         => self::PLATFORM_PORTAINER,
+                'source'           => (string) $user['server'],
+                'connections_id'   => (int) $user['connections_id'],
+                'account'          => (string) $user['username'],
+                'kind'             => 'user',
+                'privileged'       => $privileged,
+                'role'             => $privileged
+                    ? __('Administrateur', 'dockerinventory')
+                    : __('Utilisateur standard', 'dockerinventory'),
+                'scope'            => implode(', ', array_column($user['environments'], 'name')),
+                'findings'         => $findings,
+                'severity'         => (string) $user['severity'],
+                'glpi_users_id'    => is_array($glpi) ? (int) $glpi['id'] : 0,
+                'glpi_user_active' => is_array($glpi) ? (bool) $glpi['active'] : null,
+                'entities_id'      => (int) $user['entities_id'],
+                'url'              => $portainerUrl,
+            ];
+            $counts['portainer']++;
+        }
+
+        $kubernetes = AccessReview::overview();
+        $kubernetesInfos = AccessReview::infos();
+        $levels = AccessReview::levelInfos();
+        $kubernetesUrl = AccessReview::getPageURL();
+        foreach ($kubernetes['clusters'] as $cluster) {
+            $sources[] = self::source(self::PLATFORM_KUBERNETES, $cluster);
+        }
+        $kinds = [
+            RbacMapper::SUBJECT_USER            => 'user',
+            RbacMapper::SUBJECT_GROUP           => 'group',
+            RbacMapper::SUBJECT_SERVICE_ACCOUNT => 'service_account',
+        ];
+        foreach ($kubernetes['bindings'] as $binding) {
+            $findings = [];
+            foreach ($binding['findings'] as $code) {
+                $findings[] = [
+                    'code'     => $code,
+                    'label'    => $kubernetesInfos[$code]['label'] ?? $code,
+                    'severity' => RbacMapper::severityOf($code),
+                ];
+            }
+            $glpi = $binding['glpi_user'];
+            $subject = (string) $binding['subject_name'];
+            if ((string) $binding['subject_namespace'] !== '') {
+                $subject = $binding['subject_namespace'] . '/' . $subject;
+            }
+            $accounts[] = [
+                'platform'         => self::PLATFORM_KUBERNETES,
+                'source'           => (string) $binding['cluster'],
+                'connections_id'   => (int) $binding['connections_id'],
+                'account'          => $subject,
+                'kind'             => $kinds[$binding['subject_kind']] ?? 'user',
+                'privileged'       => in_array(
+                    $binding['role_level'],
+                    [RbacMapper::LEVEL_CLUSTER_ADMIN, RbacMapper::LEVEL_PRIVILEGED],
+                    true
+                ),
+                'role'             => ($levels[$binding['role_level']]['label'] ?? '') . ' ('
+                    . $binding['role_kind'] . ' ' . $binding['role_name'] . ')',
+                'scope'            => $binding['binding_namespace'] !== ''
+                    ? (string) $binding['binding_namespace']
+                    : __('Tout le cluster', 'dockerinventory'),
+                'findings'         => $findings,
+                'severity'         => (string) $binding['severity'],
+                'glpi_users_id'    => is_array($glpi) ? (int) $glpi['id'] : 0,
+                // Revue Kubernetes : seuls les utilisateurs GLPI non supprimés sont rapprochés.
+                'glpi_user_active' => is_array($glpi) ? true : null,
+                'entities_id'      => (int) $binding['entities_id'],
+                'url'              => $kubernetesUrl,
+            ];
+            $counts['kubernetes']++;
+        }
+
+        foreach ($accounts as $account) {
+            $counts['privileged'] += $account['privileged'] ? 1 : 0;
+            $person = $account['kind'] === 'user';
+            $counts['unmatched'] += $person && $account['glpi_users_id'] === 0 ? 1 : 0;
+            $counts['disabled'] += $account['glpi_user_active'] === false ? 1 : 0;
+        }
+        usort(
+            $accounts,
+            static fn (array $a, array $b): int => [RbacMapper::rank($a['severity']), $a['platform'], $a['account']]
+                <=> [RbacMapper::rank($b['severity']), $b['platform'], $b['account']]
+        );
+        $severities = [];
+        foreach (AccessReview::severityInfos() as $code => $info) {
+            $severities[$code] = ['label' => $info['label'], 'color' => $info['color'], 'icon' => $info['icon']];
+        }
+
+        return [
+            'accounts'       => array_slice($accounts, 0, max(0, $limit)),
+            'accounts_total' => count($accounts),
+            'counts'         => $counts,
+            'sources'        => $sources,
+            'severities'     => $severities,
+            'page_urls'      => ['kubernetes' => $kubernetesUrl, 'portainer' => $portainerUrl],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $row Ligne de PortainerAccess::connectionRows() ou AccessReview::clusterRows().
+     * @return array{platform: string, connections_id: int, name: string, date: string, status: int,
+     *     status_label: string}
+     */
+    private static function source(string $platform, array $row): array
+    {
+        return [
+            'platform'       => $platform,
+            'connections_id' => (int) $row['id'],
+            'name'           => (string) $row['name'],
+            'date'           => (string) $row['date'],
+            'status'         => (int) $row['status'],
+            'status_label'   => (string) $row['status_label'],
+        ];
     }
 }
