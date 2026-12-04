@@ -71,6 +71,14 @@ final class RiskCombination
     }
 
     /**
+     * Désinstallation : réglage retiré.
+     */
+    public static function uninstallSettings(): void
+    {
+        Config::deleteConfigurationValues(Lifecycle\Settings::CONTEXT, [self::SCOPE_SETTING]);
+    }
+
+    /**
      * Choix du réglage, pour l'onglet de configuration.
      *
      * @return array<string, string>

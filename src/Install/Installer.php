@@ -33,6 +33,7 @@ use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Portainer\ServerAddress;
+use GlpiPlugin\Dockerinventory\RiskCombination;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 use Migration;
@@ -189,6 +190,8 @@ final class Installer
         ExploitSignal::uninstall();
         // Composant « Version du plugin » (#121) : réglage et état mis en cache.
         ConfigPage::uninstallVersionCheck();
+        // Combinaisons à risque (#85) : exposition prise en compte.
+        RiskCombination::uninstallSettings();
 
         foreach (self::TABLES as $table) {
             $DB->dropTable($table, true);
