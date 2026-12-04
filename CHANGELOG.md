@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-04
+
 ### Added
 
 - Revue des accès Portainer ([#81](https://github.com/parime/glpi-docker-inventory/issues/81)) :
