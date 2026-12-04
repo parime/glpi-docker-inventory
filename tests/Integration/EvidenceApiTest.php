@@ -21,12 +21,14 @@ namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 
 use GlpiPlugin\Dockerinventory\Api\Evidence;
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Exposure\CombinationRules;
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
 use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Node;
+use GlpiPlugin\Dockerinventory\RiskCombination;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Version\VersionChange;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
@@ -205,6 +207,7 @@ final class EvidenceApiTest extends TestCase
             'versionChanges'  => Evidence::versionChanges('2026-01-01 00:00:00', 1000),
             'exposure'        => Evidence::exposure(1000),
             'hardening'       => Evidence::hardening(1000),
+            'riskCombinations' => Evidence::riskCombinations(1000),
         ];
         foreach ($results as $name => $result) {
             $this->assertIsArray($result, $name);
@@ -268,6 +271,10 @@ final class EvidenceApiTest extends TestCase
         $this->assertSame(['', ''], array_column($risky[0]['findings'], 'exception'));
         $this->assertSame($this->entities['a'], $risky[0]['entities_id']);
 
+        // Combinaisons à risque (#85) : le port n'est publié que sur l'hôte, non retenu par défaut.
+        $this->assertSame(CombinationRules::SCOPE_INTERNET, $results['riskCombinations']['scope_setting']);
+        $this->assertSame([], $this->rowsOfA($results['riskCombinations']['services']));
+
         $changes = $this->rowsOfA($results['versionChanges']['changes']);
         $this->assertCount(1, $changes);
         $this->assertSame('0.9.0', $changes[0]['old_tag']);
@@ -278,6 +285,39 @@ final class EvidenceApiTest extends TestCase
         $later = Evidence::versionChanges('2026-04-01 00:00:00', 1000);
         $this->assertIsArray($later);
         $this->assertSame([], $this->rowsOfA($later['changes']));
+    }
+
+    /**
+     * Combinaisons à risque (#85) : avec le réseau de l'hôte retenu, le service A cumule une
+     * vulnérabilité critique (Harbor) et un écart haut (réseau de l'hôte) : combinaison triple.
+     */
+    public function testRiskCombinationsWithTheHostScope(): void
+    {
+        $setting = RiskCombination::scopeSetting();
+        RiskCombination::saveScopeSetting(CombinationRules::SCOPE_HOST);
+        try {
+            $result = Evidence::riskCombinations(1000);
+            $this->assertIsArray($result);
+            $this->assertSame(CombinationRules::SCOPE_HOST, $result['scope_setting']);
+            $this->assertStringNotContainsString('b-' . $this->suffix, (string) json_encode($result));
+            $rows = $this->rowsOfA($result['services']);
+            $this->assertCount(1, $rows);
+            $this->assertSame(HardeningMapper::SEVERITY_HIGH, $rows[0]['worst']);
+            $this->assertSame($this->entities['a'], $rows[0]['entities_id']);
+            $this->assertSame(
+                [CombinationRules::VULNERABLE_MISCONFIGURED],
+                array_column($rows[0]['combinations'], 'code')
+            );
+            $this->assertSame(ExposureMapper::SCOPE_HOST, $rows[0]['combinations'][0]['scope']);
+            $this->assertSame(
+                [CombinationRules::REASON_HOST, CombinationRules::REASON_CRITICAL, HardeningMapper::HOST_NETWORK],
+                array_column($rows[0]['combinations'][0]['reasons'], 'code')
+            );
+            $this->assertGreaterThanOrEqual(1, $result['by_severity'][HardeningMapper::SEVERITY_HIGH]);
+            $this->assertStringContainsString('filter=combination', $result['page_url']);
+        } finally {
+            RiskCombination::saveScopeSetting($setting);
+        }
     }
 
     public function testConnectionsNeedTheConfigurationRight(): void
@@ -300,5 +340,6 @@ final class EvidenceApiTest extends TestCase
         $this->assertNull(Evidence::versionChanges('2026-01-01 00:00:00'));
         $this->assertNull(Evidence::exposure());
         $this->assertNull(Evidence::hardening());
+        $this->assertNull(Evidence::riskCombinations());
     }
 }

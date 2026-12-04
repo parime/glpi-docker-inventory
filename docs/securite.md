@@ -195,6 +195,33 @@ une exception en cours ne comptent pas. Gravité haute en orange, distincte du j
 moyenne, comme dans GRC Manager. GRC Manager peut lire cette synthèse par `Evidence::hardening()`
 comme preuve de la mesure A.8.9 (champ `expiring` : exceptions qui expirent bientôt).
 
+## Combinaisons à risque (A.8.8, A.8.9)
+
+Un service exposé qui cumule une faille grave et une configuration dangereuse est bien plus
+risqué que chacun de ces signaux pris seul. **Parc > Inventaire Docker > Exposition** affiche une
+alerte « **Combinaisons à risque** » (et un filtre du même nom), l'onglet **Exposition** du service
+la même alerte, et la fiche du service un badge. Chaque combinaison donne sa gravité, une
+explication lisible, les raisons (signaux qui la composent) et la correction conseillée.
+
+| Combinaison | Sur Internet | Réseau de l'hôte (si retenu) |
+| --- | --- | --- |
+| Exposé, vulnérable (critique ou CISA KEV) et mal configuré (écart critique ou haut) | Critique | Haute |
+| Exposé avec une vulnérabilité exploitée activement (CISA KEV) | Critique | Haute |
+| Exposé avec une vulnérabilité critique | Haute | Moyenne |
+| Exposé avec la main sur l'hôte (mode privilégié, socket du moteur) | Critique | Haute |
+| Exposé avec un isolement affaibli (réseau ou processus de l'hôte, capacités dangereuses, montage sensible) | Haute | Moyenne |
+| Exposé et exécuté en root | Moyenne | Basse |
+
+La combinaison triple remplace les autres ; sinon une combinaison « vulnérabilité » et une
+combinaison « configuration » au plus. Le calcul est local, à chaque affichage, à partir de ce que
+le plugin a déjà relevé : exposition, analyses importées et catalogue KEV, vulnérabilités Harbor,
+configuration à risque. Rien n'est modifié, rien n'est envoyé, aucune action automatique. Un écart
+couvert par une exception en cours ne compte pas. Les variables d'environnement ne sont pas lues par
+l'import : un secret en clair n'entre donc pas dans le calcul. Par défaut, seuls les services
+exposés sur Internet (probable) comptent ; l'onglet **Exploitation connue** de la configuration
+permet d'y ajouter les ports publiés sur toutes les adresses de l'hôte. GRC Manager peut lire ces
+combinaisons par `Evidence::riskCombinations()`.
+
 ## Sauvegarde des volumes (A.8.13)
 
 Onglet **Volumes et sauvegarde** de chaque service : volumes nommés (Docker, Swarm) ou persistants

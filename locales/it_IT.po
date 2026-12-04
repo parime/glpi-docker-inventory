@@ -4710,3 +4710,107 @@ msgstr "più di 90 giorni senza uso"
 
 msgid "« À revoir » cache les comptes sans écart."
 msgstr "«Da rivedere» nasconde gli account senza scostamenti."
+
+msgid "Combinaison à risque"
+msgid_plural "Combinaisons à risque"
+msgstr[0] "Combinazione a rischio"
+msgstr[1] "Combinazioni a rischio"
+
+msgid "Un service exposé qui cumule une faille grave ou une configuration dangereuse : à traiter en premier."
+msgstr "Un servizio esposto che somma una falla grave o una configurazione pericolosa: da trattare per primo."
+
+msgid "Raisons"
+msgstr "Motivi"
+
+msgid "Calcul local : exposition, vulnérabilités des images (analyses importées, Harbor) et configuration à risque."
+msgstr "Calcolo locale: esposizione, vulnerabilità delle immagini (analisi importate, Harbor) e configurazione a rischio."
+
+msgid "Un écart couvert par une exception en cours ne compte pas ; les variables d’environnement ne sont pas lues."
+msgstr "Uno scostamento coperto da un’eccezione in corso non conta; le variabili d’ambiente non vengono lette."
+
+msgid "Rien n’est modifié ni envoyé à l’extérieur."
+msgstr "Nulla viene modificato né inviato all’esterno."
+
+msgid "Voir toutes les combinaisons à risque"
+msgstr "Vedi tutte le combinazioni a rischio"
+
+msgid "Signaux croisés avec l’exposition : vulnérabilités critiques ou exploitées activement (CISA KEV)."
+msgstr "Segnali incrociati con l’esposizione: vulnerabilità critiche o sfruttate attivamente (CISA KEV)."
+
+msgid "Écarts de configuration pris en compte : mode privilégié, socket du moteur, isolement affaibli, root."
+msgstr "Scostamenti di configurazione considerati: modalità privilegiata, socket del motore, isolamento indebolito, root."
+
+msgid "Exposition prise en compte"
+msgstr "Esposizione considerata"
+
+msgid "Résultat : Parc > Inventaire Docker > Exposition."
+msgstr "Risultato: Inventario > Inventario Docker > Esposizione."
+
+msgid "Services exposés sur Internet (probable)"
+msgstr "Servizi esposti su Internet (probabile)"
+
+msgid "Aussi les ports publiés sur toutes les adresses de l’hôte"
+msgstr "Anche le porte pubblicate su tutti gli indirizzi dell’host"
+
+msgid "Exposé, vulnérable et mal configuré"
+msgstr "Esposto, vulnerabile e mal configurato"
+
+msgid "Une faille connue permet d’entrer dans ce service joignable, puis de prendre la main sur l’hôte."
+msgstr "Una falla nota permette di entrare in questo servizio raggiungibile, poi di prendere il controllo dell’host."
+
+msgid "Corriger d’abord l’image ou retirer l’exposition, puis l’écart de configuration."
+msgstr "Correggere prima l’immagine o rimuovere l’esposizione, poi lo scostamento di configurazione."
+
+msgid "Exposé avec une vulnérabilité exploitée activement"
+msgstr "Esposto con una vulnerabilità sfruttata attivamente"
+
+msgid "La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent déjà."
+msgstr "La falla è nel catalogo CISA KEV: attacchi reali la usano già."
+
+msgid "Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
+msgstr "Aggiornare l’immagine in priorità, o rimuovere l’esposizione nel frattempo."
+
+msgid "Exposé avec une vulnérabilité critique"
+msgstr "Esposto con una vulnerabilità critica"
+
+msgid "Le service joignable embarque une faille critique connue."
+msgstr "Il servizio raggiungibile contiene una falla critica nota."
+
+msgid "Mettre à jour l’image vers une version corrigée."
+msgstr "Aggiornare l’immagine a una versione corretta."
+
+msgid "Exposé avec la main sur l’hôte"
+msgstr "Esposto con il controllo dell’host"
+
+msgid "Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou socket du moteur)."
+msgstr "Chi compromette questo servizio raggiungibile controlla anche l’host (modalità privilegiata o socket del motore)."
+
+msgid "Retirer le mode privilégié ou le socket, ou ne plus exposer ce service."
+msgstr "Rimuovere la modalità privilegiata o il socket, o non esporre più questo servizio."
+
+msgid "Exposé avec un isolement affaibli"
+msgstr "Esposto con un isolamento indebolito"
+
+msgid "Le service joignable partage des ressources de l’hôte : une intrusion s’y étendrait facilement."
+msgstr "Il servizio raggiungibile condivide risorse dell’host: un’intrusione vi si estenderebbe facilmente."
+
+msgid "Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
+msgstr "Correggere lo scostamento di configurazione indicato, o non esporre più questo servizio."
+
+msgid "Exposé et exécuté en root"
+msgstr "Esposto ed eseguito come root"
+
+msgid "Une intrusion dans ce service joignable donnerait directement les droits root du conteneur."
+msgstr "Un’intrusione in questo servizio raggiungibile darebbe direttamente i diritti root del container."
+
+msgid "Exposé sur Internet (probable)"
+msgstr "Esposto su Internet (probabile)"
+
+msgid "Port publié sur toutes les adresses de l’hôte"
+msgstr "Porta pubblicata su tutti gli indirizzi dell’host"
+
+msgid "Vulnérabilité exploitée activement (CISA KEV)"
+msgstr "Vulnerabilità sfruttata attivamente (CISA KEV)"
+
+msgid "Vulnérabilité critique dans l’image"
+msgstr "Vulnerabilità critica nell’immagine"

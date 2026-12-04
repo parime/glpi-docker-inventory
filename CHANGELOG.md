@@ -5,6 +5,24 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- Combinaisons à risque ([#85](https://github.com/parime/glpi-docker-inventory/issues/85)) : un
+  service exposé qui cumule une vulnérabilité critique ou exploitée activement (CISA KEV) de son image
+  et/ou un écart de configuration dangereux est signalé par une alerte « **Combinaisons à risque** »
+  et un filtre dans **Parc > Inventaire Docker > Exposition**, la même alerte dans l'onglet
+  **Exposition** du service et un badge sur sa fiche. Six combinaisons expliquées à l'écran, avec
+  gravité, raisons et correction conseillée : exposé, vulnérable et mal configuré ; exposé avec une
+  vulnérabilité exploitée activement ; exposé avec une vulnérabilité critique ; exposé avec la main
+  sur l'hôte (mode privilégié, socket du moteur) ; exposé avec un isolement affaibli ; exposé et
+  exécuté en root. Calcul local à partir des données déjà relevées (exposition, analyses importées
+  et catalogue KEV, vulnérabilités Harbor, configuration à risque et ses exceptions) : aucun service
+  tiers, rien n'est envoyé ni modifié. Réglage « Exposition prise en compte » (Internet seulement par
+  défaut, ou aussi les ports publiés sur toutes les adresses de l'hôte) dans l'onglet **Exploitation
+  connue** de la configuration. API de lecture : nouvelle méthode `Evidence::riskCombinations()`
+  (version de l'API inchangée). Les variables d'environnement n'étant pas lues par l'import, un
+  secret en clair n'entre pas dans le calcul.
+
 ## [0.20.0] - 2026-12-04
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

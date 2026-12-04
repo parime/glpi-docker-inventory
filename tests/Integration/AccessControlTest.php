@@ -491,7 +491,7 @@ final class AccessControlTest extends TestCase
         ];
         $actions = [
             'save_settings', 'refresh', 'save_mappings', 'save_exploits', 'download_exploits', 'import_exploits',
-            'save_version_check', 'save_certificates',
+            'save_version_check', 'save_certificates', 'save_combinations',
         ];
         foreach ($actions as $action) {
             yield 'configuration : ' . $action => ['front/config.php', [], [$action => 1, 'enabled' => 1]];
@@ -527,6 +527,10 @@ final class AccessControlTest extends TestCase
         yield 'fin de support, tous les états' => ['front/version.php', ['view' => 'eol', 'eol' => 'all'], []];
         yield 'exposition' => ['front/version.php', ['view' => 'exposure'], []];
         yield 'exposition sur Internet' => ['front/version.php', ['view' => 'exposure', 'filter' => 'internet'], []];
+        // Combinaisons à risque (#85).
+        yield 'exposition : combinaisons à risque' => [
+            'front/version.php', ['view' => 'exposure', 'filter' => 'combination'], [],
+        ];
         yield 'configuration à risque' => ['front/version.php', ['view' => 'hardening'], []];
         yield 'configuration à risque critique' => [
             'front/version.php', ['view' => 'hardening', 'filter' => 'critical'], [],
