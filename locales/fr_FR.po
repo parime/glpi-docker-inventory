@@ -4031,24 +4031,24 @@ msgstr "HTTPS obligatoire (sauf « Utiliser HTTP »)."
 
 #: src/Connection.php
 #, php-format
-msgid "Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
-msgstr "Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
+msgid "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
+msgstr "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
 
 #: templates/connection_form.html.twig
 msgid "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
 msgstr "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
-msgstr "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
+msgid "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin."
+msgstr "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
-msgstr "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
+msgid "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin."
+msgstr "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard."
-msgstr "Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard."
+msgid "Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard."
+msgstr "Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard."
 
 #: templates/connection_form.html.twig
 msgid "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."

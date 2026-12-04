@@ -4034,24 +4034,24 @@ msgstr "HTTPS erforderlich (außer bei „HTTP verwenden“)."
 
 #: src/Connection.php
 #, php-format
-msgid "Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
-msgstr "Ungültiger Host: ein Name oder eine IP-Adresse, ohne „https://“ (Beispiel: %s)."
+msgid "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
+msgstr "Ungültiger Host: ein Name oder eine IP-Adresse, ohne Protokoll (Beispiel: %s)."
 
 #: templates/connection_form.html.twig
 msgid "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
 msgstr "Name (oder IP) und Port des Felds „server“ der kubeconfig-Datei; immer über HTTPS."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
-msgstr "Name oder IP-Adresse der Portainer-Oberfläche, ohne „https://“."
+msgid "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin."
+msgstr "Name oder IP-Adresse der Portainer-Oberfläche; das Protokoll fügt das Plugin hinzu."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
-msgstr "Name oder IP-Adresse der Oberfläche von What's Up Docker, ohne „https://“."
+msgid "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin."
+msgstr "Name oder IP-Adresse der Oberfläche von What's Up Docker; das Protokoll fügt das Plugin hinzu."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard."
-msgstr "Name oder IP-Adresse der Harbor-Registry, ohne „https://“; Port nur, wenn er nicht dem Standard entspricht."
+msgid "Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard."
+msgstr "Name oder IP-Adresse der Harbor-Registry, ohne Protokoll; Port nur, wenn er nicht dem Standard entspricht."
 
 #: templates/connection_form.html.twig
 msgid "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."

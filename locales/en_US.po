@@ -4027,24 +4027,24 @@ msgstr "HTTPS required (unless “Use HTTP”)."
 
 #: src/Connection.php
 #, php-format
-msgid "Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
-msgstr "Invalid host: a name or an IP address, without “https://” (example: %s)."
+msgid "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
+msgstr "Invalid host: a name or an IP address, without protocol (example: %s)."
 
 #: templates/connection_form.html.twig
 msgid "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
 msgstr "Name (or IP) and port of the “server” field of the kubeconfig file; always over HTTPS."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
-msgstr "Name or IP address of the Portainer interface, without “https://”."
+msgid "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin."
+msgstr "Name or IP address of the Portainer interface; the protocol is added by the plugin."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
-msgstr "Name or IP address of the What's Up Docker interface, without “https://”."
+msgid "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin."
+msgstr "Name or IP address of the What's Up Docker interface; the protocol is added by the plugin."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard."
-msgstr "Name or IP address of the Harbor registry, without “https://”; port only if it is not standard."
+msgid "Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard."
+msgstr "Name or IP address of the Harbor registry, without protocol; port only if it is not standard."
 
 #: templates/connection_form.html.twig
 msgid "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."

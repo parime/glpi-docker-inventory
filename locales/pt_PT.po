@@ -4033,24 +4033,24 @@ msgstr "HTTPS obrigatório (exceto «Usar HTTP»)."
 
 #: src/Connection.php
 #, php-format
-msgid "Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
-msgstr "Host inválido: um nome ou um endereço IP, sem «https://» (exemplo: %s)."
+msgid "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
+msgstr "Host inválido: um nome ou um endereço IP, sem protocolo (exemplo: %s)."
 
 #: templates/connection_form.html.twig
 msgid "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
-msgstr "Nome (ou IP) e porta do campo «server» do ficheiro kubeconfig; sempre em HTTPS."
+msgstr "Nome (ou IP) e porta do campo «server» do arquivo kubeconfig; sempre em HTTPS."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
-msgstr "Nome ou endereço IP da interface do Portainer, sem «https://»."
+msgid "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin."
+msgstr "Nome ou endereço IP da interface do Portainer; o protocolo é adicionado pelo plugin."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
-msgstr "Nome ou endereço IP da interface do What's Up Docker, sem «https://»."
+msgid "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin."
+msgstr "Nome ou endereço IP da interface do What's Up Docker; o protocolo é adicionado pelo plugin."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard."
-msgstr "Nome ou endereço IP do registo Harbor, sem «https://»; porta apenas se não for a padrão."
+msgid "Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard."
+msgstr "Nome ou endereço IP do registro Harbor, sem protocolo; porta apenas se não for a padrão."
 
 #: templates/connection_form.html.twig
 msgid "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
@@ -4066,4 +4066,4 @@ msgstr "Protocolo adicionado pelo plugin"
 
 #: templates/connection_form.html.twig
 msgid "Utiliser HTTP (sans chiffrement)"
-msgstr "Usar HTTP (sem cifragem)"
+msgstr "Usar HTTP (sem criptografia)"

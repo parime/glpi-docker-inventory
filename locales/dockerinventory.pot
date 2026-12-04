@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:05+0000\n"
+"POT-Creation-Date: 2026-12-04 17:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2112,8 +2112,8 @@ msgstr ""
 
 #: templates/connection_form.html.twig
 msgid ""
-"Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement "
-"s’il n’est pas standard."
+"Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il "
+"n’est pas standard."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2190,7 +2190,8 @@ msgstr ""
 
 #: templates/connection_form.html.twig
 msgid ""
-"Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
+"Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est "
+"ajouté par le plugin."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2206,7 +2207,9 @@ msgid "Adresse de Portainer"
 msgstr ""
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
+msgid ""
+"Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le "
+"plugin."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -3325,7 +3328,7 @@ msgstr ""
 #: src/Connection.php:619
 #, php-format
 msgid ""
-"Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
+"Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
 msgstr ""
 
 #: src/Connection.php:622

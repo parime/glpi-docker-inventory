@@ -4042,24 +4042,24 @@ msgstr "Wymagany HTTPS (chyba że wybrano „Użyj HTTP”)."
 
 #: src/Connection.php
 #, php-format
-msgid "Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s)."
-msgstr "Nieprawidłowy host: nazwa lub adres IP, bez „https://” (przykład: %s)."
+msgid "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
+msgstr "Nieprawidłowy host: nazwa lub adres IP, bez protokołu (przykład: %s)."
 
 #: templates/connection_form.html.twig
 msgid "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
 msgstr "Nazwa (lub IP) i port z pola „server” pliku kubeconfig; zawsze przez HTTPS."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface Portainer, sans « https:// »."
-msgstr "Nazwa lub adres IP interfejsu Portainer, bez „https://”."
+msgid "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin."
+msgstr "Nazwa lub adres IP interfejsu Portainer; protokół dodaje wtyczka."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// »."
-msgstr "Nazwa lub adres IP interfejsu What's Up Docker, bez „https://”."
+msgid "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin."
+msgstr "Nazwa lub adres IP interfejsu What's Up Docker; protokół dodaje wtyczka."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard."
-msgstr "Nazwa lub adres IP rejestru Harbor, bez „https://”; port tylko, jeśli nie jest standardowy."
+msgid "Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard."
+msgstr "Nazwa lub adres IP rejestru Harbor, bez protokołu; port tylko, jeśli nie jest standardowy."
 
 #: templates/connection_form.html.twig
 msgid "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."

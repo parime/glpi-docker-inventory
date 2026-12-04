@@ -123,7 +123,7 @@
             item: item,
             label: __('Adresse de Harbor', 'dockerinventory'),
             helper: __(
-                'Nom ou adresse IP du registre Harbor, sans « https:// » ; port seulement s’il n’est pas standard.',
+                'Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard.',
                 'dockerinventory'
             ),
             host_placeholder: 'harbor.exemple.test',
@@ -198,7 +198,7 @@
             item: item,
             label: __('Adresse de WUD', 'dockerinventory'),
             helper: __(
-                "Nom ou adresse IP de l'interface de What's Up Docker, sans « https:// ».",
+                "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin.",
                 'dockerinventory'
             ),
             host_placeholder: 'wud.exemple.test',
@@ -227,7 +227,7 @@
         {{ include('@dockerinventory/_address_fields.html.twig', {
             item: item,
             label: __('Adresse de Portainer', 'dockerinventory'),
-            helper: __("Nom ou adresse IP de l'interface Portainer, sans « https:// ».", 'dockerinventory'),
+            helper: __("Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin.", 'dockerinventory'),
             host_placeholder: 'portainer.exemple.test',
             port_placeholder: '9443',
         }, with_context = false) }}

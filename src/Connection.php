@@ -616,7 +616,7 @@ class Connection extends ConnectionBase
     {
         $label = match ($error) {
             ServerAddress::ERROR_HOST => sprintf(
-                __('Hôte invalide : un nom ou une adresse IP, sans « https:// » (exemple : %s).', 'dockerinventory'),
+                __('Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s).', 'dockerinventory'),
                 $this->exampleHost()
             ),
             ServerAddress::ERROR_PORT => __('Port invalide : un nombre de 1 à 65535, ou vide.', 'dockerinventory'),
