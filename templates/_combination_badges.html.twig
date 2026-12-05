@@ -1,0 +1,26 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Badges des combinaisons à risque d'un service (#85) : combinations, liste de
+   RiskCombination::forServices(). Gravité en couleur, explication en info-bulle. #}
+{% for combination in combinations %}
+    <span class="badge {{ tone.badge(combination.severity_color) }} text-wrap text-start me-1 mb-1"
+          title="{{ combination.severity_label }} : {{ combination.help }}" data-bs-toggle="tooltip"
+          data-dockerinventory-combination="{{ combination.code }}">
+        <i class="{{ combination.icon }} me-1" aria-hidden="true"></i>{{ combination.label }}
+    </span>
+{% endfor %}

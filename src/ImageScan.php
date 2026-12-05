@@ -369,6 +369,50 @@ class ImageScan extends ImageScanBase
     }
 
     /**
+     * Vulnérabilités critiques et exploitées activement (KEV, #84) de l'analyse rattachée à chaque
+     * service (#85, combinaisons à risque) ; les services sans analyse sont absents.
+     *
+     * @param array<int, array<string, mixed>> $services Lignes de la table des services, par identifiant.
+     * @return array<int, array{critical: int, kev: int}>
+     */
+    public static function vulnerabilitySignals(array $services): array
+    {
+        $services = array_filter(
+            $services,
+            static fn (array $service): bool => (string) ($service['image'] ?? '') !== ''
+        );
+        if ($services === []) {
+            return [];
+        }
+        $scans = [];
+        foreach (self::scans() as $scan) {
+            $scans[(int) $scan['id']] = $scan;
+        }
+        $links = self::link(array_values($scans), $services);
+        $signals = $links === [] ? [] : ExploitSignal::signals();
+        $byScan = [];
+        $result = [];
+        foreach ($links as $serviceId => $link) {
+            $scan = $scans[$link['scan']] ?? null;
+            if ($scan === null) {
+                continue;
+            }
+            if (!isset($byScan[$link['scan']])) {
+                $kev = 0;
+                $findings = json_decode((string) ($scan['findings'] ?? '[]'), true);
+                foreach (is_array($findings) ? $findings : [] as $finding) {
+                    $id = is_array($finding) ? strtoupper((string) ($finding['id'] ?? '')) : '';
+                    $kev += ($signals[$id]['is_kev'] ?? false) ? 1 : 0;
+                }
+                $byScan[$link['scan']] = ['critical' => (int) $scan['critical'], 'kev' => $kev];
+            }
+            $result[$serviceId] = $byScan[$link['scan']];
+        }
+
+        return $result;
+    }
+
+    /**
      * Service => analyse rattachée : même image (clé normalisée), puis empreinte, sinon tag.
      *
      * @param list<array<string, mixed>> $scans

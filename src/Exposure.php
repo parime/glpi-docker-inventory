@@ -23,6 +23,7 @@ use CommonGLPI;
 use DbUtils;
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
+use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use Plugin;
 
@@ -51,6 +52,9 @@ class Exposure extends CommonGLPI
 
     /** Filtre de la sous-page : expositions sans flux documenté dans GRC. */
     public const FILTER_UNDOCUMENTED = 'undocumented';
+
+    /** Filtre de la sous-page : services qui cumulent une combinaison à risque (#85). */
+    public const FILTER_COMBINATION = 'combination';
 
     /** @var list<GrcFlow>|null */
     private static ?array $grcFlows = null;
@@ -193,14 +197,19 @@ class Exposure extends CommonGLPI
 
     /**
      * Service, ses expositions et, si GRC Manager est disponible, le flux proposé pour chacune et
-     * s'il est déjà documenté.
+     * s'il est déjà documenté ; ses combinaisons à risque (#85).
      *
      * @param array<string, mixed> $row
+     * @param list<array<string, mixed>>|null $combinations Combinaisons du service
+     *     (RiskCombination::forServices()) ; null : calculées ici.
      * @return array{id: int, name: string, url: string, stack_name: string, entities_id: int,
-     *     is_retired: bool, exposures: list<array<string, mixed>>, internet: int, undocumented: int}
+     *     is_retired: bool, exposures: list<array<string, mixed>>, internet: int, undocumented: int,
+     *     combinations: list<array<string, mixed>>, combination_worst: string}
      */
-    public static function describe(array $row): array
+    public static function describe(array $row, ?array $combinations = null): array
     {
+        $serviceId = (int) ($row['id'] ?? 0);
+        $combinations ??= RiskCombination::forServices([$serviceId => $row])[$serviceId] ?? [];
         $grc = self::grcState();
         $name = (string) ($row['name'] ?? '');
         $applianceId = (int) ($row['appliances_id'] ?? 0);
@@ -258,6 +267,9 @@ class Exposure extends CommonGLPI
             'exposures'    => $exposures,
             'internet'     => $internet,
             'undocumented' => $undocumented,
+            'combinations' => $combinations,
+            // #85 : gravité la plus haute de ses combinaisons à risque, '' s'il n'en a aucune.
+            'combination_worst' => RiskCombination::worst($combinations),
         ];
     }
 
@@ -265,14 +277,15 @@ class Exposure extends CommonGLPI
      * Services actifs exposés, visibles dans les entités actives (sous-page « Exposition »).
      *
      * @return array{services: list<array<string, mixed>>, counts: array{exposed: int, internet: int,
-     *     undocumented: int}}
+     *     undocumented: int, combination: int}, combinations: list<array<string, mixed>>}
+     *     `combinations` : services qui cumulent une combinaison à risque (#85), les plus graves
+     *     d'abord, quel que soit le filtre.
      */
     public static function overview(string $filter = ''): array
     {
         global $DB;
 
-        $services = [];
-        $counts = ['exposed' => 0, 'internet' => 0, 'undocumented' => 0];
+        $rows = [];
         foreach (
             $DB->request([
                 'FROM'  => Service::getTable(),
@@ -281,23 +294,39 @@ class Exposure extends CommonGLPI
                 'ORDER' => ['stack_name', 'name'],
             ]) as $row
         ) {
-            $service = self::describe($row);
+            $rows[(int) $row['id']] = $row;
+        }
+        $combinations = RiskCombination::forServices($rows);
+
+        $services = [];
+        $risky = [];
+        $counts = ['exposed' => 0, 'internet' => 0, 'undocumented' => 0, 'combination' => 0];
+        foreach ($rows as $id => $row) {
+            $service = self::describe($row, $combinations[$id] ?? []);
             if ($service['exposures'] === []) {
                 continue;
             }
             $counts['exposed']++;
             $counts['internet'] += $service['internet'] > 0 ? 1 : 0;
             $counts['undocumented'] += $service['undocumented'] > 0 ? 1 : 0;
+            if ($service['combinations'] !== []) {
+                $counts['combination']++;
+                $risky[] = $service;
+            }
             if (
                 ($filter === self::FILTER_INTERNET && $service['internet'] === 0)
                 || ($filter === self::FILTER_UNDOCUMENTED && $service['undocumented'] === 0)
+                || ($filter === self::FILTER_COMBINATION && $service['combinations'] === [])
             ) {
                 continue;
             }
             $services[] = $service;
         }
+        $rank = array_flip(array_merge(HardeningMapper::SEVERITIES, ['']));
+        usort($risky, static fn (array $a, array $b): int
+            => $rank[$a['combination_worst']] <=> $rank[$b['combination_worst']]);
 
-        return ['services' => $services, 'counts' => $counts];
+        return ['services' => $services, 'counts' => $counts, 'combinations' => $risky];
     }
 
     /**

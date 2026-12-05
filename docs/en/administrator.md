@@ -348,6 +348,10 @@ tab of the setup page:
 The **Cached data** table gives, for each catalog, the date, the origin (download or uploaded file),
 the number of CVEs and the last error; a source failure keeps the data already cached.
 
+The same tab holds the **risk combinations** setting ("Exposure taken into account"): only services
+exposed to the Internet (probable), by default, or also ports published on all host addresses. The
+result is shown in **Assets > Docker Inventory > Exposure** (see the security officer guide).
+
 ## TLS certificates of entry routes
 
 **TLS certificates** tab of the configuration page: alert delay before expiry (30 days by default,

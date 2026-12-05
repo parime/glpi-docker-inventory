@@ -35,6 +35,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
 use GlpiPlugin\Dockerinventory\Node;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessMapper;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
+use GlpiPlugin\Dockerinventory\RiskCombination;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Version\VersionChange;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
@@ -43,7 +44,8 @@ use GlpiPlugin\Dockerinventory\VolumeBackup;
 
 /**
  * API de lecture publique et stable (#10), pour les autres plugins (preuves de GRC Manager :
- * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2).
+ * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2 ;
+ * combinaisons à risque, #85).
  * Lecture seule : aucune méthode n'écrit.
  *
  * Contrat :
@@ -452,6 +454,63 @@ final class Evidence
             'services'       => array_slice($rows, 0, max(0, $limit)),
             'services_total' => count($rows),
             'page_url'       => Hardening::getPageURL(),
+        ];
+    }
+
+    /**
+     * Combinaisons à risque des services actifs (#85, A.8.8 et A.8.9) : services exposés qui
+     * cumulent une vulnérabilité critique ou exploitée activement (CISA KEV) de leur image et/ou un
+     * écart de configuration dangereux. Calcul local, comme la sous-page « Exposition ». Les plus
+     * graves d'abord.
+     *
+     * @return array{scope_setting: string, by_severity: array<string, int>,
+     *     services: list<array{service: string, url: string, stack: string, worst: string,
+     *     combinations: list<array{code: string, label: string, severity: string, scope: string,
+     *     help: string, fix: string, reasons: list<array{code: string, label: string}>}>,
+     *     entities_id: int}>, services_total: int, page_url: string}|null
+     */
+    public static function riskCombinations(int $limit = 50): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $bySeverity = array_fill_keys(HardeningMapper::SEVERITIES, 0);
+        $rows = [];
+        foreach (Exposure::overview()['combinations'] as $service) {
+            $combinations = [];
+            foreach ($service['combinations'] as $combination) {
+                $reasons = [];
+                foreach ($combination['reasons'] as $i => $code) {
+                    $reasons[] = ['code' => (string) $code, 'label' => (string) $combination['reason_labels'][$i]];
+                }
+                $combinations[] = [
+                    'code'     => (string) $combination['code'],
+                    'label'    => (string) $combination['label'],
+                    'severity' => (string) $combination['severity'],
+                    'scope'    => (string) $combination['scope'],
+                    'help'     => (string) $combination['help'],
+                    'fix'      => (string) $combination['fix'],
+                    'reasons'  => $reasons,
+                ];
+            }
+            $worst = (string) $service['combination_worst'];
+            $bySeverity[$worst]++;
+            $rows[] = [
+                'service'      => (string) $service['name'],
+                'url'          => (string) $service['url'],
+                'stack'        => (string) $service['stack_name'],
+                'worst'        => $worst,
+                'combinations' => $combinations,
+                'entities_id'  => (int) $service['entities_id'],
+            ];
+        }
+
+        return [
+            'scope_setting'  => RiskCombination::scopeSetting(),
+            'by_severity'    => $bySeverity,
+            'services'       => array_slice($rows, 0, max(0, $limit)),
+            'services_total' => count($rows),
+            'page_url'       => Exposure::getPageURL() . '&filter=' . Exposure::FILTER_COMBINATION,
         ];
     }
 

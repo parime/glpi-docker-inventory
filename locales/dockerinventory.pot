@@ -5321,8 +5321,8 @@ msgstr ""
 #: src/Connection.php
 #, php-format
 msgid ""
-"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes"
-" locaux, %5$d jetons d’API inutilisés."
+"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes "
+"locaux, %5$d jetons d’API inutilisés."
 msgstr ""
 
 #: src/Connection.php
@@ -5336,8 +5336,7 @@ msgid ""
 msgstr ""
 
 #: src/ManualRead.php
-msgid ""
-"Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
+msgid "Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
 msgstr ""
 
 #: src/Menu.php
@@ -5354,8 +5353,8 @@ msgstr ""
 
 #: src/PortainerAccess.php
 msgid ""
-"Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date"
-" de fin."
+"Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date "
+"de fin."
 msgstr ""
 
 #: src/PortainerAccess.php
@@ -5426,14 +5425,13 @@ msgstr ""
 
 #: src/PortainerAccess.php
 msgid ""
-"Aucun utilisateur GLPI ne porte cet identifiant ou cette adresse de "
-"courriel."
+"Aucun utilisateur GLPI ne porte cet identifiant ou cette adresse de courriel."
 msgstr ""
 
 #: src/PortainerAccess.php
 msgid ""
-"Identifier le titulaire (compte technique ou personne) ; supprimer le compte"
-" s’il est orphelin."
+"Identifier le titulaire (compte technique ou personne) ; supprimer le compte "
+"s’il est orphelin."
 msgstr ""
 
 #: src/PortainerAccess.php
@@ -5685,4 +5683,168 @@ msgstr ""
 
 #: templates/access_portainer.html.twig
 msgid "« À revoir » cache les comptes sans écart."
+msgstr ""
+
+#: templates/exposure.html.twig templates/_combinations.html.twig
+#: templates/service_form.html.twig templates/exploits.html.twig
+#: src/RiskCombination.php:48
+msgid "Combinaison à risque"
+msgid_plural "Combinaisons à risque"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/_combinations.html.twig templates/exploits.html.twig
+msgid ""
+"Un service exposé qui cumule une faille grave ou une configuration "
+"dangereuse : à traiter en premier."
+msgstr ""
+
+#: templates/_combinations.html.twig
+msgid "Raisons"
+msgstr ""
+
+#: templates/_combinations.html.twig
+msgid ""
+"Calcul local : exposition, vulnérabilités des images (analyses importées, "
+"Harbor) et configuration à risque."
+msgstr ""
+
+#: templates/_combinations.html.twig
+msgid ""
+"Un écart couvert par une exception en cours ne compte pas ; les variables "
+"d’environnement ne sont pas lues."
+msgstr ""
+
+#: templates/_combinations.html.twig
+msgid "Rien n’est modifié ni envoyé à l’extérieur."
+msgstr ""
+
+#: templates/service_form.html.twig
+msgid "Voir toutes les combinaisons à risque"
+msgstr ""
+
+#: templates/exploits.html.twig
+msgid ""
+"Signaux croisés avec l’exposition : vulnérabilités critiques ou exploitées "
+"activement (CISA KEV)."
+msgstr ""
+
+#: templates/exploits.html.twig
+msgid ""
+"Écarts de configuration pris en compte : mode privilégié, socket du moteur, "
+"isolement affaibli, root."
+msgstr ""
+
+#: templates/exploits.html.twig
+msgid "Exposition prise en compte"
+msgstr ""
+
+#: templates/exploits.html.twig
+msgid "Résultat : Parc > Inventaire Docker > Exposition."
+msgstr ""
+
+#: src/RiskCombination.php:81
+msgid "Services exposés sur Internet (probable)"
+msgstr ""
+
+#: src/RiskCombination.php:83
+msgid "Aussi les ports publiés sur toutes les adresses de l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:98
+msgid "Exposé, vulnérable et mal configuré"
+msgstr ""
+
+#: src/RiskCombination.php:101
+msgid ""
+"Une faille connue permet d’entrer dans ce service joignable, puis de prendre "
+"la main sur l’hôte."
+msgstr ""
+
+#: src/RiskCombination.php:105
+msgid ""
+"Corriger d’abord l’image ou retirer l’exposition, puis l’écart de "
+"configuration."
+msgstr ""
+
+#: src/RiskCombination.php:110
+msgid "Exposé avec une vulnérabilité exploitée activement"
+msgstr ""
+
+#: src/RiskCombination.php:113
+msgid ""
+"La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent "
+"déjà."
+msgstr ""
+
+#: src/RiskCombination.php:117
+msgid ""
+"Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
+msgstr ""
+
+#: src/RiskCombination.php:122
+msgid "Exposé avec une vulnérabilité critique"
+msgstr ""
+
+#: src/RiskCombination.php:125
+msgid "Le service joignable embarque une faille critique connue."
+msgstr ""
+
+#: src/RiskCombination.php:128
+msgid "Mettre à jour l’image vers une version corrigée."
+msgstr ""
+
+#: src/RiskCombination.php:131
+msgid "Exposé avec la main sur l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:134
+msgid ""
+"Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou "
+"socket du moteur)."
+msgstr ""
+
+#: src/RiskCombination.php:138
+msgid "Retirer le mode privilégié ou le socket, ou ne plus exposer ce service."
+msgstr ""
+
+#: src/RiskCombination.php:143
+msgid "Exposé avec un isolement affaibli"
+msgstr ""
+
+#: src/RiskCombination.php:146
+msgid ""
+"Le service joignable partage des ressources de l’hôte : une intrusion s’y "
+"étendrait facilement."
+msgstr ""
+
+#: src/RiskCombination.php:150
+msgid ""
+"Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
+msgstr ""
+
+#: src/RiskCombination.php:155
+msgid "Exposé et exécuté en root"
+msgstr ""
+
+#: src/RiskCombination.php:158
+msgid ""
+"Une intrusion dans ce service joignable donnerait directement les droits "
+"root du conteneur."
+msgstr ""
+
+#: src/RiskCombination.php:175
+msgid "Exposé sur Internet (probable)"
+msgstr ""
+
+#: src/RiskCombination.php:176
+msgid "Port publié sur toutes les adresses de l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:177
+msgid "Vulnérabilité exploitée activement (CISA KEV)"
+msgstr ""
+
+#: src/RiskCombination.php:178
+msgid "Vulnérabilité critique dans l’image"
 msgstr ""

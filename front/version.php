@@ -69,10 +69,12 @@ $tabs = [
 ];
 
 if ($view === Menu::TAB_EXPOSURE) {
-    // Exposition : tous les services exposés, ou seulement ceux exposés sur Internet ou sans flux
-    // documenté dans GRC Manager. Aucune écriture, ni ici ni dans GRC.
+    // Exposition : tous les services exposés, ou seulement ceux exposés sur Internet, sans flux
+    // documenté dans GRC Manager ou qui cumulent une combinaison à risque (#85). Aucune écriture,
+    // ni ici ni dans GRC.
     $filter = (string) ($_GET['filter'] ?? '');
-    if (!in_array($filter, [Exposure::FILTER_INTERNET, Exposure::FILTER_UNDOCUMENTED], true)) {
+    $filters = [Exposure::FILTER_INTERNET, Exposure::FILTER_UNDOCUMENTED, Exposure::FILTER_COMBINATION];
+    if (!in_array($filter, $filters, true)) {
         $filter = '';
     }
     $grc = Exposure::grcState();
@@ -88,6 +90,9 @@ if ($view === Menu::TAB_EXPOSURE) {
         'filter'       => $filter,
         'internet'     => Exposure::FILTER_INTERNET,
         'undocumented' => Exposure::FILTER_UNDOCUMENTED,
+        // Combinaisons à risque (#85) : filtre et alerte.
+        'combination'  => Exposure::FILTER_COMBINATION,
+        'combinations' => $data['combinations'],
         'infos'        => Exposure::infos(),
         'grc'          => $grc,
         'page_url'     => Exposure::getPageURL(),

@@ -193,6 +193,32 @@ current exception do not count. High severity is orange, distinct from the yello
 severity, as in GRC Manager. GRC Manager can read this summary through `Evidence::hardening()` as
 evidence for control A.8.9 (`expiring` field: exceptions expiring soon).
 
+## Risk combinations (A.8.8, A.8.9)
+
+An exposed service that combines a serious flaw and a dangerous configuration is far riskier than
+each of these signals alone. **Assets > Docker Inventory > Exposure** shows a "**Risk
+combinations**" alert (and a filter of the same name), the service **Exposure** tab the same alert,
+and the service form a badge. Each combination gives its severity, a readable explanation, the
+reasons (signals that make it up) and the advised fix.
+
+| Combination | On the Internet | Host network (if selected) |
+| --- | --- | --- |
+| Exposed, vulnerable (critical or CISA KEV) and misconfigured (critical or high finding) | Critical | High |
+| Exposed with an actively exploited vulnerability (CISA KEV) | Critical | High |
+| Exposed with a critical vulnerability | High | Medium |
+| Exposed with control over the host (privileged mode, engine socket) | Critical | High |
+| Exposed with weakened isolation (host network or processes, dangerous capabilities, sensitive mount) | High | Medium |
+| Exposed and running as root | Medium | Low |
+
+The triple combination replaces the others; otherwise one "vulnerability" combination and one
+"configuration" combination at most. The calculation is local, at each display, from what the plugin
+has already collected: exposure, imported scans and KEV catalog, Harbor vulnerabilities, risky
+configuration. Nothing is changed, nothing is sent, no automatic action. A finding covered by a
+current exception does not count. Environment variables are not read by the import: a plaintext
+secret is therefore not part of the calculation. By default, only services exposed to the Internet
+(probable) count; the **Known exploitation** tab of the setup page can add ports published on all
+host addresses. GRC Manager can read these combinations through `Evidence::riskCombinations()`.
+
 ## Volume backups (A.8.13)
 
 **Volumes and backup** tab of each service: named volumes (Docker, Swarm) or persistent volumes

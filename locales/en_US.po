@@ -4694,3 +4694,107 @@ msgstr "more than 90 days without use"
 
 msgid "« À revoir » cache les comptes sans écart."
 msgstr "“To review” hides accounts without findings."
+
+msgid "Combinaison à risque"
+msgid_plural "Combinaisons à risque"
+msgstr[0] "Risk combination"
+msgstr[1] "Risk combinations"
+
+msgid "Un service exposé qui cumule une faille grave ou une configuration dangereuse : à traiter en premier."
+msgstr "An exposed service that combines a serious flaw or a dangerous configuration: deal with it first."
+
+msgid "Raisons"
+msgstr "Reasons"
+
+msgid "Calcul local : exposition, vulnérabilités des images (analyses importées, Harbor) et configuration à risque."
+msgstr "Local calculation: exposure, image vulnerabilities (imported scans, Harbor) and risky configuration."
+
+msgid "Un écart couvert par une exception en cours ne compte pas ; les variables d’environnement ne sont pas lues."
+msgstr "A deviation covered by a current exception does not count; environment variables are not read."
+
+msgid "Rien n’est modifié ni envoyé à l’extérieur."
+msgstr "Nothing is changed or sent outside."
+
+msgid "Voir toutes les combinaisons à risque"
+msgstr "See all risk combinations"
+
+msgid "Signaux croisés avec l’exposition : vulnérabilités critiques ou exploitées activement (CISA KEV)."
+msgstr "Signals combined with exposure: critical or actively exploited vulnerabilities (CISA KEV)."
+
+msgid "Écarts de configuration pris en compte : mode privilégié, socket du moteur, isolement affaibli, root."
+msgstr "Configuration deviations taken into account: privileged mode, engine socket, weakened isolation, root."
+
+msgid "Exposition prise en compte"
+msgstr "Exposure taken into account"
+
+msgid "Résultat : Parc > Inventaire Docker > Exposition."
+msgstr "Result: Assets > Docker Inventory > Exposure."
+
+msgid "Services exposés sur Internet (probable)"
+msgstr "Services exposed to the Internet (probable)"
+
+msgid "Aussi les ports publiés sur toutes les adresses de l’hôte"
+msgstr "Also ports published on all host addresses"
+
+msgid "Exposé, vulnérable et mal configuré"
+msgstr "Exposed, vulnerable and misconfigured"
+
+msgid "Une faille connue permet d’entrer dans ce service joignable, puis de prendre la main sur l’hôte."
+msgstr "A known flaw allows getting into this reachable service, then taking control of the host."
+
+msgid "Corriger d’abord l’image ou retirer l’exposition, puis l’écart de configuration."
+msgstr "First fix the image or remove the exposure, then the configuration deviation."
+
+msgid "Exposé avec une vulnérabilité exploitée activement"
+msgstr "Exposed with an actively exploited vulnerability"
+
+msgid "La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent déjà."
+msgstr "The flaw is in the CISA KEV catalogue: real attacks already use it."
+
+msgid "Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
+msgstr "Update the image as a priority, or remove the exposure in the meantime."
+
+msgid "Exposé avec une vulnérabilité critique"
+msgstr "Exposed with a critical vulnerability"
+
+msgid "Le service joignable embarque une faille critique connue."
+msgstr "The reachable service ships a known critical flaw."
+
+msgid "Mettre à jour l’image vers une version corrigée."
+msgstr "Update the image to a fixed version."
+
+msgid "Exposé avec la main sur l’hôte"
+msgstr "Exposed with control over the host"
+
+msgid "Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou socket du moteur)."
+msgstr "Whoever compromises this reachable service also controls the host (privileged mode or engine socket)."
+
+msgid "Retirer le mode privilégié ou le socket, ou ne plus exposer ce service."
+msgstr "Remove privileged mode or the socket, or stop exposing this service."
+
+msgid "Exposé avec un isolement affaibli"
+msgstr "Exposed with weakened isolation"
+
+msgid "Le service joignable partage des ressources de l’hôte : une intrusion s’y étendrait facilement."
+msgstr "The reachable service shares host resources: an intrusion would easily spread there."
+
+msgid "Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
+msgstr "Fix the configuration deviation shown, or stop exposing this service."
+
+msgid "Exposé et exécuté en root"
+msgstr "Exposed and running as root"
+
+msgid "Une intrusion dans ce service joignable donnerait directement les droits root du conteneur."
+msgstr "An intrusion into this reachable service would directly give the container's root rights."
+
+msgid "Exposé sur Internet (probable)"
+msgstr "Exposed to the Internet (probable)"
+
+msgid "Port publié sur toutes les adresses de l’hôte"
+msgstr "Port published on all host addresses"
+
+msgid "Vulnérabilité exploitée activement (CISA KEV)"
+msgstr "Actively exploited vulnerability (CISA KEV)"
+
+msgid "Vulnérabilité critique dans l’image"
+msgstr "Critical vulnerability in the image"

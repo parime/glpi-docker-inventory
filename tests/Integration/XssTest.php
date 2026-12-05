@@ -678,6 +678,44 @@ final class XssTest extends TestCase
         }
     }
 
+    /**
+     * Combinaisons à risque (#85) : nom et stack piégés d'un service exposé et privilégié, dans
+     * l'alerte et le filtre de l'exposition, l'onglet Exposition et la fiche du service.
+     */
+    public function testRiskCombinationsAreEscaped(): void
+    {
+        $suffix = bin2hex(random_bytes(4));
+        $serviceId = (int) (new Service())->add([
+            'name'        => 'combinaison' . self::SCRIPT,
+            'service_uid' => 'xss-combinaison-' . $suffix,
+            'entities_id' => $this->entityId,
+            'stack_name'  => 'pile' . self::IMG,
+            'image'       => 'nginx',
+            'routes'      => \GlpiPlugin\Dockerinventory\Exposure\ExposureMapper::encode([[
+                'source' => 'traefik', 'host' => 'xss-' . $suffix . '.exemple.test', 'path' => '/', 'tls' => true,
+                'port' => 80, 'protocol' => 'tcp', 'name' => 'web', 'entrypoints' => 'websecure',
+            ]]),
+            'hardening'   => HardeningMapper::encode([['code' => HardeningMapper::PRIVILEGED, 'detail' => '']]),
+        ]);
+        $this->assertGreaterThan(0, $serviceId);
+        try {
+            $exposure = $this->open('front/version.php', ['view' => 'exposure', 'filter' => 'combination']);
+            $this->assertStringContainsString('data-dockerinventory-combination="exposed_host_control"', $exposure);
+            $this->assertEscaped($exposure, 'exposition : combinaisons à risque');
+            $item = new Service();
+            $this->assertTrue($item->getFromDB($serviceId));
+            $tab = $this->capture(static fn () => Exposure::displayTabContentForItem($item));
+            $this->assertStringContainsString('data-dockerinventory-combinations="1"', $tab);
+            $this->assertEscaped($tab, 'onglet Exposition : combinaisons à risque', false);
+            // Fiche du service (onglet principal, chargé en AJAX par la page).
+            $form = $this->capture(static fn () => $item->showForm($serviceId));
+            $this->assertStringContainsString('data-dockerinventory-combination="exposed_host_control"', $form);
+            $this->assertEscaped($form, 'fiche du service : combinaisons à risque');
+        } finally {
+            (new Service())->delete(['id' => $serviceId], true);
+        }
+    }
+
     public function testTemplatesNeverDisableAutoescape(): void
     {
         foreach (glob(dirname(__DIR__, 2) . '/templates/*.twig') ?: [] as $template) {

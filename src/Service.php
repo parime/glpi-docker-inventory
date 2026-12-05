@@ -255,6 +255,9 @@ class Service extends ServiceBase
             'service'   => self::present($this->fields),
             'appliance' => self::applianceLink((int) $this->fields['appliances_id']),
             'nodes'     => $this->getNodes(),
+            // #85 : badge « combinaison à risque » sur la fiche, détail dans l'onglet Exposition.
+            'combinations' => RiskCombination::forServices([(int) $ID => $this->fields])[(int) $ID] ?? [],
+            'combinations_url' => Exposure::getPageURL() . '&filter=' . Exposure::FILTER_COMBINATION,
         ]);
 
         return true;

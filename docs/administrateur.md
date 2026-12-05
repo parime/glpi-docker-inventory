@@ -359,6 +359,11 @@ Le tableau **Données en cache** donne, pour chaque catalogue, la date, l'origin
 fichier déposé), le nombre de CVE et la dernière erreur ; une panne de la source garde les données
 déjà en cache.
 
+Le même onglet porte le réglage des **combinaisons à risque** (« Exposition prise en compte ») :
+services exposés sur Internet (probable) seulement, par défaut, ou aussi les ports publiés sur
+toutes les adresses de l'hôte. Le résultat s'affiche dans **Parc > Inventaire Docker > Exposition**
+(voir le guide du responsable sécurité).
+
 ## Certificats TLS des routes d'entrée
 
 Onglet **Certificats TLS** de la page de configuration : délai d'alerte avant l'expiration (30 jours
