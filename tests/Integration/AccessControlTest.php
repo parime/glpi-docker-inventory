@@ -496,6 +496,10 @@ final class AccessControlTest extends TestCase
         foreach ($actions as $action) {
             yield 'configuration : ' . $action => ['front/config.php', [], [$action => 1, 'enabled' => 1]];
         }
+        // Âge des images (#91) : seuil enregistré avec les réglages de la fin de support.
+        yield 'configuration : seuil d\'âge des images' => [
+            'front/config.php', [], ['save_settings' => 1, 'image_max_age' => 1],
+        ];
         yield 'ancienne liste des connexions' => ['front/connection.php', [], []];
         yield 'ancienne liste des connexions (POST)' => [
             'front/connection.php', [], ['save_managed_registries' => 1, 'managed_registries' => 'pirate.exemple.test'],
@@ -522,6 +526,7 @@ final class AccessControlTest extends TestCase
         yield 'fiche service' => ['front/service.form.php', ['id' => 1], []];
         yield 'liste des services' => ['front/service.php', [], []];
         yield 'page des versions' => ['front/version.php', [], []];
+        yield 'page des versions, images anciennes (#91)' => ['front/version.php', ['age' => 'old'], []];
         yield 'images Harbor' => ['front/version.php', ['view' => 'harbor'], []];
         yield 'fin de support' => ['front/version.php', ['view' => 'eol'], []];
         yield 'fin de support, tous les états' => ['front/version.php', ['view' => 'eol', 'eol' => 'all'], []];
@@ -595,7 +600,11 @@ final class AccessControlTest extends TestCase
         $this->assertSame(ImageVersion::getEolURL(), $this->redirectionOf('front/lifecycle.php'));
         $this->assertSame(
             ImageVersion::getEolURL(),
-            $this->redirectionOf('front/lifecycle.php', [], ['save_settings' => 1, 'enabled' => 1])
+            $this->redirectionOf(
+                'front/lifecycle.php',
+                [],
+                ['save_settings' => 1, 'enabled' => 1, 'image_max_age' => 1]
+            )
         );
         $this->assertSame($settings, \Config::getConfigurationValues(Settings::CONTEXT));
         // Lectures manuelles (#118) : état des sources visible, sans bouton de lecture.

@@ -29,7 +29,8 @@ use GlpiPlugin\Dockerinventory\Registry\RegistryException;
  * - GET /api/v2.0/projects : projets visibles par le compte ;
  * - GET /api/v2.0/projects/<projet>/repositories : dépôts d'un projet ;
  * - GET /api/v2.0/projects/<projet>/repositories/<dépôt>/artifacts?with_scan_overview=true :
- *   artefacts (empreinte, tags, date de publication, taille) et résumé de leur analyse de
+ *   artefacts (empreinte, tags, date de publication, taille, date de construction de l'image
+ *   « extra_attrs.created » déjà renvoyée par Harbor, #91) et résumé de leur analyse de
  *   vulnérabilités. Le nom du dépôt est encodé deux fois (« a/b » => « a%252Fb »), comme Harbor
  *   l'exige.
  *

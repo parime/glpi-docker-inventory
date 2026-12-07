@@ -72,7 +72,12 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     Html::redirect(ConfigPage::url(ConfigPage::TAB_CERTIFICATES));
 } elseif (isset($_POST['save_settings'])) {
-    Settings::save(!empty($_POST['enabled']), (int) ($_POST['warning_days'] ?? Settings::DEFAULT_WARNING_DAYS));
+    Settings::save(
+        !empty($_POST['enabled']),
+        (int) ($_POST['warning_days'] ?? Settings::DEFAULT_WARNING_DAYS),
+        // Âge des images (#91) : seuil en jours, 0 pour ne jamais signaler.
+        (int) ($_POST['image_max_age'] ?? Settings::DEFAULT_IMAGE_MAX_AGE)
+    );
     Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     Html::redirect(LifecycleProduct::getPageURL());
 } elseif (isset($_POST['save_mappings'])) {

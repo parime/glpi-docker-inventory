@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Portainer;
 
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
+use GlpiPlugin\Dockerinventory\Version\ImageAge;
 
 /**
  * Traduction des réponses de l'API Portainer (et de l'API Docker qu'elle relaie) en valeurs à
@@ -37,7 +38,7 @@ use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
  * - conteneur (/docker/containers/json?all=1) : Id, Names[], Image, ImageID, State, Labels (étiquettes
  *   Compose et Traefik seulement), Ports[].{IP, PrivatePort, PublicPort, Type}, NetworkSettings.Networks (noms),
  *   Mounts[].{Type, Name, Destination} ;
- * - image (/docker/images/json) : Id, RepoTags[], RepoDigests[] ;
+ * - image (/docker/images/json) : Id, RepoTags[], RepoDigests[], Created (date de construction, #91) ;
  * - détail d'un conteneur : HostConfig.RestartPolicy.{Name, MaximumRetryCount} ; réglages de sécurité
  *   (#71, voir HardeningMapper). Les variables d'environnement (Config.Env) et le contenu des secrets
  *   ne sont jamais lus.
@@ -289,10 +290,13 @@ final class PortainerMapper
     }
 
     /**
-     * Images d'un hôte autonome : identifiant => tags et empreintes du dépôt.
+     * Images d'un hôte autonome : identifiant => tags et empreintes du dépôt, date de création.
+     *
+     * `created` (#91) : champ `Created` de l'API Docker Engine (ImageSummary, horodatage Unix de la
+     * construction de l'image), déjà présent dans la réponse ; null s'il manque.
      *
      * @param list<mixed> $images Images renvoyées par /docker/images/json.
-     * @return array<string, array{tags: list<string>, digests: list<string>}>
+     * @return array<string, array{tags: list<string>, digests: list<string>, created: string|null}>
      */
     public static function imageIndex(array $images): array
     {
@@ -306,6 +310,7 @@ final class PortainerMapper
             $index[$id] = [
                 'tags'    => self::strings(self::arr($image['RepoTags'] ?? null)),
                 'digests' => self::strings(self::arr($image['RepoDigests'] ?? null)),
+                'created' => ImageAge::fromTimestamp($image['Created'] ?? null),
             ];
         }
 
@@ -336,10 +341,11 @@ final class PortainerMapper
      * manager du cluster, pas ici).
      *
      * @param array<string, mixed> $container Conteneur renvoyé par /docker/containers/json.
-     * @param array<string, array{tags: list<string>, digests: list<string>}> $images imageIndex().
+     * @param array<string, array{tags: list<string>, digests: list<string>, created?: string|null}> $images
+     *     imageIndex().
      * @return array{uid: string, name: string, project: string, compose_service: string, image: string,
      *     tag: string, digest: string, state: string, ports: list<string>, networks: list<string>,
-     *     volumes: list<string>, secrets: list<string>, routes: list<Route>}|null
+     *     volumes: list<string>, secrets: list<string>, routes: list<Route>, image_created: string|null}|null
      */
     public static function mapContainer(array $container, array $images = []): ?array
     {
@@ -420,6 +426,8 @@ final class PortainerMapper
             'volumes'         => $volumes,
             'secrets'         => $secrets,
             'routes'          => ExposureMapper::traefikRoutes($labels),
+            // #91 : date de construction de l'image qui tourne (imageIndex()), null si inconnue.
+            'image_created'   => $known['created'] ?? null,
         ];
     }
 
@@ -429,14 +437,17 @@ final class PortainerMapper
      *
      * @param list<array{uid: string, name: string, project: string, compose_service: string, image: string,
      *     tag: string, digest: string, state: string, ports: list<string>, networks: list<string>,
-     *     volumes: list<string>, secrets: list<string>, routes?: list<Route>}> $containers mapContainer().
+     *     volumes: list<string>, secrets: list<string>, routes?: list<Route>,
+     *     image_created?: string|null}> $containers mapContainer().
      * @param array<string, string> $restartPolicies Identifiant du conteneur => restartPolicy().
      * @param array<string, list<Finding>> $hardening Identifiant du conteneur => écarts lus dans son
      *     détail (#71). Sans détail lu pour aucun conteneur du service, `hardening` est absent.
      * @return list<array{service_uid: string, name: string, stack_name: string, kind: string, image: string,
      *     tag: string, digest: string, mode: string, replicas: int, running_replicas: int, ports: string,
      *     networks: string, secrets: string, volumes: string, state: string, restart_policy: string,
-     *     container_uids: string, container_names: string, routes: string, hardening?: string}>
+     *     container_uids: string, container_names: string, routes: string, image_created: string|null,
+     *     hardening?: string}> `image_created` (#91) : date de construction de l'image du premier
+     *     conteneur en cours, comme l'image, le tag et l'empreinte.
      */
     public static function groupContainers(
         int $endpointId,
@@ -515,6 +526,7 @@ final class PortainerMapper
                     0,
                     ExposureMapper::MAX_ROUTES
                 )),
+                'image_created'    => $first['image_created'] ?? null,
             ];
             if ($findings !== []) {
                 $row['hardening'] = HardeningMapper::encode(HardeningMapper::merge($findings));

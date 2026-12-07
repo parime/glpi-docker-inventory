@@ -27,6 +27,7 @@ use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
+use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\HardeningException;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
@@ -290,6 +291,7 @@ final class Installer
                 `image` varchar(255) NOT NULL DEFAULT '',
                 `tag` varchar(255) NOT NULL DEFAULT '',
                 `digest` varchar(255) NOT NULL DEFAULT '',
+                `image_created` timestamp NULL DEFAULT NULL,
                 `mode` varchar(32) NOT NULL DEFAULT '',
                 `replicas` int DEFAULT NULL,
                 `running_replicas` int NOT NULL DEFAULT '0',
@@ -363,6 +365,7 @@ final class Installer
                 `registry_url` varchar(255) NOT NULL DEFAULT '',
                 `deployed_tag` varchar(255) NOT NULL DEFAULT '',
                 `deployed_digest` varchar(255) NOT NULL DEFAULT '',
+                `image_created` timestamp NULL DEFAULT NULL,
                 `latest_tag` varchar(255) NOT NULL DEFAULT '',
                 `latest_digest` varchar(255) NOT NULL DEFAULT '',
                 `gap` varchar(16) NOT NULL DEFAULT '',
@@ -470,6 +473,7 @@ final class Installer
                 `artifact_type` varchar(32) NOT NULL DEFAULT '',
                 `size` bigint NOT NULL DEFAULT '0',
                 `push_time` timestamp NULL DEFAULT NULL,
+                `image_created` timestamp NULL DEFAULT NULL,
                 `scan_status` varchar(16) NOT NULL DEFAULT 'not_scanned',
                 `severity` varchar(16) NOT NULL DEFAULT '',
                 `scanner` varchar(255) NOT NULL DEFAULT '',
@@ -804,6 +808,19 @@ final class Installer
             foreach ($rows as $row) {
                 VolumeBackup::refreshService((int) $row['id']);
             }
+        }
+
+        // 0.22.0 => âge des images (#91) : date de construction relevée par Portainer (hôtes
+        // autonomes), WUD et Harbor ; remplie au prochain import de chaque source.
+        foreach (
+            [
+                Service::getTable()        => 'digest',
+                ImageVersion::getTable()   => 'deployed_digest',
+                HarborArtifact::getTable() => 'push_time',
+            ] as $ageTable => $ageAfter
+        ) {
+            $migration->addField($ageTable, 'image_created', 'timestamp NULL DEFAULT NULL', ['after' => $ageAfter]);
+            $migration->migrationOneTable($ageTable);
         }
     }
 

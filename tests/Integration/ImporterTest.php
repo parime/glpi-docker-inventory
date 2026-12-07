@@ -463,6 +463,16 @@ final class ImporterTest extends TestCase
             $this->assertNotNull($services[$name]['date_retired']);
         }
         $this->assertSame(0, (int) $services['adminer']['is_retired']);
+        // #91 : date de construction de l'image lue dans /images/json (« Created »), inconnue sinon.
+        $this->assertSame(
+            (new \DateTimeImmutable('@1640995200'))
+                ->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'),
+            $services['adminer']['image_created']
+        );
+        $this->assertNull($services['indexeur']['image_created']);
+        // Service Swarm : l'import ne lit pas les images des nœuds, la date reste inconnue.
+        $this->assertArrayHasKey('boutique_web', $services);
+        $this->assertNull($services['boutique_web']['image_created']);
         $stack = current((new \DbUtils())->getAllDataFromTable('glpi_plugin_dockerinventory_stacks', [
             'plugin_dockerinventory_connections_id' => $this->connectionId,
             'compose_project'                       => 'wiki-interne',

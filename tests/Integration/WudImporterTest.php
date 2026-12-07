@@ -24,6 +24,7 @@ use ApplianceEnvironment;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Importer;
+use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Tests\PortainerFixture;
@@ -247,6 +248,12 @@ final class WudImporterTest extends TestCase
         $this->assertSame('wud', $web['source']);
         $this->assertSame($this->environmentId, (int) $web['environment_id']);
         $this->assertSame($this->entityId, (int) $web['entities_id']);
+        // #91 : date de construction de l'image (« image.created » de WUD), en heure locale.
+        $this->assertSame(
+            (new \DateTimeImmutable('2026-10-01T08:00:00Z'))
+                ->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'),
+            $web['image_created']
+        );
 
         // Conteneurs de l'hôte autonome : rattachés par leur identifiant.
         $adminer = $versions['adminer'];
@@ -356,6 +363,30 @@ final class WudImporterTest extends TestCase
         $without = $mine(ImageVersion::overview('', -1)['services']);
         $this->assertSame(['outil_isole', 'sauvegarde-nocturne'], array_map($names, $without));
         $this->assertSame([], $mine(ImageVersion::overview('', $this->environmentId)['unmatched']));
+
+        // Âge des images (#91) : toutes construites le 2026-10-01 dans le faux WUD. Seuils choisis pour
+        // ne pas dépendre du jour du test : 1 jour (toutes anciennes), 3650 jours (aucune), 0 (jamais).
+        $saved = Settings::get();
+        try {
+            Settings::save($saved['enabled'], $saved['warning_days'], 1);
+            $old = $mine(ImageVersion::overview('', 0, '', ImageVersion::FILTER_AGE_OLD)['services']);
+            $this->assertCount(9, $old);
+            $this->assertTrue($old[0]['age']['is_old']);
+            $this->assertSame("What's Up Docker", $old[0]['age']['source']);
+            $this->assertGreaterThanOrEqual($old[0]['age']['threshold'], $old[0]['age']['days']);
+
+            Settings::save($saved['enabled'], $saved['warning_days'], Settings::MAX_DAYS);
+            $this->assertSame([], $mine(ImageVersion::overview('', 0, '', ImageVersion::FILTER_AGE_OLD)['services']));
+            $rows = $mine(ImageVersion::overview('', 0)['services']);
+            $this->assertCount(9, $rows);
+            $this->assertFalse($rows[0]['age']['is_old']);
+            $this->assertNotNull($rows[0]['age']['days']);
+
+            Settings::save($saved['enabled'], $saved['warning_days'], 0);
+            $this->assertSame([], $mine(ImageVersion::overview('', 0, '', ImageVersion::FILTER_AGE_OLD)['services']));
+        } finally {
+            Settings::save($saved['enabled'], $saved['warning_days'], $saved['image_max_age']);
+        }
     }
 
     public function testTabsAndNativeSearch(): void

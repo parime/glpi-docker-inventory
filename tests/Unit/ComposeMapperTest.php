@@ -81,6 +81,12 @@ final class ComposeMapperTest extends TestCase
         $this->assertSame(['wiki-interne_pages'], $container['volumes']);
         // Secret Compose : son nom seulement ; un montage ordinaire n'est pas un secret.
         $this->assertSame(['wiki_db_password'], $container['secrets']);
+        // #91 : date de construction de l'image (« Created » de /images/json, horodatage Unix).
+        $this->assertSame(
+            (new \DateTimeImmutable('@1779962400'))
+                ->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'),
+            $container['image_created']
+        );
     }
 
     public function testServicesAreGroupedByComposeProjectAndService(): void
@@ -112,6 +118,13 @@ final class ComposeMapperTest extends TestCase
         // Ports IPv4 et IPv6 identiques : une seule ligne.
         $this->assertSame('8081:8080/tcp', $adminer['ports']);
         $this->assertSame('unless-stopped', $adminer['restart_policy']);
+        // #91 : date de construction de l'image du conteneur en cours ; inconnue sans « Created ».
+        $this->assertSame(
+            (new \DateTimeImmutable('@1640995200'))
+                ->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'),
+            $adminer['image_created']
+        );
+        $this->assertNull($services['indexeur']['image_created']);
 
         $mail = $services['courrier'];
         $this->assertSame(0, $mail['running_replicas']);

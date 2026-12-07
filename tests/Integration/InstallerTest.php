@@ -23,6 +23,7 @@ use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
+use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Install\Installer;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\ProductMap;
@@ -293,6 +294,42 @@ final class InstallerTest extends TestCase
                 (new Connection())->delete(['id' => $id], true);
             }
         }
+    }
+
+    /**
+     * #91 : mise à jour depuis la 0.21.0, sans date de construction des images ; la colonne revient
+     * dans les trois tables (services, versions, artefacts Harbor), vide, et le seuil par défaut
+     * (90 jours) s'applique tant qu'il n'est pas réglé. Deux passages : migration idempotente.
+     */
+    public function testUpgradeFrom021AddsImageAge(): void
+    {
+        global $DB;
+
+        $tables = [Service::getTable(), ImageVersion::getTable(), HarborArtifact::getTable()];
+        $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
+        foreach ($tables as $table) {
+            $migration->dropField($table, 'image_created');
+            $migration->migrationOneTable($table);
+            $this->assertFalse($DB->fieldExists($table, 'image_created', false), $table);
+        }
+        \Config::deleteConfigurationValues(Settings::CONTEXT, [Settings::IMAGE_MAX_AGE]);
+        Settings::reset();
+
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            foreach ($tables as $table) {
+                $this->assertTrue($DB->fieldExists($table, 'image_created', false), $table . ' ' . $run);
+            }
+        }
+        $this->assertSame(Settings::DEFAULT_IMAGE_MAX_AGE, Settings::imageMaxAge());
+
+        // Réglage enregistré, borné, et conservé quand un appel ne le donne pas.
+        Settings::save(false, Settings::DEFAULT_WARNING_DAYS, 99999);
+        $this->assertSame(Settings::MAX_DAYS, Settings::imageMaxAge());
+        Settings::save(false, Settings::DEFAULT_WARNING_DAYS);
+        $this->assertSame(Settings::MAX_DAYS, Settings::imageMaxAge());
+        Settings::save(false, Settings::DEFAULT_WARNING_DAYS, -5);
+        $this->assertSame(0, Settings::imageMaxAge());
     }
 
     /**

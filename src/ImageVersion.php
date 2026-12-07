@@ -31,6 +31,7 @@ use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\Ticket\EolTickets;
 use GlpiPlugin\Dockerinventory\Ticket\UpdateTickets;
+use GlpiPlugin\Dockerinventory\Version\ImageAge;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 use GlpiPlugin\Dockerinventory\Version\VersionLinker;
 use GlpiPlugin\Dockerinventory\Wud\WudMapper;
@@ -55,6 +56,9 @@ class ImageVersion extends CommonDBTM
 
     /** Filtre de fin de support « à surveiller » : en fin de support ou bientôt. */
     public const FILTER_EOL_WATCH = 'watch';
+
+    /** Filtre d'âge (#91) : images non reconstruites depuis plus que le seuil réglé. */
+    public const FILTER_AGE_OLD = 'old';
 
     private const OUTDATED = [
         VersionComparator::GAP_MAJOR,
@@ -454,6 +458,12 @@ class ImageVersion extends CommonDBTM
                 's.kind AS service_kind',
                 's.appliances_id',
                 's.is_retired AS service_retired',
+                // Âge de l'image (#91) : date relevée sur l'hôte, et de quoi retrouver l'artefact Harbor.
+                's.image_created AS service_image_created',
+                's.image AS service_image',
+                's.tag AS service_tag',
+                's.digest AS service_digest',
+                's.entities_id AS service_entities_id',
                 'a.name AS appliance_name',
                 'e.id AS environment_id',
                 'e.name AS environment_name',
@@ -489,15 +499,17 @@ class ImageVersion extends CommonDBTM
 
     /**
      * Page des versions : lignes des services et des conteneurs sans service, filtrées par écart,
-     * par environnement de l'application et par état du support (fin de support).
+     * par environnement de l'application, par état du support (fin de support) et par âge de l'image.
      *
      * @param string $gap Écart, FILTER_OUTDATED ou chaîne vide (tous).
      * @param int $environmentId Environnement, 0 (tous) ou -1 (sans environnement).
      * @param string $eol État du support (CycleMatcher::STATUS_*), FILTER_EOL_WATCH ou chaîne vide (tous).
+     * @param string $age FILTER_AGE_OLD (images anciennes, #91) ou chaîne vide (toutes).
      * @return array{services: list<array<string, mixed>>, unmatched: list<array<string, mixed>>,
-     *     counts: array<string, int>, eol_counts: array<string, int>, environments: array<int, string>}
+     *     counts: array<string, int>, eol_counts: array<string, int>, environments: array<int, string>,
+     *     old_count: int}
      */
-    public static function overview(string $gap, int $environmentId, string $eol = ''): array
+    public static function overview(string $gap, int $environmentId, string $eol = '', string $age = ''): array
     {
         $all = [];
         foreach (self::fetch([]) as $row) {
@@ -505,8 +517,10 @@ class ImageVersion extends CommonDBTM
                 (string) $row['image'],
                 (string) $row['deployed_tag']
             )['status'];
+            $row['_age'] = self::imageAge($row);
             $all[] = $row;
         }
+        $oldCount = 0;
         $counts = array_fill_keys(VersionComparator::GAPS, 0);
         $eolCounts = array_fill_keys(CycleMatcher::STATUSES, 0);
         $environments = [];
@@ -514,6 +528,7 @@ class ImageVersion extends CommonDBTM
             if ((int) $row['plugin_dockerinventory_services_id'] > 0) {
                 $counts[(string) $row['gap']] = ($counts[(string) $row['gap']] ?? 0) + 1;
                 $eolCounts[$row['_eol']] = ($eolCounts[$row['_eol']] ?? 0) + 1;
+                $oldCount += (int) $row['_age']['is_old'];
                 if ((int) $row['environment_id'] > 0) {
                     $environments[(int) $row['environment_id']] = (string) $row['environment_name'];
                 }
@@ -526,6 +541,9 @@ class ImageVersion extends CommonDBTM
         foreach ($all as $row) {
             $isService = (int) $row['plugin_dockerinventory_services_id'] > 0;
             if (!self::matchesGap((string) $row['gap'], $gap) || !self::matchesEol($row['_eol'], $eol)) {
+                continue;
+            }
+            if ($age === self::FILTER_AGE_OLD && !$row['_age']['is_old']) {
                 continue;
             }
             if (!$isService) {
@@ -551,6 +569,7 @@ class ImageVersion extends CommonDBTM
             'counts'       => $counts,
             'eol_counts'   => $eolCounts,
             'environments' => $environments,
+            'old_count'    => $oldCount,
         ];
     }
 
@@ -643,7 +662,71 @@ class ImageVersion extends CommonDBTM
                 (string) ($row['image'] ?? ''),
                 (string) ($row['deployed_tag'] ?? '')
             )),
+            'age'              => self::presentAge($row['_age'] ?? self::imageAge($row)),
         ];
+    }
+
+    /**
+     * Âge de l'image d'une ligne (#91), d'après les dates déjà relevées, sans appel : WUD (ligne de
+     * version), puis l'hôte Docker (service importé de Portainer), puis l'artefact Harbor rattaché au
+     * service (même empreinte, sinon même tag). Aucune date : âge inconnu.
+     *
+     * @param array<string, mixed> $row Ligne de fetch().
+     * @return array{created: string, source: string, days: int|null, is_old: bool, threshold: int}
+     */
+    public static function imageAge(array $row): array
+    {
+        $dates = [
+            ImageAge::SOURCE_WUD    => self::dateOrNull($row['image_created'] ?? null),
+            ImageAge::SOURCE_DOCKER => self::dateOrNull($row['service_image_created'] ?? null),
+        ];
+        $serviceImage = (string) ($row['service_image'] ?? '');
+        if (
+            $dates[ImageAge::SOURCE_WUD] === null
+            && $dates[ImageAge::SOURCE_DOCKER] === null
+            && (int) ($row['plugin_dockerinventory_services_id'] ?? 0) > 0
+            && $serviceImage !== ''
+        ) {
+            $artifact = HarborArtifact::linkService([
+                'image'       => $serviceImage,
+                'tag'         => (string) ($row['service_tag'] ?? ''),
+                'digest'      => (string) ($row['service_digest'] ?? ''),
+                'entities_id' => (int) ($row['service_entities_id'] ?? 0),
+            ])['artifact'];
+            $dates[ImageAge::SOURCE_HARBOR] = self::dateOrNull($artifact['image_created'] ?? null);
+        }
+
+        return ImageAge::evaluate($dates, Settings::imageMaxAge(), new \DateTimeImmutable());
+    }
+
+    /**
+     * Libellés de la provenance de la date de construction (#91).
+     *
+     * @return array<string, string>
+     */
+    public static function ageSourceLabels(): array
+    {
+        return [
+            ImageAge::SOURCE_WUD    => "What's Up Docker",
+            ImageAge::SOURCE_DOCKER => __('Hôte Docker (Portainer)', 'dockerinventory'),
+            ImageAge::SOURCE_HARBOR => 'Harbor',
+        ];
+    }
+
+    /**
+     * @param array{created: string, source: string, days: int|null, is_old: bool, threshold: int} $age
+     * @return array{created: string, source: string, days: int|null, is_old: bool, threshold: int}
+     */
+    private static function presentAge(array $age): array
+    {
+        $age['source'] = self::ageSourceLabels()[$age['source']] ?? $age['source'];
+
+        return $age;
+    }
+
+    private static function dateOrNull(mixed $value): ?string
+    {
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     /**

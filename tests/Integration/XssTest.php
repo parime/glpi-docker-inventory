@@ -36,6 +36,7 @@ use GlpiPlugin\Dockerinventory\Importer;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesClient;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesImporter;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacReader;
+use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessReader;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Service;
@@ -399,6 +400,26 @@ final class XssTest extends TestCase
             'fin de support',
             false
         );
+        // Âge des images (#91) : pastille « Image ancienne » et filtre avec les noms piégés ; une valeur
+        // inconnue du paramètre « age » n'est jamais restituée.
+        $saved = Settings::get();
+        try {
+            $DB->update(
+                ImageVersion::getTable(),
+                ['image_created' => '2020-01-01 00:00:00'],
+                ['plugin_dockerinventory_connections_id' => $this->wudId]
+            );
+            Settings::save($saved['enabled'], $saved['warning_days'], 1);
+            $aged = $this->open('front/version.php', ['age' => ImageVersion::FILTER_AGE_OLD]);
+            $this->assertEscaped($aged, 'versions : images anciennes');
+            $this->assertStringContainsString('ti-clock-exclamation', $aged);
+            $this->assertEscaped(
+                $this->open('front/version.php', ['age' => self::SCRIPT, 'gap' => self::IMG]),
+                'versions : paramètres piégés'
+            );
+        } finally {
+            Settings::save($saved['enabled'], $saved['warning_days'], $saved['image_max_age']);
+        }
         // Page de configuration du plugin, chaque onglet (#35).
         foreach (['connections', 'registries', 'lifecycle', 'exploits'] as $tab) {
             $this->assertEscaped($this->open('front/config.php', ['tab' => $tab]), 'configuration : ' . $tab, false);

@@ -62,6 +62,7 @@ final class HarborMapperTest extends TestCase
             'push_time'  => '2026-11-02T09:15:00.000Z',
             'tags'       => [['name' => '3.2.0'], ['name' => '3.2'], ['sans' => 'nom']],
             'references' => [['child_digest' => 'sha256:' . str_repeat('1', 64)]],
+            'extra_attrs' => ['architecture' => 'amd64', 'os' => 'linux', 'created' => '2026-10-30T14:00:00.123Z'],
         ]);
 
         $this->assertNotNull($artifact);
@@ -76,8 +77,23 @@ final class HarborMapperTest extends TestCase
             $artifact['push_time']
         );
 
+        // #91 : date de construction de l'image (extra_attrs.created), distincte de la date d'envoi.
+        $this->assertSame(
+            (new \DateTimeImmutable('2026-10-30T14:00:00Z'))
+                ->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'),
+            $artifact['image_created']
+        );
+
         $untagged = HarborMapper::artifact(['digest' => self::DIGEST, 'tags' => null, 'references' => null]);
         $this->assertSame([], $untagged['tags'] ?? null);
+        // Index multi-architecture, artefact sans configuration d'image : date inconnue.
+        $this->assertNotNull($untagged);
+        $this->assertArrayHasKey('image_created', $untagged);
+        $this->assertNull($untagged['image_created']);
+        $odd = HarborMapper::artifact(['digest' => self::DIGEST, 'extra_attrs' => ['created' => 'illisible']]);
+        $this->assertNull($odd['image_created'] ?? null);
+        $notAnArray = HarborMapper::artifact(['digest' => self::DIGEST, 'extra_attrs' => 'x']);
+        $this->assertNull($notAnArray['image_created'] ?? null);
         $this->assertNull(HarborMapper::artifact(['digest' => 'pas-une-empreinte']));
     }
 
