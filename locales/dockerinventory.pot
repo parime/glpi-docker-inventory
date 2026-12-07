@@ -5848,3 +5848,48 @@ msgstr ""
 #: src/RiskCombination.php:178
 msgid "Vulnérabilité critique dans l’image"
 msgstr ""
+
+#: templates/lifecycle.html.twig
+msgid "Signaler une image non reconstruite depuis (jours)"
+msgstr ""
+
+#: templates/lifecycle.html.twig
+msgid "Date de construction déjà relevée (WUD, Portainer, Harbor), sans appel. 0 : jamais."
+msgstr ""
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Construite le %1$s (source : %2$s)."
+msgstr ""
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Non reconstruite depuis plus de %d jours : correctifs de l’image de base absents."
+msgstr ""
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Image ancienne : %d j"
+msgstr ""
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Construite il y a %d j"
+msgstr ""
+
+#: templates/versions.html.twig
+msgid "Âge des images"
+msgstr ""
+
+#: templates/versions.html.twig
+#, php-format
+msgid "Non reconstruites depuis plus de %d jours"
+msgstr ""
+
+#: templates/versions.html.twig
+msgid "Tag à jour ou non, les correctifs de l’image de base n’y sont pas : reconstruisez-la."
+msgstr ""
+
+#: src/ImageVersion.php
+msgid "Hôte Docker (Portainer)"
+msgstr ""

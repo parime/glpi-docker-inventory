@@ -31,7 +31,12 @@ namespace GlpiPlugin\Dockerinventory\Harbor;
  * @phpstan-type Scan array{scan_status: string, severity: string, scanner: string, scan_time: string|null,
  *     critical: int, high: int, medium: int, low: int, other: int, total: int, fixable: int}
  * @phpstan-type Artifact array{digest: string, child_digests: list<string>, tags: list<string>,
- *     artifact_type: string, size: int, push_time: string|null}
+ *     artifact_type: string, size: int, push_time: string|null, image_created: string|null}
+ *
+ * `image_created` (#91) : « extra_attrs.created » de l'artefact, que Harbor recopie du champ
+ * « created » de la configuration de l'image (spécification OCI image-spec, config.md) ; null pour
+ * un index multi-architecture ou un artefact qui n'est pas une image. À ne pas confondre avec
+ * « push_time » (envoi dans Harbor), qui n'est pas une date de construction.
  */
 final class HarborMapper
 {
@@ -137,6 +142,9 @@ final class HarborMapper
             'artifact_type' => is_string($data['type'] ?? null) ? strtolower($data['type']) : '',
             'size'          => max(0, self::int($data['size'] ?? 0)),
             'push_time'     => self::date($data['push_time'] ?? null),
+            'image_created' => self::date(
+                (is_array($data['extra_attrs'] ?? null) ? $data['extra_attrs'] : [])['created'] ?? null
+            ),
         ];
     }
 

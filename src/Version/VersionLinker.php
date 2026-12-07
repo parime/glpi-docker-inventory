@@ -153,7 +153,8 @@ final class VersionLinker
      * @return array{deployed_tag: string, deployed_digest: string, latest_tag: string, latest_digest: string,
      *     gap: string, update_available: int, is_out_of_sync: int, deployed_versions: string,
      *     container_count: int, containers: string, match_method: string, image: string, registry_name: string,
-     *     registry_url: string, error: string}
+     *     registry_url: string, error: string, image_created: string|null} `image_created` (#91) : date
+     *     de construction de l'image du conteneur retenu, null si WUD ne la donne pas.
      */
     public static function summarize(array $service, array $containers): array
     {
@@ -231,6 +232,7 @@ final class VersionLinker
             'registry_name'     => $representative['registry_name'],
             'registry_url'      => $representative['registry_url'],
             'error'             => $representative['error'],
+            'image_created'     => $representative['image_created'] ?? null,
         ];
     }
 

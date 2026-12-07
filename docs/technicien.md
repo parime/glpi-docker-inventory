@@ -53,6 +53,11 @@ déployée, dernière version et **écart**, avec un badge coloré :
 
 - Filtres par écart, par environnement de l'application et par fin de support ; compteurs
   cliquables.
+- **Âge de l'image** sous la version déployée : « Construite il y a N j », ou la pastille
+  « **Image ancienne** » au-delà du seuil réglé (90 jours par défaut). Un tag à jour ne dit pas que
+  l'image a été reconstruite : sans reconstruction, les correctifs de l'image de base n'y sont pas.
+  Le compteur « **Non reconstruites depuis plus de N jours** » filtre ces images. La date vient de
+  WUD, de l'hôte Docker (Portainer) ou de Harbor ; sans date connue, rien n'est affiché.
 - « **Recherche avancée et export** » ouvre la recherche de GLPI sur les mêmes colonnes (export
   CSV, PDF...).
 - « **Vérifier les registres maintenant** » relance la lecture des registres (Docker Hub, Harbor)

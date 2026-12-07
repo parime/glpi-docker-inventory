@@ -175,6 +175,9 @@ final class HarborFixture
                 $artifact['children'] ?? []
             ),
             'scan_overview' => $overview,
+            // Date de construction de l'image (#91) : « created » de la configuration, recopié par Harbor.
+            'extra_attrs'   => ['architecture' => 'amd64', 'os' => 'linux']
+                + (isset($artifact['created']) ? ['created' => $artifact['created']] : []),
         ];
     }
 }

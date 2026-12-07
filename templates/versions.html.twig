@@ -19,6 +19,9 @@
    environnement, tableau des services, conteneurs sans service à part. Lecture seule (GET). #}
 {% set outdated_count = counts['major'] + counts['minor'] + counts['patch']
     + counts['prerelease'] + counts['digest'] %}
+{# Filtres gardés par les compteurs de fin de support et d'âge des images (#91). #}
+{% set eol_keep = '&gap=' ~ gap ~ '&environment=' ~ environment ~ '&age=' ~ age %}
+{% set age_keep = '&gap=' ~ gap ~ '&environment=' ~ environment ~ '&eol=' ~ eol %}
 <div class="container-fluid">
     {{ include('@dockerinventory/_page_help.html.twig', {
         page: 'versions',
@@ -86,18 +89,18 @@
 
             {# Compteurs : un clic filtre sur l'écart. #}
             <div class="d-flex flex-wrap gap-2 mb-3">
-                <a href="{{ page_url }}?environment={{ environment }}&eol={{ eol }}"
+                <a href="{{ page_url }}?environment={{ environment }}&eol={{ eol }}&age={{ age }}"
                    class="btn btn-sm {{ gap == '' ? 'btn-dark' : 'btn-outline-dark' }}">
                     {{ __('Tous', 'dockerinventory') }}
                 </a>
-                <a href="{{ page_url }}?gap={{ outdated }}&environment={{ environment }}&eol={{ eol }}"
+                <a href="{{ page_url }}?gap={{ outdated }}&environment={{ environment }}&eol={{ eol }}&age={{ age }}"
                    class="btn btn-sm {{ gap == outdated ? 'btn-danger' : 'btn-outline-danger' }}">
                     <i class="ti ti-arrow-big-up-lines me-1" aria-hidden="true"></i>
                     {{ __('À mettre à jour', 'dockerinventory') }}
                     <span class="badge bg-white text-danger-emphasis ms-1">{{ outdated_count }}</span>
                 </a>
                 {% for code, info in gaps %}
-                    <a href="{{ page_url }}?gap={{ code }}&environment={{ environment }}&eol={{ eol }}"
+                    <a href="{{ page_url }}?gap={{ code }}&environment={{ environment }}&eol={{ eol }}&age={{ age }}"
                        title="{{ info.help }}"
                        class="btn btn-sm {{ gap == code ? 'btn-secondary' : 'btn-outline-secondary' }}">
                         <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
@@ -106,6 +109,29 @@
                 {% endfor %}
             </div>
 
+            {# Âge des images (#91) : un clic garde seulement les images anciennes (un second clic l'enlève). #}
+            {% if image_max_age > 0 %}
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="text-muted me-1">
+                        <i class="ti ti-clock me-1" aria-hidden="true"></i>
+                        {{ __('Âge des images', 'dockerinventory') }} :
+                    </span>
+                    <a href="{{ page_url }}?age={{ age == age_old ? '' : age_old }}{{ age_keep }}"
+                       class="btn btn-sm {{ age == age_old ? 'btn-warning' : 'btn-outline-warning' }}"
+                       {% if age == age_old %}aria-current="true"{% endif %}>
+                        <i class="ti ti-clock-exclamation me-1" aria-hidden="true"></i>
+                        {{- __('Non reconstruites depuis plus de %d jours', 'dockerinventory')|format(image_max_age) -}}
+                        <span class="badge bg-warning-subtle text-warning-emphasis ms-1">{{ old_count }}</span>
+                    </a>
+                    <span class="small text-muted">
+                        {{ __(
+                            'Tag à jour ou non, les correctifs de l’image de base n’y sont pas : reconstruisez-la.',
+                            'dockerinventory'
+                        ) }}
+                    </span>
+                </div>
+            {% endif %}
+
             {# Fin de support (#26) : compteurs cliquables, ou invitation à activer la source. #}
             {% if eol_enabled %}
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -113,7 +139,7 @@
                         <i class="ti ti-calendar-x me-1" aria-hidden="true"></i>
                         {{ __('Fin de support', 'dockerinventory') }} :
                     </span>
-                    <a href="{{ page_url }}?eol={{ eol_watch }}&gap={{ gap }}&environment={{ environment }}"
+                    <a href="{{ page_url }}?eol={{ eol_watch }}{{ eol_keep }}"
                        class="btn btn-sm {{ eol == eol_watch ? 'btn-danger' : 'btn-outline-danger' }}">
                         <i class="ti ti-alert-octagon me-1" aria-hidden="true"></i>
                         {{ __('À surveiller', 'dockerinventory') }}
@@ -122,7 +148,7 @@
                         </span>
                     </a>
                     {% for code, info in eol_statuses %}
-                        <a href="{{ page_url }}?eol={{ code }}&gap={{ gap }}&environment={{ environment }}"
+                        <a href="{{ page_url }}?eol={{ code }}{{ eol_keep }}"
                            title="{{ info.help }}"
                            class="btn btn-sm {{ eol == code ? 'btn-secondary' : 'btn-outline-secondary' }}">
                             <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
@@ -212,10 +238,13 @@
                     </div>
                 {% endif %}
                 <div class="col-auto">
+                    {% if age %}
+                        <input type="hidden" name="age" value="{{ age }}">
+                    {% endif %}
                     <button type="submit" class="btn btn-primary">
                         <i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filtrer', 'dockerinventory') }}
                     </button>
-                    {% if gap or environment or eol %}
+                    {% if gap or environment or eol or age %}
                         <a href="{{ page_url }}" class="btn btn-link">{{ __('Réinitialiser', 'dockerinventory') }}</a>
                     {% endif %}
                 </div>

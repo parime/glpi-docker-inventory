@@ -337,6 +337,12 @@ registre maîtrisé »** aux techniciens et aux responsables sécurité.
    modifiables. Les images en service sans correspondance sont listées avec « **Ajouter une
    correspondance** ». Le produit n'est jamais deviné : sans correspondance, « Support inconnu ».
 
+**Âge des images** (même formulaire) : « **Signaler une image non reconstruite depuis (jours)** »,
+90 par défaut, 0 pour ne jamais signaler. Calcul local, sans appel sortant, actif même quand la
+source des cycles de vie est désactivée : la date de construction est celle que les imports
+relèvent déjà (WUD, hôtes Docker autonomes lus par Portainer, artefacts Harbor). Sans date connue,
+l'âge reste inconnu, jamais deviné.
+
 ## Exploitation connue (CISA KEV, EPSS)
 
 **Rien n'est téléchargé à l'installation.** Onglet **Exploitation connue** de la page de

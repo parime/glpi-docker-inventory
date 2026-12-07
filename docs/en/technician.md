@@ -50,6 +50,11 @@ latest version and **gap**, with a coloured badge:
 | Up to date | nothing newer |
 
 - Filters by gap, by appliance environment and by end of support; clickable counters.
+- **Image age** under the deployed version: "Built N d ago", or the "**Old image**" badge beyond the
+  configured threshold (90 days by default). An up-to-date tag does not mean the image was rebuilt:
+  without a rebuild, the base image fixes are missing. The "**Not rebuilt for more than N days**"
+  counter filters these images. The date comes from WUD, the Docker host (Portainer) or Harbor;
+  without a known date, nothing is shown.
 - "**Advanced search and export**" opens the GLPI search on the same columns (CSV, PDF export...).
 - "**Check the registries now**" reads the registries again (Docker Hub, Harbor) for the services
   WUD does not cover.

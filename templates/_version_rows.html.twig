@@ -116,6 +116,27 @@
                             </span>
                         </div>
                     {% endif %}
+                    {# Âge de l'image (#91) : date de construction déjà relevée, rien si inconnue. #}
+                    {% if row.age is defined and row.age.days is not null %}
+                        {% set age_help = __('Construite le %1$s (source : %2$s).', 'dockerinventory')|format(
+                            row.age.created|formatted_datetime, row.age.source) %}
+                        <div class="small text-nowrap mt-1">
+                            {% if row.age.is_old %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis" data-bs-toggle="tooltip"
+                                      title="{{ age_help }} {{ __(
+                                    'Non reconstruite depuis plus de %d jours : correctifs de l’image de base absents.',
+                                    'dockerinventory'
+                                )|format(row.age.threshold) }}">
+                                    <i class="ti ti-clock-exclamation me-1" aria-hidden="true"></i>
+                                    {{- __('Image ancienne : %d j', 'dockerinventory')|format(row.age.days) -}}
+                                </span>
+                            {% else %}
+                                <span class="text-muted" title="{{ age_help }}" data-bs-toggle="tooltip">
+                                    {{- __('Construite il y a %d j', 'dockerinventory')|format(row.age.days) -}}
+                                </span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
                 </td>
                 <td>
                     <span class="badge bg-success-subtle text-success-emphasis">{{ row.latest_tag ?: '-' }}</span>

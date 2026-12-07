@@ -242,7 +242,7 @@ final class HarborImporter
 
     /**
      * @param array{digest: string, child_digests: list<string>, tags: list<string>, artifact_type: string,
-     *     size: int, push_time: string|null} $artifact
+     *     size: int, push_time: string|null, image_created?: string|null} $artifact
      * @param array{scan_status: string, severity: string, scanner: string, scan_time: string|null,
      *     critical: int, high: int, medium: int, low: int, other: int, total: int, fixable: int} $scan
      */
@@ -270,6 +270,8 @@ final class HarborImporter
             'artifact_type' => mb_substr($artifact['artifact_type'], 0, 32),
             'size'          => $artifact['size'],
             'push_time'     => $artifact['push_time'],
+            // #91 : date de construction de l'image (extra_attrs.created), null si Harbor ne la donne pas.
+            'image_created' => $artifact['image_created'] ?? null,
             'is_retired'    => 0,
         ] + $scan;
         $fingerprint = self::fingerprint($values);
@@ -325,8 +327,8 @@ final class HarborImporter
     private static function fingerprint(array $values): string
     {
         $columns = ['entities_id', 'is_recursive', 'project', 'tags', 'child_digests', 'artifact_type', 'size',
-            'push_time', 'is_retired', 'scan_status', 'severity', 'scanner', 'scan_time', 'critical', 'high',
-            'medium', 'low', 'other', 'total', 'fixable'];
+            'push_time', 'image_created', 'is_retired', 'scan_status', 'severity', 'scanner', 'scan_time',
+            'critical', 'high', 'medium', 'low', 'other', 'total', 'fixable'];
         $parts = [];
         foreach ($columns as $column) {
             $value = $values[$column] ?? null;

@@ -56,6 +56,12 @@ final class WudMapperTest extends TestCase
         $this->assertSame('boutique_web', $mapped['service_name']);
         $this->assertTrue($mapped['is_swarm']);
         $this->assertSame('', $mapped['error']);
+        // #91 : date de construction de l'image (« image.created »).
+        $this->assertSame(
+            (new \DateTimeImmutable('2026-10-01T08:00:00Z'))
+                ->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'),
+            $mapped['image_created']
+        );
     }
 
     public function testPrivateRegistryAndOutsideSwarm(): void
@@ -102,6 +108,7 @@ final class WudMapperTest extends TestCase
         $this->assertSame('tag', $mapped['update_kind']);
         $this->assertSame('patch', $mapped['semver_diff']);
         $this->assertSame('outil', $mapped['service_name']);
+        $this->assertNull($mapped['image_created']);
         $this->assertNull(WudMapper::mapContainer(['image' => []]));
     }
 

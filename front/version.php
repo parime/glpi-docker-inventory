@@ -333,7 +333,9 @@ $eolEnabled = Settings::enabled();
 if (!$eolEnabled) {
     $eol = '';
 }
-$data = ImageVersion::overview($gap, $environment, $eol);
+// Âge des images (#91) : seulement les images non reconstruites depuis plus que le seuil réglé.
+$age = (string) ($_GET['age'] ?? '') === ImageVersion::FILTER_AGE_OLD ? ImageVersion::FILTER_AGE_OLD : '';
+$data = ImageVersion::overview($gap, $environment, $eol, $age);
 
 Html::header(ImageVersion::getTypeName(2), '', 'assets', Menu::class, Menu::TAB_VERSIONS);
 TemplateRenderer::getInstance()->display('@dockerinventory/versions.html.twig', $tabs + $eolSource + [
@@ -355,5 +357,9 @@ TemplateRenderer::getInstance()->display('@dockerinventory/versions.html.twig', 
     'eol_enabled'    => $eolEnabled,
     'eol'            => $eol,
     'eol_counts'     => $data['eol_counts'],
+    'age'            => $age,
+    'age_old'        => ImageVersion::FILTER_AGE_OLD,
+    'old_count'      => $data['old_count'],
+    'image_max_age'  => Settings::imageMaxAge(),
 ]);
 Html::footer();

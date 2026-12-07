@@ -329,6 +329,11 @@ tab of the setup page:
    in use without a mapping are listed with "**Add a mapping**". The product is never guessed:
    without a mapping, "Support unknown".
 
+**Image age** (same form): "**Flag an image not rebuilt for (days)**", 90 by default, 0 to never
+flag. Local computation, no outgoing request, active even when the lifecycle source is disabled:
+the build date is the one the imports already collect (WUD, standalone Docker hosts read through
+Portainer, Harbor artifacts). Without a known date, the age stays unknown, never guessed.
+
 ## Known exploitation (CISA KEV, EPSS)
 
 **Nothing is downloaded at installation.** **Known exploitation** tab of the setup page:

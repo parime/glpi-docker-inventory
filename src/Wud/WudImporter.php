@@ -206,7 +206,7 @@ final class WudImporter
     }
 
     /**
-     * @param array<string, int|string> $values Valeurs de VersionLinker::summarize().
+     * @param array<string, int|string|null> $values Valeurs de VersionLinker::summarize().
      */
     private function upsert(
         Connection $connection,
@@ -243,6 +243,8 @@ final class WudImporter
             'match_method'      => (string) $values['match_method'],
             'source'            => ImageVersion::SOURCE_WUD,
             'error'             => mb_substr((string) $values['error'], 0, 255),
+            // #91 : date de construction de l'image (WUD « image.created »), null si inconnue.
+            'image_created'     => is_string($values['image_created'] ?? null) ? $values['image_created'] : null,
             'date_checked'      => $this->now,
             'date_mod'          => $this->now,
         ];

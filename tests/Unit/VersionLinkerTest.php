@@ -113,6 +113,12 @@ final class VersionLinkerTest extends TestCase
         $this->assertStringContainsString('2.4.1 (1f1e1d1c1b1a) x2', $web['deployed_versions']);
         $this->assertStringContainsString('2.4.0', $web['deployed_versions']);
         $this->assertSame('digest', $web['match_method']);
+        // #91 : date de construction de l'image du conteneur retenu (fixture : 2026-10-01 08:00 UTC).
+        $this->assertSame(
+            (new \DateTimeImmutable('2026-10-01T08:00:00Z'))
+                ->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s'),
+            $web['image_created']
+        );
 
         $expected = [
             'boutique_api'        => 'patch',

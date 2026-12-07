@@ -19,13 +19,15 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory\Wud;
 
+use GlpiPlugin\Dockerinventory\Version\ImageAge;
+
 /**
  * Traduction d'un conteneur renvoyé par GET /api/containers de WUD en valeurs à rattacher et à
  * enregistrer. Fonctions pures, sans GLPI : testées sans base de données.
  *
  * Champs lus (documentation publique de WUD 8.x ; correspondance à confirmer sur une vraie
  * instance) : id, name, watcher, image.{registry.{name, url}, name, tag.{value, semver},
- * digest.{watch, value, repo}}, result.{tag, digest}, updateAvailable, updateKind.{kind,
+ * digest.{watch, value, repo}, created}, result.{tag, digest}, updateAvailable, updateKind.{kind,
  * semverDiff, localValue, remoteValue}, labels, error.message. Lecture défensive : un champ absent
  * donne une valeur vide, un champ inconnu est ignoré.
  *
@@ -35,7 +37,7 @@ namespace GlpiPlugin\Dockerinventory\Wud;
  *     registry_url: string, image: string, image_key: string, tag: string, semver: bool|null, digest: string,
  *     latest_tag: string, latest_digest: string, has_result: bool, update_available: bool|null,
  *     update_kind: string, semver_diff: string, service_name: string, is_swarm: bool|null, error: string,
- *     method?: string, reason?: string}
+ *     image_created?: string|null, method?: string, reason?: string}
  */
 final class WudMapper
 {
@@ -115,6 +117,8 @@ final class WudMapper
             'service_name'     => $serviceName !== '' ? $serviceName : $fromTaskName,
             'is_swarm'         => $isSwarm,
             'error'            => self::str($error['message'] ?? null),
+            // #91 : date de construction de l'image du conteneur (« image.created »), null si absente.
+            'image_created'    => ImageAge::fromIso($image['created'] ?? null),
         ];
     }
 

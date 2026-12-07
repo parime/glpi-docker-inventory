@@ -299,6 +299,11 @@ final class InventoryStore
         if (array_key_exists('routes', $service)) {
             $values['routes'] = (string) $service['routes'];
         }
+        // Date de construction de l'image (#91) : hôtes autonomes seulement (images de l'hôte lues) ;
+        // les autres sources ne la donnent pas et n'y touchent pas.
+        if (array_key_exists('image_created', $service)) {
+            $values['image_created'] = $service['image_created'];
+        }
         // Configuration à risque (#71) : seulement si la source l'a lue ; sinon l'analyse précédente reste.
         if (array_key_exists('hardening', $service)) {
             $values['hardening'] = (string) $service['hardening'];

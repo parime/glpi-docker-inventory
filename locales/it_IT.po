@@ -4814,3 +4814,48 @@ msgstr "Vulnerabilità sfruttata attivamente (CISA KEV)"
 
 msgid "Vulnérabilité critique dans l’image"
 msgstr "Vulnerabilità critica nell’immagine"
+
+#: templates/lifecycle.html.twig
+msgid "Signaler une image non reconstruite depuis (jours)"
+msgstr "Segnalare un’immagine non ricostruita da (giorni)"
+
+#: templates/lifecycle.html.twig
+msgid "Date de construction déjà relevée (WUD, Portainer, Harbor), sans appel. 0 : jamais."
+msgstr "Data di build già rilevata (WUD, Portainer, Harbor), senza richieste aggiuntive. 0: mai."
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Construite le %1$s (source : %2$s)."
+msgstr "Costruita il %1$s (fonte: %2$s)."
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Non reconstruite depuis plus de %d jours : correctifs de l’image de base absents."
+msgstr "Non ricostruita da più di %d giorni: mancano le correzioni dell’immagine di base."
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Image ancienne : %d j"
+msgstr "Immagine vecchia: %d g"
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Construite il y a %d j"
+msgstr "Costruita %d g fa"
+
+#: templates/versions.html.twig
+msgid "Âge des images"
+msgstr "Età delle immagini"
+
+#: templates/versions.html.twig
+#, php-format
+msgid "Non reconstruites depuis plus de %d jours"
+msgstr "Non ricostruite da più di %d giorni"
+
+#: templates/versions.html.twig
+msgid "Tag à jour ou non, les correctifs de l’image de base n’y sont pas : reconstruisez-la."
+msgstr "Che il tag sia aggiornato o no, mancano le correzioni dell’immagine di base: ricostruitela."
+
+#: src/ImageVersion.php
+msgid "Hôte Docker (Portainer)"
+msgstr "Host Docker (Portainer)"

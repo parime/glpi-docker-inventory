@@ -96,8 +96,9 @@ def expand_artifact(index, repository_id, artifact):
         'references': [{'child_digest': d, 'platform': {'architecture': 'arm64', 'os': 'linux'}}
                        for d in artifact.get('children', [])] or None,
         'scan_overview': scan_overview(artifact.get('scan')),
-        # Champ inconnu du plugin : doit être ignoré.
-        'extra_attrs': {'architecture': 'amd64', 'os': 'linux'},
+        # architecture et os : inconnus du plugin, ignorés ; created : date de construction (#91).
+        'extra_attrs': {'architecture': 'amd64', 'os': 'linux',
+                        **({'created': artifact['created']} if artifact.get('created') else {})},
     }
 
 

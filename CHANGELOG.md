@@ -5,6 +5,23 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- Âge des images ([#91](https://github.com/parime/glpi-docker-inventory/issues/91)) : une image
+  peut porter un tag à jour sans avoir été reconstruite depuis longtemps, donc sans les correctifs de
+  son image de base. Sous la version déployée, **Parc > Inventaire Docker > Versions des images**,
+  la sous-page **Fin de support des images** et l'onglet **Versions** des services et des
+  applications affichent « Construite il y a N j », ou la pastille « **Image ancienne** » au-delà du
+  seuil ; un compteur « **Non reconstruites depuis plus de N jours** » filtre ces images. Seuil réglable
+  dans **Configuration > Plugins > Inventaire Docker**, onglet **Fin de support des images** (90 jours
+  par défaut, 0 pour ne jamais signaler). Date de construction lue dans les réponses déjà reçues,
+  sans aucun appel de plus : `image.created` des conteneurs WUD, `Created` de `/images/json` (API
+  Docker Engine relayée par Portainer, hôtes autonomes), `extra_attrs.created` des artefacts Harbor.
+  Sans date connue (services Swarm et Kubernetes sans WUD ni Harbor), l'âge reste inconnu, jamais
+  deviné. Lecture seule : aucune action automatique, rien n'est envoyé. Nouvelle colonne
+  `image_created` (services, versions, artefacts Harbor), ajoutée à la mise à jour et remplie au
+  prochain import.
+
 ## [0.21.0] - 2026-12-05
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
