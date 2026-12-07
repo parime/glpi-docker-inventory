@@ -87,7 +87,6 @@ final class HarborMapperTest extends TestCase
         $untagged = HarborMapper::artifact(['digest' => self::DIGEST, 'tags' => null, 'references' => null]);
         $this->assertSame([], $untagged['tags'] ?? null);
         // Index multi-architecture, artefact sans configuration d'image : date inconnue.
-        $this->assertNotNull($untagged);
         $this->assertArrayHasKey('image_created', $untagged);
         $this->assertNull($untagged['image_created']);
         $odd = HarborMapper::artifact(['digest' => self::DIGEST, 'extra_attrs' => ['created' => 'illisible']]);

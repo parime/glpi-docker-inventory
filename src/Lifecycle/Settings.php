@@ -77,6 +77,9 @@ final class Settings
 
     /**
      * Âge (jours) au-delà duquel une image est signalée comme ancienne ; 0 : jamais (#91).
+     * Lit la configuration, que save() modifie : PHPStan ne doit pas mémoriser la valeur.
+     *
+     * @phpstan-impure
      */
     public static function imageMaxAge(): int
     {
