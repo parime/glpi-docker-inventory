@@ -5,6 +5,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Security
+
+- Alerte SonarQube Cloud ([#159](https://github.com/parime/glpi-docker-inventory/issues/159)) : la
+  seule alerte de sécurité encore ouverte (php:S4790, sha1 dans `PortainerMapper`) est un faux positif
+  justifié dans le code : l'empreinte ne sert qu'à garder unique l'identifiant d'un service dont la clé
+  dépasse 255 caractères, sans secret ni contrôle d'intégrité. Test ajouté sur cet identifiant.
+
 ### Changed
 
 - **CI : analyse SonarQube Cloud** (parime/glpi-plugin-security#62) : fiabilité, sécurité,

@@ -208,4 +208,31 @@ final class PortainerMapperTest extends TestCase
         $this->assertFalse(PortainerMapper::isAnonymousVolume(str_repeat('5b91a7f5', 7)));
         $this->assertFalse(PortainerMapper::isAnonymousVolume(strtoupper(str_repeat('5b91a7f5', 8))));
     }
+
+    /**
+     * #159 : identifiant d'un service dont la clé dépasse la colonne (255 caractères) : début de la
+     * clé suivi d'une empreinte sha1, stable d'un import à l'autre et distinct pour deux clés proches.
+     */
+    public function testLongServiceKeyGivesAStableUniqueIdentifier(): void
+    {
+        $container = static fn (string $name): array => [
+            'uid' => 'c-' . $name, 'name' => $name, 'project' => '', 'compose_service' => '',
+            'image' => 'library/nginx', 'tag' => '1.27', 'digest' => '', 'state' => 'running',
+            'ports' => [], 'networks' => [], 'volumes' => [], 'secrets' => [],
+        ];
+        $long = str_repeat('a', 300);
+        $first = PortainerMapper::groupContainers(3, [$container($long . '1')])[0]['service_uid'];
+        $again = PortainerMapper::groupContainers(3, [$container($long . '1')])[0]['service_uid'];
+        $other = PortainerMapper::groupContainers(3, [$container($long . '2')])[0]['service_uid'];
+
+        $this->assertSame(255, strlen($first));
+        $this->assertSame($first, $again);
+        $this->assertNotSame($first, $other);
+        $this->assertSame(substr('container:3:' . $long, 0, 214) . ':' . sha1('container:3:' . $long . '1'), $first);
+        // Clé assez courte : gardée telle quelle.
+        $this->assertSame(
+            'container:3:web',
+            PortainerMapper::groupContainers(3, [$container('web')])[0]['service_uid']
+        );
+    }
 }
