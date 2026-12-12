@@ -29,6 +29,7 @@ use GlpiPlugin\Dockerinventory\Registry\RegistryClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryImporter;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Tests\PortainerFixture;
+use GlpiPlugin\Dockerinventory\Ticket\TicketCreator;
 use GlpiPlugin\Dockerinventory\Ticket\TicketPolicy;
 use GlpiPlugin\Dockerinventory\Ticket\UpdateTickets;
 use ITILFollowup;
@@ -334,6 +335,7 @@ final class UpdateTicketsTest extends TestCase
         }
 
         $this->assertSame(1, $report['created']);
+        $this->assertSame(\Ticket::DEMAND_TYPE, TicketCreator::DEMAND_TYPE);
         $ticket = $this->ticketOf('boutique_db');
         $this->assertSame(1, countElementsInTable('glpi_tickets_users', [
             'tickets_id' => $ticket->getID(), 'users_id' => 2, 'type' => \CommonITILActor::REQUESTER,
