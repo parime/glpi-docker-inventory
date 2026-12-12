@@ -308,6 +308,41 @@ final class UpdateTicketsTest extends TestCase
         $this->assertSame(4, (int) $this->ticketOf('boutique_db')->fields['urgency']);
     }
 
+    /**
+     * #161 : depuis glpi-project/glpi#26375 (GLPI 11.0.x), un import lancé hors cron.php sans
+     * utilisateur connecté perdait le demandeur du modèle et le groupe chargé du ticket.
+     */
+    public function testActorsAreKeptWithoutLoggedInUser(): void
+    {
+        $this->templateId = (int) (new \TicketTemplate())->add(['name' => 'Modèle PHPUnit demandeur']);
+        (new \TicketTemplatePredefinedField())->add([
+            'tickettemplates_id' => $this->templateId,
+            'num'                => 4, // demandeur
+            'value'              => 2, // compte « glpi »
+        ]);
+        $this->enableTickets(TicketPolicy::THRESHOLD_MAJOR, ['ticket_tickettemplates_id' => $this->templateId]);
+        $this->setVersion('boutique_db', '16.4', '17.2', 'major');
+
+        $previousLogin = $_SESSION['glpiID'] ?? null;
+        unset($_SESSION['glpiID']);
+        try {
+            $report = $this->process();
+        } finally {
+            if ($previousLogin !== null) {
+                $_SESSION['glpiID'] = $previousLogin;
+            }
+        }
+
+        $this->assertSame(1, $report['created']);
+        $ticket = $this->ticketOf('boutique_db');
+        $this->assertSame(1, countElementsInTable('glpi_tickets_users', [
+            'tickets_id' => $ticket->getID(), 'users_id' => 2, 'type' => \CommonITILActor::REQUESTER,
+        ]));
+        $this->assertSame(1, countElementsInTable('glpi_groups_tickets', [
+            'tickets_id' => $ticket->getID(), 'groups_id' => $this->groupId, 'type' => \CommonITILActor::ASSIGN,
+        ]));
+    }
+
     public function testRegistryCheckCreatesTicketsAndReportsThem(): void
     {
         $this->enableTickets(TicketPolicy::THRESHOLD_MAJOR);

@@ -25,6 +25,7 @@ use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 use ITILFollowup;
+use Session;
 use TicketTemplate;
 
 /**
@@ -275,7 +276,25 @@ final class UpdateTickets
             // Ticket rattaché à l'application de la stack (analyse d'impact).
             $input['items_id'] = ['Appliance' => [$service['appliances_id']]];
         }
-        $ticketId = (new \Ticket())->add($input);
+        return self::addTicket($input);
+    }
+
+    /**
+     * Crée le ticket comme action du système, et non au nom de l'utilisateur connecté.
+     *
+     * Depuis glpi-project/glpi#26375 (GLPI 11.0.x), la création d'un ticket écarte sans bruit les
+     * acteurs que l'utilisateur connecté ne peut pas poser (groupe chargé non visible dans l'entité du
+     * ticket, demandeur du modèle sans utilisateur connecté...). GLPI ne filtre pas la tâche planifiée
+     * lancée par cron.php, mais filtre l'import lancé depuis la page de la connexion ou le bouton
+     * « Exécuter » des actions automatiques : le groupe choisi sur la connexion disparaissait alors.
+     * Les acteurs viennent ici des réglages de la connexion et du modèle choisis par l'administrateur,
+     * ils doivent être appliqués de la même façon quel que soit le déclenchement.
+     *
+     * @param array<string, mixed> $input
+     */
+    public static function addTicket(array $input): int
+    {
+        $ticketId = Session::callAsSystem(static fn () => (new \Ticket())->add($input));
 
         return $ticketId === false ? 0 : (int) $ticketId;
     }

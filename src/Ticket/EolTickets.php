@@ -220,9 +220,7 @@ final class EolTickets
         if ($service['appliances_id'] > 0) {
             $input['items_id'] = ['Appliance' => [$service['appliances_id']]];
         }
-        $ticketId = (new \Ticket())->add($input);
-
-        return $ticketId === false ? 0 : (int) $ticketId;
+        return UpdateTickets::addTicket($input);
     }
 
     /**
