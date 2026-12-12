@@ -263,21 +263,8 @@ final class UpdateTickets
             '@dockerinventory/ticket_content.html.twig',
             $this->contentVariables($service, $situation)
         );
-        $input['entities_id'] = $service['entities_id'];
-        $input['type'] = (int) ($input['type'] ?? \Ticket::DEMAND_TYPE);
-        if ($service['itilcategories_id'] > 0) {
-            $input['itilcategories_id'] = $service['itilcategories_id'];
-        }
-        if ($service['groups_id'] > 0) {
-            $input['_groups_id_assign'] = $service['groups_id'];
-        }
-        if ($service['appliances_id'] > 0) {
-            // Ticket rattaché à l'application de la stack (analyse d'impact).
-            $input['items_id'] = ['Appliance' => [$service['appliances_id']]];
-        }
-        $ticketId = (new \Ticket())->add($input);
 
-        return $ticketId === false ? 0 : (int) $ticketId;
+        return (new TicketCreator())->create(TicketCreator::input($input, $service));
     }
 
     /**
