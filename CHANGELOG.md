@@ -5,6 +5,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Fixed
+
+- Tickets de mise à jour, de fin de support et de vulnérabilités
+  ([#161](https://github.com/parime/glpi-docker-inventory/issues/161)) : depuis GLPI 11.0.x
+  (glpi-project/glpi#26375), un ticket créé par un import lancé depuis la page d'une connexion ou par
+  le bouton « Exécuter » des actions automatiques perdait le groupe chargé du ticket (groupe non visible
+  dans l'entité du ticket) ou le demandeur du modèle de ticket (sans utilisateur connecté). Le ticket
+  est désormais créé comme action du système : le groupe et le modèle choisis sur la connexion
+  s'appliquent de la même façon, quel que soit le déclenchement.
+
 ### Changed
 
 - **CI : analyse SonarQube Cloud** (parime/glpi-plugin-security#62) : fiabilité, sécurité,
