@@ -5,6 +5,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- **CI : analyse SonarQube Cloud** (parime/glpi-plugin-security#62) : fiabilité, sécurité,
+  maintenabilité et couverture des tests unitaires, réglages dans `sonar-project.properties`,
+  badges qualité dans les README.
+
 ### Added
 
 - Âge des images ([#91](https://github.com/parime/glpi-docker-inventory/issues/91)) : une image
