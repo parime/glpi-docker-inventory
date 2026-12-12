@@ -1,5 +1,11 @@
 # Docker Inventory for GLPI
 
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-docker-inventory&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=parime_glpi-docker-inventory)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-docker-inventory&metric=coverage)](https://sonarcloud.io/summary/new_code?id=parime_glpi-docker-inventory)
+[![Reliability](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-docker-inventory&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-docker-inventory)
+[![Security](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-docker-inventory&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-docker-inventory)
+[![Maintainability](https://sonarcloud.io/api/project_badges/measure?project=parime_glpi-docker-inventory&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=parime_glpi-docker-inventory)
+
 <p align="center"><img src="logo.png" alt="Docker Inventory logo" width="140"></p>
 
 [🇫🇷 Français](README.md) | 🇬🇧 **English**
