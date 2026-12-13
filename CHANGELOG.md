@@ -26,7 +26,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   supprimé). Sans secret `SONAR_TOKEN`, le job passe en vert avec un avis.
 - **Tests** : comptes rendus des lectures et « Tester la connexion » WUD et Traefik (transport
   simulé), certificats d'autorité collés dans une connexion, onglet « Services du nœud » des
-  ordinateurs et onglet « Inventaire Docker » des profils, avec leurs refus sans droit et le
+  ordinateurs, onglet « Inventaire Docker » des profils et correspondances de fin de support des
+  images, avec leurs refus sans droit et le
   cloisonnement des entités.
 
 ### Added
