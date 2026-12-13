@@ -95,14 +95,38 @@ jobs:
 
       # Dépendances de dev APRÈS les commandes console : leur symfony/console entrerait en conflit
       # avec celui de GLPI 12.
-      - name: "PHPUnit et PHPStan sur GLPI 12"
+      # pcov (pas Xdebug) : absent de l'image glpi/glpi, compilé en quelques secondes par pecl (root :
+      # www-data n'écrit pas dans le dossier des extensions). Chargé seulement pour PHPUnit (-d).
+      - name: "Installe pcov (couverture de code)"
+        run: docker exec -u root glpi sh -c "pecl install pcov"
+
+      # Couverture des tests unitaires ET d'intégration (vrai GLPI) : rapport clover transmis à
+      # SonarQube Cloud par le job sonar ci-dessous. Mesurée ici seulement (un seul environnement),
+      # pas dans la matrice de la CI officielle GLPI. memory_limit=512M : pcov garde en mémoire les
+      # lignes exécutées de toute la suite (128M par défaut dans l'image).
+      - name: "PHPUnit (avec couverture) et PHPStan sur GLPI 12"
         run: |
           tar cf - vendor tests phpunit.xml phpstan.neon phpstan.glpi12.neon .phpstan-bootstrap.php composer.json | \
             docker cp - glpi:/var/www/glpi/plugins/dockerinventory
           docker exec -u root glpi chown -R www-data:www-data /var/www/glpi/plugins/dockerinventory
-          docker exec -u www-data glpi sh -c 'cd /var/www/glpi/plugins/dockerinventory && php vendor/bin/phpunit'
+          docker exec -u www-data glpi sh -c 'cd /var/www/glpi/plugins/dockerinventory && \
+            php -d extension=pcov.so -d pcov.enabled=1 -d pcov.directory=/var/www/glpi/plugins/dockerinventory/src \
+              -d memory_limit=512M vendor/bin/phpunit --coverage-text --coverage-clover /tmp/dockerinventory-clover.xml'
           docker exec -u www-data glpi sh -c 'cd /var/www/glpi/plugins/dockerinventory && \
             php vendor/bin/phpstan analyse -c phpstan.glpi12.neon --no-progress --memory-limit=2G'
+
+      - name: "Récupère le rapport de couverture (clover)"
+        if: ${{ !cancelled() }}
+        run: docker cp glpi:/tmp/dockerinventory-clover.xml coverage-clover.xml || echo "::warning::rapport de couverture absent"
+
+      - name: "Publie le rapport de couverture pour SonarQube Cloud"
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (SHA pinned)
+        with:
+          name: coverage-integration-glpi12
+          path: coverage-clover.xml
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: "Journal GLPI (en cas d'échec)"
         if: failure()
@@ -215,6 +239,23 @@ jobs:
 
   # Points d'entrée et couverture de la matrice d'accès : contrôles communs de
   # glpi-plugin-security (security.yml, access-matrix-file = tests/Integration/AccessControlTest.php).
+
+  # Analyse SonarQube Cloud (parime/glpi-plugin-security#62) : fiabilité,
+  # sécurité, maintenabilité, doublons et couverture des tests PHPUnit unitaires et d'intégration
+  # (job glpi12, vrai GLPI, pcov, rapport clover en artefact). Réglages : sonar-project.properties.
+  # Sans secret SONAR_TOKEN (PR d'un fork, Dependabot), le job passe en vert avec un avis, sans
+  # analyse. Pas d'analyse sur l'exécution planifiée de la nuit (rien de neuf à mesurer).
+  sonar:
+    needs: glpi12
+    if: ${{ !cancelled() && github.event_name != 'schedule' }}
+    # Commit de fusion de parime/glpi-plugin-security#63, à remplacer par l'étiquette v1.14.0 une fois publiée.
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@11989527bd72f39814e1655c37c52b65d6724e25
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    with:
+      unit-command: vendor/bin/phpunit --testsuite unit --bootstrap vendor/autoload.php
+      coverage-artifacts: coverage-integration-*
+      coverage-source-root: /var/www/glpi/plugins/dockerinventory
 
   quality-gate:
     name: "Quality Gate"
