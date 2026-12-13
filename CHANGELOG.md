@@ -24,6 +24,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   couverture (pcov) des tests unitaires et d'intégration lancés dans un vrai GLPI et transmet le
   rapport clover au job `sonar`, désormais dans `ci.yml` (le workflow `sonar.yml` séparé est
   supprimé). Sans secret `SONAR_TOKEN`, le job passe en vert avec un avis.
+- **Tests** : comptes rendus des lectures et « Tester la connexion » WUD et Traefik (transport
+  simulé), certificats d'autorité collés dans une connexion, onglet « Services du nœud » des
+  ordinateurs et onglet « Inventaire Docker » des profils, avec leurs refus sans droit et le
+  cloisonnement des entités.
 
 ### Added
 
