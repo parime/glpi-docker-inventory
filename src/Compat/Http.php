@@ -25,10 +25,66 @@ namespace GlpiPlugin\Dockerinventory\Compat;
  * configuré dans GLPI. Les redirections ne sont jamais suivies (une redirection pourrait envoyer
  * la clé d'API vers un autre serveur). Un certificat d'autorité propre à la connexion (cluster
  * Kubernetes à autorité privée) peut être donné : il remplace alors les autorités du système pour
- * cette requête seulement.
+ * cette requête seulement. Avant tout appel, l'adresse doit être autorisée par GLPI 11
+ * (GLPI_SERVERSIDE_URL_ALLOWLIST, voir isAllowedByGlpi()) ; comme les redirections ne sont pas
+ * suivies, aucune autre adresse n'est jamais jointe.
  */
 final class Http
 {
+    /**
+     * Code d'erreur commun à toutes les sources : adresse refusée par la liste des adresses
+     * autorisées de GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST).
+     */
+    public const URL_NOT_ALLOWED = 'url_not_allowed';
+
+    /**
+     * L'administrateur de GLPI autorise-t-il les appels sortants vers cette adresse ? En GLPI 11, la
+     * constante GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php), lue par
+     * Toolbox::isUrlSafe(), s'applique aux webhooks, flux RSS et calendriers du cœur : le plugin la
+     * respecte de même, en plus des contrôles de chaque source (HTTPS, identifiants, réseaux
+     * privés). La liste par défaut de GLPI refuse une adresse avec un port explicite ou des
+     * identifiants. GLPI 12 a retiré cette liste et Toolbox::isUrlSafe() : les réseaux privés y
+     * sont refusés par le client du cœur (GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS).
+     */
+    public static function isAllowedByGlpi(string $url): bool
+    {
+        if (method_exists(\Toolbox::class, 'isUrlSafe') && !\Toolbox::isUrlSafe($url)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Message affiché pour le code URL_NOT_ALLOWED (test de connexion, import, actions automatiques).
+     */
+    public static function urlNotAllowedLabel(): string
+    {
+        return __(
+            'Adresse refusée par GLPI : elle ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST '
+                . '(config/local_define.php). La liste par défaut refuse un port explicite (voir la '
+                . 'documentation administrateur).',
+            'dockerinventory'
+        );
+    }
+
+    /**
+     * Refus, avant toute résolution DNS ou connexion, d'une adresse que GLPI n'autorise pas
+     * (adresse complète, paramètres de requête compris).
+     *
+     * @param array<string, scalar> $query
+     * @throws UrlNotAllowedException
+     */
+    public static function assertAllowedByGlpi(string $url, array $query = []): void
+    {
+        $full = $query === []
+            ? $url
+            : $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+        if (!self::isAllowedByGlpi($url) || !self::isAllowedByGlpi($full)) {
+            throw new UrlNotAllowedException();
+        }
+    }
+
     /**
      * @param array<string, scalar> $query
      * @param array<string, string> $headers
@@ -36,6 +92,7 @@ final class Http
      *        GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS pour autoriser un réseau privé.
      * @param string|null $caFile Fichier PEM des autorités acceptées (null : celles du système).
      * @return string Corps de la réponse.
+     * @throws UrlNotAllowedException Adresse refusée par GLPI 11, avant tout accès réseau.
      * @throws \Throwable En cas d'échec de transport ou de réponse hors 2xx.
      */
     public static function get(
@@ -46,6 +103,7 @@ final class Http
         int $timeout = 15,
         ?string $caFile = null
     ): string {
+        self::assertAllowedByGlpi($url, $query);
         if (class_exists(\Glpi\Toolbox\HttpClient::class)) {
             return (new \Glpi\Toolbox\HttpClient($context))->get($url, [
                 'query'         => $query,
@@ -110,6 +168,7 @@ final class Http
      */
     public static function response(string $url, array $headers = [], int $timeout = 10): array
     {
+        self::assertAllowedByGlpi($url);
         $timeout = max(1, $timeout);
 
         return class_exists(\Glpi\Toolbox\HttpClient::class)

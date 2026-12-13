@@ -30,6 +30,8 @@ final class LifecycleException extends \RuntimeException
     public const RATE_LIMITED = 'lifecycle_rate_limited';
     public const SERVER_ERROR = 'lifecycle_server_error';
     public const PRIVATE_NETWORK = 'lifecycle_private_network';
+    /** GLPI 11 : adresse absente de GLPI_SERVERSIDE_URL_ALLOWLIST (voir Compat\Http). */
+    public const URL_NOT_ALLOWED = \GlpiPlugin\Dockerinventory\Compat\Http::URL_NOT_ALLOWED;
     public const UNEXPECTED = 'lifecycle_unexpected';
     public const UNREACHABLE = 'lifecycle_unreachable';
 
@@ -40,6 +42,7 @@ final class LifecycleException extends \RuntimeException
     {
         $message = $e->getMessage();
         $code = match (true) {
+            $e instanceof \GlpiPlugin\Dockerinventory\Compat\UrlNotAllowedException => self::URL_NOT_ALLOWED,
             // GLPI 12 : appel vers un réseau privé refusé (voir LifecycleContext).
             str_contains($message, 'is blocked for') => self::PRIVATE_NETWORK,
             preg_match('/\b404\b/', $message) === 1 => self::NOT_FOUND,

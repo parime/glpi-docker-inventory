@@ -31,6 +31,8 @@ final class PortainerException extends \RuntimeException
     public const NOT_FOUND = 'not_found';
     public const NOT_SWARM = 'not_swarm';
     public const PRIVATE_NETWORK = 'private_network';
+    /** GLPI 11 : adresse absente de GLPI_SERVERSIDE_URL_ALLOWLIST (voir Compat\Http). */
+    public const URL_NOT_ALLOWED = \GlpiPlugin\Dockerinventory\Compat\Http::URL_NOT_ALLOWED;
     public const UNEXPECTED = 'unexpected';
     public const UNREACHABLE = 'unreachable';
 
@@ -38,6 +40,7 @@ final class PortainerException extends \RuntimeException
     {
         $message = $e->getMessage();
         $code = match (true) {
+            $e instanceof \GlpiPlugin\Dockerinventory\Compat\UrlNotAllowedException => self::URL_NOT_ALLOWED,
             // GLPI 12 : appel vers un réseau privé refusé (voir PortainerContext).
             str_contains($message, 'is blocked for') => self::PRIVATE_NETWORK,
             preg_match('/\b401\b/', $message) === 1 => self::UNAUTHORIZED,

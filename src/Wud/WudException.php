@@ -31,6 +31,8 @@ final class WudException extends \RuntimeException
     public const NOT_FOUND = 'wud_not_found';
     public const SERVER_ERROR = 'wud_server_error';
     public const PRIVATE_NETWORK = 'wud_private_network';
+    /** GLPI 11 : adresse absente de GLPI_SERVERSIDE_URL_ALLOWLIST (voir Compat\Http). */
+    public const URL_NOT_ALLOWED = \GlpiPlugin\Dockerinventory\Compat\Http::URL_NOT_ALLOWED;
     public const UNEXPECTED = 'wud_unexpected';
     public const UNREACHABLE = 'wud_unreachable';
 
@@ -38,6 +40,7 @@ final class WudException extends \RuntimeException
     {
         $message = $e->getMessage();
         $code = match (true) {
+            $e instanceof \GlpiPlugin\Dockerinventory\Compat\UrlNotAllowedException => self::URL_NOT_ALLOWED,
             // GLPI 12 : appel vers un réseau privé refusé (voir WudContext).
             str_contains($message, 'is blocked for') => self::PRIVATE_NETWORK,
             preg_match('/\b401\b/', $message) === 1 => self::UNAUTHORIZED,

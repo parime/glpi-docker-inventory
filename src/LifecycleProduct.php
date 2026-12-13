@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory;
 
 use CommonDBTM;
 use CronTask;
+use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleClient;
@@ -278,6 +279,7 @@ class LifecycleProduct extends CommonDBTM
             LifecycleException::UNEXPECTED      => __('Réponse inattendue de la source', 'dockerinventory'),
             LifecycleException::UNREACHABLE     => __('Source injoignable', 'dockerinventory'),
             LifecycleException::SKIPPED         => __('Non interrogé (erreur précédente)', 'dockerinventory'),
+            LifecycleException::URL_NOT_ALLOWED => Http::urlNotAllowedLabel(),
         ];
     }
 

@@ -22,6 +22,7 @@ and the latest release on GitHub (the check can be turned off on a server withou
 - [Update, end-of-support and vulnerability tickets](#update-end-of-support-and-vulnerability-tickets)
 - [Rights of GLPI users](#rights-of-glpi-users)
 - [Automatic actions](#automatic-actions)
+- [Addresses allowed by GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST)](#addresses-allowed-by-glpi-11-glpi_serverside_url_allowlist)
 - [Private networks under GLPI 12, mirrors](#private-networks-under-glpi-12-mirrors)
 
 ## First setup (8 steps)
@@ -422,6 +423,36 @@ status, priority or assignment. Details, from the technician's side, are in the
 | `exploitsignals` | once a day | CISA KEV catalog and EPSS scores (disabled by default) |
 | `hardeningexpiry` | once a day | Reminder of configuration exceptions expiring within 30 days (notification) |
 | `certificatecheck` | once a day | TLS certificates of HTTPS routes and reminder before expiry (disabled by default) |
+
+## Addresses allowed by GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST)
+
+Under GLPI 11, every outgoing call of the plugin (Portainer, Kubernetes, WUD, Traefik, Harbor,
+registries, end of life, KEV and EPSS catalogs, plugin version) follows the GLPI list of allowed
+addresses, the `GLPI_SERVERSIDE_URL_ALLOWLIST` constant of `config/local_define.php`, like the core
+webhooks, RSS feeds and external calendars. An address missing from the list is refused before any
+connection, with the message "Address refused by GLPI: it is not in the GLPI_SERVERSIDE_URL_ALLOWLIST
+list…" (connection test, import, automatic action log). This check comes on top of the others
+(HTTPS, credentials, private networks) and never replaces them. Redirects are never followed.
+
+The GLPI 11 default list only accepts `http`, `https` or `feed` addresses **without an explicit
+port or credentials**. An address such as `https://portainer.example.test:9443` or
+`https://k8s.example.test:6443` is therefore refused until the administrator allows it. To allow
+it, redefine the constant in `config/local_define.php` (same folder rules as below); the constant
+replaces the default list, so copy the default expression back (from
+`src/Glpi/Application/SystemConfigurator.php` in GLPI) to keep RSS feeds and webhooks working:
+
+```php
+define('GLPI_SERVERSIDE_URL_ALLOWLIST', [
+    // GLPI default expression, copied as is.
+    // ...
+    // Plugin servers reached on an explicit port (fictitious addresses).
+    '#^https://portainer\.example\.test:9443(/.*)?$#',
+    '#^https://k8s\.example\.test:6443(/.*)?$#',
+]);
+```
+
+The checked address is the full address, query parameters included: end each expression with
+`(/.*)?$` as above. GLPI 12 removed this constant: only the private network rule below applies.
 
 ## Private networks under GLPI 12, mirrors
 

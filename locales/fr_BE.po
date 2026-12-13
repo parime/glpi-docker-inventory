@@ -4859,3 +4859,7 @@ msgstr "Tag à jour ou non, les correctifs de l’image de base n’y sont pas :
 #: src/ImageVersion.php
 msgid "Hôte Docker (Portainer)"
 msgstr "Hôte Docker (Portainer)"
+
+#: src/Compat/Http.php
+msgid "Adresse refusée par GLPI : elle ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php). La liste par défaut refuse un port explicite (voir la documentation administrateur)."
+msgstr "Adresse refusée par GLPI : elle ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php). La liste par défaut refuse un port explicite (voir la documentation administrateur)."

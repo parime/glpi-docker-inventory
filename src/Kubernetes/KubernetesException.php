@@ -34,6 +34,8 @@ final class KubernetesException extends \RuntimeException
     public const RATE_LIMITED = 'k8s_rate_limited';
     public const SERVER_ERROR = 'k8s_server_error';
     public const PRIVATE_NETWORK = 'k8s_private_network';
+    /** GLPI 11 : adresse absente de GLPI_SERVERSIDE_URL_ALLOWLIST (voir Compat\Http). */
+    public const URL_NOT_ALLOWED = \GlpiPlugin\Dockerinventory\Compat\Http::URL_NOT_ALLOWED;
     public const CERTIFICATE = 'k8s_certificate';
     public const UNEXPECTED = 'k8s_unexpected';
     public const UNREACHABLE = 'k8s_unreachable';
@@ -43,6 +45,7 @@ final class KubernetesException extends \RuntimeException
         $message = $e->getMessage();
         $status = self::statusOf($e);
         $code = match (true) {
+            $e instanceof \GlpiPlugin\Dockerinventory\Compat\UrlNotAllowedException => self::URL_NOT_ALLOWED,
             // GLPI 12 : appel vers un réseau privé refusé (voir KubernetesContext).
             str_contains($message, 'is blocked for') => self::PRIVATE_NETWORK,
             $status === 401 => self::UNAUTHORIZED,

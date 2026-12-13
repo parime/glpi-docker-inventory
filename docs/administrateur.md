@@ -24,6 +24,7 @@ accès à Internet).
 - [Tickets de mise à jour, de fin de support et de vulnérabilité](#tickets-de-mise-à-jour-de-fin-de-support-et-de-vulnérabilité)
 - [Droits des utilisateurs de GLPI](#droits-des-utilisateurs-de-glpi)
 - [Actions automatiques](#actions-automatiques)
+- [Adresses autorisées par GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST)](#adresses-autorisées-par-glpi-11-glpi_serverside_url_allowlist)
 - [Réseaux privés sous GLPI 12, miroirs](#réseaux-privés-sous-glpi-12-miroirs)
 
 ## Première configuration (8 étapes)
@@ -437,6 +438,39 @@ statut, de priorité ou d'affectation. Le détail, côté technicien, est dans l
 | `exploitsignals` | une fois par jour | Catalogue CISA KEV et scores EPSS (désactivée par défaut) |
 | `hardeningexpiry` | une fois par jour | Rappel des exceptions de configuration qui expirent dans les 30 jours (notification) |
 | `certificatecheck` | une fois par jour | Certificats TLS des routes HTTPS et rappel avant l'expiration (désactivée par défaut) |
+
+## Adresses autorisées par GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST)
+
+Sous GLPI 11, chaque appel sortant du plugin (Portainer, Kubernetes, WUD, Traefik, Harbor, registres,
+fin de support, catalogues KEV et EPSS, version du plugin) respecte la liste des adresses autorisées
+de GLPI, la constante `GLPI_SERVERSIDE_URL_ALLOWLIST` de `config/local_define.php`, comme les
+webhooks, flux RSS et calendriers externes du cœur. Une adresse absente de la liste est refusée
+avant toute connexion, avec le message « Adresse refusée par GLPI : elle ne figure pas dans la
+liste GLPI_SERVERSIDE_URL_ALLOWLIST… » (test de connexion, import, journal des actions
+automatiques). Ce contrôle s'ajoute aux autres (HTTPS, identifiants, réseaux privés) sans les
+remplacer. Les redirections ne sont jamais suivies.
+
+La liste par défaut de GLPI 11 n'accepte que les adresses `http`, `https` ou `feed` **sans port
+explicite ni identifiants**. Une adresse comme `https://portainer.exemple.test:9443` ou
+`https://k8s.exemple.test:6443` est donc refusée tant que l'administrateur ne l'a pas autorisée.
+Pour l'autoriser, redéfinir la constante dans `config/local_define.php` (mêmes règles de dossier
+que ci-dessous) ; la constante remplace la liste par défaut, qu'il faut donc reprendre (copier
+l'expression par défaut depuis `src/Glpi/Application/SystemConfigurator.php` de GLPI) pour ne pas
+bloquer les flux RSS ou les webhooks :
+
+```php
+define('GLPI_SERVERSIDE_URL_ALLOWLIST', [
+    // Expression par défaut de GLPI, recopiée telle quelle.
+    // ...
+    // Serveurs du plugin joints sur un port explicite (adresses fictives).
+    '#^https://portainer\.exemple\.test:9443(/.*)?$#',
+    '#^https://k8s\.exemple\.test:6443(/.*)?$#',
+]);
+```
+
+L'adresse contrôlée est l'adresse complète, paramètres de requête compris : terminer chaque
+expression par `(/.*)?$` comme ci-dessus. GLPI 12 a retiré cette constante : seule la règle des
+réseaux privés ci-dessous s'y applique.
 
 ## Réseaux privés sous GLPI 12, miroirs
 
