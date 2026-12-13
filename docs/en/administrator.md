@@ -429,30 +429,27 @@ status, priority or assignment. Details, from the technician's side, are in the
 Under GLPI 11, every outgoing call of the plugin (Portainer, Kubernetes, WUD, Traefik, Harbor,
 registries, end of life, KEV and EPSS catalogs, plugin version) follows the GLPI list of allowed
 addresses, the `GLPI_SERVERSIDE_URL_ALLOWLIST` constant of `config/local_define.php`, like the core
-webhooks, RSS feeds and external calendars. An address missing from the list is refused before any
-connection, with the message "Address refused by GLPI: it is not in the GLPI_SERVERSIDE_URL_ALLOWLIST
+webhooks, RSS feeds and external calendars. The scheme, host, path and query are checked; the port
+and credentials are not, so that existing connections on an explicit port (Portainer on 9443,
+Kubernetes API on 6443) keep working. A refused address is refused before any connection, with the
+message "Address refused by GLPI: its scheme or host is not in the GLPI_SERVERSIDE_URL_ALLOWLIST
 list…" (connection test, import, automatic action log). This check comes on top of the others
 (HTTPS, credentials, private networks) and never replaces them. Redirects are never followed.
 
-The GLPI 11 default list only accepts `http`, `https` or `feed` addresses **without an explicit
-port or credentials**. An address such as `https://portainer.example.test:9443` or
-`https://k8s.example.test:6443` is therefore refused until the administrator allows it. To allow
-it, redefine the constant in `config/local_define.php` (same folder rules as below); the constant
-replaces the default list, so copy the default expression back (from
-`src/Glpi/Application/SystemConfigurator.php` in GLPI) to keep RSS feeds and webhooks working:
+To restrict the reachable servers, redefine the constant in `config/local_define.php` (same folder
+rules as below). It replaces the default list, so copy the default expression back (from
+`src/Glpi/Application/SystemConfigurator.php` in GLPI) if RSS feeds or webhooks must stay open.
+Write the expressions without a port:
 
 ```php
 define('GLPI_SERVERSIDE_URL_ALLOWLIST', [
-    // GLPI default expression, copied as is.
-    // ...
-    // Plugin servers reached on an explicit port (fictitious addresses).
-    '#^https://portainer\.example\.test:9443(/.*)?$#',
-    '#^https://k8s\.example\.test:6443(/.*)?$#',
+    // Allowed servers (fictitious addresses), any port.
+    '#^https://portainer\.example\.test(/.*)?$#',
+    '#^https://k8s\.example\.test(/.*)?$#',
 ]);
 ```
 
-The checked address is the full address, query parameters included: end each expression with
-`(/.*)?$` as above. GLPI 12 removed this constant: only the private network rule below applies.
+GLPI 12 removed this constant: only the private network rule below applies.
 
 ## Private networks under GLPI 12, mirrors
 

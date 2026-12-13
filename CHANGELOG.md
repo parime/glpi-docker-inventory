@@ -17,17 +17,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Security
 
-- Appels sortants et liste des adresses autorisées de GLPI 11 : chaque requête du plugin (Portainer,
-  Kubernetes, WUD, Traefik, Harbor, registres, fin de support, catalogues KEV et EPSS, version du
-  plugin) est désormais refusée, avant toute connexion, quand son adresse ne figure pas dans la
-  constante `GLPI_SERVERSIDE_URL_ALLOWLIST` (`Toolbox::isUrlSafe()`), comme les webhooks et flux RSS
-  du cœur ; ce contrôle s'ajoute aux contrôles existants (HTTPS, identifiants, réseaux privés).
-  Message explicite à l'écran et dans le journal des actions automatiques. **À vérifier avant la mise
-  à jour** : la liste par défaut de GLPI 11 refuse les adresses avec un port explicite
-  (`https://portainer.exemple.test:9443`, API Kubernetes sur 6443…) ; l'administrateur les autorise
-  dans `config/local_define.php` (documentation administrateur, « Adresses autorisées par GLPI 11 »).
-  GLPI 12 a retiré cette liste : rien ne change sous GLPI 12. Le plugin n'a aucun export CSV (seul
-  l'import des scores EPSS lit un CSV) : pas d'injection de formule possible.
+- Appels sortants : chaque requête du plugin (Portainer, Kubernetes, WUD, Traefik, Harbor, registres,
+  fin de support, catalogues KEV et EPSS, version du plugin) respecte la liste
+  GLPI_SERVERSIDE_URL_ALLOWLIST de GLPI 11 (protocole et hôte ; le port n'est pas contrôlé, pour ne
+  pas couper les connecteurs existants), comme les webhooks et flux RSS du cœur (`Toolbox::isUrlSafe()`).
+  Une adresse refusée l'est avant toute connexion, avec un message explicite à l'écran et dans le
+  journal des actions automatiques. Ce contrôle s'ajoute aux contrôles existants (HTTPS,
+  identifiants, réseaux privés) ; les redirections restent non suivies. GLPI 12 a retiré cette liste :
+  rien ne change sous GLPI 12. Le plugin n'a aucun export CSV (seul l'import des scores EPSS lit un
+  CSV) : pas d'injection de formule possible.
 - Alerte SonarQube Cloud ([#159](https://github.com/parime/glpi-docker-inventory/issues/159)) : la
   seule alerte de sécurité encore ouverte (php:S4790, sha1 dans `PortainerMapper`) est un faux positif
   justifié dans le code : l'empreinte ne sert qu'à garder unique l'identifiant d'un service dont la clé

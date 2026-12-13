@@ -36,39 +36,62 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Liste des adresses autorisées de GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST, Toolbox::isUrlSafe()) :
- * toute requête sortante du plugin la respecte, avant tout accès réseau. La liste par défaut du
- * cœur refuse un port explicite et des identifiants dans l'adresse : ces adresses fictives
- * (domaine réservé .test) sont donc refusées sans résolution DNS ni connexion. GLPI 12 a retiré
- * la liste : rien n'est refusé à ce niveau (le client du cœur contrôle les réseaux privés).
+ * toute requête sortante du plugin la respecte, avant tout accès réseau, sur le protocole, l'hôte,
+ * le chemin et la requête. Le port et les identifiants ne lui sont pas soumis (connecteurs existants
+ * sur un port explicite). Adresses fictives (domaine réservé .test) : aucune résolution DNS ni
+ * connexion. GLPI 12 a retiré la liste : rien n'est refusé à ce niveau (le client du cœur contrôle
+ * les réseaux privés).
  */
 final class HttpAllowlistTest extends TestCase
 {
-    private const REFUSED = 'https://allowlist.example.test:8443/x';
-    private const ACCEPTED = 'https://allowlist.example.test/x';
-
-    private static function glpi12(): bool
-    {
-        return class_exists(\Glpi\Toolbox\HttpClient::class);
-    }
+    /** Seul hôte d'une liste restreinte fictive, comme l'écrirait un administrateur. */
+    private const ONLY = ['#^https://only\.example\.test(/.*)?$#'];
+    private const REFUSED = 'https://other.example.test:2376/x';
 
     private function requireGlpi11(): void
     {
-        if (self::glpi12()) {
+        if (class_exists(\Glpi\Toolbox\HttpClient::class)) {
             $this->markTestSkipped('GLPI 12 : liste GLPI_SERVERSIDE_URL_ALLOWLIST retirée du cœur.');
         }
     }
 
-    public function testDefaultAllowlistDecision(): void
+    public function testNormalizedAddressHasNoPortNorCredentials(): void
     {
-        $this->assertTrue(Http::isAllowedByGlpi(self::ACCEPTED));
-        $this->assertSame(self::glpi12(), Http::isAllowedByGlpi(self::REFUSED));
-        $this->assertSame(self::glpi12(), Http::isAllowedByGlpi('https://user:secret@allowlist.example.test/x'));
+        $this->assertSame(
+            'https://allowlist.example.test/x?a=1',
+            Http::normalizeForAllowlist('https://user:secret@allowlist.example.test:2376/x?a=1#f')
+        );
+        $this->assertSame('http://[2001:db8::1]/v2/', Http::normalizeForAllowlist('http://[2001:db8::1]:5000/v2/'));
+        $this->assertSame(
+            'https://allowlist.example.test',
+            Http::normalizeForAllowlist('https://allowlist.example.test')
+        );
+        $this->assertSame('pas une adresse', Http::normalizeForAllowlist('pas une adresse'));
     }
 
-    public function testQueryIsPartOfTheCheckedAddress(): void
+    public function testDefaultListAcceptsAnExplicitPort(): void
     {
-        Http::assertAllowedByGlpi(self::ACCEPTED, ['limit' => 50, 'name' => 'web app']);
-        $this->addToAssertionCount(1);
+        $this->assertTrue(Http::isAllowedByGlpi('https://allowlist.example.test:2376/x'));
+        $this->assertTrue(Http::isAllowedByGlpi('https://portainer.example.test:9443/api/endpoints?limit=50'));
+        Http::assertAllowedByGlpi('https://allowlist.example.test:6443/api', ['limit' => 50, 'name' => 'web app']);
+    }
+
+    public function testCustomListRefusesAnotherHostWithOrWithoutPort(): void
+    {
+        $this->requireGlpi11();
+        $this->assertTrue(Http::isAllowedByGlpi('https://only.example.test/x', self::ONLY));
+        $this->assertTrue(Http::isAllowedByGlpi('https://only.example.test:9443/x', self::ONLY));
+        $this->assertFalse(Http::isAllowedByGlpi('https://other.example.test/x', self::ONLY));
+        $this->assertFalse(Http::isAllowedByGlpi(self::REFUSED, self::ONLY));
+        $this->assertFalse(Http::isAllowedByGlpi('http://only.example.test/x', self::ONLY));
+        // Hôte de la liste placé en identifiants : c'est l'hôte réel qui est contrôlé.
+        $this->assertFalse(Http::isAllowedByGlpi('https://only.example.test@other.example.test/x', self::ONLY));
+    }
+
+    public function testDefaultListRefusesAnotherScheme(): void
+    {
+        $this->requireGlpi11();
+        $this->assertFalse(Http::isAllowedByGlpi('ftp://allowlist.example.test/x'));
     }
 
     public function testGetRefusesBeforeAnyNetworkAccess(): void
@@ -76,26 +99,27 @@ final class HttpAllowlistTest extends TestCase
         $this->requireGlpi11();
         $this->expectException(UrlNotAllowedException::class);
         $this->expectExceptionMessage(Http::URL_NOT_ALLOWED);
-        Http::get(self::REFUSED, ['page' => 1], [], PortainerContext::class, 1);
+        Http::get('gopher://allowlist.example.test/x', ['page' => 1], [], PortainerContext::class, 1);
     }
 
     public function testResponseRefusesBeforeAnyNetworkAccess(): void
     {
         $this->requireGlpi11();
         $this->expectException(UrlNotAllowedException::class);
-        Http::response(self::REFUSED, [], 1);
+        Http::response('file:///etc/hostname', [], 1);
     }
 
     public function testRealClientReportsTheStableCode(): void
     {
         $this->requireGlpi11();
         try {
-            (new PortainerClient('https://portainer.example.test:9443', 'cle-fictive'))->endpoints();
-            $this->fail('Adresse avec un port acceptée malgré la liste de GLPI.');
+            (new PortainerClient('ftp://portainer.example.test', 'cle-fictive'))->endpoints();
+            $this->fail('Adresse hors de la liste de GLPI acceptée.');
         } catch (PortainerException $e) {
             $this->assertSame(PortainerException::URL_NOT_ALLOWED, $e->getMessage());
         }
     }
+
 
     public function testEverySourceMapsTheRefusalToItsCode(): void
     {

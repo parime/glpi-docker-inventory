@@ -42,17 +42,42 @@ final class Http
      * constante GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php), lue par
      * Toolbox::isUrlSafe(), s'applique aux webhooks, flux RSS et calendriers du cœur : le plugin la
      * respecte de même, en plus des contrôles de chaque source (HTTPS, identifiants, réseaux
-     * privés). La liste par défaut de GLPI refuse une adresse avec un port explicite ou des
-     * identifiants. GLPI 12 a retiré cette liste et Toolbox::isUrlSafe() : les réseaux privés y
-     * sont refusés par le client du cœur (GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS).
+     * privés), sur le protocole, l'hôte, le chemin et la requête. Le port et les identifiants ne sont
+     * pas soumis à la liste (voir normalizeForAllowlist()) : la liste par défaut de GLPI refuse tout
+     * port explicite et couperait les connecteurs existants (Portainer sur 9443, API Kubernetes sur
+     * 6443). GLPI 12 a retiré cette liste et Toolbox::isUrlSafe() : les réseaux privés y sont refusés
+     * par le client du cœur (GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS).
+     *
+     * @param list<string>|null $allowlist Liste d'expressions (tests) ; null : celle de GLPI.
      */
-    public static function isAllowedByGlpi(string $url): bool
+    public static function isAllowedByGlpi(string $url, ?array $allowlist = null): bool
     {
-        if (method_exists(\Toolbox::class, 'isUrlSafe') && !\Toolbox::isUrlSafe($url)) {
-            return false;
+        if (method_exists(\Toolbox::class, 'isUrlSafe')) {
+            $normalized = self::normalizeForAllowlist($url);
+
+            return $allowlist === null
+                ? \Toolbox::isUrlSafe($normalized)
+                : \Toolbox::isUrlSafe($normalized, $allowlist);
         }
 
         return true;
+    }
+
+    /**
+     * Copie de l'adresse soumise à la liste de GLPI : protocole://hôte[/chemin][?requête], sans port
+     * ni identifiants (crochets d'une adresse IPv6 conservés). La requête réelle utilise toujours
+     * l'adresse d'origine. Une adresse illisible est rendue telle quelle (la liste la refuse).
+     */
+    public static function normalizeForAllowlist(string $url): string
+    {
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || $parts['host'] === '') {
+            return $url;
+        }
+
+        return $parts['scheme'] . '://' . $parts['host']
+            . ($parts['path'] ?? '')
+            . (isset($parts['query']) ? '?' . $parts['query'] : '');
     }
 
     /**
@@ -61,9 +86,8 @@ final class Http
     public static function urlNotAllowedLabel(): string
     {
         return __(
-            'Adresse refusée par GLPI : elle ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST '
-                . '(config/local_define.php). La liste par défaut refuse un port explicite (voir la '
-                . 'documentation administrateur).',
+            'Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la liste '
+                . 'GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php).',
             'dockerinventory'
         );
     }
