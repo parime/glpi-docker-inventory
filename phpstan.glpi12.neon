@@ -10,3 +10,6 @@ parameters:
           path: src/Compat/GlpiVersion.php
         - message: '#Toolbox::getGuzzleClient\(\)#'
           path: src/Compat/Http.php
+        # Toolbox::isUrlSafe() retirée en GLPI 12, appelée seulement après method_exists().
+        - message: '#Toolbox::isUrlSafe\(\)|method_exists\(\) with ''Toolbox''#'
+          path: src/Compat/Http.php

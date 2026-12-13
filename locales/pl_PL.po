@@ -4872,3 +4872,7 @@ msgstr "Niezależnie od aktualności tagu brakuje poprawek obrazu bazowego: prze
 #: src/ImageVersion.php
 msgid "Hôte Docker (Portainer)"
 msgstr "Host Dockera (Portainer)"
+
+#: src/Compat/Http.php
+msgid "Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
+msgstr "Adres odrzucony przez GLPI: jego protokół lub host nie znajduje się na liście GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."

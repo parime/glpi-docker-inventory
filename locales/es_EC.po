@@ -4863,3 +4863,7 @@ msgstr "Con la etiqueta al día o no, faltan las correcciones de la imagen base:
 #: src/ImageVersion.php
 msgid "Hôte Docker (Portainer)"
 msgstr "Host Docker (Portainer)"
+
+#: src/Compat/Http.php
+msgid "Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
+msgstr "Dirección rechazada por GLPI: su protocolo o su host no figura en la lista GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."

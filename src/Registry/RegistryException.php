@@ -32,6 +32,8 @@ final class RegistryException extends \RuntimeException
     public const RATE_LIMITED = 'registry_rate_limited';
     public const SERVER_ERROR = 'registry_server_error';
     public const PRIVATE_NETWORK = 'registry_private_network';
+    /** GLPI 11 : adresse absente de GLPI_SERVERSIDE_URL_ALLOWLIST (voir Compat\Http). */
+    public const URL_NOT_ALLOWED = \GlpiPlugin\Dockerinventory\Compat\Http::URL_NOT_ALLOWED;
     public const UNEXPECTED = 'registry_unexpected';
     public const UNREACHABLE = 'registry_unreachable';
 
@@ -48,6 +50,7 @@ final class RegistryException extends \RuntimeException
     {
         $message = $e->getMessage();
         $code = match (true) {
+            $e instanceof \GlpiPlugin\Dockerinventory\Compat\UrlNotAllowedException => self::URL_NOT_ALLOWED,
             // GLPI 12 : appel vers un réseau privé refusé (voir RegistryContext).
             str_contains($message, 'is blocked for') => self::PRIVATE_NETWORK,
             preg_match('/\b401\b/', $message) === 1 => self::UNAUTHORIZED,

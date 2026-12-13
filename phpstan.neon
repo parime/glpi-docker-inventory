@@ -32,6 +32,12 @@ parameters:
             path: src/Compat/Http.php
             reportUnmatched: false
         -
+            # Toolbox::isUrlSafe() existe en GLPI 11 (liste GLPI_SERVERSIDE_URL_ALLOWLIST) et a été
+            # retirée en GLPI 12 : le test method_exists() paraît toujours vrai face au cœur GLPI 11.
+            identifier: function.alreadyNarrowedType
+            path: src/Compat/Http.php
+            reportUnmatched: false
+        -
             identifier: if.alwaysFalse
             path: setup.php
             reportUnmatched: false

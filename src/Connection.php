@@ -23,6 +23,7 @@ use CronTask;
 use Glpi\Application\View\TemplateRenderer;
 use GLPIKey;
 use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
+use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesClient;
@@ -1545,6 +1546,7 @@ class Connection extends ConnectionBase
             WudException::PRIVATE_NETWORK => __('Réseau privé refusé par GLPI (voir README).', 'dockerinventory'),
             WudException::UNEXPECTED => __("Réponse inattendue : est-ce bien What's Up Docker ?", 'dockerinventory'),
             WudException::UNREACHABLE => __('WUD injoignable (réseau, certificat, délai...).', 'dockerinventory'),
+            Http::URL_NOT_ALLOWED => Http::urlNotAllowedLabel(),
         ] + self::kubernetesErrorLabels() + self::registryErrorLabels();
     }
 
