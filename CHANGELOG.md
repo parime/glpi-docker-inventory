@@ -20,6 +20,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 - **CI : analyse SonarQube Cloud** (parime/glpi-plugin-security#62) : fiabilité, sécurité,
   maintenabilité et couverture des tests unitaires, réglages dans `sonar-project.properties`,
   badges qualité dans les README.
+- **CI : couverture des tests d'intégration dans SonarQube Cloud** : le job GLPI 12 mesure la
+  couverture (pcov) des tests unitaires et d'intégration lancés dans un vrai GLPI et transmet le
+  rapport clover au job `sonar`, désormais dans `ci.yml` (le workflow `sonar.yml` séparé est
+  supprimé). Sans secret `SONAR_TOKEN`, le job passe en vert avec un avis.
 
 ### Added
 
