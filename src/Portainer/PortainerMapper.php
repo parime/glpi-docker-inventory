@@ -500,7 +500,12 @@ final class PortainerMapper
                     $findings[] = $hardening[$member['uid']];
                 }
             }
-            $uid = strlen($key) > self::UID_MAX ? substr($key, 0, self::UID_MAX - 41) . ':' . sha1($key) : $key;
+            // Clé trop longue pour la colonne : début gardé, suivi d'une empreinte qui la rend unique.
+            // sha1 sert seulement d'identifiant stable (aucun secret, aucune signature, aucun contrôle
+            // d'intégrité) ; changer d'algorithme changerait l'identifiant des services déjà importés,
+            // qui seraient recréés au prochain import.
+            $fingerprint = sha1($key); // NOSONAR : identifiant stable, aucun usage cryptographique
+            $uid = strlen($key) > self::UID_MAX ? substr($key, 0, self::UID_MAX - 41) . ':' . $fingerprint : $key;
 
             $row = [
                 'service_uid'      => $uid,
