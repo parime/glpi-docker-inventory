@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Compat;
 
 /**
- * Requête GET sortante par le client HTTP de GLPI lui-même, en GLPI 11 (Toolbox::getGuzzleClient())
+ * Requête GET sortante par le client HTTP de GLPI lui-même, en GLPI 11 (méthode getGuzzleClient de Toolbox)
  * comme en GLPI 12 (Glpi\Toolbox\HttpClient, qui l'a remplacé) : les deux appliquent le proxy
  * configuré dans GLPI. Les redirections ne sont jamais suivies (une redirection pourrait envoyer
  * la clé d'API vers un autre serveur). Un certificat d'autorité propre à la connexion (cluster

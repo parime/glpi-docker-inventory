@@ -249,7 +249,7 @@ jobs:
     needs: glpi12
     if: ${{ !cancelled() && github.event_name != 'schedule' }}
     # Commit de fusion de parime/glpi-plugin-security#63, à remplacer par l'étiquette v1.14.0 une fois publiée.
-    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@11989527bd72f39814e1655c37c52b65d6724e25
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.15.0
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
