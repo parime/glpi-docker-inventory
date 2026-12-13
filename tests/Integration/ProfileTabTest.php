@@ -54,6 +54,7 @@ final class ProfileTabTest extends TestCase
         return $profile;
     }
 
+    /** @param-out bool $shown */
     private function render(\Profile $profile, ?bool &$shown = null): string
     {
         ob_start();
@@ -74,10 +75,8 @@ final class ProfileTabTest extends TestCase
         $output = $this->render($profile, $shown);
 
         $this->assertTrue($shown);
-        foreach (
-            [Service::RIGHTNAME, HardeningException::RIGHTNAME, VolumeBackup::RIGHTNAME, ImageScan::RIGHTNAME]
-            as $right
-        ) {
+        $rights = [Service::RIGHTNAME, HardeningException::RIGHTNAME, VolumeBackup::RIGHTNAME, ImageScan::RIGHTNAME];
+        foreach ($rights as $right) {
             $this->assertStringContainsString($right, $output);
         }
     }

@@ -150,6 +150,7 @@ final class NodeTabTest extends TestCase
         return $computer;
     }
 
+    /** @param-out bool $shown */
     private function render(Computer $computer, ?bool &$shown = null): string
     {
         ob_start();
