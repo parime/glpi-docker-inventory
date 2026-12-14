@@ -93,6 +93,37 @@ final class Http
     }
 
     /**
+     * Code stable d'un échec d'appel, commun aux sources qui lisent le code HTTP dans le message du
+     * client (Portainer, Traefik, WUD, registres, cycle de vie) : refus de la liste de GLPI 11, puis
+     * réseau privé refusé par GLPI 12, puis le premier code HTTP de $byStatus trouvé dans le message
+     * (dans l'ordre donné ; « 5xx » couvre toute la classe), sinon $default. Le texte d'origine
+     * n'est jamais rendu (il pourrait contenir la clé d'API ou une réponse arbitraire du serveur).
+     *
+     * @param array<int|string, string> $byStatus Code HTTP (401, « 5xx ») => code de la source.
+     */
+    public static function failureCode(
+        \Throwable $e,
+        string $privateNetwork,
+        array $byStatus,
+        string $default
+    ): string {
+        if ($e instanceof UrlNotAllowedException) {
+            return self::URL_NOT_ALLOWED;
+        }
+        $message = $e->getMessage();
+        if (str_contains($message, 'is blocked for')) {
+            return $privateNetwork;
+        }
+        foreach ($byStatus as $status => $code) {
+            if (preg_match('/\b' . str_replace('x', '\d', (string) $status) . '\b/', $message) === 1) {
+                return $code;
+            }
+        }
+
+        return $default;
+    }
+
+    /**
      * Refus, avant toute résolution DNS ou connexion, d'une adresse que GLPI n'autorise pas
      * (adresse complète, paramètres de requête compris).
      *

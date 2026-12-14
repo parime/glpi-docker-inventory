@@ -41,11 +41,24 @@ jobs:
       php-version: "${{ matrix.php-version }}"
       db-image: "${{ matrix.db-image }}"
 
+  # GLPI 12 (installation, PHPUnit, PHPStan : contrôle requis) et GLPI 11 (PHPUnit avec couverture :
+  # la CI officielle ci-dessus y lance déjà PHPUnit et PHPStan, mais sans rapport de couverture).
+  # SonarQube Cloud fusionne les deux rapports clover : les branches propres à GLPI 11 (liste
+  # GLPI_SERVERSIDE_URL_ALLOWLIST, client Guzzle) sont ainsi mesurées.
   glpi12:
-    name: "GLPI 12 : installation, PHPUnit et PHPStan"
+    name: "${{ matrix.glpi == '12' && 'GLPI 12 : installation, PHPUnit et PHPStan' || 'GLPI 11 : couverture' }}"
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - glpi: "12"
+            image: glpi/glpi:12.0.1
+          - glpi: "11"
+            image: glpi/glpi:11.0.12
     env:
-      GLPI12_IMAGE: glpi/glpi:12.0.1
+      GLPI_MAJOR: ${{ matrix.glpi }}
+      GLPI_IMAGE: ${{ matrix.image }}
     steps:
       - name: "Checkout"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
@@ -60,17 +73,17 @@ jobs:
       - name: "Installe les dépendances"
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - name: "Démarre MariaDB et GLPI 12"
+      - name: "Démarre MariaDB et GLPI ${{ matrix.glpi }}"
         run: |
-          docker network create di-glpi12
-          docker run -d --name mariadb --network di-glpi12 \
+          docker network create di-glpi
+          docker run -d --name mariadb --network di-glpi \
             -e MARIADB_ROOT_PASSWORD=glpi_password -e MARIADB_DATABASE=glpidb \
             -e MARIADB_USER=glpi_user -e MARIADB_PASSWORD=glpi_password mariadb:11
           for i in $(seq 1 30); do
             docker exec mariadb mariadb-admin ping -h 127.0.0.1 -u root -pglpi_password --silent && break
             sleep 2
           done
-          docker run -d --name glpi --network di-glpi12 -e TIMEZONE=Europe/Paris "$GLPI12_IMAGE"
+          docker run -d --name glpi --network di-glpi -e TIMEZONE=Europe/Paris "$GLPI_IMAGE"
           for i in $(seq 1 12); do
             docker exec glpi php bin/console database:install --db-host=mariadb --db-name=glpidb \
               --db-user=glpi_user --db-password=glpi_password --no-interaction && exit 0
@@ -101,10 +114,10 @@ jobs:
         run: docker exec -u root glpi sh -c "pecl install pcov"
 
       # Couverture des tests unitaires ET d'intégration (vrai GLPI) : rapport clover transmis à
-      # SonarQube Cloud par le job sonar ci-dessous. Mesurée ici seulement (un seul environnement),
+      # SonarQube Cloud par le job sonar ci-dessous. Mesurée ici seulement (GLPI 11 et 12),
       # pas dans la matrice de la CI officielle GLPI. memory_limit=512M : pcov garde en mémoire les
       # lignes exécutées de toute la suite (128M par défaut dans l'image).
-      - name: "PHPUnit (avec couverture) et PHPStan sur GLPI 12"
+      - name: "PHPUnit (avec couverture) et PHPStan (GLPI 12 seulement)"
         run: |
           tar cf - vendor tests phpunit.xml phpstan.neon phpstan.glpi12.neon .phpstan-bootstrap.php composer.json | \
             docker cp - glpi:/var/www/glpi/plugins/dockerinventory
@@ -112,8 +125,10 @@ jobs:
           docker exec -u www-data glpi sh -c 'cd /var/www/glpi/plugins/dockerinventory && \
             php -d extension=pcov.so -d pcov.enabled=1 -d pcov.directory=/var/www/glpi/plugins/dockerinventory/src \
               -d memory_limit=512M vendor/bin/phpunit --coverage-text --coverage-clover /tmp/dockerinventory-clover.xml'
-          docker exec -u www-data glpi sh -c 'cd /var/www/glpi/plugins/dockerinventory && \
-            php vendor/bin/phpstan analyse -c phpstan.glpi12.neon --no-progress --memory-limit=2G'
+          if [ "$GLPI_MAJOR" = 12 ]; then
+            docker exec -u www-data glpi sh -c 'cd /var/www/glpi/plugins/dockerinventory && \
+              php vendor/bin/phpstan analyse -c phpstan.glpi12.neon --no-progress --memory-limit=2G'
+          fi
 
       - name: "Récupère le rapport de couverture (clover)"
         if: ${{ !cancelled() }}
@@ -123,7 +138,7 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (SHA pinned)
         with:
-          name: coverage-integration-glpi12
+          name: coverage-integration-glpi${{ matrix.glpi }}
           path: coverage-clover.xml
           if-no-files-found: ignore
           retention-days: 3
@@ -242,7 +257,8 @@ jobs:
 
   # Analyse SonarQube Cloud (parime/glpi-plugin-security#62) : fiabilité,
   # sécurité, maintenabilité, doublons et couverture des tests PHPUnit unitaires et d'intégration
-  # (job glpi12, vrai GLPI, pcov, rapport clover en artefact). Réglages : sonar-project.properties.
+  # (job glpi12, vrai GLPI 11 et 12, pcov, rapports clover en artefacts).
+  # Réglages : sonar-project.properties.
   # Sans secret SONAR_TOKEN (PR d'un fork, Dependabot), le job passe en vert avec un avis, sans
   # analyse. Pas d'analyse sur l'exécution planifiée de la nuit (rien de neuf à mesurer).
   sonar:
