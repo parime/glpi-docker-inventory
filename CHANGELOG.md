@@ -44,6 +44,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   couverture (pcov) des tests unitaires et d'intégration lancés dans un vrai GLPI et transmet le
   rapport clover au job `sonar`, désormais dans `ci.yml` (le workflow `sonar.yml` séparé est
   supprimé). Sans secret `SONAR_TOKEN`, le job passe en vert avec un avis.
+- **CI : couverture mesurée aussi sur GLPI 11** : le job GLPI 12 devient une matrice GLPI 11 et 12
+  (le nom du contrôle requis GLPI 12 ne change pas) ; SonarQube Cloud fusionne les deux rapports, ce
+  qui mesure les branches propres à GLPI 11 (liste `GLPI_SERVERSIDE_URL_ALLOWLIST`, client Guzzle).
+- **Codes d'erreur des sources factorisés** : Portainer, WUD, Traefik, registres et cycle de vie
+  traduisent l'échec du client HTTP par une seule fonction (`Compat\Http::failureCode()`, trait
+  `HttpFailureCodes`) au lieu de cinq copies ; mêmes codes qu'avant, couverts par des tests
+  unitaires (ordre d'examen, refus de la liste de GLPI, réseau privé, texte d'origine jamais repris).
 - **Tests** : comptes rendus des lectures et « Tester la connexion » WUD et Traefik (transport
   simulé), certificats d'autorité collés dans une connexion, onglet « Services du nœud » des
   ordinateurs, onglet « Inventaire Docker » des profils et correspondances de fin de support des
