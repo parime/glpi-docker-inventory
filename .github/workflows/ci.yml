@@ -193,7 +193,7 @@ jobs:
       - name: "Installe les dépendances et gettext"
         run: |
           composer install --prefer-dist --no-progress --no-interaction
-          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends gettext
+          sudo apt-get update -qq || true; sudo apt-get install -y --no-install-recommends gettext
 
       - name: "Régénère le .pot depuis le code"
         run: |
@@ -265,7 +265,7 @@ jobs:
     needs: glpi12
     if: ${{ !cancelled() && github.event_name != 'schedule' }}
     # Commit de fusion de parime/glpi-plugin-security#63, à remplacer par l'étiquette v1.14.0 une fois publiée.
-    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.15.0
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.15.1
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
