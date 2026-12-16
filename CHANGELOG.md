@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-16
+
 ### Fixed
 
 - Tickets de mise à jour, de fin de support et de vulnérabilités
@@ -17,6 +19,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Security
 
+- **Contrôles de sécurité communs v1.15.2** (parime/glpi-plugin-security#71) : la règle Semgrep
+  sur la liste d'adresses autorisées ne signale plus `Toolbox::callCurl()` appelé avec
+  `check_url_safeness` à `true`, déjà contrôlé par GLPI lui-même.
 - **Contrôles de sécurité communs v1.15.0** : règles Semgrep sur les exports CSV (formules
   neutralisées) et sur la liste d'adresses autorisées de GLPI pour les appels HTTP sortants ;
   analyse SonarQube Cloud par le même workflow commun ; `sonar-project.properties` exclu de
