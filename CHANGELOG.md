@@ -5,6 +5,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-16
+
+### Fixed
+
+- Archive publiée sans fichiers de développement : `composer.lock` (qui ne liste que les dépendances
+  de développement, le dossier `vendor/` de production étant ajouté par la publication) et le
+  brouillon d'annonce du forum (`docs/forum-announcement.md`) sont exclus de l'archive
+  (`export-ignore`). Aucun changement du plugin.
+
 ## [0.22.0] - 2026-12-16
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

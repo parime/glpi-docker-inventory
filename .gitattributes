@@ -19,3 +19,7 @@
 /phpstan.glpi12.neon export-ignore
 /phpunit.xml export-ignore
 /sonar-project.properties export-ignore
+# composer.lock ne liste que les dépendances de développement (vendor/ de production est copié par
+# release.yml) ; l'annonce du forum est un brouillon interne.
+/composer.lock export-ignore
+/docs/forum-announcement.md export-ignore
