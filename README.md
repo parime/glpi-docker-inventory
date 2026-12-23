@@ -6,6 +6,8 @@
 
 🇫🇷 **Français** | [🇬🇧 English](README.en.md)
 
+<p align="center"><strong>Sachez enfin ce qui tourne dans vos conteneurs, en quelle version, à jour ou non, vulnérable ou exposé.</strong></p>
+
 Plugin GLPI qui donne une vue sur les applications en conteneurs, **en lecture seule** :
 
 - **Portainer** : stacks et services Docker Swarm, nœuds du cluster ; hôtes Docker autonomes, leurs
@@ -17,6 +19,10 @@ Plugin GLPI qui donne une vue sur les applications en conteneurs, **en lecture s
 Il relève aussi l'**exposition** des services (ports publiés, routes Traefik, ingress) et leur
 **configuration à risque** (mode privilégié, socket Docker monté, exécution en root...), et importe les
 **analyses d'images** de Trivy, Grype ou Docker Scout faites en CI pour les images hors de Harbor.
+Il croise ces analyses avec les CVE exploitées connues (CISA KEV, FIRST EPSS), met en tête les
+services exposés qui cumulent une vulnérabilité grave et une configuration dangereuse, surveille
+l'expiration des certificats TLS des routes d'entrée, et aide à revoir les droits Portainer et
+Kubernetes et les sauvegardes déclarées des volumes.
 
 Il répond à la question « qu'est-ce qui tourne, en quelle version, est-ce à jour, est-ce
 vulnérable, est-ce exposé ? », que GLPI ne sait pas traiter seul : son onglet « Virtualisation » liste des

@@ -6,68 +6,63 @@
     <logo>https://raw.githubusercontent.com/parime/glpi-docker-inventory/main/logo.png</logo>
     <description>
         <short>
-            <fr>Inventaire en lecture seule des applications en conteneurs (Portainer, Kubernetes, WUD, Harbor) : stacks, services, versions, vulnérabilités, exposition et configuration à risque</fr>
-            <en>Read-only inventory of containerised applications (Portainer, Kubernetes, WUD, Harbor): stacks, services, versions, vulnerabilities, exposure and risky configuration</en>
+            <fr>Sachez enfin ce qui tourne dans vos conteneurs, en quelle version, à jour ou non, vulnérable ou exposé : Portainer, Kubernetes, WUD et Harbor dans GLPI, en lecture seule.</fr>
+            <en>Finally know what runs in your containers, in which version, up to date or not, vulnerable or exposed: Portainer, Kubernetes, WUD and Harbor inside GLPI, read only.</en>
         </short>
         <long>
             <fr>
-                Inventaire Docker donne à GLPI une vue en lecture seule sur les applications en conteneurs.
-                Il répond à la question « qu'est-ce qui tourne, en quelle version, est-ce à jour, est-ce
-                vulnérable, est-ce exposé ? », que GLPI ne sait pas traiter seul : son onglet
-                « Virtualisation » liste des conteneurs isolés, sans stack, sans service ni version.
+L’onglet Virtualisation de GLPI liste des conteneurs isolés, sans stack, sans service ni version. Inventaire Docker répond aux questions qu’on se pose vraiment : qu’est-ce qui tourne, en quelle version, est-ce à jour, est-ce vulnérable, est-ce exposé ? Le tout en lecture seule, sans rien redéployer.
 
-                Inventaire : depuis Portainer (Docker Swarm et hôtes Docker autonomes) et Kubernetes, le
-                plugin importe les stacks et namespaces en Applications GLPI, les services (image, tag,
-                empreinte, réplicas, ports publiés, réseaux, noms des secrets) et les nœuds, rattachés aux
-                ordinateurs inventoriés.
+Compatible GLPI 11 et 12, PHP 8.2 et plus.
 
-                Versions et vulnérabilités : version déployée et dernière version disponible de chaque
-                image (What's Up Docker ou registres Docker Hub et Harbor), résumé des vulnérabilités
-                Harbor, images hors registre maîtrisé, fin de support des produits (endoflife.date) et
-                tickets proposés selon des seuils.
+**Un inventaire des conteneurs relié au parc**
 
-                Exposition : ports publiés, routes Traefik, ingress et services Kubernetes NodePort ou
-                LoadBalancer, avec la portée de chaque exposition (Internet probable, réseau de l'hôte,
-                interne). Avec GRC Manager, une exposition sans flux documenté est signalée.
+- Portainer (Docker Swarm, hôtes Docker et stacks Compose) et Kubernetes : stacks et namespaces en Applications GLPI, services avec image, tag, empreinte, réplicas, ports, réseaux, volumes et noms des secrets.
+- Nœuds rattachés aux ordinateurs déjà inventoriés.
 
-                Configuration à risque : mode privilégié, socket Docker monté, réseau ou processus de
-                l'hôte partagés, capacités dangereuses, exécution en root, absence de limites, répertoires
-                sensibles montés. Chaque écart a une gravité, une explication, une correction conseillée et
-                peut faire l'objet d'une exception justifiée et datée.
+**Des versions et des vulnérabilités sous contrôle**
 
-                Le plugin ne redéploie, ne redémarre et ne supprime jamais rien. Les clés d'API sont
-                chiffrées avec la clé de GLPI et seuls les noms des secrets sont importés, jamais leur
-                contenu. Tous les réglages sont dans la page du plugin, une seule entrée de menu
-                (Parc > Inventaire Docker).
+- Version déployée et dernière version de chaque image, par What’s Up Docker ou directement depuis Docker Hub et Harbor.
+- Vulnérabilités Harbor, rapports Trivy, Grype ou Docker Scout importés pour les autres images, CVE exploitées connues (KEV, EPSS).
+- Images hors registre maîtrisé, fin de support des produits (endoflife.date), tickets proposés selon vos seuils.
+
+**Une exposition et une configuration vérifiées**
+
+- Ports publiés, routes Traefik, ingress, services NodePort et LoadBalancer, avec la portée de chaque exposition et l’expiration des certificats TLS.
+- Configuration à risque : mode privilégié, socket Docker monté, réseau ou processus de l’hôte partagés, exécution en root, absence de limites. Chaque écart a une gravité, une correction conseillée et peut recevoir une exception justifiée et datée.
+- Services exposés qui cumulent une vulnérabilité grave et une configuration dangereuse mis en tête.
+- Revue des droits Portainer et Kubernetes, sauvegardes déclarées des volumes.
+
+Avec GRC Manager, ces constats deviennent des preuves de conformité et une exposition sans flux documenté est signalée.
+
+Le plugin ne redéploie, ne redémarre et ne supprime jamais rien. Les clés d’API sont chiffrées avec la clé de GLPI et seuls les noms des secrets sont importés, jamais leur contenu. Logiciel libre (GPL), auto-hébergé.
             </fr>
             <en>
-                Docker Inventory gives GLPI a read-only view of containerised applications. It answers
-                "what is running, in which version, is it up to date, is it vulnerable, is it exposed?",
-                which GLPI cannot do on its own: its "Virtualization" tab lists isolated containers, with
-                no stack, service or version.
+The GLPI Virtualization tab lists isolated containers, with no stack, service or version. Docker Inventory answers the questions you actually ask: what is running, in which version, is it up to date, is it vulnerable, is it exposed? All read only, without redeploying anything.
 
-                Inventory: from Portainer (Docker Swarm and standalone Docker hosts) and Kubernetes, the
-                plugin imports stacks and namespaces as GLPI Appliances, services (image, tag, digest,
-                replicas, published ports, networks, secret names) and nodes, linked to inventoried
-                computers.
+Compatible with GLPI 11 and 12, PHP 8.2 and later.
 
-                Versions and vulnerabilities: deployed and latest available version of each image (What's
-                Up Docker or Docker Hub and Harbor registries), Harbor vulnerability summary, images
-                outside trusted registries, product end of life (endoflife.date) and tickets suggested
-                according to thresholds.
+**A container inventory linked to your assets**
 
-                Exposure: published ports, Traefik routes, Kubernetes ingresses and NodePort or
-                LoadBalancer services, with the reach of each exposure (likely Internet, host network,
-                internal). With GRC Manager, an exposure with no documented flow is flagged.
+- Portainer (Docker Swarm, Docker hosts and Compose stacks) and Kubernetes: stacks and namespaces as GLPI Appliances, services with image, tag, digest, replicas, ports, networks, volumes and secret names.
+- Nodes linked to the computers already in the inventory.
 
-                Risky configuration: privileged mode, mounted Docker socket, shared host network or
-                processes, dangerous capabilities, running as root, missing limits, sensitive host paths
-                mounted. Each finding has a severity, an explanation, a suggested fix and can be covered by
-                a justified, dated exception.
+**Versions and vulnerabilities under control**
 
-                The plugin never redeploys, restarts or deletes anything. API keys are encrypted with the
-                GLPI key and only secret names are imported, never their content. All settings live in the
-                plugin page, with a single menu entry (Assets > Docker Inventory).
+- Deployed and latest version of each image, through What’s Up Docker or straight from Docker Hub and Harbor.
+- Harbor vulnerabilities, Trivy, Grype or Docker Scout reports imported for other images, known exploited CVEs (KEV, EPSS).
+- Images outside trusted registries, product end of life (endoflife.date), tickets suggested according to your thresholds.
+
+**Exposure and configuration checked**
+
+- Published ports, Traefik routes, ingresses, NodePort and LoadBalancer services, with the reach of each exposure and TLS certificate expiry.
+- Risky configuration: privileged mode, mounted Docker socket, shared host network or processes, running as root, missing limits. Each finding has a severity, a suggested fix and can get a justified, dated exception.
+- Exposed services that combine a serious vulnerability with a dangerous configuration shown first.
+- Review of Portainer and Kubernetes access rights, declared volume backups.
+
+With GRC Manager, these findings become compliance evidence and an exposure with no documented flow is flagged.
+
+The plugin never redeploys, restarts or deletes anything. API keys are encrypted with the GLPI key and only secret names are imported, never their content. Free software (GPL), self-hosted.
             </en>
         </long>
     </description>
@@ -253,26 +248,38 @@
     <license>GPL-3.0-or-later</license>
     <tags>
         <fr>
-            <tag>docker</tag>
-            <tag>swarm</tag>
-            <tag>kubernetes</tag>
-            <tag>portainer</tag>
-            <tag>harbor</tag>
+            <tag>Docker</tag>
+            <tag>Kubernetes</tag>
+            <tag>Docker Swarm</tag>
+            <tag>Portainer</tag>
+            <tag>Harbor</tag>
+            <tag>WUD</tag>
+            <tag>Traefik</tag>
             <tag>conteneurs</tag>
             <tag>inventaire</tag>
             <tag>vulnérabilités</tag>
-            <tag>sécurité</tag>
+            <tag>Trivy</tag>
+            <tag>sécurité des conteneurs</tag>
+            <tag>fin de support</tag>
+            <tag>exposition</tag>
+            <tag>lecture seule</tag>
         </fr>
         <en>
-            <tag>docker</tag>
-            <tag>swarm</tag>
-            <tag>kubernetes</tag>
-            <tag>portainer</tag>
-            <tag>harbor</tag>
+            <tag>Docker</tag>
+            <tag>Kubernetes</tag>
+            <tag>Docker Swarm</tag>
+            <tag>Portainer</tag>
+            <tag>Harbor</tag>
+            <tag>WUD</tag>
+            <tag>Traefik</tag>
             <tag>containers</tag>
             <tag>inventory</tag>
             <tag>vulnerabilities</tag>
-            <tag>security</tag>
+            <tag>Trivy</tag>
+            <tag>container security</tag>
+            <tag>end of life</tag>
+            <tag>exposure</tag>
+            <tag>read only</tag>
         </en>
     </tags>
     <screenshots>
