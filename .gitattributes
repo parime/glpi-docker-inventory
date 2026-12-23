@@ -23,3 +23,7 @@
 # release.yml) ; l'annonce du forum est un brouillon interne.
 /composer.lock export-ignore
 /docs/forum-announcement.md export-ignore
+
+# Consignes destinées aux assistants de code : fichier de développement, hors de l'archive
+# publiée (contrôles communs v1.15.4).
+/AGENTS.md export-ignore

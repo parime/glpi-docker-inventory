@@ -5,12 +5,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.22.2] - 2026-12-23
+
+### Fixed
+
+- Archive publiée sans consignes des assistants de code : `AGENTS.md`, destiné aux assistants de
+  code qui travaillent sur le dépôt, est un fichier de développement ; il est exclu de l'archive
+  (`export-ignore`). Aucun changement du plugin.
+
 ### Changed
 
 - CI : contrôles de sécurité communs passés à v1.15.3 : l'archive publiée est contrôlée aussi pour
   les documents et scripts internes (`composer.lock` de dev, `CHARTE.md`, `tools/`, brouillons sous
   `docs/`), et un contrôle dans un vrai GLPI vérifie que tout secret chiffré par GLPIKey est déclaré
   à GLPI. Aucun changement du plugin.
+- CI : contrôles de sécurité communs passés à v1.15.4 : le contrôle de l'archive publiée refuse aussi
+  les consignes destinées aux assistants de code (`AGENTS.md`, `CLAUDE.md`, `.cursorrules`).
 
 ## [0.22.1] - 2026-12-16
 
