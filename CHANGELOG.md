@@ -5,6 +5,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- CI : contrôles de sécurité communs passés à v1.15.3 : l'archive publiée est contrôlée aussi pour
+  les documents et scripts internes (`composer.lock` de dev, `CHARTE.md`, `tools/`, brouillons sous
+  `docs/`), et un contrôle dans un vrai GLPI vérifie que tout secret chiffré par GLPIKey est déclaré
+  à GLPI. Aucun changement du plugin.
+
 ## [0.22.1] - 2026-12-16
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
