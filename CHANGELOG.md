@@ -5,6 +5,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Documentation
+
+- **Présentation du plugin revue** (catalogue des plugins GLPI et README). La description longue du
+  catalogue était indentée de 16 espaces, ce que le rendu Markdown du catalogue affiche en bloc de
+  code à police fixe : elle est réécrite sans indentation, en sections avec de vraies listes, et
+  cite les fonctions livrées qu'elle omettait (analyses importées et CVE exploitées connues,
+  combinaisons à risque, certificats TLS, revue des droits, sauvegardes des volumes). Mots-clés :
+  15 par langue, alignés FR/EN. README : accroche et paragraphe complémentaire.
+
 ## [0.22.2] - 2026-12-23
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
