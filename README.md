@@ -28,7 +28,7 @@ Il répond à la question « qu'est-ce qui tourne, en quelle version, est-ce à 
 vulnérable, est-ce exposé ? », que GLPI ne sait pas traiter seul : son onglet « Virtualisation » liste des
 conteneurs isolés, sans stack, sans service, sans réplicas ni version.
 
-> **État** : disponible sur le [marketplace GLPI](https://plugins.glpi-project.org/#/plugin/dockerinventory)
+> **État** : disponible sur la [marketplace GLPI](https://plugins.glpi-project.org/#/plugin/dockerinventory)
 > depuis la version 0.11.0 : Portainer (Swarm et hôtes Docker autonomes), Kubernetes, versions des
 > images par What's Up Docker ou les registres, Harbor (artefacts et vulnérabilités), fin de support
 > des images, tickets selon des seuils, exposition des services, configuration à risque, preuves pour
