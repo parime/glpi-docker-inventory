@@ -20,7 +20,7 @@ use GlpiPlugin\Dockerinventory\Connection;
 
 // Ancienne adresse de la liste des connexions (menu Configuration > Connexions Docker, jusqu'à la
 // version 0.8.0) : redirige vers l'onglet « Connexions Docker » de la page de configuration du
-// plugin (#35), avec les paramètres de recherche, pour garder les favoris. Aucune action ici.
+// plugin (#35), avec les paramètres de recherche, pour garder les favoris. Aucune action ici (démonstration CI).
 Session::checkRight(Connection::RIGHTNAME, UPDATE);
 
 $params = array_filter($_GET, static fn ($key): bool => is_string($key) && $key !== 'tab', ARRAY_FILTER_USE_KEY);
