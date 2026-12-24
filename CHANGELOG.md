@@ -7,12 +7,27 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Documentation
 
+- **Fiche du catalogue : section « Avec nos autres plugins »** (`dockerinventory.xml`). La phrase
+  sur GRC Manager devient une liste qui dit ce que GRC Manager reprend (preuves ISO 27001, images
+  vulnérables, comptes Portainer et Kubernetes dans les revues des accès, routes exposées, matrice
+  des flux), ce que Configuration GLPI Auto prépare (connexions déclarées et testées), et présente
+  AssetSign et FinOps en complément. La mention « Logiciel libre (GPL), auto-hébergé. » est
+  retirée : elle n'apprenait rien.
 - **Présentation du plugin revue** (catalogue des plugins GLPI et README). La description longue du
   catalogue était indentée de 16 espaces, ce que le rendu Markdown du catalogue affiche en bloc de
   code à police fixe : elle est réécrite sans indentation, en sections avec de vraies listes, et
   cite les fonctions livrées qu'elle omettait (analyses importées et CVE exploitées connues,
   combinaisons à risque, certificats TLS, revue des droits, sauvegardes des volumes). Mots-clés :
   15 par langue, alignés FR/EN. README : accroche et paragraphe complémentaire.
+- **Badge de traduction retiré des README** : le badge Weblate s'affichait cassé en tête de
+  `README.md` et `README.en.md`. Il quitte la ligne des badges et la section des traductions, qui
+  garde son lien texte vers Hosted Weblate.
+
+### Changed
+
+- CI : contrôles de sécurité communs passés à v1.15.5 (parime/glpi-plugin-security#80) : le badge
+  Weblate sort du jeu commun de badges du README et donne un avertissement s'il revient. Aucun
+  changement du plugin.
 
 ## [0.22.2] - 2026-12-23
 
