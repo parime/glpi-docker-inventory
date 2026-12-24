@@ -33,9 +33,14 @@ Compatible GLPI 11 et 12, PHP 8.2 et plus.
 - Services exposés qui cumulent une vulnérabilité grave et une configuration dangereuse mis en tête.
 - Revue des droits Portainer et Kubernetes, sauvegardes déclarées des volumes.
 
-Avec GRC Manager, ces constats deviennent des preuves de conformité et une exposition sans flux documenté est signalée.
+**Avec nos autres plugins**
 
-Le plugin ne redéploie, ne redémarre et ne supprime jamais rien. Les clés d’API sont chiffrées avec la clé de GLPI et seuls les noms des secrets sont importés, jamais leur contenu. Logiciel libre (GPL), auto-hébergé.
+- GRC Manager : constats repris comme preuves ISO 27001 (inventaire, vulnérabilités, configuration, changements), images vulnérables dans le suivi des vulnérabilités, comptes Portainer et Kubernetes dans les revues des accès, routes exposées dans la surface d’attaque ; une exposition sans flux documenté est signalée et peut être ajoutée à la matrice des flux.
+- Configuration GLPI Auto : connexions Portainer, WUD, Harbor et Kubernetes déclarées et testées depuis son assistant.
+- AssetSign : remise et restitution du matériel signées, suivi de chaque appareil jusqu’à sa fin de vie.
+- FinOps : les coûts du cloud et de la virtualisation rattachés aux actifs de GLPI.
+
+Le plugin ne redéploie, ne redémarre et ne supprime jamais rien. Les clés d’API sont chiffrées avec la clé de GLPI et seuls les noms des secrets sont importés, jamais leur contenu.
             </fr>
             <en>
 The GLPI Virtualization tab lists isolated containers, with no stack, service or version. Docker Inventory answers the questions you actually ask: what is running, in which version, is it up to date, is it vulnerable, is it exposed? All read only, without redeploying anything.
@@ -60,9 +65,14 @@ Compatible with GLPI 11 and 12, PHP 8.2 and later.
 - Exposed services that combine a serious vulnerability with a dangerous configuration shown first.
 - Review of Portainer and Kubernetes access rights, declared volume backups.
 
-With GRC Manager, these findings become compliance evidence and an exposure with no documented flow is flagged.
+**With our other plugins**
 
-The plugin never redeploys, restarts or deletes anything. API keys are encrypted with the GLPI key and only secret names are imported, never their content. Free software (GPL), self-hosted.
+- GRC Manager: findings used as ISO 27001 evidence (inventory, vulnerabilities, configuration, changes), vulnerable images in vulnerability tracking, Portainer and Kubernetes accounts in access reviews, exposed routes in the attack surface; an exposure with no documented flow is flagged and can be added to the flow matrix.
+- Configuration GLPI Auto: Portainer, WUD, Harbor and Kubernetes connections declared and tested from its wizard.
+- AssetSign: signed equipment handovers and returns, each device tracked to its end of life.
+- FinOps: cloud and virtualisation costs tied to GLPI assets.
+
+The plugin never redeploys, restarts or deletes anything. API keys are encrypted with the GLPI key and only secret names are imported, never their content.
             </en>
         </long>
     </description>
