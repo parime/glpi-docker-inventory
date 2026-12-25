@@ -51,7 +51,8 @@
     ) %}
     {% set type_html %}
         {% set type_color = is_wud ? 'bg-success-subtle text-success-emphasis' : 'bg-info-subtle text-info-emphasis' %}
-        {% set type_icon = is_traefik ? 'ti-route' : is_kubernetes ? 'ti-brand-kubernetes'
+        {% set type_icon = is_agent ? 'ti-device-desktop-search' : is_traefik ? 'ti-route'
+            : is_kubernetes ? 'ti-brand-kubernetes'
             : (is_harbor ? 'ti-building-warehouse' : (is_wud ? 'ti-tags' : 'ti-brand-docker')) %}
         <span class="badge {{ type_color }}">
             <i class="ti {{ type_icon }} me-1" aria-hidden="true"></i>{{ type_label }}
@@ -61,7 +62,9 @@
     {{ fields.field('type_display', type_html, __('Type', 'dockerinventory')) }}
     {{ fields.textField('name', item.fields['name'], __('Name'), {
         required: true,
-        helper: is_traefik
+        helper: is_agent
+            ? __('Nom libre, par exemple « Conteneurs de l’agent GLPI ».', 'dockerinventory')
+            : is_traefik
             ? __('Nom libre, par exemple « Traefik production ».', 'dockerinventory')
             : is_kubernetes
             ? __('Nom libre, par exemple « Cluster production ».', 'dockerinventory')
@@ -74,7 +77,25 @@
     {{ fields.dropdownYesNo('is_active', item.isNewItem() ? 1 : item.fields['is_active'], __('Active'), {
         helper: __("Une connexion inactive n'est pas importée par la tâche automatique.", 'dockerinventory'),
     }) }}
-    {% if is_kubernetes %}
+    {% if is_agent %}
+        <div class="col-12 mb-3">
+            <div class="alert alert-info d-flex mb-0">
+                <i class="ti ti-info-circle fs-2 me-2" aria-hidden="true"></i>
+                <div>
+                    {{ __(
+                        'Ni adresse ni compte : le plugin lit les conteneurs Docker déjà inventoriés par l’agent GLPI.',
+                        'dockerinventory'
+                    ) }}
+                    {{ __('Ils apparaissent dans l’onglet « Virtualisation » des ordinateurs.', 'dockerinventory') }}
+                    {{ __(
+                        'Seuls les ordinateurs de l’entité de cette connexion et de ses sous-entités sont lus.',
+                        'dockerinventory'
+                    ) }}
+                    {{ __('Rien n’est envoyé à l’extérieur ni modifié dans l’inventaire de GLPI.', 'dockerinventory') }}
+                </div>
+            </div>
+        </div>
+    {% elseif is_kubernetes %}
         {{ include('@dockerinventory/_address_fields.html.twig', {
             item: item,
             label: __("Adresse de l'API du cluster", 'dockerinventory'),
@@ -252,7 +273,7 @@
         ) }}
     {% endif %}
     {{ fields.textareaField('comment', item.fields['comment'], _n('Comment', 'Comments', 1)) }}
-    {% if not is_wud and not is_harbor and not is_traefik %}
+    {% if not is_wud and not is_harbor and not is_traefik and not is_agent %}
         {# Tickets de mise à jour des services de cette connexion (désactivés par défaut). #}
         {{ fields.largeTitle(__('Tickets de mise à jour', 'dockerinventory'), 'ti ti-ticket') }}
         {{ fields.dropdownYesNo('ticket_enabled', item.fields['ticket_enabled'] ?? 0,

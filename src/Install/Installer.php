@@ -80,6 +80,7 @@ final class Installer
     public const CRON_REGISTRY = 'registrycheck';
     public const CRON_HARBOR = 'harborimport';
     public const CRON_KUBERNETES = 'kubernetesimport';
+    public const CRON_AGENT = 'agentimport';
 
     /** Colonnes affichées par défaut dans la liste des services (options de recherche de Service). */
     private const DEFAULT_COLUMNS = [8, 3, 4, 6, 7, 10, 11];
@@ -130,7 +131,10 @@ final class Installer
             }
         }
 
-        $crons = [self::CRON_NAME, self::CRON_WUD, self::CRON_REGISTRY, self::CRON_HARBOR, self::CRON_KUBERNETES];
+        $crons = [
+            self::CRON_NAME, self::CRON_WUD, self::CRON_REGISTRY, self::CRON_HARBOR, self::CRON_KUBERNETES,
+            self::CRON_AGENT,
+        ];
         foreach ($crons as $cron) {
             CronTask::register(Connection::class, $cron, HOUR_TIMESTAMP, [
                 'state'         => CronTask::STATE_WAITING,

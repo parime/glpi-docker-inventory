@@ -1,0 +1,243 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Sous le formulaire d'une source « Inventaire de l'agent GLPI » enregistrée (#184) : réglages de
+   l'inventaire de GLPI, dernier compte rendu, limites, contrôle des ordinateurs créés pour des
+   conteneurs et règle d'import proposée (jamais appliquée par le plugin). La lecture sur clic est
+   dans Parc > Inventaire Docker > Services (#118). Variables : agent (Connection::agentControl()). #}
+{% set status_colors = {0: 'secondary', 1: 'success', 2: 'warning', 3: 'danger', 4: 'warning'} %}
+{% set status = item.fields['last_import_status']|default(0) %}
+
+<div class="card mt-3">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="ti ti-device-desktop-search me-2" aria-hidden="true"></i>
+            {{ __('Conteneurs inventoriés par l’agent GLPI', 'dockerinventory') }}
+        </h2>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">
+            {{ __('La lecture tourne toutes les heures, dans la base de GLPI seulement.', 'dockerinventory') }}
+            {{ __(
+                'Pour lire sans attendre : Parc > Inventaire Docker > Services, bloc « Sources ».',
+                'dockerinventory'
+            ) }}
+            {{ __(
+                'Chaque ordinateur qui porte des conteneurs devient un hôte Docker ; chaque conteneur, une fiche.',
+                'dockerinventory'
+            ) }}
+        </p>
+
+        <h3 class="h4">{{ __('Réglages de l’inventaire de GLPI', 'dockerinventory') }}</h3>
+        <ul class="list-unstyled mb-3">
+            <li class="mb-1">
+                {% if agent.import_vm %}
+                    <span class="badge {{ tone.badge('success') }}">
+                        <i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Activée', 'dockerinventory') }}
+                    </span>
+                {% else %}
+                    <span class="badge {{ tone.badge('danger') }}">
+                        <i class="ti ti-x me-1" aria-hidden="true"></i>{{ __('Désactivée', 'dockerinventory') }}
+                    </span>
+                {% endif %}
+                {{ __('Importer les machines virtuelles', 'dockerinventory') }} :
+                <span class="text-muted">
+                    {% if agent.import_vm %}
+                        {{ __('nécessaire, les conteneurs sont rangés comme machines virtuelles.', 'dockerinventory') }}
+                    {% else %}
+                        {{ __('à activer, sinon aucun conteneur n’est enregistré par GLPI.', 'dockerinventory') }}
+                    {% endif %}
+                </span>
+            </li>
+            <li>
+                {% if agent.vm_as_computer %}
+                    <span class="badge {{ tone.badge('warning') }}">
+                        <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
+                        {{- __('Activée', 'dockerinventory') }}
+                    </span>
+                {% else %}
+                    <span class="badge {{ tone.badge('success') }}">
+                        <i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Désactivée', 'dockerinventory') }}
+                    </span>
+                {% endif %}
+                {{ __('Créer un ordinateur pour les machines virtuelles', 'dockerinventory') }} :
+                <span class="text-muted">
+                    {% if agent.vm_as_computer %}
+                        {{ __(
+                            'chaque conteneur peut devenir un ordinateur (voir le contrôle ci-dessous).',
+                            'dockerinventory'
+                        ) }}
+                    {% else %}
+                        {{ __('aucun ordinateur n’est créé pour les conteneurs.', 'dockerinventory') }}
+                    {% endif %}
+                </span>
+            </li>
+        </ul>
+        {% if agent.can_inventory %}
+            <p>
+                <a href="{{ agent.inventory_url }}">
+                    <i class="ti ti-settings me-1" aria-hidden="true"></i>
+                    {{- __('Ouvrir Administration > Inventaire', 'dockerinventory') -}}
+                </a>
+            </p>
+        {% endif %}
+
+        <div class="mb-3">
+            <span class="me-2">{{ __('Dernière lecture', 'dockerinventory') }} :</span>
+            <span class="badge {{ tone.badge(status_colors[status] ?? 'secondary') }}">{{ status_label }}</span>
+            {% if item.fields['last_import_date'] %}
+                <span class="ms-2 text-muted">{{ item.fields['last_import_date']|formatted_datetime }}</span>
+            {% endif %}
+        </div>
+
+        {% if report %}
+            <ul class="list-inline mb-3">
+                <li class="list-inline-item">
+                    <i class="ti ti-device-desktop" aria-hidden="true"></i>
+                    {{ __('Ordinateurs avec des conteneurs', 'dockerinventory') }} :
+                    <strong>{{ report.hosts|default(0) }}</strong>
+                </li>
+                <li class="list-inline-item">
+                    <i class="ti ti-box" aria-hidden="true"></i>
+                    {{ __('Conteneurs', 'dockerinventory') }} : <strong>{{ report.services|default(0) }}</strong>
+                    ({{ __('en cours', 'dockerinventory') }} : {{ report.running|default(0) }})
+                </li>
+                <li class="list-inline-item">
+                    <i class="ti ti-copy" aria-hidden="true"></i>
+                    {{ __('Déjà connus d’une autre source', 'dockerinventory') }} :
+                    <strong>{{ report.duplicates|default(0) }}</strong>
+                </li>
+                <li class="list-inline-item">
+                    <i class="ti ti-archive" aria-hidden="true"></i>
+                    {{ __('Retirés à cette lecture', 'dockerinventory') }} :
+                    <strong>{{ report.retired|default(0) }}</strong>
+                </li>
+            </ul>
+            {% if report.warnings is defined and report.warnings is not empty %}
+                <div class="alert alert-warning d-flex">
+                    <i class="ti ti-alert-triangle fs-2 me-2" aria-hidden="true"></i>
+                    <ul class="mb-0">
+                        {% for warning in report.warnings %}
+                            <li>{{ warning_labels[warning.code] ?? warning.code }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <form method="post" action="{{ item.getFormURL() }}" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="id" value="{{ item.getID() }}">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" name="test" value="1" class="btn btn-outline-secondary">
+                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
+                {{ __('Compter les conteneurs visibles', 'dockerinventory') }}
+            </button>
+        </form>
+
+        <div class="alert alert-info d-flex mt-3 mb-0">
+            <i class="ti ti-info-circle fs-2 me-2" aria-hidden="true"></i>
+            <div>
+                <strong>{{ __('Limites de cette source', 'dockerinventory') }}</strong>
+                <ul class="mb-0">
+                    <li>{{ __(
+                        'GLPI ne garde ni l’image ni sa version : pas de suivi des versions ni des vulnérabilités.',
+                        'dockerinventory'
+                    ) }}</li>
+                    <li>{{ __(
+                        'Pour ce suivi, ajoutez Portainer : ses conteneurs remplacent ceux de l’agent sur l’hôte.',
+                        'dockerinventory'
+                    ) }}</li>
+                    <li>{{ __(
+                        'Conteneur absent de l’inventaire complet de son hôte : marqué « retiré », jamais supprimé.',
+                        'dockerinventory'
+                    ) }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Contrôle proposé, jamais appliqué : ordinateurs créés pour des conteneurs, règle d'import native. #}
+<div class="card mt-3">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="ti ti-shield-search me-2" aria-hidden="true"></i>
+            {{ __('Contrôle : ordinateurs créés pour des conteneurs', 'dockerinventory') }}
+            <span class="badge {{ tone.badge(agent.computers is empty ? 'success' : 'warning') }} ms-2">
+                {{- agent.computers|length -}}
+            </span>
+        </h2>
+    </div>
+    <div class="card-body">
+        {% if agent.computers is empty %}
+            <p class="text-muted mb-3">
+                <i class="ti ti-circle-check me-1" aria-hidden="true"></i>
+                {{ __('Aucun ordinateur n’a été créé pour un conteneur Docker dans ces entités.', 'dockerinventory') }}
+            </p>
+        {% else %}
+            <p>
+                {{ __(
+                    'Ces ordinateurs portent l’identifiant d’un conteneur : ils faussent le parc et les licences.',
+                    'dockerinventory'
+                ) }}
+                {{ __('Le plugin ne les modifie pas ; à vous de les mettre à la corbeille.', 'dockerinventory') }}
+            </p>
+            <ul class="mb-3">
+                {% for computer in agent.computers %}
+                    <li>
+                        <a href="{{ computer.url }}">
+                            <i class="ti ti-device-desktop me-1" aria-hidden="true"></i>{{ computer.name }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if agent.computers|length >= agent.computers_max %}
+                <p class="text-muted">
+                    {{ __('Liste limitée aux %d premiers ordinateurs.', 'dockerinventory')
+                        |format(agent.computers_max) }}
+                </p>
+            {% endif %}
+        {% endif %}
+        <details{% if agent.computers is not empty %} open{% endif %}>
+            <summary>{{ __('Règle d’import proposée pour l’éviter', 'dockerinventory') }}</summary>
+            <p class="mt-2 mb-1">
+                {{ __(
+                    'Dans Administration > Règles > Règles d’import et de liaison des équipements, ajoutez en tête :',
+                    'dockerinventory'
+                ) }}
+            </p>
+            <ul class="mb-2">
+                <li>{{ __('Critère : Type d’élément est Ordinateur', 'dockerinventory') }}</li>
+                <li>{{ __('Critère : Type de machine virtuelle est docker', 'dockerinventory') }}</li>
+                <li>{{ __('Action : Refuser l’import', 'dockerinventory') }}</li>
+            </ul>
+            <p class="text-muted mb-2">
+                {{ __(
+                    'Les conteneurs restent dans l’onglet « Virtualisation » de leur hôte, et donc dans ce plugin.',
+                    'dockerinventory'
+                ) }}
+                {{ __('Le plugin propose cette règle mais ne la crée jamais.', 'dockerinventory') }}
+            </p>
+            {% if agent.can_rules %}
+                <a href="{{ agent.rules_url }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="ti ti-list-check me-1" aria-hidden="true"></i>
+                    {{- __('Ouvrir les règles d’import et de liaison', 'dockerinventory') -}}
+                </a>
+            {% endif %}
+        </details>
+    </div>
+</div>
