@@ -33,9 +33,10 @@
     {% endif %}
     {% if scan.stale %}
         <span class="badge bg-warning-subtle text-warning-emphasis ms-1"
-              title="{{ scan.cluster|default('')
-                  ? __('Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image.', 'dockerinventory')
-                  : __('Analyse trop ancienne : relancez-la et déposez le nouveau rapport.', 'dockerinventory') }}"
+              title="{{ scan.cluster|default('') ? __(
+                  'Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image.',
+                  'dockerinventory'
+              ) : __('Analyse trop ancienne : relancez-la et déposez le nouveau rapport.', 'dockerinventory') }}"
               data-bs-toggle="tooltip">
             <i class="ti ti-clock-exclamation me-1" aria-hidden="true"></i>{{ __('Trop ancienne', 'dockerinventory') }}
         </span>
