@@ -134,7 +134,7 @@ final class SetupWizard
                     ),
                     __('C’est elle qui fournit les services inventoriés.', 'dockerinventory'),
                     __('Pour Portainer, collez la clé d’API d’un compte en lecture seule.', 'dockerinventory'),
-                    __('Testez la connexion, puis lancez une première lecture depuis sa fiche.', 'dockerinventory'),
+                    __('Testez-la, puis lisez-la : Parc > Inventaire Docker > Services, bloc Sources.', 'dockerinventory'),
                 ),
                 static fn (): string => self::connectionsState(
                     self::connectionStatuses(self::ENGINE_TYPES),
@@ -191,7 +191,10 @@ final class SetupWizard
                 __('Suivre la fin de support des images', 'dockerinventory'),
                 self::sentences(
                     __('Facultatif : signale les images dont la version n’est plus maintenue.', 'dockerinventory'),
-                    __('Activez la source endoflife.date dans l’onglet Fin de support.', 'dockerinventory'),
+                    __(
+                        'Activez la source endoflife.date, puis vérifiez les correspondances des images.',
+                        'dockerinventory'
+                    ),
                 ),
                 static fn (): string => Lifecycle\Settings::enabled() ? self::STATE_DONE : self::STATE_OPTIONAL,
                 ConfigPage::url(ConfigPage::TAB_LIFECYCLE, $back),

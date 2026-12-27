@@ -27,6 +27,15 @@ and the latest release on GitHub (the check can be turned off on a server withou
 
 ## First setup (8 steps)
 
+**Setup assistant**: on the first visit of **Setup > Plugins > Docker Inventory**, the **Setup
+assistant** tab opens by itself. It lists what is required (container engine, scheduled tasks,
+profile rights) and what is optional (registries, end of support, known exploitation, certificates,
+notifications), with the real state of each step: **Done**, **To do**, **Optional** or **In error**
+(failed read of a connection, stopped GLPI cron). "**Open**" leads to the setting, "**Back to the
+setup assistant**" comes back. The assistant changes nothing by itself; "Skip the assistant" or
+"Finish" stop it from reopening by itself, and the box under "Plugin version" (Docker connections
+tab) leads back to it.
+
 1. Install and enable the plugin: **Setup > Plugins**, "Docker Inventory"
    ([Installation](#installation)).
 2. In Portainer (or Kubernetes), create a **dedicated read-only account** and its token

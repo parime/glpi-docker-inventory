@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 00:27+0000\n"
+"POT-Creation-Date: 2026-12-27 17:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -891,7 +891,7 @@ msgid "Indiquez les hôtes de vos registres, un par ligne, puis enregistrez."
 msgstr ""
 
 #: templates/managed_registries.html.twig templates/harbor_images.html.twig
-#: src/ConfigPage.php:137
+#: src/ConfigPage.php:161
 msgid "Registres maîtrisés"
 msgstr ""
 
@@ -1678,6 +1678,97 @@ msgstr ""
 msgid "Pour Portainer seulement, ajouter dans config/local_define.php :"
 msgstr ""
 
+#: templates/setup.html.twig
+msgid "Fait"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "À faire"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Facultatif"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "En erreur"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid ""
+"Voir d’un coup d’œil ce qu’il reste à régler pour que le plugin fonctionne."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "L’assistant ne modifie rien lui-même."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid ""
+"Ouvrez chaque étape « À faire » ou « En erreur », réglez-la, puis revenez "
+"ici."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Passez ce qui ne vous concerne pas, puis terminez."
+msgstr ""
+
+#: templates/setup.html.twig templates/_setup_wizard_banner.html.twig
+#: src/ConfigPage.php:165
+msgid "Assistant de configuration"
+msgstr ""
+
+#: templates/setup.html.twig templates/_setup_wizard_banner.html.twig
+#, php-format
+msgid "%1$d étape(s) faite(s) sur %2$d"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Assistant terminé"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Il ne s’ouvre plus seul ; les états ci-dessous restent à jour."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Rouvrir l’assistant"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Aucune étape à afficher avec votre profil."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Passée"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Ouvrir"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Ne plus passer"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Passer"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid ""
+"L’assistant ne s’ouvrira plus seul ; l’encadré de l’onglet Connexions y "
+"ramène."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Terminer"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Passer l’assistant"
+msgstr ""
+
 #: templates/_hardening_rows.html.twig
 #, php-format
 msgid "Exception jusqu’au %s"
@@ -1988,6 +2079,28 @@ msgstr ""
 
 #: templates/_plugin_version.html.twig
 msgid "À désactiver sur un serveur sans accès à Internet."
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+msgid "Terminé"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+#, php-format
+msgid "%d étape(s) en erreur"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+#, php-format
+msgid "%d étape(s) à faire"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+msgid "Retour à l’assistant de configuration"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+msgid "Ouvrir l’assistant de configuration"
 msgstr ""
 
 #: templates/exploits.html.twig
@@ -3891,21 +4004,25 @@ msgstr ""
 msgid "Arrêté"
 msgstr ""
 
-#: front/config.php:47 front/config.php:62 front/config.php:67
-#: front/config.php:72 front/config.php:81
+#: front/config.php:54
+msgid "Action inconnue."
+msgstr ""
+
+#: front/config.php:62 front/config.php:77 front/config.php:82
+#: front/config.php:87 front/config.php:96
 msgid "Réglages enregistrés."
 msgstr ""
 
-#: front/config.php:52
+#: front/config.php:67
 #, php-format
 msgid "Registres maîtrisés enregistrés : %s"
 msgstr ""
 
-#: front/config.php:53
+#: front/config.php:68
 msgid "ceux des connexions Harbor"
 msgstr ""
 
-#: front/config.php:114
+#: front/config.php:129
 msgid "Correspondances enregistrées."
 msgstr ""
 
@@ -6051,6 +6168,147 @@ msgstr ""
 #: src/Service.php:351 src/VolumeBackup.php:425
 #, php-format
 msgid "volume anonyme %s"
+msgstr ""
+
+#: src/SetupWizard.php:122
+msgid "Configuration > Plugins > Inventaire Docker"
+msgstr ""
+
+#: src/SetupWizard.php:129
+msgid "Connecter un moteur de conteneurs"
+msgstr ""
+
+#: src/SetupWizard.php:132
+msgid ""
+"Indispensable : au moins une connexion Portainer, Kubernetes ou agent GLPI."
+msgstr ""
+
+#: src/SetupWizard.php:135
+msgid "C’est elle qui fournit les services inventoriés."
+msgstr ""
+
+#: src/SetupWizard.php:136
+msgid "Pour Portainer, collez la clé d’API d’un compte en lecture seule."
+msgstr ""
+
+#: src/SetupWizard.php:137
+msgid "Testez la connexion, puis lancez une première lecture depuis sa fiche."
+msgstr ""
+
+#: src/SetupWizard.php:148
+msgid "Relier les registres d’images"
+msgstr ""
+
+#: src/SetupWizard.php:150
+msgid "Facultatif : Harbor ajoute les analyses de vulnérabilités des images."
+msgstr ""
+
+#: src/SetupWizard.php:151
+msgid "What’s Up Docker signale les mises à jour disponibles."
+msgstr ""
+
+#: src/SetupWizard.php:152
+msgid "Sans eux, l’inventaire des services fonctionne."
+msgstr ""
+
+#: src/SetupWizard.php:163
+msgid "Activer les tâches planifiées de lecture"
+msgstr ""
+
+#: src/SetupWizard.php:166
+msgid ""
+"Indispensable : les lectures automatiques sont des actions automatiques de "
+"GLPI."
+msgstr ""
+
+#: src/SetupWizard.php:169
+msgid "La tâche de chaque type de connexion déclaré doit être active."
+msgstr ""
+
+#: src/SetupWizard.php:170
+msgid "Le cron de GLPI doit aussi tourner sur le serveur."
+msgstr ""
+
+#: src/SetupWizard.php:174
+msgid "Configuration > Actions automatiques"
+msgstr ""
+
+#: src/SetupWizard.php:178
+msgid "Donner les droits du plugin aux profils"
+msgstr ""
+
+#: src/SetupWizard.php:180
+msgid "Au départ, seuls les profils qui administrent GLPI voient les services."
+msgstr ""
+
+#: src/SetupWizard.php:181
+msgid "Ouvrez le profil des techniciens, onglet Inventaire Docker."
+msgstr ""
+
+#: src/SetupWizard.php:182
+msgid "Cochez au moins la lecture des services."
+msgstr ""
+
+#: src/SetupWizard.php:186
+msgid "Administration > Profils > (profil) > Inventaire Docker"
+msgstr ""
+
+#: src/SetupWizard.php:191
+msgid "Suivre la fin de support des images"
+msgstr ""
+
+#: src/SetupWizard.php:193
+msgid "Facultatif : signale les images dont la version n’est plus maintenue."
+msgstr ""
+
+#: src/SetupWizard.php:195
+msgid ""
+"Activez la source endoflife.date, puis vérifiez les correspondances des "
+"images."
+msgstr ""
+
+#: src/SetupWizard.php:205
+msgid "Télécharger les catalogues d’exploitation connue"
+msgstr ""
+
+#: src/SetupWizard.php:208
+msgid ""
+"Facultatif : la liste KEV et les scores EPSS repèrent les failles exploitées."
+msgstr ""
+
+#: src/SetupWizard.php:212
+msgid ""
+"Le téléchargement quotidien reste désactivé tant que vous ne l’activez pas."
+msgstr ""
+
+#: src/SetupWizard.php:224
+msgid "Surveiller les certificats TLS"
+msgstr ""
+
+#: src/SetupWizard.php:227
+msgid ""
+"Facultatif : prévient avant l’expiration des certificats des routes d’entrée."
+msgstr ""
+
+#: src/SetupWizard.php:230
+msgid "La lecture se connecte aux hôtes des routes : activez-la vous-même."
+msgstr ""
+
+#: src/SetupWizard.php:240
+msgid "Activer les notifications de GLPI"
+msgstr ""
+
+#: src/SetupWizard.php:243
+msgid ""
+"Facultatif : les rappels d’expiration partent par les notifications de GLPI."
+msgstr ""
+
+#: src/SetupWizard.php:246
+msgid "Activez les notifications et l’envoi par courriel."
+msgstr ""
+
+#: src/SetupWizard.php:250
+msgid "Configuration > Notifications"
 msgstr ""
 
 #: src/Ticket/EolTickets.php:224

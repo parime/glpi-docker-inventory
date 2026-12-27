@@ -5014,3 +5014,186 @@ msgstr "Se han creado ordenadores para contenedores: vea el control bajo la cone
 
 msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 msgstr "Lectura de los contenedores Docker ya inventariados por el agente GLPI"
+
+msgid "Fait"
+msgstr "Hecho"
+
+msgid "À faire"
+msgstr "Pendiente"
+
+msgid "Facultatif"
+msgstr "Opcional"
+
+msgid "En erreur"
+msgstr "Con error"
+
+msgid "Voir d’un coup d’œil ce qu’il reste à régler pour que le plugin fonctionne."
+msgstr "Ver de un vistazo lo que queda por configurar para que el plugin funcione."
+
+msgid "L’assistant ne modifie rien lui-même."
+msgstr "El asistente no modifica nada por sí mismo."
+
+msgid "Ouvrez chaque étape « À faire » ou « En erreur », réglez-la, puis revenez ici."
+msgstr "Abra cada paso «Pendiente» o «Con error», configúrelo y vuelva aquí."
+
+msgid "Passez ce qui ne vous concerne pas, puis terminez."
+msgstr "Omita lo que no le concierne y luego termine."
+
+msgid "Assistant de configuration"
+msgstr "Asistente de configuración"
+
+#, php-format
+msgid "%1$d étape(s) faite(s) sur %2$d"
+msgstr "%1$d de %2$d paso(s) hecho(s)"
+
+msgid "Assistant terminé"
+msgstr "Asistente terminado"
+
+msgid "Il ne s’ouvre plus seul ; les états ci-dessous restent à jour."
+msgstr "Ya no se abre solo; los estados de abajo siguen actualizados."
+
+msgid "Rouvrir l’assistant"
+msgstr "Reabrir el asistente"
+
+msgid "Aucune étape à afficher avec votre profil."
+msgstr "Ningún paso que mostrar con su perfil."
+
+msgid "Passée"
+msgstr "Omitido"
+
+msgid "Ouvrir"
+msgstr "Abrir"
+
+msgid "Ne plus passer"
+msgstr "No omitir"
+
+msgid "Passer"
+msgstr "Omitir"
+
+msgid "L’assistant ne s’ouvrira plus seul ; l’encadré de l’onglet Connexions y ramène."
+msgstr "El asistente ya no se abrirá solo; el recuadro de la pestaña Conexiones lleva de vuelta a él."
+
+msgid "Terminer"
+msgstr "Terminar"
+
+msgid "Passer l’assistant"
+msgstr "Omitir el asistente"
+
+msgid "Terminé"
+msgstr "Terminado"
+
+#, php-format
+msgid "%d étape(s) en erreur"
+msgstr "%d paso(s) con error"
+
+#, php-format
+msgid "%d étape(s) à faire"
+msgstr "%d paso(s) pendiente(s)"
+
+msgid "Retour à l’assistant de configuration"
+msgstr "Volver al asistente de configuración"
+
+msgid "Ouvrir l’assistant de configuration"
+msgstr "Abrir el asistente de configuración"
+
+msgid "Action inconnue."
+msgstr "Acción desconocida."
+
+msgid "Configuration > Plugins > Inventaire Docker"
+msgstr "Configuración > Complementos > Inventario Docker"
+
+msgid "Connecter un moteur de conteneurs"
+msgstr "Conectar un motor de contenedores"
+
+msgid "Indispensable : au moins une connexion Portainer, Kubernetes ou agent GLPI."
+msgstr "Imprescindible: al menos una conexión Portainer, Kubernetes o agente GLPI."
+
+msgid "C’est elle qui fournit les services inventoriés."
+msgstr "Es la que proporciona los servicios inventariados."
+
+msgid "Pour Portainer, collez la clé d’API d’un compte en lecture seule."
+msgstr "Para Portainer, pegue la clave de API de una cuenta de solo lectura."
+
+msgid "Testez-la, puis lisez-la : Parc > Inventaire Docker > Services, bloc Sources."
+msgstr "Pruébela y luego léala: Bienes > Inventario Docker > Servicios, bloque Fuentes."
+
+msgid "Relier les registres d’images"
+msgstr "Vincular los registros de imágenes"
+
+msgid "Facultatif : Harbor ajoute les analyses de vulnérabilités des images."
+msgstr "Opcional: Harbor añade los análisis de vulnerabilidades de las imágenes."
+
+msgid "What’s Up Docker signale les mises à jour disponibles."
+msgstr "What's Up Docker señala las actualizaciones disponibles."
+
+msgid "Sans eux, l’inventaire des services fonctionne."
+msgstr "Sin ellos, el inventario de servicios funciona."
+
+msgid "Activer les tâches planifiées de lecture"
+msgstr "Activar las tareas programadas de lectura"
+
+msgid "Indispensable : les lectures automatiques sont des actions automatiques de GLPI."
+msgstr "Imprescindible: las lecturas automáticas son acciones automáticas de GLPI."
+
+msgid "La tâche de chaque type de connexion déclaré doit être active."
+msgstr "La tarea de cada tipo de conexión declarado debe estar activa."
+
+msgid "Le cron de GLPI doit aussi tourner sur le serveur."
+msgstr "El cron de GLPI también debe ejecutarse en el servidor."
+
+msgid "Configuration > Actions automatiques"
+msgstr "Configuración > Acciones automáticas"
+
+msgid "Donner les droits du plugin aux profils"
+msgstr "Dar los derechos del plugin a los perfiles"
+
+msgid "Au départ, seuls les profils qui administrent GLPI voient les services."
+msgstr "Al principio, solo los perfiles que administran GLPI ven los servicios."
+
+msgid "Ouvrez le profil des techniciens, onglet Inventaire Docker."
+msgstr "Abra el perfil de los técnicos, pestaña Inventario Docker."
+
+msgid "Cochez au moins la lecture des services."
+msgstr "Marque al menos la lectura de los servicios."
+
+msgid "Administration > Profils > (profil) > Inventaire Docker"
+msgstr "Administración > Perfiles > (perfil) > Inventario Docker"
+
+msgid "Suivre la fin de support des images"
+msgstr "Seguir el fin de soporte de las imágenes"
+
+msgid "Facultatif : signale les images dont la version n’est plus maintenue."
+msgstr "Opcional: señala las imágenes cuya versión ya no se mantiene."
+
+msgid "Activez la source endoflife.date, puis vérifiez les correspondances des images."
+msgstr "Active la fuente endoflife.date y luego compruebe las correspondencias de las imágenes."
+
+msgid "Télécharger les catalogues d’exploitation connue"
+msgstr "Descargar los catálogos de explotación conocida"
+
+msgid "Facultatif : la liste KEV et les scores EPSS repèrent les failles exploitées."
+msgstr "Opcional: la lista KEV y las puntuaciones EPSS detectan las vulnerabilidades explotadas."
+
+msgid "Le téléchargement quotidien reste désactivé tant que vous ne l’activez pas."
+msgstr "La descarga diaria permanece desactivada mientras no la active."
+
+msgid "Surveiller les certificats TLS"
+msgstr "Vigilar los certificados TLS"
+
+msgid "Facultatif : prévient avant l’expiration des certificats des routes d’entrée."
+msgstr "Opcional: avisa antes de que caduquen los certificados de las rutas de entrada."
+
+msgid "La lecture se connecte aux hôtes des routes : activez-la vous-même."
+msgstr "La lectura se conecta a los hosts de las rutas: actívela usted mismo."
+
+msgid "Activer les notifications de GLPI"
+msgstr "Activar las notificaciones de GLPI"
+
+msgid "Facultatif : les rappels d’expiration partent par les notifications de GLPI."
+msgstr "Opcional: los recordatorios de caducidad se envían por las notificaciones de GLPI."
+
+msgid "Activez les notifications et l’envoi par courriel."
+msgstr "Active las notificaciones y el envío por correo electrónico."
+
+msgid "Configuration > Notifications"
+msgstr "Configuración > Notificaciones"
