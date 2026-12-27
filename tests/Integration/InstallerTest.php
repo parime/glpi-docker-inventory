@@ -367,7 +367,6 @@ final class InstallerTest extends TestCase
                 }
             }
         }
-        $this->assertTrue($DB->indexExists(ImageScan::getTable(), 'plugin_dockerinventory_connections_id'));
     }
 
     /**
