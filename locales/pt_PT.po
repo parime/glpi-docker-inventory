@@ -5107,8 +5107,8 @@ msgstr "É ela que fornece os serviços inventariados."
 msgid "Pour Portainer, collez la clé d’API d’un compte en lecture seule."
 msgstr "Para o Portainer, cole a chave de API de uma conta somente leitura."
 
-msgid "Testez la connexion, puis lancez une première lecture depuis sa fiche."
-msgstr "Teste a conexão e depois inicie uma primeira leitura a partir da sua ficha."
+msgid "Testez-la, puis lisez-la : Parc > Inventaire Docker > Services, bloc Sources."
+msgstr "Teste-a e depois leia-a: Ativos > Inventário Docker > Serviços, bloco Fontes."
 
 msgid "Relier les registres d’images"
 msgstr "Vincular os registros de imagens"
