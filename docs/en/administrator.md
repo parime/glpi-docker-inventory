@@ -308,6 +308,45 @@ kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inve
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
 
+## "GLPI agent inventory" source (no connection)
+
+For isolated Docker hosts, without Portainer, Kubernetes or WUD, already inventoried by the GLPI
+agent. The agent (`Virtualization::Docker` module) sends each container of `docker ps -a` as a
+virtual machine of type `docker`; GLPI core stores it in the computer's **Virtualization** tab
+(table `glpi_itemvirtualmachines`, GLPI 11 and 12). The plugin reads these rows: no address, no
+account, no outgoing call, nothing is changed in the GLPI inventory.
+
+1. **Administration > Inventory**: the "Import virtual machines" option must be enabled (the
+   default). Otherwise the core records no container, and the plugin retires nothing.
+2. **Setup > Plugins > Docker Inventory**, **Docker connections** tab: "Add a connection", choose
+   **GLPI agent inventory**; a name and an entity, "Add". Only computers of this entity and its sub-entities are read.
+3. Read every hour (`agentimport`), or at once with "**Read now**" in **Assets > Docker Inventory >
+   Services**, "Sources" block. "Count visible containers", under the connection, gives the number
+   of containers and computers found.
+
+What the read gives:
+
+- each computer running containers becomes a standalone Docker host linked to that computer
+  ("Node services" tab); each container, a service record (standalone container), with its state
+  (running or stopped);
+- a container is identified by its host and name: recreated under the same name (new Docker
+  identifier), it stays the same item;
+- a container already known from another source (Portainer...) on the same computer, by its
+  identifier, name or Swarm task, is not created twice;
+- the core deletes a container only after a full inventory of its host: it is then marked
+  "retired", never deleted, and becomes active again if it reappears.
+
+Check, never applied by the plugin: with the "Create computer for virtual machines" option, each
+container may become a computer, which distorts the inventory and licences. These computers (UUID
+equal to a container identifier) are listed under the connection, with the native rule that avoids
+it: **Administration > Rules > Rules for import and link equipments**, at the top, criteria "Item
+type is Computer" and "Virtual machine type is docker", action "Refuse import". Containers stay in
+their host's Virtualization tab, hence in the plugin.
+
+Limits: GLPI core does not keep the image sent by the agent. These services have no image, tag or
+digest: no version, vulnerability or ticket tracking. For this tracking, add Portainer (or the
+direct Docker API, #79): its containers replace the agent's on the same host.
+
 ## Managed registries
 
 **Setup > Plugins > Docker Inventory**, **Managed registries** tab: list of the hosts images must
@@ -416,6 +455,7 @@ status, priority or assignment. Details, from the technician's side, are in the
 | --- | --- | --- |
 | `portainerimport` | every hour | Portainer import |
 | `kubernetesimport` | every hour | Kubernetes import |
+| `agentimport` | every hour | Containers already inventoried by the GLPI agent (GLPI database only) |
 | `wudimport` | every hour | WUD read |
 | `registrycheck` | every hour | Versions from Docker Hub and Harbor (without WUD) |
 | `harborimport` | every hour | Harbor projects, artifacts and vulnerabilities |
