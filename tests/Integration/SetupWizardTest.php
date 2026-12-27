@@ -248,9 +248,9 @@ final class SetupWizardTest extends TestCase
         $this->assertSame(Connection::SUCCESS_STATUSES, SetupWizard::IMPORT_SUCCESS);
         $this->assertSame(Connection::STATUS_ERROR, SetupWizard::IMPORT_ERROR);
         $this->assertSame(\CronTask::STATE_DISABLE, SetupWizard::TASK_DISABLED);
-        $this->assertContains(ConfigPage::TAB_SETUP, ConfigPage::TABS);
-        // Charte, section 9 : 7 onglets au plus par barre.
-        $this->assertLessThanOrEqual(7, count(ConfigPage::TABS));
+        // Écran de la page de configuration, hors de la barre d'onglets (charte : une seule ligne).
+        $this->assertSame(ConfigPage::TAB_SETUP, ConfigPage::tab(ConfigPage::TAB_SETUP));
+        $this->assertNotContains(ConfigPage::TAB_SETUP, ConfigPage::TABS);
     }
 
     public function testAdministratorSeesEveryStepWithADirectLink(): void

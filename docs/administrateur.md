@@ -30,7 +30,7 @@ accès à Internet).
 ## Première configuration (8 étapes)
 
 **Assistant de configuration** : à la première visite de **Configuration > Plugins > Inventaire
-Docker**, l'onglet **Assistant de configuration** s'ouvre seul. Il liste ce qui est indispensable
+Docker**, l'**Assistant de configuration** s'ouvre seul. Il liste ce qui est indispensable
 (moteur de conteneurs, tâches planifiées, droits des profils) et ce qui est facultatif (registres,
 fin de support, exploitation connue, certificats, notifications), avec l'état réel de chaque étape :
 **Fait**, **À faire**, **Facultatif** ou **En erreur** (lecture d'une connexion en échec, cron de

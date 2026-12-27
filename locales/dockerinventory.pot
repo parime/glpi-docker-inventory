@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:54+0000\n"
+"POT-Creation-Date: 2026-12-27 20:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -891,7 +891,7 @@ msgid "Indiquez les hôtes de vos registres, un par ligne, puis enregistrez."
 msgstr ""
 
 #: templates/managed_registries.html.twig templates/harbor_images.html.twig
-#: src/ConfigPage.php:161
+#: src/ConfigPage.php:164
 msgid "Registres maîtrisés"
 msgstr ""
 
@@ -1714,7 +1714,6 @@ msgid "Passez ce qui ne vous concerne pas, puis terminez."
 msgstr ""
 
 #: templates/setup.html.twig templates/_setup_wizard_banner.html.twig
-#: src/ConfigPage.php:165
 msgid "Assistant de configuration"
 msgstr ""
 

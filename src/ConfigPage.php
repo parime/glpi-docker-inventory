@@ -31,7 +31,11 @@ final class ConfigPage
     public const TAB_LIFECYCLE = 'lifecycle';
     public const TAB_EXPLOITS = 'exploits';
     public const TAB_CERTIFICATES = 'certificates';
-    /** Assistant de première configuration (#180) : onglet de la page, pas de menu de plus. */
+    /**
+     * Assistant de première configuration (#180) : écran de la page de configuration, ouvert par
+     * l'encadré placé sous « Version du plugin » (bandeau), hors de la barre d'onglets (elle doit
+     * tenir sur une ligne à 1280 px de large) ; pas de menu de plus.
+     */
     public const TAB_SETUP = 'setup';
 
     public const TABS = [
@@ -40,7 +44,6 @@ final class ConfigPage
         self::TAB_LIFECYCLE,
         self::TAB_EXPLOITS,
         self::TAB_CERTIFICATES,
-        self::TAB_SETUP,
     ];
 
     /** Réglage du composant « Version du plugin » (#121) : vérification sur GitHub, active par défaut. */
@@ -146,7 +149,7 @@ final class ConfigPage
      */
     public static function tab(string $requested): string
     {
-        return in_array($requested, self::TABS, true) ? $requested : self::TAB_CONNECTIONS;
+        return in_array($requested, [...self::TABS, self::TAB_SETUP], true) ? $requested : self::TAB_CONNECTIONS;
     }
 
     /**
@@ -162,7 +165,6 @@ final class ConfigPage
             self::TAB_LIFECYCLE   => [LifecycleProduct::getTypeName(2), LifecycleProduct::getIcon()],
             self::TAB_EXPLOITS    => [ExploitSignal::getTypeName(), ExploitSignal::getIcon()],
             self::TAB_CERTIFICATES => [Certificate::getTypeName(2), Certificate::getIcon()],
-            self::TAB_SETUP       => [__('Assistant de configuration', 'dockerinventory'), 'ti ti-list-check'],
         ];
         $tabs = [];
         foreach ($labels as $tab => [$label, $icon]) {

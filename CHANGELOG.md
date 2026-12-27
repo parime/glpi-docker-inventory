@@ -7,9 +7,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Added
 
-- **Assistant de première configuration avec l'état de chaque étape** (#180). Nouvel onglet
+- **Assistant de première configuration avec l'état de chaque étape** (#180). Nouvel écran
   « Assistant de configuration » de **Configuration > Plugins > Inventaire Docker** (composant
-  commun de glpi-plugin-template, charte section 9 quater), pas de menu de plus. Huit étapes :
+  commun de glpi-plugin-template, charte section 9 quater), ouvert par l'encadré placé sous
+  « Version du plugin » ; ni menu ni onglet de plus (la barre d'onglets reste sur une ligne). Huit étapes :
   moteur de conteneurs (Portainer, Kubernetes ou agent GLPI, avec la clé d'API), registres Harbor et
   What's Up Docker, tâches planifiées de lecture, droits des profils, fin de support, exploitation
   connue, certificats TLS, notifications de GLPI. L'état de chaque étape (« Fait », « À faire »,

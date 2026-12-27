@@ -119,7 +119,7 @@ Chaque rôle a son parcours ci-dessous et son guide détaillé dans [`docs/`](do
 Guide complet : [docs/administrateur.md](docs/administrateur.md) (droits minimaux, chaque
 connexion, manifeste Kubernetes, tickets, actions automatiques, réseaux privés sous GLPI 12).
 
-Après l'activation, l'onglet **Assistant de configuration** de la page du plugin s'ouvre seul et
+Après l'activation, l'**Assistant de configuration** de la page du plugin s'ouvre seul et
 montre l'état réel de chaque étape (Fait, À faire, Facultatif, En erreur), avec un bouton vers
 chaque réglage.
 

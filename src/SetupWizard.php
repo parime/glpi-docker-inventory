@@ -35,7 +35,7 @@ use Session;
  *   planifiée qui ne tourne plus ; il compte dans ce qui reste à faire ;
  * - l'ouverture automatique (shouldOpenAutomatically()) à la première visite de la page de
  *   configuration, une fois par session, tant que l'assistant n'est pas terminé.
- * L'assistant est un onglet de la page de configuration (front/config.php?tab=setup), pas une page
+ * L'assistant est un écran de la page de configuration (front/config.php?tab=setup), pas une page
  * ni un menu de plus.
  */
 final class SetupWizard
