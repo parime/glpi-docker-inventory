@@ -5007,3 +5007,102 @@ msgstr "Foram criados computadores para contêineres: ver a verificação sob a 
 
 msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 msgstr "Leitura dos contêineres Docker já inventariados pelo agente GLPI"
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Écrire la restauration (sans cette option : simulation seulement)"
+msgstr "Gravar a restauração (sem esta opção: apenas simulação)"
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Simulation seulement, rien n'a été écrit. Relancez avec --apply pour restaurer."
+msgstr "Apenas simulação, nada foi gravado. Execute novamente com --apply para restaurar."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Restauration refusée : %s"
+msgstr "Restauração recusada: %s"
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Données remplacées par la restauration sauvegardées d'abord dans %s."
+msgstr "Os dados substituídos pela restauração foram salvos antes em %s."
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Restauration terminée."
+msgstr "Restauração concluída."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
+msgstr "Backup %1$s: versão %2$s, feito em %3$s (%4$s)."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) actuelle(s)."
+msgstr "Tabela %1$s: %2$d linha(s) do backup substituem as %3$d linha(s) atual(is)."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
+msgstr "Configurações: %1$d valor(es). Direitos: %2$d direito(s) de perfil."
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Données plus anciennes : le plugin est marqué à mettre à jour, lancez sa mise à jour pour rejouer la migration."
+msgstr "Dados mais antigos: o plugin é marcado como a atualizar, execute a atualização dele para refazer a migração."
+
+#: src/Console/BackupCreateCommand.php
+msgid "Sauvegarder les données du plugin"
+msgstr "Fazer backup dos dados do plugin"
+
+#: src/Console/BackupCreateCommand.php
+#, php-format
+msgid "Échec de la sauvegarde : %s"
+msgstr "Falha no backup: %s"
+
+#: src/Console/BackupCreateCommand.php
+#, php-format
+msgid "Sauvegarde écrite : %s"
+msgstr "Backup gravado: %s"
+
+#: src/Console/BackupListCommand.php
+msgid "Lister les sauvegardes des données du plugin"
+msgstr "Listar os backups dos dados do plugin"
+
+#: src/Console/BackupListCommand.php
+#, php-format
+msgid "Dossier des sauvegardes : %s"
+msgstr "Pasta de backups: %s"
+
+#: src/Console/BackupListCommand.php
+msgid "Aucune sauvegarde pour l'instant."
+msgstr "Nenhum backup ainda."
+
+#: src/Console/BackupRestoreCommand.php
+msgid "Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+msgstr "Restaurar um backup dos dados do plugin (simulação sem --apply)"
+
+#: src/Console/BackupRestoreCommand.php
+msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
+msgstr "Nome do arquivo de backup, como mostrado pelo comando de lista"
+
+#: src/Console/BackupRollbackCommand.php
+msgid "Restaurer la copie prise avant la dernière mise à jour (simulation sans --apply)"
+msgstr "Restaurar a cópia feita antes da última atualização (simulação sem --apply)"
+
+#: src/Console/BackupRollbackCommand.php
+msgid "Aucune copie prise avant une mise à jour."
+msgstr "Nenhuma cópia feita antes de uma atualização."
+
+#: hook.php
+#, php-format
+msgid "La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été lancée : %s"
+msgstr "O backup antes da atualização falhou, portanto a atualização não foi executada: %s"
+
+#: hook.php
+#, php-format
+msgid "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
+msgstr "O backup dos dados falhou, portanto nada foi excluído: %s"
+
+#: hook.php
+#, php-format
+msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
+msgstr "Dados do plugin salvos em %s antes da desinstalação."
