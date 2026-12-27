@@ -67,6 +67,10 @@ dockerinventory/
 │   │                          ses sous-pages (templates/_section_nav.html.twig)
 │   ├── ConfigPage.php         onglets et adresses de la page de configuration du plugin
 │   ├── Install/Installer.php  tables, droit, tâche automatique, préférences d'affichage ; désinstallation
+│   ├── Install/Backup*.php    sauvegarde avant désinstallation et migration, restauration (#179,
+│   │                          composant commun du modèle de plugin) : Backup (déclaration, export),
+│   │                          BackupFile (fichier signé), BackupRestore (simulation, restauration)
+│   ├── Console/Backup*Command.php plugins:dockerinventory:backup:list, create, restore, rollback
 │   ├── Connection.php         connexion Portainer, WUD ou Harbor (type figé à la création) : URL, clé ou
 │   │                          mot de passe chiffré (GLPIKey), utilisateur WUD ou compte robot Harbor, hôte
 │   │                          du registre (Harbor), environnement des applications créées, dernier compte

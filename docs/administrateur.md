@@ -24,6 +24,7 @@ accès à Internet).
 - [Tickets de mise à jour, de fin de support et de vulnérabilité](#tickets-de-mise-à-jour-de-fin-de-support-et-de-vulnérabilité)
 - [Droits des utilisateurs de GLPI](#droits-des-utilisateurs-de-glpi)
 - [Actions automatiques](#actions-automatiques)
+- [Sauvegarde des données du plugin](#sauvegarde-des-données-du-plugin)
 - [Adresses autorisées par GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST)](#adresses-autorisées-par-glpi-11-glpi_serverside_url_allowlist)
 - [Réseaux privés sous GLPI 12, miroirs](#réseaux-privés-sous-glpi-12-miroirs)
 
@@ -482,6 +483,79 @@ statut, de priorité ou d'affectation. Le détail, côté technicien, est dans l
 | `exploitsignals` | une fois par jour | Catalogue CISA KEV et scores EPSS (désactivée par défaut) |
 | `hardeningexpiry` | une fois par jour | Rappel des exceptions de configuration qui expirent dans les 30 jours (notification) |
 | `certificatecheck` | une fois par jour | Certificats TLS des routes HTTPS et rappel avant l'expiration (désactivée par défaut) |
+
+## Sauvegarde des données du plugin
+
+Le plugin sauvegarde ses données avant de les modifier ou de les supprimer : une désinstallation
+faite par erreur ou une mise à jour qui échoue à mi-chemin ne coûte pas les données. Composant
+commun à tous nos plugins (modèle `glpi-plugin-template`).
+
+**Ce qui est sauvegardé** : toutes les tables du plugin (structure et lignes : connexions,
+services, versions, exceptions, analyses importées...), ses réglages (**Configuration > Plugins >
+Inventaire Docker**) et ses droits dans chaque profil. Les applications et les tickets créés par le
+plugin sont des objets de GLPI : la désinstallation ne les supprime pas, ils ne sont donc pas dans
+la sauvegarde. Les réglages des actions automatiques non plus : le cœur de GLPI les retire avant
+d'appeler le plugin, la réinstallation les recrée avec leurs valeurs par défaut.
+
+**Quand** :
+
+- **avant la désinstallation** : export complet. Si l'export échoue (disque plein, dossier non
+  inscriptible), la désinstallation s'arrête avec un message, **rien n'est supprimé** et le plugin
+  reste installé ;
+- **avant chaque mise à jour** : copie `pre-update-<version>.jsonl.gz`. Elle n'est **jamais
+  écrasée** : si la mise à jour échoue puis est relancée, la copie garde l'état d'avant la première
+  tentative. Si la copie échoue, la mise à jour n'est pas lancée ;
+- **à la demande** : `plugins:dockerinventory:backup:create`.
+
+**Où** : `files/_plugins/dockerinventory/backups/` (sous le dossier des fichiers de GLPI, hors de
+la racine web), dossier lisible par le seul compte du serveur web. Aucune page de GLPI ne liste ni
+ne télécharge ces fichiers : tout passe par la console du serveur.
+
+**Restaurer** (console, dans le dossier de GLPI, avec le compte du serveur web) :
+
+```sh
+php bin/console plugins:dockerinventory:backup:list                        # sauvegardes présentes
+php bin/console plugins:dockerinventory:backup:restore <fichier>           # simulation : rien n'est écrit
+php bin/console plugins:dockerinventory:backup:restore <fichier> --apply   # restauration
+php bin/console plugins:dockerinventory:backup:rollback [--apply]          # copie d'avant la dernière mise à jour
+```
+
+- Après une désinstallation, **réinstallez et activez d'abord le plugin** (les commandes n'existent
+  que pour un plugin activé), puis restaurez le fichier `uninstall-<date>-<heure>.jsonl.gz`.
+- La simulation affiche, table par table, le nombre de lignes de la sauvegarde et le nombre de
+  lignes actuelles qu'elles remplaceraient. Avec `--apply`, l'état remplacé est d'abord sauvegardé
+  (`pre-restore-<date>-<heure>.jsonl.gz`).
+- Des données plus anciennes que le plugin installé (ou une copie d'avant mise à jour) repassent
+  le plugin **à mettre à jour** : lancez sa mise à jour (**Configuration > Plugins**) pour rejouer
+  la migration, puis activez-le. Des données d'une version plus récente sont refusées.
+- Les fichiers sont signés avec la clé de chiffrement de GLPI (`config/glpicrypt.key`) : un fichier
+  modifié, tronqué ou venu d'une autre instance de GLPI est refusé avant toute écriture. Pour
+  restaurer sur un autre serveur, il faut la même clé.
+
+**Si le plugin ne s'active plus après une mise à jour ratée** : GLPI ne charge les commandes que
+d'un plugin activé. Pour lancer le retour arrière, remettez le plugin à l'état « activé » pour la
+version de ses fichiers (version affichée dans **Configuration > Plugins**), sur une base
+sauvegardée :
+
+```sql
+UPDATE glpi_plugins SET state = 1, version = '<version des fichiers>' WHERE directory = 'dockerinventory';
+```
+
+puis `php bin/console plugins:dockerinventory:backup:rollback` (simulation) et
+`php bin/console plugins:dockerinventory:backup:rollback --apply`. Le plugin repasse « à mettre à
+jour » ; corrigez la cause de l'échec, puis relancez la mise à jour.
+
+**Secrets** : la clé d'API ou le mot de passe des connexions, chiffrés par la clé de GLPI, restent
+chiffrés dans la sauvegarde ; à la restauration, ils sont relus avec cette même clé. Une valeur dont
+le nom évoque un secret sans être chiffrée n'est pas copiée. Les noms des secrets Docker d'un
+service, le nombre de jetons d'API d'un utilisateur Portainer et la date de leur dernière
+utilisation sont gardés : ce ne sont pas des secrets.
+
+**Données personnelles, conservation** : une sauvegarde contient les données du plugin, dont des
+noms d'utilisateurs (Portainer, Kubernetes) et des comptes de GLPI. Traitez ces fichiers comme la
+base de GLPI : accès limité, mention dans le registre des traitements, durée de conservation de
+votre politique. Le plugin ne supprime jamais une sauvegarde : retirez à la main celles qui ne
+servent plus.
 
 ## Adresses autorisées par GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST)
 
