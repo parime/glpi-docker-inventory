@@ -150,8 +150,10 @@ final class InventoryStore
     /**
      * @param array{node_uid: string, hostname: string, role: string, availability: string, state: string,
      *     engine_version: string, address: string, addresses?: list<string>} $node
+     * @param int|null $computerId Ordinateur déjà connu (inventaire de l'agent GLPI, #184) ; sinon
+     *     rapprochement par nom d'hôte, puis par adresse IP.
      */
-    public function upsertNode(Connection $connection, int $endpointId, array $node): int
+    public function upsertNode(Connection $connection, int $endpointId, array $node, ?int $computerId = null): int
     {
         global $DB;
 
@@ -160,7 +162,7 @@ final class InventoryStore
             'plugin_dockerinventory_connections_id' => (int) $connection->getID(),
             'node_uid'                              => $node['node_uid'],
         ];
-        $computerId = $this->matchComputer($connection, $node['hostname'], $node['addresses'] ?? []);
+        $computerId ??= $this->matchComputer($connection, $node['hostname'], $node['addresses'] ?? []);
         if ($computerId > 0) {
             $this->linkedNodes++;
         }

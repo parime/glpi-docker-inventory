@@ -56,6 +56,7 @@ conteneurs isolés, sans stack, sans service, sans réplicas ni version.
 | Harbor | Projets, dépôts, artefacts, résumé d'analyse de vulnérabilités | Vulnérabilités par image, images hors registre maîtrisé signalées |
 | Kubernetes | Namespaces, Deployments, StatefulSets, DaemonSets et CronJobs (image, tag, empreinte, réplicas prêts et voulus, état), nœuds, services NodePort et LoadBalancer, ingress | Namespace = Application native ; fiche Service par conteneur ; nœuds rattachés aux ordinateurs (nom ou adresse IP) ; mêmes versions et vulnérabilités Harbor |
 | Traefik (lecture sur clic) | API de Traefik : routes HTTP et TCP appliquées, points d'entrée, services, middlewares | Routes comparées aux étiquettes (conformes, différentes, hors étiquettes, déclarées non appliquées) ; signalements : tableau de bord exposé, route publique sans TLS ou sans en-têtes de sécurité, administration sans authentification |
+| Inventaire de l'agent GLPI (sans connexion) | Conteneurs Docker que l'agent GLPI a déjà remontés comme machines virtuelles de type « docker » (nom, identifiant, état) | Hôte rattaché à l'ordinateur, fiche Service par conteneur, conteneurs déjà connus d'une autre source non dupliqués ; ordinateurs créés pour des conteneurs signalés avec la règle d'import native qui l'évite ; ni image ni version (non gardées par GLPI) |
 
 ## Aperçu
 

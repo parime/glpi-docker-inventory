@@ -4860,3 +4860,150 @@ msgstr "Host Docker (Portainer)"
 #: src/Compat/Http.php
 msgid "Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
 msgstr "Endereço recusado pelo GLPI: seu protocolo ou seu host não consta da lista GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
+
+msgid "Sans aucun de ces outils, l’inventaire de l’agent GLPI donne déjà les conteneurs de vos hôtes."
+msgstr "Sem nenhuma dessas ferramentas, o inventário do agente GLPI já traz os contêineres dos seus hosts."
+
+msgid "Inventaire de l'agent GLPI"
+msgstr "Inventário do agente GLPI"
+
+msgid "Conteneurs déjà remontés par l’agent GLPI sur vos ordinateurs : ni adresse, ni compte."
+msgstr "Contêineres já reportados pelo agente GLPI nos seus computadores: sem endereço nem conta."
+
+msgid "Ordinateur (agent GLPI)"
+msgstr "Computador (agente GLPI)"
+
+msgid "Non transmise par l’agent GLPI : versions et vulnérabilités non suivies."
+msgstr "Não enviada pelo agente GLPI: versões e vulnerabilidades não acompanhadas."
+
+msgid "Nom libre, par exemple « Conteneurs de l’agent GLPI »."
+msgstr "Nome livre, por exemplo “Contêineres do agente GLPI”."
+
+msgid "Ni adresse ni compte : le plugin lit les conteneurs Docker déjà inventoriés par l’agent GLPI."
+msgstr "Sem endereço nem conta: o plugin lê os contêineres Docker já inventariados pelo agente GLPI."
+
+msgid "Ils apparaissent dans l’onglet « Virtualisation » des ordinateurs."
+msgstr "Aparecem na aba “Virtualização” dos computadores."
+
+msgid "Seuls les ordinateurs de l’entité de cette connexion et de ses sous-entités sont lus."
+msgstr "Apenas os computadores da entidade desta conexão e das suas subentidades são lidos."
+
+msgid "Rien n’est envoyé à l’extérieur ni modifié dans l’inventaire de GLPI."
+msgstr "Nada é enviado para fora nem alterado no inventário do GLPI."
+
+msgid "Conteneurs inventoriés par l’agent GLPI"
+msgstr "Contêineres inventariados pelo agente GLPI"
+
+msgid "La lecture tourne toutes les heures, dans la base de GLPI seulement."
+msgstr "A leitura é executada a cada hora, apenas no banco de dados do GLPI."
+
+msgid "Chaque ordinateur qui porte des conteneurs devient un hôte Docker ; chaque conteneur, une fiche."
+msgstr "Cada computador com contêineres torna-se um host Docker; cada contêiner, um registro."
+
+msgid "Réglages de l’inventaire de GLPI"
+msgstr "Configurações do inventário do GLPI"
+
+msgid "Importer les machines virtuelles"
+msgstr "Importar máquinas virtuais"
+
+msgid "nécessaire, les conteneurs sont rangés comme machines virtuelles."
+msgstr "necessário, os contêineres são guardados como máquinas virtuais."
+
+msgid "à activer, sinon aucun conteneur n’est enregistré par GLPI."
+msgstr "a ativar, caso contrário o GLPI não registra nenhum contêiner."
+
+msgid "Créer un ordinateur pour les machines virtuelles"
+msgstr "Criar um computador para as máquinas virtuais"
+
+msgid "chaque conteneur peut devenir un ordinateur (voir le contrôle ci-dessous)."
+msgstr "cada contêiner pode tornar-se um computador (ver a verificação abaixo)."
+
+msgid "aucun ordinateur n’est créé pour les conteneurs."
+msgstr "nenhum computador é criado para os contêineres."
+
+msgid "Ouvrir Administration > Inventaire"
+msgstr "Abrir Administração > Inventário"
+
+msgid "Ordinateurs avec des conteneurs"
+msgstr "Computadores com contêineres"
+
+msgid "en cours"
+msgstr "em execução"
+
+msgid "Déjà connus d’une autre source"
+msgstr "Já conhecidos por outra fonte"
+
+msgid "Retirés à cette lecture"
+msgstr "Retirados nesta leitura"
+
+msgid "Compter les conteneurs visibles"
+msgstr "Contar os contêineres visíveis"
+
+msgid "Limites de cette source"
+msgstr "Limites desta fonte"
+
+msgid "GLPI ne garde ni l’image ni sa version : pas de suivi des versions ni des vulnérabilités."
+msgstr "O GLPI não guarda nem a imagem nem a sua versão: sem acompanhamento de versões nem de vulnerabilidades."
+
+msgid "Pour ce suivi, ajoutez Portainer : ses conteneurs remplacent ceux de l’agent sur l’hôte."
+msgstr "Para esse acompanhamento, adicione o Portainer: os seus contêineres substituem os do agente no host."
+
+msgid "Conteneur absent de l’inventaire complet de son hôte : marqué « retiré », jamais supprimé."
+msgstr "Contêiner ausente do inventário completo do seu host: marcado “retirado”, nunca excluído."
+
+msgid "Contrôle : ordinateurs créés pour des conteneurs"
+msgstr "Verificação: computadores criados para contêineres"
+
+msgid "Aucun ordinateur n’a été créé pour un conteneur Docker dans ces entités."
+msgstr "Nenhum computador foi criado para um contêiner Docker nestas entidades."
+
+msgid "Ces ordinateurs portent l’identifiant d’un conteneur : ils faussent le parc et les licences."
+msgstr "Estes computadores têm o identificador de um contêiner: distorcem o parque e as licenças."
+
+msgid "Le plugin ne les modifie pas ; à vous de les mettre à la corbeille."
+msgstr "O plugin não os altera; cabe a você enviá-los para a lixeira."
+
+#, php-format
+msgid "Liste limitée aux %d premiers ordinateurs."
+msgstr "Lista limitada aos primeiros %d computadores."
+
+msgid "Règle d’import proposée pour l’éviter"
+msgstr "Regra de importação proposta para evitá-lo"
+
+msgid "Dans Administration > Règles > Règles d’import et de liaison des équipements, ajoutez en tête :"
+msgstr "Em Administração > Regras > Regras de importação e vínculo de equipamentos, adicione no topo:"
+
+msgid "Critère : Type d’élément est Ordinateur"
+msgstr "Critério: Tipo de item é Computador"
+
+msgid "Critère : Type de machine virtuelle est docker"
+msgstr "Critério: Tipo de máquina virtual é docker"
+
+msgid "Action : Refuser l’import"
+msgstr "Ação: Recusar a importação"
+
+msgid "Les conteneurs restent dans l’onglet « Virtualisation » de leur hôte, et donc dans ce plugin."
+msgstr "Os contêineres permanecem na aba “Virtualização” do seu host e, portanto, neste plugin."
+
+msgid "Le plugin propose cette règle mais ne la crée jamais."
+msgstr "O plugin propõe esta regra mas nunca a cria."
+
+msgid "Ouvrir les règles d’import et de liaison"
+msgstr "Abrir as regras de importação e vínculo"
+
+#, php-format
+msgid "%1$d conteneur(s) Docker sur %2$d ordinateur(s) inventorié(s) par l’agent GLPI."
+msgstr "%1$d contêiner(es) Docker em %2$d computador(es) inventariado(s) pelo agente GLPI."
+
+#, php-format
+msgid "Lecture terminée (%1$s) : %2$d conteneurs sur %3$d ordinateurs, %4$d déjà connus d’une autre source, %5$d retirés."
+msgstr "Leitura concluída (%1$s): %2$d contêineres em %3$d computadores, %4$d já conhecidos por outra fonte, %5$d retirados."
+
+msgid "L’option « Importer les machines virtuelles » de l’inventaire de GLPI est désactivée : les conteneurs ne sont plus mis à jour, rien n’a été retiré."
+msgstr "A opção “Importar máquinas virtuais” do inventário do GLPI está desativada: os contêineres já não são atualizados, nada foi retirado."
+
+msgid "Des ordinateurs ont été créés pour des conteneurs : voir le contrôle sous la connexion."
+msgstr "Foram criados computadores para contêineres: ver a verificação sob a conexão."
+
+msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
+msgstr "Leitura dos contêineres Docker já inventariados pelo agente GLPI"

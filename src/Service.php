@@ -23,6 +23,7 @@ use Appliance;
 use CommonGLPI;
 use DbUtils;
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Dockerinventory\Agent\AgentMapper;
 use GlpiPlugin\Dockerinventory\Compat\Base\ServiceBase;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
@@ -355,6 +356,8 @@ class Service extends ServiceBase
             'kind_label'   => self::kindLabels()[$kind] ?? $kind,
             'is_swarm'     => $kind === PortainerMapper::KIND_SWARM,
             'is_kubernetes' => $isKubernetes,
+            // Source « Inventaire de l'agent GLPI » (#184) : hôte = ordinateur, image non transmise.
+            'is_agent'     => str_starts_with((string) ($row['service_uid'] ?? ''), AgentMapper::UID_PREFIX . ':'),
             'is_cronjob'   => $isCronJob,
             'stack_label'  => $isKubernetes ? __('Namespace', 'dockerinventory') : __('Stack', 'dockerinventory'),
             'state_labels' => $isKubernetes ? array_map(

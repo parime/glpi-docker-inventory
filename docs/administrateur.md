@@ -316,6 +316,49 @@ kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inve
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
 
+## Source « Inventaire de l'agent GLPI » (sans connexion)
+
+Pour les hôtes Docker isolés, sans Portainer, Kubernetes ni WUD, déjà inventoriés par l'agent GLPI.
+L'agent (module `Virtualization::Docker`) envoie chaque conteneur de `docker ps -a` comme machine
+virtuelle de type `docker` ; le cœur de GLPI la range dans l'onglet **Virtualisation** de
+l'ordinateur (table `glpi_itemvirtualmachines`, GLPI 11 et 12). Le plugin lit ces lignes : aucune
+adresse, aucun compte, aucun appel extérieur, rien n'est modifié dans l'inventaire de GLPI.
+
+1. **Administration > Inventaire** : l'option « Importer les machines virtuelles » doit être active
+   (c'est le réglage par défaut). Sinon le cœur n'enregistre aucun conteneur, et le plugin ne
+   retire rien.
+2. **Configuration > Plugins > Inventaire Docker**, onglet **Connexions Docker** : « Ajouter une
+   connexion », choisir **Inventaire de l'agent GLPI** ; un nom et une entité, « Ajouter ». Seuls les ordinateurs de cette entité et de ses sous-entités sont
+   lus.
+3. Lecture toutes les heures (`agentimport`), ou sans attendre avec « **Lire maintenant** » dans
+   **Parc > Inventaire Docker > Services**, bloc « Sources ». « Compter les conteneurs visibles »,
+   sous la connexion, donne le nombre de conteneurs et d'ordinateurs trouvés.
+
+Ce que donne la lecture :
+
+- chaque ordinateur qui porte des conteneurs devient un hôte Docker autonome rattaché à cet
+  ordinateur (onglet « Services du nœud ») ; chaque conteneur, une fiche de service (conteneur
+  autonome), avec son état (en cours ou arrêté) ;
+- un conteneur est repéré par son hôte et son nom : recréé sous le même nom (nouvel identifiant
+  Docker), il reste le même élément ;
+- un conteneur déjà connu d'une autre source (Portainer...) sur le même ordinateur, par son
+  identifiant, son nom ou sa tâche Swarm, n'est pas créé une seconde fois ;
+- le cœur ne supprime un conteneur qu'après un inventaire complet de son hôte : il est alors
+  marqué « retiré », jamais supprimé, et redevient actif s'il réapparaît.
+
+Contrôle, jamais appliqué par le plugin : avec l'option « Créer un ordinateur pour les machines
+virtuelles », chaque conteneur peut devenir un ordinateur, ce qui fausse le parc et les licences.
+Ces ordinateurs (UUID égal à l'identifiant d'un conteneur) sont listés sous la connexion, avec la
+règle native qui l'évite : **Administration > Règles > Règles d'import et de liaison des
+équipements**, en tête, critères « Type d'élément est Ordinateur » et « Type de machine virtuelle
+est docker », action « Refuser l'import ». Les conteneurs restent dans l'onglet Virtualisation de
+leur hôte, donc dans le plugin.
+
+Limites : le cœur de GLPI ne garde pas l'image envoyée par l'agent. Ces services n'ont ni image, ni
+tag, ni empreinte : pas de suivi des versions, des vulnérabilités ni des tickets. Pour ce suivi,
+ajouter Portainer (ou l'API Docker directe, #79) : ses conteneurs remplacent ceux de l'agent sur le
+même hôte.
+
 ## Registres maîtrisés
 
 **Configuration > Plugins > Inventaire Docker**, onglet **Registres maîtrisés** : liste des hôtes
@@ -431,6 +474,7 @@ statut, de priorité ou d'affectation. Le détail, côté technicien, est dans l
 | --- | --- | --- |
 | `portainerimport` | toutes les heures | Import Portainer |
 | `kubernetesimport` | toutes les heures | Import Kubernetes |
+| `agentimport` | toutes les heures | Conteneurs déjà inventoriés par l'agent GLPI (base de GLPI seulement) |
 | `wudimport` | toutes les heures | Lecture de WUD |
 | `registrycheck` | toutes les heures | Versions par Docker Hub et Harbor (sans WUD) |
 | `harborimport` | toutes les heures | Projets, artefacts et vulnérabilités Harbor |
