@@ -32,6 +32,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesException;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesImporter;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
+use GlpiPlugin\Dockerinventory\Kubernetes\TrivyOperatorReader;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessReader;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
@@ -490,8 +491,12 @@ class Connection extends ConnectionBase
                     (string) $input['k8s_excluded_namespaces']
                 );
             }
+            if (array_key_exists('k8s_trivy_operator', $input)) {
+                // Rapports de Trivy Operator lus à chaque import automatique (#89).
+                $input['k8s_trivy_operator'] = (int) (bool) $input['k8s_trivy_operator'];
+            }
         } else {
-            unset($input['ca_certificate'], $input['k8s_excluded_namespaces']);
+            unset($input['ca_certificate'], $input['k8s_excluded_namespaces'], $input['k8s_trivy_operator']);
         }
         if ($type === self::TYPE_AGENT) {
             // Lecture dans la base de GLPI : ni adresse, ni compte, ni secret.
@@ -549,6 +554,7 @@ class Connection extends ConnectionBase
         unset($input['last_import_date'], $input['last_import_status'], $input['last_import_report']);
         unset($input['last_scan_date'], $input['last_scan_status'], $input['last_scan_report']);
         unset($input['last_rbac_date'], $input['last_rbac_status'], $input['last_rbac_report']);
+        unset($input['last_trivy_date'], $input['last_trivy_status'], $input['last_trivy_report']);
 
         return $input;
     }
@@ -920,6 +926,34 @@ class Connection extends ConnectionBase
     }
 
     /**
+     * Message de la lecture des rapports de Trivy Operator d'un cluster (#89, TrivyOperatorReader).
+     *
+     * @param array<string, mixed> $report
+     */
+    public static function trivyMessage(array $report): string
+    {
+        $errors = is_array($report['errors'] ?? null) ? $report['errors'] : [];
+        if ((int) ($report['status'] ?? 0) === self::STATUS_ERROR && $errors !== []) {
+            $code = (string) ($errors[0]['code'] ?? '');
+
+            return sprintf(__('Échec : %s', 'dockerinventory'), self::errorLabels()[$code] ?? $code);
+        }
+        $counts = is_array($report['counts'] ?? null) ? $report['counts'] : [];
+
+        return sprintf(
+            __(
+                'Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d avec une '
+                . 'vulnérabilité critique ; %4$d analyses retirées.',
+                'dockerinventory'
+            ),
+            self::statusLabel((int) ($report['status'] ?? 0)),
+            (int) ($counts['images'] ?? 0),
+            (int) ($counts['critical'] ?? 0),
+            (int) ($counts['removed'] ?? 0)
+        ) . self::warningsMessage($report) . self::errorsMessage($report);
+    }
+
+    /**
      * Message du compte rendu de la source « Inventaire de l'agent GLPI » (#184).
      *
      * @param array<string, mixed> $report
@@ -1088,6 +1122,14 @@ class Connection extends ConnectionBase
             ),
             AgentInventoryImporter::WARNING_VM_COMPUTERS => __(
                 'Des ordinateurs ont été créés pour des conteneurs : voir le contrôle sous la connexion.',
+                'dockerinventory'
+            ),
+            TrivyOperatorReader::ERROR_NOT_INSTALLED => __(
+                'Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas installée.',
+                'dockerinventory'
+            ),
+            TrivyOperatorReader::WARNING_SKIPPED => __(
+                'Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou trop de vulnérabilités.',
                 'dockerinventory'
             ),
             PortainerAccessReader::WARNING_FORBIDDEN => __(
@@ -1641,6 +1683,10 @@ class Connection extends ConnectionBase
     public static function kubernetesErrorLabels(): array
     {
         return [
+            TrivyOperatorReader::ERROR_NOT_INSTALLED => __(
+                'Trivy Operator n’est pas installé dans ce cluster (ressource VulnerabilityReport absente, 404).',
+                'dockerinventory'
+            ),
             KubernetesException::UNAUTHORIZED => __(
                 'Jeton refusé par le cluster (401) : jeton expiré ou compte de service supprimé ?',
                 'dockerinventory'
@@ -1849,6 +1895,10 @@ class Connection extends ConnectionBase
                 foreach ($report['errors'] as $error) {
                     $task->log(self::errorLabels()[$error['code']] ?? $error['code']);
                 }
+            } elseif ((int) ($connection->fields['k8s_trivy_operator'] ?? 0) === 1) {
+                // Rapports de Trivy Operator (#89), si la connexion le demande : lecture seule.
+                $trivy = (new TrivyOperatorReader())->read($connection);
+                $task->log($connection->fields['name'] . ' : ' . self::trivyMessage($trivy));
             }
             $done++;
         }

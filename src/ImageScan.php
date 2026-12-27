@@ -25,6 +25,7 @@ use GlpiPlugin\Dockerinventory\Exploit\ExploitCatalog;
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
 use GlpiPlugin\Dockerinventory\Harbor\HarborLinker;
 use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
+use GlpiPlugin\Dockerinventory\Kubernetes\TrivyOperatorReader;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportException;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 use GlpiPlugin\Dockerinventory\Wud\WudMapper;
@@ -150,6 +151,7 @@ class ImageScan extends ImageScanBase
             ScanReportParser::SCANNER_GRYPE => 'Grype',
             ScanReportParser::SCANNER_SCOUT => 'Docker Scout',
             ScanReportParser::SCANNER_SARIF => 'SARIF',
+            ScanReportParser::SCANNER_TRIVY_OPERATOR => 'Trivy Operator',
         ];
     }
 
@@ -207,28 +209,8 @@ class ImageScan extends ImageScanBase
         }
         $entityId = (int) Session::getActiveEntity();
         $key = WudMapper::referenceKey($report['image']);
-        $values = [
-            'name'          => $report['image'] . ($report['tag'] !== '' ? ':' . $report['tag'] : ''),
-            'image'         => $report['image'],
-            'scanner'       => $report['scanner'],
-            'tool'          => $report['tool'],
-            'tool_version'  => $report['tool_version'],
-            'scan_date'     => $report['scan_date'],
-            'critical'      => $report['counts']['critical'],
-            'high'          => $report['counts']['high'],
-            'medium'        => $report['counts']['medium'],
-            'low'           => $report['counts']['low'],
-            'other'         => $report['counts']['other'],
-            'fixable'       => $report['fixable'],
-            'total'         => $report['total'],
-            'findings'      => (string) json_encode(
-                $report['findings'],
-                JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
-            ),
-            'is_truncated'  => $report['truncated'] ? 1 : 0,
-            'filename'      => mb_substr(basename(str_replace('\\', '/', $filename)), 0, 255),
-            'users_id'      => (int) Session::getLoginUserID(),
-        ];
+        // Dépôt d'un fichier : l'analyse n'est plus tenue par une lecture de Trivy Operator (#89).
+        $values = self::valuesOf($report, $filename) + ['plugin_dockerinventory_connections_id' => 0];
         $criteria = [
             'entities_id' => $entityId,
             'image_key'   => $key,
@@ -255,6 +237,39 @@ class ImageScan extends ImageScanBase
                 $report['total']
             ), 'id' => $id]
             : self::refusal(__('L’analyse n’a pas pu être enregistrée.', 'dockerinventory'));
+    }
+
+    /**
+     * Valeurs enregistrées d'une analyse lue (rapport déposé ou Trivy Operator, #89).
+     *
+     * @param array<string, mixed> $report Analyse lue par ScanReportParser.
+     * @param string $filename Fichier déposé, ou origine de la lecture.
+     * @return array<string, mixed>
+     */
+    public static function valuesOf(array $report, string $filename): array
+    {
+        return [
+            'name'          => $report['image'] . ($report['tag'] !== '' ? ':' . $report['tag'] : ''),
+            'image'         => $report['image'],
+            'scanner'       => $report['scanner'],
+            'tool'          => $report['tool'],
+            'tool_version'  => $report['tool_version'],
+            'scan_date'     => $report['scan_date'],
+            'critical'      => $report['counts']['critical'],
+            'high'          => $report['counts']['high'],
+            'medium'        => $report['counts']['medium'],
+            'low'           => $report['counts']['low'],
+            'other'         => $report['counts']['other'],
+            'fixable'       => $report['fixable'],
+            'total'         => $report['total'],
+            'findings'      => (string) json_encode(
+                $report['findings'],
+                JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+            ),
+            'is_truncated'  => $report['truncated'] ? 1 : 0,
+            'filename'      => mb_substr(basename(str_replace('\\', '/', $filename)), 0, 255),
+            'users_id'      => (int) Session::getLoginUserID(),
+        ];
     }
 
     /**
@@ -507,6 +522,8 @@ class ImageScan extends ImageScanBase
             'truncated'     => (bool) $scan['is_truncated'],
             'findings'      => $rows,
             'filename'      => (string) $scan['filename'],
+            // Lu dans un cluster par Trivy Operator (#89) : nom de la connexion, vide pour un dépôt.
+            'cluster'       => self::clusterName((int) ($scan['plugin_dockerinventory_connections_id'] ?? 0)),
             'date_mod'      => (string) ($scan['date_mod'] ?? ''),
             'services'      => $list,
             'kev'           => count(array_filter(array_column($rows, 'kev'))),
@@ -514,6 +531,107 @@ class ImageScan extends ImageScanBase
             'epss_high'     => count(array_filter(array_column($rows, 'epss_high'))),
             'exposure_rank' => $worst,
         ];
+    }
+
+    /**
+     * Connexions Kubernetes des entités actives avec leur dernière lecture des rapports de Trivy
+     * Operator (#89) : état, message, compteurs des autres rapports, listes refusées.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function trivyClusters(): array
+    {
+        global $DB;
+
+        $colors = [
+            Connection::STATUS_NEVER   => 'secondary',
+            Connection::STATUS_OK      => 'success',
+            Connection::STATUS_PARTIAL => 'warning',
+            Connection::STATUS_ERROR   => 'danger',
+            Connection::STATUS_WARNING => 'warning',
+        ];
+        $rows = [];
+        foreach (
+            $DB->request([
+                'SELECT' => [
+                    'id', 'name', 'is_active', 'k8s_trivy_operator', 'last_trivy_date', 'last_trivy_status',
+                    'last_trivy_report',
+                ],
+                'FROM'   => Connection::getTable(),
+                'WHERE'  => ['type' => Connection::TYPE_KUBERNETES]
+                    + (new DbUtils())->getEntitiesRestrictCriteria(Connection::getTable(), '', '', true),
+                'ORDER'  => 'name',
+            ]) as $row
+        ) {
+            $status = (int) ($row['last_trivy_status'] ?? 0);
+            $report = json_decode((string) ($row['last_trivy_report'] ?? ''), true);
+            $report = is_array($report) ? $report : null;
+            $rows[] = [
+                'id'           => (int) $row['id'],
+                'name'         => (string) $row['name'],
+                'is_active'    => (bool) $row['is_active'],
+                'automatic'    => (bool) $row['k8s_trivy_operator'],
+                'date'         => (string) ($row['last_trivy_date'] ?? ''),
+                'status'       => $status,
+                'status_label' => Connection::statusLabel($status),
+                'status_color' => $colors[$status] ?? 'secondary',
+                'message'      => $report !== null ? Connection::trivyMessage($report) : '',
+                'audits'       => is_array($report['audits'] ?? null) ? $report['audits'] : [],
+                'forbidden'    => TrivyOperatorReader::forbidden($report),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Rapports de configuration, de secrets et de droits de Trivy Operator (#89) : libellé et icône.
+     *
+     * @return array<string, array{label: string, icon: string, help: string}>
+     */
+    public static function auditInfos(): array
+    {
+        return [
+            'configauditreports'    => [
+                'label' => __('Configuration des charges', 'dockerinventory'),
+                'icon'  => 'ti ti-settings-exclamation',
+                'help'  => __(
+                    'Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de l’hôte).',
+                    'dockerinventory'
+                ),
+            ],
+            'exposedsecretreports'  => [
+                'label' => __('Secrets dans les images', 'dockerinventory'),
+                'icon'  => 'ti ti-key',
+                'help'  => __(
+                    'Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est jamais lu.',
+                    'dockerinventory'
+                ),
+            ],
+            'rbacassessmentreports' => [
+                'label' => __('Droits des rôles', 'dockerinventory'),
+                'icon'  => 'ti ti-lock-access',
+                'help'  => __('Contrôles RbacAssessmentReport des rôles du cluster.', 'dockerinventory'),
+            ],
+        ];
+    }
+
+    /**
+     * Nom de la connexion Kubernetes d'une analyse lue par Trivy Operator (#89), '' pour un dépôt.
+     */
+    public static function clusterName(int $connectionId): string
+    {
+        static $names = [];
+
+        if ($connectionId <= 0) {
+            return '';
+        }
+        if (!isset($names[$connectionId])) {
+            $connection = new Connection();
+            $names[$connectionId] = $connection->getFromDB($connectionId) ? (string) $connection->fields['name'] : '';
+        }
+
+        return $names[$connectionId];
     }
 
     /**

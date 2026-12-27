@@ -132,6 +132,15 @@
                 ),
             }
         ) }}
+        {# Rapports de Trivy Operator (#89) : lus sur clic dans Analyses importées ; ici, aussi à
+           chaque import automatique si l'administrateur le choisit (désactivé par défaut). #}
+        {{ fields.dropdownYesNo('k8s_trivy_operator', item.fields['k8s_trivy_operator'] ?? 0,
+            __('Lire aussi les rapports de Trivy Operator', 'dockerinventory'), {
+            helper: __('À chaque import automatique, en lecture seule.', 'dockerinventory') ~ ' ' ~ __(
+                'Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses importées.',
+                'dockerinventory'
+            ) ~ ' ' ~ __('Trivy Operator doit déjà tourner dans le cluster.', 'dockerinventory'),
+        }) }}
         {{ fields.dropdownField(
             'ApplianceEnvironment',
             'applianceenvironments_id',

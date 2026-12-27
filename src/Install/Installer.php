@@ -580,10 +580,12 @@ final class Installer
                 `is_truncated` tinyint NOT NULL DEFAULT '0',
                 `filename` varchar(255) NOT NULL DEFAULT '',
                 `users_id` int {$sign} NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
                 `date_mod` timestamp NULL DEFAULT NULL,
                 `date_creation` timestamp NULL DEFAULT NULL,
                 PRIMARY KEY (`id`),
                 UNIQUE KEY `unicity` (`entities_id`, `image_key`, `tag`, `digest`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`),
                 KEY `is_recursive` (`is_recursive`),
                 KEY `image_key` (`image_key`),
                 KEY `users_id` (`users_id`),
@@ -789,6 +791,22 @@ final class Installer
             $migration->addField($table, $field, $definition, ['after' => $after]);
             $after = $field;
         }
+        // 0.24.0 => rapports de Trivy Operator (#89) : lecture à chaque import (désactivée par défaut)
+        // et dernière lecture des rapports.
+        $after = 'last_rbac_report';
+        foreach (
+            [
+                'last_trivy_date'   => 'timestamp NULL DEFAULT NULL',
+                'last_trivy_status' => "tinyint NOT NULL DEFAULT '0'",
+                'last_trivy_report' => 'mediumtext',
+            ] as $field => $definition
+        ) {
+            $migration->addField($table, $field, $definition, ['after' => $after]);
+            $after = $field;
+        }
+        $migration->addField($table, 'k8s_trivy_operator', "tinyint NOT NULL DEFAULT '0'", [
+            'after' => 'k8s_excluded_namespaces',
+        ]);
         $migration->addKey($table, 'type');
         $migration->migrationOneTable($table);
         if (!$hadSuccessDate) {
@@ -813,6 +831,15 @@ final class Installer
                 VolumeBackup::refreshService((int) $row['id']);
             }
         }
+
+        // 0.24.0 => analyses lues dans un cluster par Trivy Operator (#89) : connexion d'origine,
+        // 0 pour un rapport déposé.
+        $scans = ImageScan::getTable();
+        $migration->addField($scans, 'plugin_dockerinventory_connections_id', "int {$sign} NOT NULL DEFAULT '0'", [
+            'after' => 'users_id',
+        ]);
+        $migration->addKey($scans, 'plugin_dockerinventory_connections_id');
+        $migration->migrationOneTable($scans);
 
         // 0.22.0 => âge des images (#91) : date de construction relevée par Portainer (hôtes
         // autonomes), WUD et Harbor ; remplie au prochain import de chaque source.
