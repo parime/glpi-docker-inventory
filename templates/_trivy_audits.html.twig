@@ -28,9 +28,9 @@
                    data-bs-toggle="tooltip"></i>
                 {{ info.label }} :
                 <span class="badge {{ tone.badge(worst) }}">
-                    {{- __('%1$d critiques, %2$d hautes', 'dockerinventory')|format(audit.critical, audit.high) -}}
+                    {{- __('critiques : %1$d, hautes : %2$d', 'dockerinventory')|format(audit.critical, audit.high) -}}
                 </span>
-                <span class="text-muted">({{ __('%d rapports', 'dockerinventory')|format(audit.reports) }})</span>
+                <span class="text-muted">({{ __('rapports lus : %d', 'dockerinventory')|format(audit.reports) }})</span>
                 {% if audit.top is not empty %}
                     <details class="mt-1">
                         <summary>{{ __('Ressources les plus touchées', 'dockerinventory') }}</summary>
@@ -42,7 +42,7 @@
                                         {{- item.kind ? item.kind ~ ' ' : '' -}}
                                         {{- item.name -}}
                                     </code>
-                                    {{ __('%1$d critiques, %2$d hautes', 'dockerinventory')
+                                    {{ __('critiques : %1$d, hautes : %2$d', 'dockerinventory')
                                         |format(item.critical, item.high) }}
                                 </li>
                             {% endfor %}

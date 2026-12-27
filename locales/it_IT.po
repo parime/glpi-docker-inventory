@@ -5111,12 +5111,12 @@ msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
 msgstr "Dati del plugin salvati in %s prima della disinstallazione."
 
 #, php-format
-msgid "%1$d critiques, %2$d hautes"
-msgstr "%1$d critiche, %2$d alte"
+msgid "critiques : %1$d, hautes : %2$d"
+msgstr "critiche: %1$d, alte: %2$d"
 
 #, php-format
-msgid "%d rapports"
-msgstr "%d rapporti"
+msgid "rapports lus : %d"
+msgstr "rapporti letti: %d"
 
 msgid "Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien déposer."
 msgstr "Con Trivy Operator in un cluster Kubernetes, leggete i suoi rapporti senza caricare nulla."

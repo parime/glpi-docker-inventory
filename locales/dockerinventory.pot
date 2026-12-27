@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:30+0000\n"
+"POT-Creation-Date: 2026-12-27 21:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3950,12 +3950,12 @@ msgstr ""
 
 #: templates/_trivy_audits.html.twig
 #, php-format
-msgid "%1$d critiques, %2$d hautes"
+msgid "critiques : %1$d, hautes : %2$d"
 msgstr ""
 
 #: templates/_trivy_audits.html.twig
 #, php-format
-msgid "%d rapports"
+msgid "rapports lus : %d"
 msgstr ""
 
 #: templates/_trivy_audits.html.twig
