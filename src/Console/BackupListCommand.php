@@ -37,7 +37,10 @@ final class BackupListCommand extends AbstractBackupCommand
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $backups = $this->backup()->list();
-        $output->writeln(sprintf(__('Dossier des sauvegardes : %s', 'dockerinventory'), self::escape($this->backup()->directory)));
+        $output->writeln(sprintf(
+            __('Dossier des sauvegardes : %s', 'dockerinventory'),
+            self::escape($this->backup()->directory),
+        ));
         if ($backups === []) {
             $output->writeln(__('Aucune sauvegarde pour l\'instant.', 'dockerinventory'));
 

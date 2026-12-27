@@ -24,10 +24,6 @@ use GlpiPlugin\Dockerinventory\Install\BackupException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__ . '/../../src/Install/BackupException.php';
-require_once __DIR__ . '/../../src/Install/BackupFile.php';
-require_once __DIR__ . '/../../src/Install/Backup.php';
-
 /**
  * Rules of the common "Backup" component (#37) that need no database: what belongs to the plugin,
  * which names are secrets, file names, plugin state after a restore, accepted table structures.
@@ -36,19 +32,21 @@ final class BackupRulesTest extends TestCase
 {
     private static function backup(array $tables = [], array $contexts = ['plugin:dockerinventory']): Backup
     {
-        return new Backup('dockerinventory', '1.2.0', $tables, $contexts, ['plugin_dockerinventory'], '/backups', 'key');
+        return new Backup('dockerinventory', '1.2.0', $tables, $contexts, ['plugin_dockerinventory'], '/backups', 'k');
     }
 
     public function testDeclarationsMustBelongToThePlugin(): void
     {
-        $backup = self::backup(['glpi_plugin_dockerinventory_items'], ['plugin:dockerinventory', 'plugin:dockerinventory:mail']);
-        $this->assertSame('/backups', $backup->directory);
-        $this->assertSame('key', $backup->signingKey());
-        $table = 'glpi_plugin_dockerinventory_items';
-        $this->assertSame(
-            [$table . '.secrets'],
-            (new Backup('dockerinventory', '1.0.0', [$table], [], [], '/b', null, [$table . '.secrets']))->notSecretColumns,
+        $backup = self::backup(
+            ['glpi_plugin_dockerinventory_items'],
+            ['plugin:dockerinventory', 'plugin:dockerinventory:mail'],
         );
+        $this->assertSame('/backups', $backup->directory);
+        $this->assertSame('k', $backup->signingKey());
+        $table = 'glpi_plugin_dockerinventory_items';
+        $column = [$table . '.secrets'];
+        $declared = new Backup('dockerinventory', '1.0', [$table], [], [], '/b', null, $column);
+        $this->assertSame($column, $declared->notSecretColumns);
 
         foreach (
             [
@@ -72,7 +70,8 @@ final class BackupRulesTest extends TestCase
 
     public function testPathAcceptsOnlyAFileNameOfTheDirectory(): void
     {
-        $this->assertSame('/backups/manual-20260101-120000.jsonl.gz', self::backup()->path('manual-20260101-120000.jsonl.gz'));
+        $name = 'manual-20260101-120000.jsonl.gz';
+        $this->assertSame('/backups/' . $name, self::backup()->path($name));
 
         $this->expectException(BackupException::class);
         self::backup()->path('../config/glpicrypt.key');
@@ -106,9 +105,15 @@ final class BackupRulesTest extends TestCase
     {
         $time = (int) mktime(13, 14, 15, 2, 3, 2026);
 
-        $this->assertSame('pre-update-1.2.0-beta.jsonl.gz', Backup::fileName(Backup::REASON_PRE_UPDATE, '1.2.0-BETA', $time));
+        $this->assertSame(
+            'pre-update-1.2.0-beta.jsonl.gz',
+            Backup::fileName(Backup::REASON_PRE_UPDATE, '1.2.0-BETA', $time),
+        );
         $this->assertSame('pre-update-1.2.0-x.jsonl.gz', Backup::fileName(Backup::REASON_PRE_UPDATE, '1.2.0/x', $time));
-        $this->assertSame('uninstall-20260203-131415.jsonl.gz', Backup::fileName(Backup::REASON_UNINSTALL, '1.2.0', $time));
+        $this->assertSame(
+            'uninstall-20260203-131415.jsonl.gz',
+            Backup::fileName(Backup::REASON_UNINSTALL, '1.2.0', $time),
+        );
         $this->assertSame('manual-20260203-131415.jsonl.gz', Backup::fileName(Backup::REASON_MANUAL, '1.2.0', $time));
     }
 

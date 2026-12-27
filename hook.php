@@ -33,7 +33,10 @@ function plugin_dockerinventory_install(): bool
         Backup::forPlugin()->beforeMigration();
     } catch (BackupException $e) {
         Session::addMessageAfterRedirect(htmlescape(sprintf(
-            __('La sauvegarde avant la mise à jour a échoué, la mise à jour n\'a donc pas été lancée : %s', 'dockerinventory'),
+            __(
+                'La sauvegarde avant la mise à jour a échoué, la mise à jour n\'a donc pas été lancée : %s',
+                'dockerinventory'
+            ),
             $e->getMessage(),
         )), false, ERROR);
 

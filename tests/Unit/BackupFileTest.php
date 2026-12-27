@@ -23,9 +23,6 @@ use GlpiPlugin\Dockerinventory\Install\BackupException;
 use GlpiPlugin\Dockerinventory\Install\BackupFile;
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__ . '/../../src/Install/BackupException.php';
-require_once __DIR__ . '/../../src/Install/BackupFile.php';
-
 /**
  * Backup file of the common "Backup" component (#37): signed JSON Lines, written atomically,
  * refused when modified, truncated or signed with another key. No GLPI needed.
@@ -54,8 +51,17 @@ final class BackupFileTest extends TestCase
     private function sample(string $name = 'manual-20260101-120000.jsonl.gz'): string
     {
         $file = BackupFile::create($this->dir, $name, self::KEY, ['plugin' => 'dockerinventory', 'version' => '1.0.0']);
-        $file->write(['type' => 'row', 'table' => 'glpi_plugin_dockerinventory_items', 'values' => ['id' => 1, 'name' => 'Ada']]);
-        $file->write(['type' => 'config', 'context' => 'plugin:dockerinventory', 'name' => 'label', 'value' => "deux\nlignes"]);
+        $file->write([
+            'type'   => 'row',
+            'table'  => 'glpi_plugin_dockerinventory_items',
+            'values' => ['id' => 1, 'name' => 'Ada'],
+        ]);
+        $file->write([
+            'type'    => 'config',
+            'context' => 'plugin:dockerinventory',
+            'name'    => 'label',
+            'value'   => "deux\nlignes",
+        ]);
 
         return $file->close();
     }

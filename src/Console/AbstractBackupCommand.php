@@ -62,9 +62,10 @@ abstract class AbstractBackupCommand extends AbstractCommand
             $this->describe($name, $plan);
             $restore->checkVersion($plan);
             if (!$apply) {
-                $this->comment(
-                    __('Simulation seulement, rien n\'a été écrit. Relancez avec --apply pour restaurer.', 'dockerinventory'),
-                );
+                $this->comment(__(
+                    'Simulation seulement, rien n\'a été écrit. Relancez avec --apply pour restaurer.',
+                    'dockerinventory'
+                ));
 
                 return Command::SUCCESS;
             }
@@ -115,7 +116,10 @@ abstract class AbstractBackupCommand extends AbstractCommand
         ));
         foreach ($plan['tables'] as $table => $count) {
             $this->output->writeln(sprintf(
-                __('Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) actuelle(s).', 'dockerinventory'),
+                __(
+                    'Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) actuelle(s).',
+                    'dockerinventory'
+                ),
                 self::escape($table),
                 $count['backup'],
                 $count['current'],
@@ -128,8 +132,8 @@ abstract class AbstractBackupCommand extends AbstractCommand
         ));
         if ($plan['state'] === Backup::STATE_UPDATE) {
             $this->comment(__(
-                'Données plus anciennes : le plugin est marqué à mettre à jour, lancez sa mise à jour pour rejouer la migration.',
-                'dockerinventory',
+                'Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour rejoue la migration.',
+                'dockerinventory'
             ));
         }
     }

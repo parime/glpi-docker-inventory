@@ -28,12 +28,12 @@ use GlpiPlugin\Dockerinventory\Console\BackupCreateCommand;
 use GlpiPlugin\Dockerinventory\Console\BackupListCommand;
 use GlpiPlugin\Dockerinventory\Console\BackupRestoreCommand;
 use GlpiPlugin\Dockerinventory\Console\BackupRollbackCommand;
+use GlpiPlugin\Dockerinventory\HardeningException;
+use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\Install\Backup;
 use GlpiPlugin\Dockerinventory\Install\BackupException;
 use GlpiPlugin\Dockerinventory\Install\BackupFile;
 use GlpiPlugin\Dockerinventory\Install\BackupRestore;
-use GlpiPlugin\Dockerinventory\HardeningException;
-use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\Install\Installer;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\Service;
@@ -114,7 +114,16 @@ final class BackupTest extends TestCase
 
     private function backup(string $version = PLUGIN_DOCKERINVENTORY_VERSION): Backup
     {
-        return new Backup('dockerinventory', $version, [self::TABLE], [self::CONTEXT], Backup::RIGHTS, $this->dir, self::KEY, [self::TABLE . '.secrets']);
+        return new Backup(
+            'dockerinventory',
+            $version,
+            [self::TABLE],
+            [self::CONTEXT],
+            Backup::RIGHTS,
+            $this->dir,
+            self::KEY,
+            [self::TABLE . '.secrets'],
+        );
     }
 
     private function seed(): void
@@ -122,8 +131,20 @@ final class BackupTest extends TestCase
         global $DB;
 
         $glpikey = new GLPIKey();
-        $DB->insert(self::TABLE, ['name' => 'Ada Example', 'password' => $glpikey->encrypt('S3cret-pass'), 'api_token' => 'valeur-en-clair', 'secrets' => 'nom-du-secret-docker', 'payload' => "\xff\x00bin"]);
-        $DB->insert(self::TABLE, ['name' => 'Eve Example', 'password' => null, 'api_token' => null, 'secrets' => null, 'payload' => null]);
+        $DB->insert(self::TABLE, [
+            'name'      => 'Ada Example',
+            'password'  => $glpikey->encrypt('S3cret-pass'),
+            'api_token' => 'valeur-en-clair',
+            'secrets'   => 'nom-du-secret-docker',
+            'payload'   => "\xff\x00bin",
+        ]);
+        $DB->insert(self::TABLE, [
+            'name'      => 'Eve Example',
+            'password'  => null,
+            'api_token' => null,
+            'secrets'   => null,
+            'payload'   => null,
+        ]);
         Config::setConfigurationValues(self::CONTEXT, [
             'example_label' => 'Atelier fictif',
             'smtp_password' => 'Smtp-S3cret',
@@ -279,7 +300,11 @@ final class BackupTest extends TestCase
                 ['type' => 'unknown'],
             ] as $i => $record
         ) {
-            $file = BackupFile::create($this->dir, "manual-forged-$i.jsonl.gz", self::KEY, ['plugin' => 'dockerinventory', 'version' => PLUGIN_DOCKERINVENTORY_VERSION, 'reason' => 'manual']);
+            $file = BackupFile::create($this->dir, "manual-forged-$i.jsonl.gz", self::KEY, [
+                'plugin'  => 'dockerinventory',
+                'version' => PLUGIN_DOCKERINVENTORY_VERSION,
+                'reason'  => 'manual',
+            ]);
             $file->write($record);
             $file->close();
             $this->assertBackupRefused(fn () => $restore->plan("manual-forged-$i.jsonl.gz"));
@@ -289,7 +314,15 @@ final class BackupTest extends TestCase
         $other->close();
         $this->assertBackupRefused(fn () => $restore->plan('manual-other.jsonl.gz'));
 
-        $signedElsewhere = new Backup('dockerinventory', PLUGIN_DOCKERINVENTORY_VERSION, [self::TABLE], [self::CONTEXT], [], $this->dir, 'other-instance-key');
+        $signedElsewhere = new Backup(
+            'dockerinventory',
+            PLUGIN_DOCKERINVENTORY_VERSION,
+            [self::TABLE],
+            [self::CONTEXT],
+            [],
+            $this->dir,
+            'other-instance-key',
+        );
         $this->assertBackupRefused(fn () => (new BackupRestore($signedElsewhere))->plan($newer));
         $this->assertBackupRefused(fn () => $restore->plan('../../config/glpicrypt.key'));
         $this->assertSame('Ada Example', self::rows()[0]['name']);
@@ -394,7 +427,10 @@ final class BackupTest extends TestCase
         $connections = 'glpi_plugin_dockerinventory_connections';
         $services = 'glpi_plugin_dockerinventory_services';
         $key = 'ptr_cle-api-fictive-' . bin2hex(random_bytes(6));
-        $DB->insert($connections, ['name' => 'Portainer fictif sauvegarde', 'api_key' => (new GLPIKey())->encrypt($key)]);
+        $DB->insert($connections, [
+            'name'    => 'Portainer fictif sauvegarde',
+            'api_key' => (new GLPIKey())->encrypt($key),
+        ]);
         $connectionId = (int) $DB->insertId();
         $DB->insert($services, [
             'name'                                  => 'service-fictif-sauvegarde',

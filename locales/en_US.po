@@ -5033,7 +5033,7 @@ msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
 msgstr "Settings: %1$d value(s). Rights: %2$d profile right(s)."
 
 #: src/Console/AbstractBackupCommand.php
-msgid "Données plus anciennes : le plugin est marqué à mettre à jour, lancez sa mise à jour pour rejouer la migration."
+msgid "Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour rejoue la migration."
 msgstr "Older data: the plugin is marked as to be updated, run its update to replay the migration."
 
 #: src/Console/BackupCreateCommand.php

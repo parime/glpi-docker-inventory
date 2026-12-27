@@ -43,7 +43,9 @@ final class BackupRollbackCommand extends AbstractBackupCommand
     {
         $name = $this->backup()->latestPreUpdate();
         if ($name === null) {
-            $output->writeln('<error>' . __('Aucune copie prise avant une mise à jour.', 'dockerinventory') . '</error>');
+            $output->writeln(
+                '<error>' . __('Aucune copie prise avant une mise à jour.', 'dockerinventory') . '</error>',
+            );
 
             return Command::FAILURE;
         }

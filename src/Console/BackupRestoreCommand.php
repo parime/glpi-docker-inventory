@@ -33,7 +33,9 @@ final class BackupRestoreCommand extends AbstractBackupCommand
     {
         parent::configure();
         $this->setName('plugins:dockerinventory:backup:restore');
-        $this->setDescription(__('Restaurer une sauvegarde des données du plugin (simulation sans --apply)', 'dockerinventory'));
+        $this->setDescription(
+            __('Restaurer une sauvegarde des données du plugin (simulation sans --apply)', 'dockerinventory'),
+        );
         $help = __('Nom du fichier de sauvegarde, tel qu\'affiché par la commande de liste', 'dockerinventory');
         $this->addArgument('file', InputArgument::REQUIRED, $help);
         $this->addApplyOption();
