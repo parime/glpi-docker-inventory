@@ -5010,3 +5010,87 @@ msgstr "Des ordinateurs ont été créés pour des conteneurs : voir le contrôl
 
 msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 msgstr "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
+
+#, php-format
+msgid "%1$d critiques, %2$d hautes"
+msgstr "%1$d critiques, %2$d hautes"
+
+#, php-format
+msgid "%d rapports"
+msgstr "%d rapports"
+
+msgid "Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien déposer."
+msgstr "Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien déposer."
+
+msgid "Cette connexion n’est pas un cluster Kubernetes."
+msgstr "Cette connexion n’est pas un cluster Kubernetes."
+
+msgid "Configuration des charges"
+msgstr "Configuration des charges"
+
+msgid "Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de l’hôte)."
+msgstr "Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de l’hôte)."
+
+msgid "Contrôles RbacAssessmentReport des rôles du cluster."
+msgstr "Contrôles RbacAssessmentReport des rôles du cluster."
+
+msgid "Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou trop de vulnérabilités."
+msgstr "Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou trop de vulnérabilités."
+
+msgid "Droits des rôles"
+msgstr "Droits des rôles"
+
+msgid "Le contenu des secrets trouvés n’est jamais lu."
+msgstr "Le contenu des secrets trouvés n’est jamais lu."
+
+msgid "Lecture seule par l’API Kubernetes : rien n’est lancé ni modifié dans le cluster."
+msgstr "Lecture seule par l’API Kubernetes : rien n’est lancé ni modifié dans le cluster."
+
+msgid "Lire aussi les rapports de Trivy Operator"
+msgstr "Lire aussi les rapports de Trivy Operator"
+
+msgid "Lu aussi à chaque import automatique"
+msgstr "Lu aussi à chaque import automatique"
+
+msgid "Lu seulement sur demande"
+msgstr "Lu seulement sur demande"
+
+msgid "Rapport lu dans le cluster par l’API Kubernetes."
+msgstr "Rapport lu dans le cluster par l’API Kubernetes."
+
+msgid "Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image."
+msgstr "Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image."
+
+msgid "Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas installée."
+msgstr "Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas installée."
+
+msgid "Rapports de Trivy Operator"
+msgstr "Rapports de Trivy Operator"
+
+#, php-format
+msgid "Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d avec une vulnérabilité critique ; %4$d analyses retirées."
+msgstr "Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d avec une vulnérabilité critique ; %4$d analyses retirées."
+
+msgid "Ressources les plus touchées"
+msgstr "Ressources les plus touchées"
+
+msgid "Secrets dans les images"
+msgstr "Secrets dans les images"
+
+msgid "Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est jamais lu."
+msgstr "Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est jamais lu."
+
+msgid "Si Trivy Operator analyse déjà vos clusters, ses rapports sont lus ici, sans fichier à déposer."
+msgstr "Si Trivy Operator analyse déjà vos clusters, ses rapports sont lus ici, sans fichier à déposer."
+
+msgid "Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses importées."
+msgstr "Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses importées."
+
+msgid "Trivy Operator doit déjà tourner dans le cluster."
+msgstr "Trivy Operator doit déjà tourner dans le cluster."
+
+msgid "Trivy Operator n’est pas installé dans ce cluster (ressource VulnerabilityReport absente, 404)."
+msgstr "Trivy Operator n’est pas installé dans ce cluster (ressource VulnerabilityReport absente, 404)."
+
+msgid "À chaque import automatique, en lecture seule."
+msgstr "À chaque import automatique, en lecture seule."

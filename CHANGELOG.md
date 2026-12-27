@@ -5,6 +5,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Rapports de Trivy Operator lus dans le cluster par l'API Kubernetes** (#89). Sous-page
+  **Analyses importées**, nouveau bloc « Rapports de Trivy Operator » : pour chaque connexion
+  Kubernetes, dernière lecture et « Lire maintenant ». Chaque
+  [VulnerabilityReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/vulnerability-report/)
+  devient une analyse importée (une par image, tag et empreinte, la plus récente), dans l'entité de
+  la connexion, marquée du nom du cluster et traitée comme un rapport déposé (gravités, CISA KEV,
+  EPSS, rattachement aux services) ; l'analyse d'une image sans rapport est retirée après une
+  lecture complète, jamais un rapport déposé à la main. ConfigAuditReport, ExposedSecretReport et
+  RbacAssessmentReport : compteurs par gravité et ressources les plus touchées, sans jamais lire le
+  contenu des secrets. Lecture seule (GET, pages de 50 rapports) ; cluster sans l'opérateur (404) ou
+  rapport refusé (403) dits dans la page. Option de la connexion « Lire aussi les rapports de Trivy
+  Operator » (désactivée par défaut) pour lire à chaque import automatique. Le ClusterRole du guide
+  gagne une règle de lecture sur `aquasecurity.github.io`.
+
 ## [0.23.0] - 2026-12-27
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

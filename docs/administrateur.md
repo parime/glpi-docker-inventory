@@ -66,7 +66,7 @@ Où se trouve quoi (depuis la version 0.9.0) :
 | Écran | Chemin | Droit |
 | --- | --- | --- |
 | Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées**, **Fin de support des images**, **Exposition**, **Configuration à risque** | Lire (profil, onglet « Inventaire Docker ») |
-| Lectures sur clic | **Parc > Inventaire Docker** : bloc « Sources » des **Services**, « Lecture de Harbor », « Mettre à jour maintenant » (fin de support), catalogues KEV et EPSS (**Analyses importées**), « Lire Traefik maintenant » (**Exposition**) | Configuration de GLPI en modification |
+| Lectures sur clic | **Parc > Inventaire Docker** : bloc « Sources » des **Services**, « Lecture de Harbor », « Mettre à jour maintenant » (fin de support), catalogues KEV et EPSS et rapports de Trivy Operator (**Analyses importées**), « Lire Traefik maintenant » (**Exposition**) | Configuration de GLPI en modification |
 | Réglages | **Configuration > Plugins > Inventaire Docker** : onglets **Connexions Docker**, **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue** | Configuration de GLPI en modification |
 | Droits | **Administration > Profils**, onglet **Inventaire Docker** | Profils de GLPI |
 
@@ -251,6 +251,10 @@ rules:
   - apiGroups: ["rbac.authorization.k8s.io"]
     resources: ["clusterroles", "clusterrolebindings", "roles", "rolebindings"]
     verbs: ["get", "list", "watch"]
+  # Rapports de Trivy Operator (Analyses importées), en lecture ; sans effet si l'opérateur est absent.
+  - apiGroups: ["aquasecurity.github.io"]
+    resources: ["vulnerabilityreports", "configauditreports", "exposedsecretreports", "rbacassessmentreports"]
+    verbs: ["get", "list"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -314,6 +318,36 @@ d'échouer. Vérification :
 ```bash
 kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
+```
+
+**Rapports de Trivy Operator** (sous-page **Analyses importées**, bloc « Rapports de Trivy
+Operator », « Lire maintenant ») : si [Trivy Operator](https://aquasecurity.github.io/trivy-operator/latest/)
+tourne déjà dans le cluster, le plugin lit ses rapports par l'API Kubernetes, en lecture seule,
+sans rien y lancer ni modifier. Aucun réglage d'accès en plus : la connexion Kubernetes sert telle
+quelle, avec la dernière règle du ClusterRole ci-dessus. Ressources lues (groupe
+`aquasecurity.github.io/v1alpha1`, [documentation des CRD](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/)) :
+
+- [VulnerabilityReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/vulnerability-report/) :
+  une analyse importée par image, tag et empreinte (la plus récente si plusieurs charges utilisent
+  la même image), dans l'entité de la connexion, comme un rapport déposé : mêmes gravités, mêmes
+  pastilles CISA KEV et EPSS, même rattachement aux services. L'analyse d'une image qui n'a plus de
+  rapport est retirée à la lecture suivante (seulement si la liste a été lue en entier). Un rapport
+  déposé à la main n'est jamais retiré par cette lecture ;
+- [ConfigAuditReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/configaudit-report/),
+  [ExposedSecretReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/exposedsecret-report/) et
+  [RbacAssessmentReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/rbacassessment-report/) :
+  compteurs par gravité (champ `report.summary`) et dix ressources les plus touchées, affichés sous
+  le cluster. Le contenu des secrets trouvés (`report.secrets[].match`) n'est jamais lu ni gardé.
+
+Option **Lire aussi les rapports de Trivy Operator** de la connexion (désactivée par défaut) : la
+lecture suit chaque import automatique (`kubernetesimport`). Cluster sans Trivy Operator : la page
+le dit (ressource absente, 404) ; rapport refusé (403) : la page nomme la ressource à ajouter au
+ClusterRole. Vérification :
+
+```bash
+kubectl get vulnerabilityreports -A                      # rapports présents
+kubectl auth can-i list vulnerabilityreports.aquasecurity.github.io -A \
+  --as=system:serviceaccount:glpi-inventaire:glpi-lecture                                      # yes
 ```
 
 ## Source « Inventaire de l'agent GLPI » (sans connexion)

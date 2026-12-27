@@ -4994,3 +4994,87 @@ msgstr "Computers were created for containers: see the check under the connectio
 
 msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 msgstr "Read of the Docker containers already inventoried by the GLPI agent"
+
+#, php-format
+msgid "%1$d critiques, %2$d hautes"
+msgstr "%1$d critical, %2$d high"
+
+#, php-format
+msgid "%d rapports"
+msgstr "%d reports"
+
+msgid "Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien déposer."
+msgstr "With Trivy Operator in a Kubernetes cluster, read its reports without uploading anything."
+
+msgid "Cette connexion n’est pas un cluster Kubernetes."
+msgstr "This connection is not a Kubernetes cluster."
+
+msgid "Configuration des charges"
+msgstr "Workload configuration"
+
+msgid "Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de l’hôte)."
+msgstr "ConfigAuditReport checks (privileges, file system, host network)."
+
+msgid "Contrôles RbacAssessmentReport des rôles du cluster."
+msgstr "RbacAssessmentReport checks of the cluster roles."
+
+msgid "Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou trop de vulnérabilités."
+msgstr "Some Trivy Operator reports were skipped: unreadable scanned image or too many vulnerabilities."
+
+msgid "Droits des rôles"
+msgstr "Role permissions"
+
+msgid "Le contenu des secrets trouvés n’est jamais lu."
+msgstr "The content of the secrets found is never read."
+
+msgid "Lecture seule par l’API Kubernetes : rien n’est lancé ni modifié dans le cluster."
+msgstr "Read-only through the Kubernetes API: nothing is started or changed in the cluster."
+
+msgid "Lire aussi les rapports de Trivy Operator"
+msgstr "Also read Trivy Operator reports"
+
+msgid "Lu aussi à chaque import automatique"
+msgstr "Also read at each automatic import"
+
+msgid "Lu seulement sur demande"
+msgstr "Read on demand only"
+
+msgid "Rapport lu dans le cluster par l’API Kubernetes."
+msgstr "Report read in the cluster through the Kubernetes API."
+
+msgid "Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image."
+msgstr "Report too old: check that Trivy Operator still scans this image."
+
+msgid "Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas installée."
+msgstr "Reports missing from the cluster (404): this part of Trivy Operator is not installed."
+
+msgid "Rapports de Trivy Operator"
+msgstr "Trivy Operator reports"
+
+#, php-format
+msgid "Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d avec une vulnérabilité critique ; %4$d analyses retirées."
+msgstr "Trivy Operator reports read (%1$s): %2$d scanned images, %3$d with a critical vulnerability; %4$d scans removed."
+
+msgid "Ressources les plus touchées"
+msgstr "Most affected resources"
+
+msgid "Secrets dans les images"
+msgstr "Secrets in images"
+
+msgid "Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est jamais lu."
+msgstr "Secrets found in images (ExposedSecretReport); their content is never read."
+
+msgid "Si Trivy Operator analyse déjà vos clusters, ses rapports sont lus ici, sans fichier à déposer."
+msgstr "If Trivy Operator already scans your clusters, its reports are read here, with no file to upload."
+
+msgid "Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses importées."
+msgstr "Otherwise: “Read now” in Assets > Docker Inventory > Imported scans."
+
+msgid "Trivy Operator doit déjà tourner dans le cluster."
+msgstr "Trivy Operator must already run in the cluster."
+
+msgid "Trivy Operator n’est pas installé dans ce cluster (ressource VulnerabilityReport absente, 404)."
+msgstr "Trivy Operator is not installed in this cluster (VulnerabilityReport resource missing, 404)."
+
+msgid "À chaque import automatique, en lecture seule."
+msgstr "At each automatic import, read-only."

@@ -18,7 +18,8 @@ Plugin GLPI qui donne une vue sur les applications en conteneurs, **en lecture s
 
 Il relève aussi l'**exposition** des services (ports publiés, routes Traefik, ingress) et leur
 **configuration à risque** (mode privilégié, socket Docker monté, exécution en root...), et importe les
-**analyses d'images** de Trivy, Grype ou Docker Scout faites en CI pour les images hors de Harbor.
+**analyses d'images** de Trivy, Grype ou Docker Scout faites en CI pour les images hors de Harbor,
+ou lit celles de Trivy Operator dans les clusters Kubernetes.
 Il croise ces analyses avec les CVE exploitées connues (CISA KEV, FIRST EPSS), met en tête les
 services exposés qui cumulent une vulnérabilité grave et une configuration dangereuse, surveille
 l'expiration des certificats TLS des routes d'entrée, et aide à revoir les droits Portainer et
