@@ -153,6 +153,10 @@ dockerinventory/
 │       ├── HarborLinker.php        empreinte, tag ou empreinte différente ; provenance (fonctions pures)
 │       ├── HarborImporter.php      lecture d'une connexion Harbor, retraits, compte rendu
 │       └── HarborSettings.php      registres maîtrisés (configuration de GLPI)
+│   └── Agent/                 source « Inventaire de l'agent GLPI » (#184)
+│       ├── AgentMapper.php         machine virtuelle « docker » => service, hôte, doublons (fonctions pures)
+│       └── AgentInventoryImporter.php lecture de glpi_itemvirtualmachines (base de GLPI), retraits,
+│                                   contrôle des ordinateurs créés pour des conteneurs
 ├── templates/                 Twig uniquement (aucun HTML dans le PHP)
 ├── locales/                   fr_FR, en_GB, de_DE, es_ES, it_IT, pl_PL, pt_BR (+ variantes régionales)
 └── tests/
@@ -383,6 +387,26 @@ dockerinventory/
 - Versions (WUD, registres), Harbor et tickets : rien de propre à Kubernetes ; les services sont
   traités comme ceux de Portainer, tickets réglés sur la connexion Kubernetes
   (`Connection::WORKLOAD_TYPES`).
+
+## Inventaire de l'agent GLPI (#184)
+
+- Aucun appel extérieur : lecture de `glpi_itemvirtualmachines` (itemtype `Computer`, type de machine
+  virtuelle `docker`, insensible à la casse), jointe aux ordinateurs actifs de l'entité de la
+  connexion et de ses sous-entités. Vérifié dans le code de GLPI 11 et 12
+  (`Glpi\Inventory\Asset\VirtualMachine`) et du module `Virtualization::Docker` de l'agent : `vmtype`
+  « docker », `uuid` = identifiant court du conteneur, `name`, `status` running ou off ; `image` est
+  dans le format d'inventaire mais n'est pas enregistrée par le cœur.
+- Hôte = nœud (`node_uid` « agent:<ordinateur> », rôle `standalone`, `endpoint_uid` = ordinateur),
+  rattaché directement à l'ordinateur. Conteneur = service `container` (`service_uid`
+  « agent:<ordinateur>:<nom> »), état `running` ou `exited`, répartition sur l'hôte.
+- Doublons : conteneur d'un ordinateur déjà porté par un nœud actif d'une autre connexion, reconnu
+  par l'identifiant (préfixe de l'identifiant complet), le nom ou la tâche Swarm (« service. »).
+- Retraits : le cœur ne purge une machine virtuelle qu'à l'inventaire complet de l'hôte ; tout
+  conteneur non relu est « retiré ». Option `import_vm` désactivée : avertissement, rien de retiré.
+- Contrôle : ordinateurs dont l'UUID est celui d'un conteneur (créés par `vm_as_computer`), 50 au
+  plus, affichés sous la connexion avec la règle d'import native proposée (critère
+  `virtualmachinetypes_id` de `RuleImportAsset`, action « Refuser l'import »), jamais créée.
+- Ni tickets ni versions : pas d'image (type absent de `WORKLOAD_TYPES`).
 
 ## Configuration à risque (#71)
 

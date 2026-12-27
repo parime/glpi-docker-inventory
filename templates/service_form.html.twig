@@ -98,11 +98,26 @@
     {% if service.is_kubernetes %}
         {{ fields.field('appliance', appliance_html, __('Application (namespace)', 'dockerinventory')) }}
         {{ fields.readOnlyField('endpoint', service.endpoint, __('Cluster Kubernetes', 'dockerinventory')) }}
+    {% elseif service.is_agent %}
+        {{ fields.readOnlyField('endpoint', service.endpoint, __('Ordinateur (agent GLPI)', 'dockerinventory')) }}
     {% else %}
         {{ fields.field('appliance', appliance_html, __('Application (stack)', 'dockerinventory')) }}
         {{ fields.readOnlyField('endpoint', service.endpoint, __('Environnement Portainer', 'dockerinventory')) }}
     {% endif %}
-    {{ fields.readOnlyField('image', service.image, __('Image', 'dockerinventory')) }}
+    {% if service.is_agent and not service.image %}
+        {% set no_image_html %}
+            <span class="text-muted">
+                <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+                {{- __(
+                    'Non transmise par l’agent GLPI : versions et vulnérabilités non suivies.',
+                    'dockerinventory'
+                ) -}}
+            </span>
+        {% endset %}
+        {{ fields.field('image', no_image_html, __('Image', 'dockerinventory')) }}
+    {% else %}
+        {{ fields.readOnlyField('image', service.image, __('Image', 'dockerinventory')) }}
+    {% endif %}
     {{ fields.readOnlyField('tag', service.tag, __('Tag (version déployée)', 'dockerinventory')) }}
     {{ fields.readOnlyField('digest', service.digest ?: '-', __('Empreinte (digest)', 'dockerinventory')) }}
     {{ fields.field(

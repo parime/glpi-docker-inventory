@@ -5,6 +5,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Source « Inventaire de l'agent GLPI » : conteneurs Docker déjà remontés par l'agent** (#184).
+  Nouveau type de connexion, sans adresse ni compte : le plugin lit les machines virtuelles de type
+  « docker » que l'agent GLPI envoie et que le cœur range dans l'onglet Virtualisation des
+  ordinateurs (`glpi_itemvirtualmachines`, mêmes table et colonnes sous GLPI 11 et 12). Chaque
+  ordinateur qui porte des conteneurs devient un hôte Docker rattaché à cet ordinateur, chaque
+  conteneur une fiche de service repérée par l'hôte et le nom (un conteneur recréé reste le même) ;
+  un conteneur déjà connu d'une autre source sur le même ordinateur n'est pas dupliqué ; un
+  conteneur absent après un inventaire complet est marqué « retiré », jamais supprimé, et rien
+  n'est retiré si l'option « Importer les machines virtuelles » est désactivée. Contrôle proposé,
+  jamais appliqué : ordinateurs créés pour des conteneurs (option « Créer un ordinateur pour les
+  machines virtuelles ») listés sous la connexion, avec la règle d'import native qui l'évite.
+  Limites affichées : GLPI ne garde pas l'image, donc ni versions ni vulnérabilités pour ces
+  conteneurs. Tâche automatique horaire `agentimport`, « Lire maintenant » dans le bloc Sources.
+
 ### Changed
 
 - **CI : une PR de documentation seule ne lance plus les jobs lourds** (glpi-plugin-security

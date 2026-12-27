@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory;
 use CronTask;
 use Glpi\Application\View\TemplateRenderer;
 use GLPIKey;
+use GlpiPlugin\Dockerinventory\Agent\AgentInventoryImporter;
 use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
 use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
@@ -101,6 +102,8 @@ class Connection extends ConnectionBase
     public const TYPE_HARBOR = 'harbor';
     public const TYPE_KUBERNETES = 'kubernetes';
     public const TYPE_TRAEFIK = 'traefik';
+    /** Conteneurs Docker déjà inventoriés par l'agent GLPI (#184) : ni adresse ni compte. */
+    public const TYPE_AGENT = 'glpi_agent';
 
     /** Types dont l'import donne des services (applications, tickets réglés sur la connexion). */
     public const WORKLOAD_TYPES = [self::TYPE_PORTAINER, self::TYPE_KUBERNETES];
@@ -124,7 +127,13 @@ class Connection extends ConnectionBase
             self::TYPE_HARBOR    => 'Harbor',
             self::TYPE_KUBERNETES => 'Kubernetes',
             self::TYPE_TRAEFIK => 'Traefik',
+            self::TYPE_AGENT   => __("Inventaire de l'agent GLPI", 'dockerinventory'),
         ];
+    }
+
+    public function isAgent(): bool
+    {
+        return ($this->fields['type'] ?? self::TYPE_PORTAINER) === self::TYPE_AGENT;
     }
 
     public function isWud(): bool
@@ -346,6 +355,7 @@ class Connection extends ConnectionBase
             $this->isHarbor() => 'harbor_actions',
             $this->isKubernetes() => 'kubernetes_actions',
             $this->isTraefik() => 'traefik_actions',
+            $this->isAgent()   => 'agent_actions',
             default           => 'connection_actions',
         };
 
@@ -356,6 +366,7 @@ class Connection extends ConnectionBase
             'is_harbor'   => $this->isHarbor(),
             'is_kubernetes' => $this->isKubernetes(),
             'is_traefik'  => $this->isTraefik(),
+            'is_agent'    => $this->isAgent(),
             'excluded_default' => KubernetesMapper::DEFAULT_EXCLUDED,
             'type_label'  => self::typeLabels()[(string) $this->fields['type']] ?? '',
             'has_api_key' => trim((string) ($this->fields['api_key'] ?? '')) !== '',
@@ -384,6 +395,7 @@ class Connection extends ConnectionBase
                     (string) $this->fields['url'],
                     (string) ($this->fields['registry_host'] ?? '')
                 ) : '',
+                'agent'         => $this->isAgent() ? $this->agentControl() : null,
             ]);
         }
 
@@ -481,9 +493,18 @@ class Connection extends ConnectionBase
         } else {
             unset($input['ca_certificate'], $input['k8s_excluded_namespaces']);
         }
-        $input = $this->prepareAddress($input, $isNew, $type);
-        if ($input === false) {
-            return false;
+        if ($type === self::TYPE_AGENT) {
+            // Lecture dans la base de GLPI : ni adresse, ni compte, ni secret.
+            unset($input['host'], $input['port'], $input['base_path'], $input['username'], $input['registry_host']);
+            $input['url'] = '';
+            $input['allow_http'] = 0;
+            $input['api_key'] = '';
+            $input['_clear_api_key'] = 0;
+        } else {
+            $input = $this->prepareAddress($input, $isNew, $type);
+            if ($input === false) {
+                return false;
+            }
         }
 
         // Clé (ou mot de passe WUD) laissée vide en modification : celle enregistrée est conservée.
@@ -491,6 +512,8 @@ class Connection extends ConnectionBase
         $key = trim((string) ($input['api_key'] ?? ''));
         if (!empty($input['_clear_api_key']) && ($this->isWud() || $this->isHarbor() || $this->isTraefik())) {
             $input['api_key'] = '';
+        } elseif ($type === self::TYPE_AGENT) {
+            unset($input['api_key']);
         } elseif ($key === '') {
             unset($input['api_key']);
         } else {
@@ -806,6 +829,7 @@ class Connection extends ConnectionBase
             $this->isHarbor() => (new RegistryImporter())->run(),
             $this->isKubernetes() => (new KubernetesImporter())->import($this),
             $this->isTraefik() => (new TraefikReader())->read($this),
+            $this->isAgent()   => (new AgentInventoryImporter())->import($this),
             default           => (new Importer())->import($this),
         };
     }
@@ -831,6 +855,9 @@ class Connection extends ConnectionBase
         }
         if ($this->isTraefik()) {
             return self::traefikMessage($report);
+        }
+        if ($this->isAgent()) {
+            return self::agentMessage($report);
         }
         if ($this->isWud()) {
             return sprintf(
@@ -890,6 +917,50 @@ class Connection extends ConnectionBase
             (int) ($report['retired'] ?? 0),
             (int) ($report['nodes'] ?? 0)
         ) . self::warningsMessage($report) . self::errorsMessage($report);
+    }
+
+    /**
+     * Message du compte rendu de la source « Inventaire de l'agent GLPI » (#184).
+     *
+     * @param array<string, mixed> $report
+     */
+    public static function agentMessage(array $report): string
+    {
+        return sprintf(
+            __(
+                'Lecture terminée (%1$s) : %2$d conteneurs sur %3$d ordinateurs, '
+                . '%4$d déjà connus d’une autre source, %5$d retirés.',
+                'dockerinventory'
+            ),
+            self::statusLabel((int) $report['status']),
+            (int) ($report['services'] ?? 0),
+            (int) ($report['hosts'] ?? 0),
+            (int) ($report['duplicates'] ?? 0),
+            (int) ($report['retired'] ?? 0)
+        ) . self::warningsMessage($report);
+    }
+
+    /**
+     * Contrôle de la source « Inventaire de l'agent GLPI » affiché sous son formulaire (#184) :
+     * réglages de l'inventaire de GLPI, ordinateurs créés pour des conteneurs, règle proposée.
+     *
+     * @return array<string, mixed>
+     */
+    private function agentControl(): array
+    {
+        global $CFG_GLPI;
+
+        $root = (string) $CFG_GLPI['root_doc'];
+
+        return AgentInventoryImporter::inventorySettings() + [
+            'computers'      => AgentInventoryImporter::containerComputers($this),
+            'computers_max'  => AgentInventoryImporter::COMPUTERS_MAX,
+            // Administration > Inventaire (même adresse sous GLPI 11 et 12).
+            'inventory_url'  => $root . '/Inventory/Configuration',
+            'rules_url'      => \RuleImportAsset::getSearchURL(),
+            'can_rules'      => (bool) Session::haveRight(\RuleImportAsset::$rightname, UPDATE),
+            'can_inventory'  => (bool) Session::haveRight(\Glpi\Inventory\Conf::$rightname, READ),
+        ];
     }
 
     /**
@@ -1008,6 +1079,15 @@ class Connection extends ConnectionBase
             ) . ' ' . __('Vérifiez les droits du compte de service (voir README).', 'dockerinventory'),
             KubernetesImporter::WARNING_INCOMPLETE => __(
                 'Liste trop longue, lue en partie : rien n’en a été retiré.',
+                'dockerinventory'
+            ),
+            AgentInventoryImporter::WARNING_IMPORT_VM_OFF => __(
+                'L’option « Importer les machines virtuelles » de l’inventaire de GLPI est désactivée : '
+                . 'les conteneurs ne sont plus mis à jour, rien n’a été retiré.',
+                'dockerinventory'
+            ),
+            AgentInventoryImporter::WARNING_VM_COMPUTERS => __(
+                'Des ordinateurs ont été créés pour des conteneurs : voir le contrôle sous la connexion.',
                 'dockerinventory'
             ),
             PortainerAccessReader::WARNING_FORBIDDEN => __(
@@ -1359,6 +1439,9 @@ class Connection extends ConnectionBase
         if ($this->isKubernetes()) {
             return $this->testKubernetesConnection();
         }
+        if ($this->isAgent()) {
+            return AgentInventoryImporter::test($this);
+        }
         $client ??= $this->getClient();
         try {
             $endpoints = $client->endpoints();
@@ -1687,6 +1770,12 @@ class Connection extends ConnectionBase
                 'dockerinventory'
             )];
         }
+        if ($name === Install\Installer::CRON_AGENT) {
+            return ['description' => __(
+                'Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI',
+                'dockerinventory'
+            )];
+        }
         if ($name === Install\Installer::CRON_WUD) {
             return ['description' => __("Lecture des versions des images depuis What's Up Docker", 'dockerinventory')];
         }
@@ -1761,6 +1850,30 @@ class Connection extends ConnectionBase
                     $task->log(self::errorLabels()[$error['code']] ?? $error['code']);
                 }
             }
+            $done++;
+        }
+
+        return $done > 0 ? 1 : 0;
+    }
+
+    /**
+     * Tâche automatique (toutes les heures) : lecture de chaque source « Inventaire de l'agent GLPI »
+     * active (#184), dans la base de GLPI seulement.
+     */
+    public static function cronAgentimport(CronTask $task): int
+    {
+        global $DB;
+
+        $done = 0;
+        $where = ['is_active' => 1, 'type' => self::TYPE_AGENT];
+        foreach ($DB->request(['FROM' => static::getTable(), 'WHERE' => $where]) as $row) {
+            $connection = new self();
+            if (!$connection->getFromDB((int) $row['id'])) {
+                continue;
+            }
+            $report = (new AgentInventoryImporter())->import($connection);
+            $task->addVolume($report['services']);
+            $task->log($connection->fields['name'] . ' : ' . self::agentMessage($report));
             $done++;
         }
 
