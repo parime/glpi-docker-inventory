@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 17:10+0000\n"
+"POT-Creation-Date: 2026-12-25 00:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -53,7 +53,7 @@ msgid "Image et tag"
 msgstr ""
 
 #: templates/_service_rows.html.twig templates/service_form.html.twig
-#: src/Service.php:105
+#: src/Service.php:106
 msgid "Empreinte (digest)"
 msgstr ""
 
@@ -66,7 +66,7 @@ msgid "En cours sur ce nœud"
 msgstr ""
 
 #: templates/_service_rows.html.twig templates/service_form.html.twig
-#: src/Service.php:112
+#: src/Service.php:113
 msgid "Ports publiés"
 msgstr ""
 
@@ -75,16 +75,16 @@ msgid "Statut"
 msgstr ""
 
 #: templates/_service_rows.html.twig templates/computer_nodes.html.twig
-#: templates/service_form.html.twig src/Service.php:110
+#: templates/service_form.html.twig src/Service.php:111
 msgid "Vu la dernière fois"
 msgstr ""
 
 #: templates/_service_rows.html.twig templates/vuln_ticket_content.html.twig
 #: templates/eol_ticket_content.html.twig templates/_version_rows.html.twig
 #: templates/ticket_content.html.twig templates/harbor_images.html.twig
-#: src/HarborArtifact.php:603 src/ImageVersion.php:237 src/ImageVersion.php:608
-#: src/NotificationTargetHardeningException.php:152 src/Service.php:108
-#: src/Service.php:356
+#: src/HarborArtifact.php:603 src/ImageVersion.php:241 src/ImageVersion.php:627
+#: src/NotificationTargetHardeningException.php:152 src/Service.php:109
+#: src/Service.php:362
 msgid "Stack"
 msgstr ""
 
@@ -117,6 +117,14 @@ msgstr ""
 #: templates/exposure.html.twig
 msgid "Exposés sur Internet"
 msgstr ""
+
+#: templates/exposure.html.twig templates/_combinations.html.twig
+#: templates/service_form.html.twig templates/exploits.html.twig
+#: src/RiskCombination.php:48
+msgid "Combinaison à risque"
+msgid_plural "Combinaisons à risque"
+msgstr[0] ""
+msgstr[1] ""
 
 #: templates/exposure.html.twig
 msgid "Sans flux documenté"
@@ -187,7 +195,7 @@ msgid "Hôte Docker autonome"
 msgstr ""
 
 #: templates/computer_nodes.html.twig templates/_status_badge.html.twig
-#: templates/_version_rows.html.twig src/Service.php:109
+#: templates/_version_rows.html.twig src/Service.php:110
 msgid "Retiré"
 msgstr ""
 
@@ -200,7 +208,7 @@ msgid "Version de Docker"
 msgstr ""
 
 #: templates/computer_nodes.html.twig templates/_exploit_catalogs.html.twig
-#: src/Connection.php:229
+#: src/Connection.php:240
 msgid "Adresse"
 msgstr ""
 
@@ -210,6 +218,221 @@ msgstr ""
 
 #: templates/computer_nodes.html.twig
 msgid "Aucune tâche de service en cours sur ce nœud."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Voir la documentation administrateur, section Kubernetes."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Revoir qui a des droits étendus sur les clusters Kubernetes."
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Lisez les droits de chaque cluster."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Confirmez chaque accès à privilèges ou retirez-le sur le cluster."
+msgstr ""
+
+#: templates/access.html.twig templates/hardening.html.twig
+#: templates/image_scans.html.twig templates/access_portainer.html.twig
+msgid "Le plugin ne modifie rien sur les plateformes."
+msgstr ""
+
+#: templates/access.html.twig templates/access_portainer.html.twig
+msgid ""
+"Revue des droits d’accès et droits privilégiés (ISO 27001, mesures A.5.18 et "
+"A.8.2)."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Clusters Kubernetes"
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"Aucune connexion Kubernetes : l’administrateur les ajoute dans la "
+"configuration du plugin."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Lecture seule des rôles, liaisons et comptes de service du cluster."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Aucun secret n’est lu, rien n’est modifié."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Cluster"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Dernière lecture des droits"
+msgstr ""
+
+#: templates/access.html.twig templates/_sources.html.twig
+#: templates/access_portainer.html.twig
+msgid "Résultat"
+msgstr ""
+
+#: templates/access.html.twig templates/_sources.html.twig
+#: templates/access_portainer.html.twig templates/volume_backups_tab.html.twig
+msgid "Actions"
+msgstr ""
+
+#: templates/access.html.twig templates/access_portainer.html.twig
+msgid "Inactive"
+msgstr ""
+
+#: templates/access.html.twig templates/access_portainer.html.twig
+msgid "Jamais"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Le compte du plugin n’a pas le droit de lire :"
+msgstr ""
+
+#: templates/access.html.twig templates/access_portainer.html.twig
+msgid "La revue précédente, s’il y en a une, reste affichée."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Lire les droits maintenant"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Liaisons à privilèges"
+msgstr ""
+
+#: templates/access.html.twig
+#, php-format
+msgid "%1$d liaisons lues, %2$d par défaut de Kubernetes"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Comptes de service administrateurs"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "cluster-admin lié à un programme"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Sujets inconnus"
+msgstr ""
+
+#: templates/access.html.twig
+#, php-format
+msgid "%1$d utilisateurs nommés, %2$d sans compte GLPI"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Jetons longue durée"
+msgstr ""
+
+#: templates/access.html.twig
+#, php-format
+msgid "%d comptes de service à revoir"
+msgstr ""
+
+#: templates/access.html.twig templates/access_portainer.html.twig
+msgid "À revoir"
+msgstr ""
+
+#: templates/access.html.twig templates/access_portainer.html.twig
+msgid "Tout"
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"« À revoir » cache les liaisons créées par Kubernetes lui-même et les rôles "
+"limités sans écart."
+msgstr ""
+
+#: templates/access.html.twig templates/access_portainer.html.twig
+msgid "« Tout » les montre."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Liaisons de rôles"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Aucune liaison ne correspond à ce filtre."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Les droits sont relus à chaque clic sur « Lire les droits maintenant »."
+msgstr ""
+
+#: templates/access.html.twig
+msgid ""
+"Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
+msgstr ""
+
+#: templates/access.html.twig templates/image_scans.html.twig
+#: templates/_hardening_head.html.twig templates/harbor_images.html.twig
+#: templates/access_portainer.html.twig
+#: templates/_image_scan_findings.html.twig
+#: src/NotificationTargetHardeningException.php:154
+msgid "Gravité"
+msgstr ""
+
+#: templates/access.html.twig templates/_certificates.html.twig
+#: src/NotificationTargetCertificate.php:110
+msgid "Sujet"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Rôle"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Liaison"
+msgstr ""
+
+#: templates/access.html.twig templates/access_portainer.html.twig
+msgid "Écarts"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Comptes de service à revoir"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Comptes de service liés à un rôle ou porteurs d’un jeton longue durée."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Les jetons courts (TokenRequest) ne laissent aucun secret."
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Aucun compte de service ne correspond à ce filtre."
+msgstr ""
+
+#: templates/access.html.twig src/AccessReview.php:216
+msgid "Compte de service"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Niveau"
+msgstr ""
+
+#: templates/access.html.twig
+msgid "Jetons"
 msgstr ""
 
 #: templates/kubernetes_actions.html.twig
@@ -223,7 +446,7 @@ msgstr ""
 
 #: templates/kubernetes_actions.html.twig
 #: templates/connection_actions.html.twig templates/wud_actions.html.twig
-#: templates/harbor_actions.html.twig
+#: templates/agent_actions.html.twig templates/harbor_actions.html.twig
 msgid ""
 "Pour lire sans attendre : Parc > Inventaire Docker > Services, bloc "
 "« Sources »."
@@ -236,7 +459,7 @@ msgid ""
 msgstr ""
 
 #: templates/kubernetes_actions.html.twig
-#: templates/connection_actions.html.twig src/Connection.php:252
+#: templates/connection_actions.html.twig src/Connection.php:263
 msgid "Dernier import"
 msgstr ""
 
@@ -255,9 +478,8 @@ msgstr ""
 #: templates/kubernetes_actions.html.twig templates/versions.html.twig
 #: templates/image_scans.html.twig templates/connection_actions.html.twig
 #: templates/eol.html.twig templates/_certificates.html.twig
-#: src/ManualRead.php:227 src/Menu.php:106
-#: src/NotificationTargetCertificate.php:114 src/Service.php:273
-#: src/ManualRead.php:255 src/Menu.php:108 src/Menu.php:111 src/Menu.php:109
+#: src/ManualRead.php:266 src/Menu.php:112
+#: src/NotificationTargetCertificate.php:114 src/Service.php:277
 msgid "Services"
 msgstr ""
 
@@ -446,7 +668,7 @@ msgstr ""
 msgid "Le plugin ne met rien à jour lui-même."
 msgstr ""
 
-#: templates/versions.html.twig src/ImageVersion.php:69
+#: templates/versions.html.twig src/ImageVersion.php:73
 msgid "Versions des images"
 msgstr ""
 
@@ -484,7 +706,7 @@ msgid ""
 msgstr ""
 
 #: templates/versions.html.twig templates/version_tab.html.twig
-#: src/Connection.php:111
+#: src/Connection.php:116
 msgid "Connexions Docker"
 msgstr ""
 
@@ -492,10 +714,24 @@ msgstr ""
 msgid "À mettre à jour"
 msgstr ""
 
+#: templates/versions.html.twig
+msgid "Âge des images"
+msgstr ""
+
+#: templates/versions.html.twig
+#, php-format
+msgid "Non reconstruites depuis plus de %d jours"
+msgstr ""
+
+#: templates/versions.html.twig
+msgid ""
+"Tag à jour ou non, les correctifs de l’image de base n’y sont pas : "
+"reconstruisez-la."
+msgstr ""
+
 #: templates/versions.html.twig templates/eol_ticket_content.html.twig
 #: templates/_version_rows.html.twig templates/eol_ticket_followup.html.twig
-#: templates/version_tab.html.twig src/LifecycleProduct.php:200
-#: src/Menu.php:130 src/Menu.php:132 src/Menu.php:135
+#: templates/version_tab.html.twig src/LifecycleProduct.php:201
 msgid "Fin de support"
 msgstr ""
 
@@ -537,7 +773,7 @@ msgid "Activer"
 msgstr ""
 
 #: templates/versions.html.twig templates/_version_rows.html.twig
-#: templates/ticket_content.html.twig src/ImageVersion.php:269
+#: templates/ticket_content.html.twig src/ImageVersion.php:273
 #: src/NotificationTargetHardeningException.php:153
 msgid "Écart"
 msgstr ""
@@ -578,6 +814,70 @@ msgstr ""
 
 #: templates/versions.html.twig templates/version_tab.html.twig
 msgid "Préférer un tag versionné (1.2.3) pour savoir ce qui tourne vraiment."
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Désactivé"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+#: templates/_access_binding_row.html.twig
+msgid "Aucun utilisateur GLPI de ce nom"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig src/Api/Evidence.php:742
+msgid "Administrateur"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig src/Api/Evidence.php:743
+msgid "Utilisateur standard"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Local"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Annuaire"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "chef d’équipe"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Tous, par son rôle"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+#, php-format
+msgid "par l’équipe %s"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "directement"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+#, php-format
+msgid "(groupe %s)"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Jetons d’un autre administrateur : non montrés."
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+msgid "Non lus"
+msgstr ""
+
+#: templates/_access_portainer_row.html.twig
+#, php-format
+msgid "Dernier usage : %s"
+msgstr ""
+
+#: templates/_section_nav.html.twig
+msgid "Écrans de cet onglet"
 msgstr ""
 
 #: templates/managed_registries.html.twig
@@ -630,6 +930,32 @@ msgstr ""
 msgid "Enregistrer"
 msgstr ""
 
+#: templates/_combinations.html.twig templates/exploits.html.twig
+msgid ""
+"Un service exposé qui cumule une faille grave ou une configuration "
+"dangereuse : à traiter en premier."
+msgstr ""
+
+#: templates/_combinations.html.twig
+msgid "Raisons"
+msgstr ""
+
+#: templates/_combinations.html.twig
+msgid ""
+"Calcul local : exposition, vulnérabilités des images (analyses importées, "
+"Harbor) et configuration à risque."
+msgstr ""
+
+#: templates/_combinations.html.twig
+msgid ""
+"Un écart couvert par une exception en cours ne compte pas ; les variables "
+"d’environnement ne sont pas lues."
+msgstr ""
+
+#: templates/_combinations.html.twig
+msgid "Rien n’est modifié ni envoyé à l’extérieur."
+msgstr ""
+
 #: templates/_status_badge.html.twig
 msgid "Actif"
 msgstr ""
@@ -666,6 +992,12 @@ msgstr ""
 
 #: templates/connection_type_choice.html.twig
 msgid ""
+"Sans aucun de ces outils, l’inventaire de l’agent GLPI donne déjà les "
+"conteneurs de vos hôtes."
+msgstr ""
+
+#: templates/connection_type_choice.html.twig
+msgid ""
 "Stacks Swarm et Compose, services, conteneurs et hôtes : ce qui tourne, et "
 "où."
 msgstr ""
@@ -688,6 +1020,16 @@ msgstr ""
 msgid ""
 "Routes, points d’entrée et middlewares appliqués, contrôles TLS et "
 "authentification."
+msgstr ""
+
+#: templates/connection_type_choice.html.twig src/Connection.php:130
+msgid "Inventaire de l'agent GLPI"
+msgstr ""
+
+#: templates/connection_type_choice.html.twig
+msgid ""
+"Conteneurs déjà remontés par l’agent GLPI sur vos ordinateurs : ni adresse, "
+"ni compte."
 msgstr ""
 
 #: templates/_image_scan_age.html.twig
@@ -718,11 +1060,6 @@ msgstr ""
 
 #: templates/hardening.html.twig
 msgid "Pour un écart voulu, enregistrez une exception justifiée et datée."
-msgstr ""
-
-#: templates/hardening.html.twig templates/image_scans.html.twig
-#: templates/access.html.twig
-msgid "Le plugin ne modifie rien sur les plateformes."
 msgstr ""
 
 #: templates/hardening.html.twig
@@ -804,7 +1141,7 @@ msgstr ""
 msgid "Routes"
 msgstr ""
 
-#: templates/_traefik_routes.html.twig src/Exposure.php:126
+#: templates/_traefik_routes.html.twig src/Exposure.php:130
 msgid "Internet (probable)"
 msgstr ""
 
@@ -890,9 +1227,7 @@ msgid "Gestion des vulnérabilités techniques (ISO 27001, mesure A.8.8)."
 msgstr ""
 
 #: templates/image_scans.html.twig templates/_image_scan_service.html.twig
-#: src/ManualRead.php:242 src/ManualRead.php:247 src/Menu.php:123
-#: src/ManualRead.php:270 src/ManualRead.php:275 src/Menu.php:125
-#: src/Menu.php:128 src/Menu.php:126
+#: src/ManualRead.php:281 src/ManualRead.php:286 src/Menu.php:129
 msgid "Analyses importées"
 msgstr ""
 
@@ -1000,7 +1335,7 @@ msgstr ""
 #: templates/eol_ticket_content.html.twig templates/lifecycle.html.twig
 #: templates/_version_rows.html.twig templates/ticket_content.html.twig
 #: templates/harbor_images.html.twig templates/version_tab.html.twig
-#: src/ImageVersion.php:272 src/Service.php:103
+#: src/ImageVersion.php:276 src/Service.php:104
 msgid "Image"
 msgstr ""
 
@@ -1008,12 +1343,6 @@ msgstr ""
 #: templates/vuln_ticket_content.html.twig templates/harbor_images.html.twig
 #: templates/_image_scan_service.html.twig
 msgid "Analyse"
-msgstr ""
-
-#: templates/image_scans.html.twig templates/_hardening_head.html.twig
-#: templates/harbor_images.html.twig templates/_image_scan_findings.html.twig
-#: src/NotificationTargetHardeningException.php:154 templates/access.html.twig
-msgid "Gravité"
 msgstr ""
 
 #: templates/image_scans.html.twig
@@ -1073,7 +1402,7 @@ msgid "Artefact Harbor"
 msgstr ""
 
 #: templates/_harbor_service.html.twig templates/version_tab.html.twig
-#: templates/_image_scan_service.html.twig src/ImageVersion.php:277
+#: templates/_image_scan_service.html.twig src/ImageVersion.php:281
 msgid "Rattachement"
 msgstr ""
 
@@ -1170,19 +1499,23 @@ msgstr ""
 msgid "Volumes persistants (noms)"
 msgstr ""
 
-#: templates/service_form.html.twig src/Service.php:114
+#: templates/service_form.html.twig src/Service.php:115
 msgid "Secrets (noms)"
 msgstr ""
 
-#: templates/service_form.html.twig src/Service.php:113
+#: templates/service_form.html.twig src/Service.php:114
 msgid "Réseaux"
 msgstr ""
 
-#: templates/service_form.html.twig src/Service.php:119
+#: templates/service_form.html.twig src/Service.php:120
 msgid "Volumes (noms)"
 msgstr ""
 
-#: templates/service_form.html.twig src/Service.php:116
+#: templates/service_form.html.twig
+msgid "Voir toutes les combinaisons à risque"
+msgstr ""
+
+#: templates/service_form.html.twig src/Service.php:117
 msgid "Nature"
 msgstr ""
 
@@ -1195,11 +1528,20 @@ msgid "Cluster Kubernetes"
 msgstr ""
 
 #: templates/service_form.html.twig
+msgid "Ordinateur (agent GLPI)"
+msgstr ""
+
+#: templates/service_form.html.twig
 msgid "Application (stack)"
 msgstr ""
 
-#: templates/service_form.html.twig src/Service.php:111
+#: templates/service_form.html.twig src/Service.php:112
 msgid "Environnement Portainer"
+msgstr ""
+
+#: templates/service_form.html.twig
+msgid ""
+"Non transmise par l’agent GLPI : versions et vulnérabilités non suivies."
 msgstr ""
 
 #: templates/service_form.html.twig
@@ -1214,7 +1556,7 @@ msgstr ""
 msgid "Réplicas"
 msgstr ""
 
-#: templates/service_form.html.twig
+#: templates/service_form.html.twig templates/agent_actions.html.twig
 msgid "Conteneurs"
 msgstr ""
 
@@ -1226,11 +1568,11 @@ msgstr ""
 msgid "État"
 msgstr ""
 
-#: templates/service_form.html.twig src/Service.php:117
+#: templates/service_form.html.twig src/Service.php:118
 msgid "État des conteneurs"
 msgstr ""
 
-#: templates/service_form.html.twig src/Service.php:118
+#: templates/service_form.html.twig src/Service.php:119
 msgid "Politique de redémarrage"
 msgstr ""
 
@@ -1285,8 +1627,8 @@ msgid ""
 msgstr ""
 
 #: templates/traefik_actions.html.twig templates/_sources.html.twig
-#: templates/wud_actions.html.twig templates/harbor_actions.html.twig
-#: templates/_certificates.html.twig
+#: templates/wud_actions.html.twig templates/agent_actions.html.twig
+#: templates/harbor_actions.html.twig templates/_certificates.html.twig
 msgid "Dernière lecture"
 msgstr ""
 
@@ -1580,7 +1922,7 @@ msgstr ""
 msgid "Dernière version sur GitHub"
 msgstr ""
 
-#: templates/_plugin_version.html.twig src/ImageVersion.php:177
+#: templates/_plugin_version.html.twig src/ImageVersion.php:181
 msgid "À jour"
 msgstr ""
 
@@ -1667,7 +2009,7 @@ msgid ""
 msgstr ""
 
 #: templates/exploits.html.twig templates/_image_scan_findings.html.twig
-#: src/ExploitSignal.php:81
+#: src/ExploitSignal.php:82
 msgid "Exploitation connue"
 msgstr ""
 
@@ -1699,6 +2041,26 @@ msgstr ""
 
 #: templates/exploits.html.twig
 msgid "EPSS élevé à partir de (%)"
+msgstr ""
+
+#: templates/exploits.html.twig
+msgid ""
+"Signaux croisés avec l’exposition : vulnérabilités critiques ou exploitées "
+"activement (CISA KEV)."
+msgstr ""
+
+#: templates/exploits.html.twig
+msgid ""
+"Écarts de configuration pris en compte : mode privilégié, socket du moteur, "
+"isolement affaibli, root."
+msgstr ""
+
+#: templates/exploits.html.twig
+msgid "Exposition prise en compte"
+msgstr ""
+
+#: templates/exploits.html.twig
+msgid "Résultat : Parc > Inventaire Docker > Exposition."
 msgstr ""
 
 #: templates/exploits.html.twig
@@ -1745,16 +2107,17 @@ msgstr ""
 msgid "Le résultat apparaît dans « Versions des images »."
 msgstr ""
 
-#: templates/lifecycle.html.twig src/LifecycleProduct.php:50
+#: templates/lifecycle.html.twig src/LifecycleProduct.php:51
 msgid "Correspondances de fin de support"
 msgstr ""
 
 #: templates/lifecycle.html.twig templates/eol.html.twig
+#: templates/agent_actions.html.twig
 msgid "Activée"
 msgstr ""
 
 #: templates/lifecycle.html.twig templates/eol.html.twig
-#: templates/_sources.html.twig
+#: templates/_sources.html.twig templates/agent_actions.html.twig
 msgid "Désactivée"
 msgstr ""
 
@@ -1784,7 +2147,7 @@ msgstr ""
 
 #: templates/lifecycle.html.twig templates/ticket_content.html.twig
 #: templates/version_tab.html.twig templates/_exposure_head.html.twig
-#: src/ImageVersion.php:270
+#: src/ImageVersion.php:274
 msgid "Source"
 msgstr ""
 
@@ -1794,6 +2157,16 @@ msgstr ""
 
 #: templates/lifecycle.html.twig
 msgid "Signaler « bientôt en fin de support » (jours avant)"
+msgstr ""
+
+#: templates/lifecycle.html.twig
+msgid "Signaler une image non reconstruite depuis (jours)"
+msgstr ""
+
+#: templates/lifecycle.html.twig
+msgid ""
+"Date de construction déjà relevée (WUD, Portainer, Harbor), sans appel. 0 : "
+"jamais."
 msgstr ""
 
 #: templates/lifecycle.html.twig
@@ -1930,28 +2303,50 @@ msgid "Application et environnement"
 msgstr ""
 
 #: templates/_version_rows.html.twig templates/ticket_content.html.twig
-#: src/ImageVersion.php:267
+#: src/ImageVersion.php:271
 msgid "Version déployée"
 msgstr ""
 
 #: templates/_version_rows.html.twig templates/ticket_content.html.twig
-#: src/ImageVersion.php:268
+#: src/ImageVersion.php:272
 msgid "Dernière version"
 msgstr ""
 
 #: templates/_version_rows.html.twig templates/version_tab.html.twig
-#: src/ImageVersion.php:271
+#: src/ImageVersion.php:275
 msgid "Vérifié le"
 msgstr ""
 
 #: templates/_version_rows.html.twig templates/version_tab.html.twig
-#: src/ImageVersion.php:278
+#: src/ImageVersion.php:282
 msgid "Registre"
 msgstr ""
 
 #: templates/_version_rows.html.twig templates/wud_actions.html.twig
-#: templates/version_tab.html.twig src/ImageVersion.php:273
+#: templates/version_tab.html.twig src/ImageVersion.php:277
 msgid "Réplicas désynchronisés"
+msgstr ""
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Construite le %1$s (source : %2$s)."
+msgstr ""
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid ""
+"Non reconstruite depuis plus de %d jours : correctifs de l’image de base "
+"absents."
+msgstr ""
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Image ancienne : %d j"
+msgstr ""
+
+#: templates/_version_rows.html.twig
+#, php-format
+msgid "Construite il y a %d j"
 msgstr ""
 
 #: templates/_version_rows.html.twig
@@ -1968,9 +2363,8 @@ msgid ""
 "encore maintenue."
 msgstr ""
 
-#: templates/eol.html.twig front/version.php:192 src/ManualRead.php:237
-#: src/Menu.php:129 front/version.php:226 src/ManualRead.php:265
-#: src/Menu.php:131 front/version.php:222 src/Menu.php:134 src/Menu.php:161
+#: templates/eol.html.twig front/version.php:259 src/ManualRead.php:276
+#: src/Menu.php:167
 msgid "Fin de support des images"
 msgstr ""
 
@@ -2045,8 +2439,12 @@ msgid ""
 msgstr ""
 
 #: templates/connection_form.html.twig templates/_sources.html.twig
-#: src/Connection.php:236
+#: src/Connection.php:247
 msgid "Type"
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Nom libre, par exemple « Conteneurs de l’agent GLPI »."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2071,6 +2469,26 @@ msgstr ""
 
 #: templates/connection_form.html.twig
 msgid "Une connexion inactive n'est pas importée par la tâche automatique."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"Ni adresse ni compte : le plugin lit les conteneurs Docker déjà inventoriés "
+"par l’agent GLPI."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Ils apparaissent dans l’onglet « Virtualisation » des ordinateurs."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"Seuls les ordinateurs de l’entité de cette connexion et de ses sous-entités "
+"sont lus."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Rien n’est envoyé à l’extérieur ni modifié dans l’inventaire de GLPI."
 msgstr ""
 
 #: templates/connection_form.html.twig
@@ -2107,7 +2525,7 @@ msgid ""
 "du système."
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:260
+#: templates/connection_form.html.twig src/Connection.php:271
 msgid "Environnement des applications créées"
 msgstr ""
 
@@ -2171,8 +2589,8 @@ msgid ""
 "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
 msgstr ""
 
-#: templates/connection_form.html.twig src/AccessReview.php:206
-#: src/AccessReview.php:207
+#: templates/connection_form.html.twig templates/access_portainer.html.twig
+#: src/AccessReview.php:208
 msgid "Utilisateur"
 msgstr ""
 
@@ -2226,7 +2644,7 @@ msgstr ""
 msgid "Déconseillé : la clé d'API circule alors en clair."
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:267
+#: templates/connection_form.html.twig src/Connection.php:278
 msgid "Tickets de mise à jour"
 msgstr ""
 
@@ -2300,7 +2718,7 @@ msgstr ""
 msgid "Réglages communs"
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:275
+#: templates/connection_form.html.twig src/Connection.php:286
 msgid "Tickets de vulnérabilité"
 msgstr ""
 
@@ -2356,15 +2774,6 @@ msgstr ""
 msgid "Connexion"
 msgstr ""
 
-#: templates/_sources.html.twig templates/access.html.twig
-msgid "Résultat"
-msgstr ""
-
-#: templates/_sources.html.twig templates/volume_backups_tab.html.twig
-#: templates/access.html.twig
-msgid "Actions"
-msgstr ""
-
 #: templates/_exposure_rows.html.twig
 msgid "Sans TLS"
 msgstr ""
@@ -2398,6 +2807,28 @@ msgstr ""
 #: templates/_exposure_rows.html.twig
 msgid "Flux interne"
 msgstr ""
+
+#: templates/_access_account_row.html.twig
+#, php-format
+msgid "%d liaison"
+msgid_plural "%d liaisons"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/_access_account_row.html.twig
+msgid "jeton non monté d’office"
+msgstr ""
+
+#: templates/_access_account_row.html.twig
+msgid "Aucun jeton longue durée référencé"
+msgstr ""
+
+#: templates/_access_account_row.html.twig
+#, php-format
+msgid "%d secret de jeton référencé par le compte"
+msgid_plural "%d secrets de jeton référencés par le compte"
+msgstr[0] ""
+msgstr[1] ""
 
 #: templates/wud_actions.html.twig
 msgid "Versions depuis What’s Up Docker"
@@ -2458,8 +2889,7 @@ msgstr ""
 msgid "Faites reconstruire ou remplacer les images non maîtrisées."
 msgstr ""
 
-#: templates/harbor_images.html.twig src/ManualRead.php:231 src/Menu.php:117
-#: src/ManualRead.php:259 src/Menu.php:119 src/Menu.php:122 src/Menu.php:120
+#: templates/harbor_images.html.twig src/ManualRead.php:270 src/Menu.php:123
 msgid "Images Harbor et vulnérabilités"
 msgstr ""
 
@@ -2573,6 +3003,162 @@ msgid ""
 "« Lire maintenant » ne les attend pas."
 msgstr ""
 
+#: templates/access_portainer.html.twig
+msgid "Portainer réserve la liste des utilisateurs à ses administrateurs."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Portainer CE n’a pas de rôle en lecture seule."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Pour la revue, utilisez le jeton d’un administrateur dédié."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Voir la documentation administrateur, section Portainer."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Portainer CE ne publie pas la date de dernière connexion."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid ""
+"Ses journaux d’activité et de connexion sont réservés à Portainer Business."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "L’inactivité se juge donc par le compte GLPI rapproché."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Et par la dernière utilisation des jetons d’API."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Revoir qui peut agir sur les conteneurs par Portainer."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid ""
+"Administrateurs, comptes locaux, accès à tous les environnements, jetons "
+"inutilisés."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Lisez les accès de chaque serveur Portainer."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Confirmez chaque compte ou supprimez-le dans Portainer."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Serveurs Portainer"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid ""
+"Aucune connexion Portainer : l’administrateur les ajoute dans la "
+"configuration du plugin."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Lecture seule des utilisateurs, équipes, accès et jetons d’API."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Aucun mot de passe ni jeton n’est lu, rien n’est modifié."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Serveur"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Dernière lecture des accès"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Authentification"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Le jeton du plugin n’a pas le droit de lire :"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Lire les accès maintenant"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Administrateurs Portainer"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+#, php-format
+msgid "%d utilisateurs lus"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Personnes désactivées dans GLPI"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+#, php-format
+msgid "%d comptes sans utilisateur GLPI"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Comptes locaux"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "hors annuaire LDAP ou OAuth"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Jetons d’API inutilisés"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "plus de 90 jours sans usage"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "« À revoir » cache les comptes sans écart."
+msgstr ""
+
+#: templates/access_portainer.html.twig src/PortainerAccess.php:44
+msgid "Utilisateurs Portainer"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Aucun utilisateur ne correspond à ce filtre."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Les accès sont relus à chaque clic sur « Lire les accès maintenant »."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid ""
+"Aucun serveur n’a encore été lu : cliquez sur « Lire les accès maintenant »."
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Rôle et équipes"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Environnements"
+msgstr ""
+
+#: templates/access_portainer.html.twig
+msgid "Jetons d’API"
+msgstr ""
+
 #: templates/_exposure_grc.html.twig
 msgid ""
 "GRC Manager est installé : chaque exposition est comparée aux flux actifs de "
@@ -2641,15 +3227,15 @@ msgstr ""
 msgid "Une nouvelle empreinte est disponible pour ce tag."
 msgstr ""
 
-#: templates/version_tab.html.twig src/ImageVersion.php:275
+#: templates/version_tab.html.twig src/ImageVersion.php:279
 msgid "Empreinte déployée"
 msgstr ""
 
-#: templates/version_tab.html.twig src/ImageVersion.php:276
+#: templates/version_tab.html.twig src/ImageVersion.php:280
 msgid "Dernière empreinte"
 msgstr ""
 
-#: templates/version_tab.html.twig src/ImageVersion.php:274
+#: templates/version_tab.html.twig src/ImageVersion.php:278
 msgid "Conteneurs WUD"
 msgstr ""
 
@@ -2683,7 +3269,15 @@ msgstr ""
 msgid "Voir toutes les versions des images"
 msgstr ""
 
-#: templates/exposure_tab.html.twig src/Exposure.php:60
+#: templates/_access_binding_row.html.twig
+msgid "Objet créé par Kubernetes (kubernetes.io/bootstrapping)."
+msgstr ""
+
+#: templates/_access_binding_row.html.twig
+msgid "Par défaut"
+msgstr ""
+
+#: templates/exposure_tab.html.twig src/Exposure.php:64
 msgid "Exposition"
 msgstr ""
 
@@ -2708,6 +3302,155 @@ msgstr ""
 #: templates/exposure_tab.html.twig
 msgid ""
 "Ce service n’est joignable que par les autres conteneurs de ses réseaux."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Conteneurs inventoriés par l’agent GLPI"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "La lecture tourne toutes les heures, dans la base de GLPI seulement."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"Chaque ordinateur qui porte des conteneurs devient un hôte Docker ; chaque "
+"conteneur, une fiche."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Réglages de l’inventaire de GLPI"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Importer les machines virtuelles"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "nécessaire, les conteneurs sont rangés comme machines virtuelles."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "à activer, sinon aucun conteneur n’est enregistré par GLPI."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Créer un ordinateur pour les machines virtuelles"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"chaque conteneur peut devenir un ordinateur (voir le contrôle ci-dessous)."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "aucun ordinateur n’est créé pour les conteneurs."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Ouvrir Administration > Inventaire"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Ordinateurs avec des conteneurs"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "en cours"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Déjà connus d’une autre source"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Retirés à cette lecture"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Compter les conteneurs visibles"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Limites de cette source"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"GLPI ne garde ni l’image ni sa version : pas de suivi des versions ni des "
+"vulnérabilités."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"Pour ce suivi, ajoutez Portainer : ses conteneurs remplacent ceux de l’agent "
+"sur l’hôte."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"Conteneur absent de l’inventaire complet de son hôte : marqué « retiré », "
+"jamais supprimé."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Contrôle : ordinateurs créés pour des conteneurs"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"Aucun ordinateur n’a été créé pour un conteneur Docker dans ces entités."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"Ces ordinateurs portent l’identifiant d’un conteneur : ils faussent le parc "
+"et les licences."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Le plugin ne les modifie pas ; à vous de les mettre à la corbeille."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+#, php-format
+msgid "Liste limitée aux %d premiers ordinateurs."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Règle d’import proposée pour l’éviter"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"Dans Administration > Règles > Règles d’import et de liaison des "
+"équipements, ajoutez en tête :"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Critère : Type d’élément est Ordinateur"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Critère : Type de machine virtuelle est docker"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Action : Refuser l’import"
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid ""
+"Les conteneurs restent dans l’onglet « Virtualisation » de leur hôte, et "
+"donc dans ce plugin."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Le plugin propose cette règle mais ne la crée jamais."
+msgstr ""
+
+#: templates/agent_actions.html.twig
+msgid "Ouvrir les règles d’import et de liaison"
 msgstr ""
 
 #: templates/harbor_actions.html.twig
@@ -2754,8 +3497,7 @@ msgid ""
 "vérifiés."
 msgstr ""
 
-#: templates/harbor_actions.html.twig src/Connection.php:1034
-#: src/Connection.php:1067
+#: templates/harbor_actions.html.twig src/Connection.php:1189
 msgid "Vérifiez « Hôte dans les images » et l’entité de la connexion Harbor."
 msgstr ""
 
@@ -3141,11 +3883,6 @@ msgstr ""
 msgid "Certificat"
 msgstr ""
 
-#: templates/_certificates.html.twig src/NotificationTargetCertificate.php:110
-#: templates/access.html.twig
-msgid "Sujet"
-msgstr ""
-
 #: templates/_state_badges.html.twig
 msgid "En cours"
 msgstr ""
@@ -3154,21 +3891,21 @@ msgstr ""
 msgid "Arrêté"
 msgstr ""
 
-#: front/config.php:46 front/config.php:61 front/config.php:66
-#: front/config.php:70
+#: front/config.php:47 front/config.php:62 front/config.php:67
+#: front/config.php:72 front/config.php:81
 msgid "Réglages enregistrés."
 msgstr ""
 
-#: front/config.php:51
+#: front/config.php:52
 #, php-format
 msgid "Registres maîtrisés enregistrés : %s"
 msgstr ""
 
-#: front/config.php:52
+#: front/config.php:53
 msgid "ceux des connexions Harbor"
 msgstr ""
 
-#: front/config.php:103
+#: front/config.php:114
 msgid "Correspondances enregistrées."
 msgstr ""
 
@@ -3222,16 +3959,263 @@ msgstr ""
 msgid "Déclaration supprimée."
 msgstr ""
 
-#: src/Api/Evidence.php:585
+#: src/AccessReview.php:48
+msgid "Accès et activité"
+msgstr ""
+
+#: src/AccessReview.php:86 src/HarborArtifact.php:107 src/Hardening.php:131
+msgid "Critique"
+msgstr ""
+
+#: src/AccessReview.php:91 src/HarborArtifact.php:113 src/Hardening.php:137
+msgid "Haute"
+msgstr ""
+
+#: src/AccessReview.php:96 src/HarborArtifact.php:119 src/Hardening.php:143
+msgid "Moyenne"
+msgstr ""
+
+#: src/AccessReview.php:101 src/HarborArtifact.php:125 src/Hardening.php:149
+msgid "Basse"
+msgstr ""
+
+#: src/AccessReview.php:117
+msgid "Administrateur du cluster"
+msgstr ""
+
+#: src/AccessReview.php:121
+msgid ""
+"Toute action sur toute ressource (cluster-admin ou règle « * » sur « * »)."
+msgstr ""
+
+#: src/AccessReview.php:126
+msgid "À privilèges"
+msgstr ""
+
+#: src/AccessReview.php:130
+msgid ""
+"Joker, lecture des secrets, exécution dans les pods, création de charges ou "
+"escalade."
+msgstr ""
+
+#: src/AccessReview.php:135
+msgid "Limité"
+msgstr ""
+
+#: src/AccessReview.php:139
+msgid ""
+"Aucun des pouvoirs relevés : rôle à vérifier seulement s’il est inattendu."
+msgstr ""
+
+#: src/AccessReview.php:144
+msgid "Inconnu"
+msgstr ""
+
+#: src/AccessReview.php:148
+msgid "Rôle introuvable ou liste des rôles non lue par le compte du plugin."
+msgstr ""
+
+#: src/AccessReview.php:164
+msgid "tout"
+msgstr ""
+
+#: src/AccessReview.php:166
+msgid "Tous les verbes sur toutes les ressources de tous les groupes d’API."
+msgstr ""
+
+#: src/AccessReview.php:171
+msgid "joker"
+msgstr ""
+
+#: src/AccessReview.php:172
+msgid "« * » dans les verbes ou les ressources : accès trop large."
+msgstr ""
+
+#: src/AccessReview.php:175
+msgid "secrets"
+msgstr ""
+
+#: src/AccessReview.php:176
+msgid "Lecture des secrets : donne les jetons des comptes de service."
+msgstr ""
+
+#: src/AccessReview.php:179
+msgid "exec"
+msgstr ""
+
+#: src/AccessReview.php:180
+msgid "Exécution de commandes dans les pods (exec, attach, port-forward)."
+msgstr ""
+
+#: src/AccessReview.php:183
+msgid "charges"
+msgstr ""
+
+#: src/AccessReview.php:185
+msgid ""
+"Création de pods ou de charges : exécution sous n’importe quel compte du "
+"namespace."
+msgstr ""
+
+#: src/AccessReview.php:190
+msgid "escalade"
+msgstr ""
+
+#: src/AccessReview.php:192
+msgid ""
+"Verbes bind, escalate ou impersonate, ou écriture des rôles et liaisons."
+msgstr ""
+
+#: src/AccessReview.php:212
+msgid "Groupe"
+msgstr ""
+
+#: src/AccessReview.php:231
+msgid "Compte de service administrateur du cluster"
+msgstr ""
+
+#: src/AccessReview.php:234
+msgid ""
+"Un programme a tous les droits sur tout le cluster : son jeton vaut le "
+"cluster."
+msgstr ""
+
+#: src/AccessReview.php:237
+msgid "Remplacer cluster-admin par un rôle limité aux ressources utiles."
+msgstr ""
+
+#: src/AccessReview.php:240
+msgid "Compte de service à privilèges"
+msgstr ""
+
+#: src/AccessReview.php:243
+msgid "Le compte peut lire des secrets, exécuter dans des pods ou escalader."
+msgstr ""
+
+#: src/AccessReview.php:247
+msgid "Vérifier que chaque pouvoir est nécessaire ; sinon restreindre le rôle."
+msgstr ""
+
+#: src/AccessReview.php:252
+msgid "Utilisateur ou groupe administrateur du cluster"
+msgstr ""
+
+#: src/AccessReview.php:255
+msgid "Un accès super-utilisateur accordé en dehors des liaisons par défaut."
+msgstr ""
+
+#: src/AccessReview.php:259
+msgid ""
+"Confirmer que la personne est connue et toujours en poste ; sinon retirer."
+msgstr ""
+
+#: src/AccessReview.php:264
+msgid "Sujet trop large"
+msgstr ""
+
+#: src/AccessReview.php:267
+msgid ""
+"Tous les utilisateurs authentifiés, anonymes ou tous les comptes de service "
+"reçoivent le rôle."
+msgstr ""
+
+#: src/AccessReview.php:270
+msgid "Lier le rôle à des sujets nommés."
+msgstr ""
+
+#: src/AccessReview.php:273
+msgid "Sujet inconnu"
+msgstr ""
+
+#: src/AccessReview.php:275
+msgid "La liaison vise un compte de service qui n’existe pas (ou plus)."
+msgstr ""
+
+#: src/AccessReview.php:277
+msgid ""
+"Supprimer la liaison orpheline : un compte recréé du même nom hériterait du "
+"rôle."
+msgstr ""
+
+#: src/AccessReview.php:282
+msgid "Compte de service par défaut avec droits"
+msgstr ""
+
+#: src/AccessReview.php:285
+msgid ""
+"Le compte « default » sert à tout pod qui n’en nomme pas : chacun reçoit ces "
+"droits."
+msgstr ""
+
+#: src/AccessReview.php:289
+msgid ""
+"Créer un compte de service dédié à l’application et retirer la liaison du "
+"compte « default »."
+msgstr ""
+
+#: src/AccessReview.php:294
+msgid "Rôle introuvable"
+msgstr ""
+
+#: src/AccessReview.php:297
+msgid "La liaison vise un rôle qui n’existe pas : sans effet, mais trompeuse."
+msgstr ""
+
+#: src/AccessReview.php:300
+msgid "Supprimer la liaison ou recréer le rôle voulu."
+msgstr ""
+
+#: src/AccessReview.php:303
+msgid "Jeton longue durée"
+msgstr ""
+
+#: src/AccessReview.php:306
+msgid ""
+"Le compte référence un secret de type jeton (champ secrets) : ce jeton ne "
+"périme jamais."
+msgstr ""
+
+#: src/AccessReview.php:310
+msgid ""
+"Préférer des jetons courts (TokenRequest) ; supprimer les secrets inutiles."
+msgstr ""
+
+#: src/AccessReview.php:315
+msgid "Jeton monté d’office"
+msgstr ""
+
+#: src/AccessReview.php:318
+msgid ""
+"Les pods de ce compte à privilèges reçoivent son jeton sans le demander."
+msgstr ""
+
+#: src/AccessReview.php:322
+msgid ""
+"Mettre automountServiceAccountToken à false si les pods n’appellent pas "
+"l’API."
+msgstr ""
+
+#: src/Agent/AgentInventoryImporter.php:372
+#, php-format
+msgid ""
+"%1$d conteneur(s) Docker sur %2$d ordinateur(s) inventorié(s) par l’agent "
+"GLPI."
+msgstr ""
+
+#: src/Api/Evidence.php:653
 msgid "Autre image"
 msgstr ""
 
-#: src/Api/Evidence.php:586
+#: src/Api/Evidence.php:654
 msgid "Nouveau tag"
 msgstr ""
 
-#: src/Api/Evidence.php:587
+#: src/Api/Evidence.php:655
 msgid "Image reconstruite (même tag)"
+msgstr ""
+
+#: src/Api/Evidence.php:796
+msgid "Tout le cluster"
 msgstr ""
 
 #: src/Certificate.php:76
@@ -3293,622 +4277,671 @@ msgid_plural "%d rappels d’expiration envoyés"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Connection.php:111
+#: src/Compat/Http.php:89
+msgid ""
+"Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la "
+"liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
+msgstr ""
+
+#: src/Connection.php:116
 msgid "Connexion Docker"
 msgstr ""
 
-#: src/Connection.php:141
+#: src/Connection.php:152
 msgid "Version majeure seulement"
 msgstr ""
 
-#: src/Connection.php:142
+#: src/Connection.php:153
 msgid "Version mineure ou majeure"
 msgstr ""
 
-#: src/Connection.php:143
+#: src/Connection.php:154
 msgid "Tout écart de version, correctifs compris"
 msgstr ""
 
-#: src/Connection.php:155
+#: src/Connection.php:166
 msgid "Vulnérabilités critiques"
 msgstr ""
 
-#: src/Connection.php:156
+#: src/Connection.php:167
 msgid "Vulnérabilités critiques ou hautes"
 msgstr ""
 
-#: src/Connection.php:400
+#: src/Connection.php:414
 msgid "La clé d'API Portainer est obligatoire."
 msgstr ""
 
-#: src/Connection.php:409
+#: src/Connection.php:423
 msgid "Le jeton du compte de service Kubernetes est obligatoire."
 msgstr ""
 
-#: src/Connection.php:447
+#: src/Connection.php:461
 msgid "Hôte du registre invalide (exemple : registry.exemple.test:5000)."
 msgstr ""
 
-#: src/Connection.php:464
+#: src/Connection.php:478
 msgid ""
 "Certificat d'autorité invalide : coller le contenu PEM (-----BEGIN "
 "CERTIFICATE-----...)."
 msgstr ""
 
-#: src/Connection.php:619 src/Connection.php:620
+#: src/Connection.php:645
 #, php-format
 msgid ""
 "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
 msgstr ""
 
-#: src/Connection.php:622 src/Connection.php:623
+#: src/Connection.php:648
 msgid "Port invalide : un nombre de 1 à 65535, ou vide."
 msgstr ""
 
-#: src/Connection.php:624 src/Connection.php:625
+#: src/Connection.php:650
 msgid ""
 "Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement "
 "(exemple : /portainer)."
 msgstr ""
 
-#: src/Connection.php:756 src/Connection.php:816 src/Connection.php:760
-#: src/Connection.php:820 src/Connection.php:902
+#: src/Connection.php:787 src/Connection.php:848 src/Connection.php:977
+#: src/Connection.php:1006
 #, php-format
 msgid "Échec : %s"
 msgstr ""
 
-#: src/Connection.php:764 src/Connection.php:768
+#: src/Connection.php:795
 #, php-format
 msgid ""
 "Harbor lu (%1$s) : %2$d projets, %3$d dépôts, %4$d artefacts dont %5$d "
 "analysés, %6$d retirés."
 msgstr ""
 
-#: src/Connection.php:774 src/Connection.php:778
+#: src/Connection.php:805
 #, php-format
 msgid "Tickets de vulnérabilité : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr ""
 
-#: src/Connection.php:837 src/Connection.php:841
+#: src/Connection.php:872
 #, php-format
 msgid ""
 "Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds "
 "ou hôtes."
 msgstr ""
 
-#: src/Connection.php:875 src/Connection.php:879
+#: src/Connection.php:910
 #, php-format
 msgid ""
 "Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, "
 "%5$d retirés, %6$d nœuds."
 msgstr ""
 
-#: src/Connection.php:917 src/Connection.php:950
+#: src/Connection.php:931
+#, php-format
+msgid ""
+"Lecture terminée (%1$s) : %2$d conteneurs sur %3$d ordinateurs, %4$d déjà "
+"connus d’une autre source, %5$d retirés."
+msgstr ""
+
+#: src/Connection.php:983
+#, php-format
+msgid ""
+"Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de "
+"service à revoir, %5$d écarts."
+msgstr ""
+
+#: src/Connection.php:1012
+#, php-format
+msgid ""
+"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes "
+"locaux, %5$d jetons d’API inutilisés."
+msgstr ""
+
+#: src/Connection.php:1054
 msgid ""
 "Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer "
 "(voir README)."
 msgstr ""
 
-#: src/Connection.php:921 src/Connection.php:954
+#: src/Connection.php:1058
 msgid ""
 "Portainer annonce des services ou des conteneurs que ce compte ne voit pas."
 msgstr ""
 
-#: src/Connection.php:924 src/Connection.php:957
+#: src/Connection.php:1061
 msgid ""
 "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir "
 "README)."
 msgstr ""
 
-#: src/Connection.php:928 src/Connection.php:961
+#: src/Connection.php:1065
 msgid ""
 "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été "
 "retiré."
 msgstr ""
 
-#: src/Connection.php:930 src/Connection.php:963
+#: src/Connection.php:1067
 msgid "Vérifiez les accès du compte dans Portainer (voir README)."
 msgstr ""
 
-#: src/Connection.php:932 src/Connection.php:965
+#: src/Connection.php:1069
 msgid ""
 "Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:936 src/Connection.php:969
+#: src/Connection.php:1073
 msgid "Lecture refusée au compte de service (403) : rien n’en a été retiré."
 msgstr ""
 
-#: src/Connection.php:938 src/Connection.php:971
+#: src/Connection.php:1075
 msgid "Vérifiez son ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:940 src/Connection.php:973
+#: src/Connection.php:1077
 msgid ""
 "Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été "
 "retiré."
 msgstr ""
 
-#: src/Connection.php:942 src/Connection.php:975
+#: src/Connection.php:1079
 msgid "Vérifiez les droits du compte de service (voir README)."
 msgstr ""
 
-#: src/Connection.php:944 src/Connection.php:977
+#: src/Connection.php:1081
 msgid "Liste trop longue, lue en partie : rien n’en a été retiré."
 msgstr ""
 
-#: src/Connection.php:964 src/Connection.php:997
+#: src/Connection.php:1085
+msgid ""
+"L’option « Importer les machines virtuelles » de l’inventaire de GLPI est "
+"désactivée : les conteneurs ne sont plus mis à jour, rien n’a été retiré."
+msgstr ""
+
+#: src/Connection.php:1090
+msgid ""
+"Des ordinateurs ont été créés pour des conteneurs : voir le contrôle sous la "
+"connexion."
+msgstr ""
+
+#: src/Connection.php:1094
+msgid "Lecture refusée par Portainer (403) : revue faite sans cette liste."
+msgstr ""
+
+#: src/Connection.php:1098
+msgid ""
+"Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre "
+"qu’une partie des utilisateurs."
+msgstr ""
+
+#: src/Connection.php:1119
 #, php-format
 msgid "Tickets de mise à jour : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr ""
 
-#: src/Connection.php:977 src/Connection.php:1010
+#: src/Connection.php:1132
 #, php-format
 msgid ""
 "Lecture de WUD terminée (%1$s) : %2$d conteneurs, %3$d services suivis, %4$d "
 "sans service."
 msgstr ""
 
-#: src/Connection.php:999 src/Connection.php:1032
+#: src/Connection.php:1154
 msgid "Rien à vérifier : aucun service de l’inventaire n’a d’image."
 msgstr ""
 
-#: src/Connection.php:1000 src/Connection.php:1033
+#: src/Connection.php:1155
 msgid "La vérification lit les tags des images des services inventoriés."
 msgstr ""
 
-#: src/Connection.php:1001 src/Connection.php:1034
+#: src/Connection.php:1156
 msgid ""
 "Ajoutez une connexion Portainer, Docker ou Kubernetes et lisez-la d’abord."
 msgstr ""
 
-#: src/Connection.php:1002 src/Connection.php:1035
+#: src/Connection.php:1157
 msgid "Images et vulnérabilités de Harbor : « Lire Harbor maintenant »."
 msgstr ""
 
-#: src/Connection.php:1008 src/Connection.php:1041
+#: src/Connection.php:1163
 #, php-format
 msgid "Rien à vérifier : les %d services avec une image sont suivis par WUD."
 msgstr ""
 
-#: src/Connection.php:1011 src/Connection.php:1044
+#: src/Connection.php:1166
 msgid "Leurs versions viennent de What’s Up Docker, pas du registre."
 msgstr ""
 
-#: src/Connection.php:1016 src/Connection.php:1049
+#: src/Connection.php:1171
 #, php-format
 msgid ""
 "Registres lus (%1$s) : %2$d versions trouvées, %3$d non suivables, %4$d non "
 "vérifiées, %5$d requêtes."
 msgstr ""
 
-#: src/Connection.php:1027 src/Connection.php:1060
+#: src/Connection.php:1182
 #, php-format
 msgid "%d services suivis par WUD laissés à WUD."
 msgstr ""
 
-#: src/Connection.php:1031 src/Connection.php:1064
+#: src/Connection.php:1186
 #, php-format
 msgid "Aucun service n’utilise une image de %s/ (Harbor)."
 msgstr ""
 
-#: src/Connection.php:1086 src/Connection.php:1119
+#: src/Connection.php:1241
 msgid "Connexion réussie : le registre Harbor accepte ce compte."
 msgstr ""
 
-#: src/Connection.php:1088 src/Connection.php:1121
+#: src/Connection.php:1243
 msgid ""
 "Connexion réussie : registre joignable sans compte (projets publics "
 "seulement)."
 msgstr ""
 
-#: src/Connection.php:1094 src/Connection.php:1127
+#: src/Connection.php:1249
 #, php-format
 msgid "API de Harbor : %d projet(s) visible(s) avec ce compte."
 msgstr ""
 
-#: src/Connection.php:1099 src/Connection.php:1132
+#: src/Connection.php:1254
 #, php-format
 msgid "API de Harbor non lue (projets, analyses) : %s"
 msgstr ""
 
-#: src/Connection.php:1136 src/Connection.php:1169
+#: src/Connection.php:1291
 #, php-format
 msgid ""
 "Connexion réussie : Kubernetes %1$s, %2$d namespace(s) visible(s) avec ce "
 "jeton."
 msgstr ""
 
-#: src/Connection.php:1149 src/Connection.php:1182
+#: src/Connection.php:1304
 #, php-format
 msgid "Lecture refusée (403) : %s. Complétez le ClusterRole (voir README)."
 msgstr ""
 
-#: src/Connection.php:1158 src/Connection.php:1298 src/Connection.php:1191
-#: src/Connection.php:1331
+#: src/Connection.php:1313 src/Connection.php:1456
 #, php-format
 msgid "Connexion établie, mais à vérifier : %s"
 msgstr ""
 
-#: src/Connection.php:1179 src/Connection.php:1212
+#: src/Connection.php:1334
 #, php-format
 msgid ""
 "Traefik lu (%1$s) : %2$d route(s), %3$d signalement(s), %4$d déclarée(s) non "
 "appliquée(s)."
 msgstr ""
 
-#: src/Connection.php:1198 src/Connection.php:1231
+#: src/Connection.php:1353
 msgid "Conforme aux étiquettes"
 msgstr ""
 
-#: src/Connection.php:1199 src/Connection.php:1232
+#: src/Connection.php:1354
 msgid "Différente des étiquettes"
 msgstr ""
 
-#: src/Connection.php:1200 src/Connection.php:1233
+#: src/Connection.php:1355
 msgid "Service non inventorié"
 msgstr ""
 
-#: src/Connection.php:1201 src/Connection.php:1234
+#: src/Connection.php:1356
 msgid "Hors étiquettes Docker"
 msgstr ""
 
-#: src/Connection.php:1202 src/Connection.php:1235
+#: src/Connection.php:1357
 msgid "Interne à Traefik"
 msgstr ""
 
-#: src/Connection.php:1206 src/Connection.php:1239
+#: src/Connection.php:1361
 msgid "Tableau de bord ou API de Traefik sans authentification"
 msgstr ""
 
-#: src/Connection.php:1209 src/Connection.php:1242
+#: src/Connection.php:1364
 msgid "Route publique sans TLS ni redirection HTTPS"
 msgstr ""
 
-#: src/Connection.php:1210 src/Connection.php:1243
+#: src/Connection.php:1365
 msgid "Route d'administration sans authentification"
 msgstr ""
 
-#: src/Connection.php:1211 src/Connection.php:1244
+#: src/Connection.php:1366
 msgid "Route publique sans en-têtes de sécurité"
 msgstr ""
 
-#: src/Connection.php:1234 src/Connection.php:1267
+#: src/Connection.php:1389
 #, php-format
 msgid "Connexion réussie : Traefik %1$s, %2$d route(s) HTTP."
 msgstr ""
 
-#: src/Connection.php:1259 src/Connection.php:1292
+#: src/Connection.php:1414
 #, php-format
 msgid "Connexion réussie : WUD %1$s, %2$d conteneur(s) suivi(s)."
 msgstr ""
 
-#: src/Connection.php:1326 src/Connection.php:1359
+#: src/Connection.php:1484
 #, php-format
 msgid ""
 "Connexion réussie : %d environnement(s) Portainer visible(s) avec cette clé."
 msgstr ""
 
-#: src/Connection.php:1337 src/Connection.php:1370
+#: src/Connection.php:1495
 #, php-format
 msgid "À vérifier (%1$s) : %2$s"
 msgstr ""
 
-#: src/Connection.php:1430 src/Connection.php:1463
+#: src/Connection.php:1588
 msgid "Réussi"
 msgstr ""
 
-#: src/Connection.php:1431 src/Connection.php:1464
+#: src/Connection.php:1589
 msgid "Partiel"
 msgstr ""
 
-#: src/Connection.php:1432 src/Connection.php:1465
+#: src/Connection.php:1590
 msgid "Échec"
 msgstr ""
 
-#: src/Connection.php:1433 src/Connection.php:1466
+#: src/Connection.php:1591
 msgid "Avertissement"
 msgstr ""
 
-#: src/Connection.php:1434 src/Connection.php:1467
+#: src/Connection.php:1592
 msgid "Jamais lancé"
 msgstr ""
 
-#: src/Connection.php:1444 src/Connection.php:1477
+#: src/Connection.php:1602
 msgid "Clé d'API refusée par Portainer (401)."
 msgstr ""
 
-#: src/Connection.php:1445 src/Connection.php:1478
+#: src/Connection.php:1603
 msgid "Accès refusé par Portainer (403) pour cette clé."
 msgstr ""
 
-#: src/Connection.php:1446 src/Connection.php:1469 src/Connection.php:1479
-#: src/Connection.php:1502
+#: src/Connection.php:1604 src/Connection.php:1627
 msgid "Adresse introuvable (404) : vérifier l'adresse."
 msgstr ""
 
-#: src/Connection.php:1447 src/Connection.php:1480
+#: src/Connection.php:1605
 msgid "Cet environnement n'est pas un cluster Swarm."
 msgstr ""
 
-#: src/Connection.php:1448 src/Connection.php:1459 src/Connection.php:1471
-#: src/Connection.php:1510 src/Connection.php:1544 src/Connection.php:1481
-#: src/Connection.php:1492 src/Connection.php:1504 src/Connection.php:1543
-#: src/Connection.php:1577
+#: src/Connection.php:1606 src/Connection.php:1617 src/Connection.php:1629
+#: src/Connection.php:1669 src/Connection.php:1703
 msgid "Réseau privé refusé par GLPI (voir README)."
 msgstr ""
 
-#: src/Connection.php:1449 src/Connection.php:1482
+#: src/Connection.php:1607
 msgid "Réponse inattendue : est-ce bien Portainer ?"
 msgstr ""
 
-#: src/Connection.php:1450 src/Connection.php:1483
+#: src/Connection.php:1608
 msgid "Portainer injoignable (réseau, certificat...)."
 msgstr ""
 
-#: src/Connection.php:1451 src/Connection.php:1484
+#: src/Connection.php:1609
 msgid "Identifiants refusés par WUD (401)."
 msgstr ""
 
-#: src/Connection.php:1452 src/Connection.php:1485
+#: src/Connection.php:1610
 msgid "Identifiants ou jeton refusés par Traefik (401)."
 msgstr ""
 
-#: src/Connection.php:1453 src/Connection.php:1486
+#: src/Connection.php:1611
 msgid "Accès refusé par Traefik (403)."
 msgstr ""
 
-#: src/Connection.php:1455 src/Connection.php:1488
+#: src/Connection.php:1613
 msgid "API introuvable (404) : l'API de Traefik est-elle activée ?"
 msgstr ""
 
-#: src/Connection.php:1458 src/Connection.php:1491
+#: src/Connection.php:1616
 msgid "Traefik a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1461 src/Connection.php:1494
+#: src/Connection.php:1619
 msgid "Réponse inattendue : est-ce bien l'API de Traefik ?"
 msgstr ""
 
-#: src/Connection.php:1465 src/Connection.php:1498
+#: src/Connection.php:1623
 msgid "Traefik injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1468 src/Connection.php:1501
+#: src/Connection.php:1626
 msgid "Accès refusé par WUD (403)."
 msgstr ""
 
-#: src/Connection.php:1470 src/Connection.php:1503
+#: src/Connection.php:1628
 msgid "WUD a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1472 src/Connection.php:1505
+#: src/Connection.php:1630
 msgid "Réponse inattendue : est-ce bien What's Up Docker ?"
 msgstr ""
 
-#: src/Connection.php:1473 src/Connection.php:1506
+#: src/Connection.php:1631
 msgid "WUD injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1486 src/Connection.php:1519
+#: src/Connection.php:1645
 msgid ""
 "Jeton refusé par le cluster (401) : jeton expiré ou compte de service "
 "supprimé ?"
 msgstr ""
 
-#: src/Connection.php:1490 src/Connection.php:1523
+#: src/Connection.php:1649
 msgid ""
 "Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir "
 "README)."
 msgstr ""
 
-#: src/Connection.php:1494 src/Connection.php:1527
+#: src/Connection.php:1653
 msgid ""
 "Adresse introuvable (404) : indiquer l'adresse de l'API du cluster (port "
 "6443 en général)."
 msgstr ""
 
-#: src/Connection.php:1498 src/Connection.php:1531
+#: src/Connection.php:1657
 msgid ""
 "Liste modifiée pendant la lecture (410) : nouvel essai au prochain import."
 msgstr ""
 
-#: src/Connection.php:1502 src/Connection.php:1535
+#: src/Connection.php:1661
 msgid ""
 "Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain "
 "import."
 msgstr ""
 
-#: src/Connection.php:1506 src/Connection.php:1539
+#: src/Connection.php:1665
 msgid "L'API du cluster a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1514 src/Connection.php:1547
+#: src/Connection.php:1673
 msgid ""
 "Certificat du cluster non reconnu : coller le certificat d'autorité du "
 "cluster (voir README)."
 msgstr ""
 
-#: src/Connection.php:1518 src/Connection.php:1551
+#: src/Connection.php:1677
 msgid "Réponse inattendue : est-ce bien l'API d'un cluster Kubernetes ?"
 msgstr ""
 
-#: src/Connection.php:1521 src/Connection.php:1554
+#: src/Connection.php:1680
 msgid "Cluster injoignable (réseau, nom, délai...)."
 msgstr ""
 
-#: src/Connection.php:1533 src/Connection.php:1566
+#: src/Connection.php:1692
 msgid "Compte refusé par le registre (401)."
 msgstr ""
 
-#: src/Connection.php:1534 src/Connection.php:1567
+#: src/Connection.php:1693
 msgid "Accès refusé par le registre (403)."
 msgstr ""
 
-#: src/Connection.php:1535 src/Connection.php:1568
+#: src/Connection.php:1694
 msgid "Image introuvable dans le registre, ou privée."
 msgstr ""
 
-#: src/Connection.php:1537 src/Connection.php:1570
+#: src/Connection.php:1696
 msgid "Limite de requêtes du registre atteinte (429) : nouvel essai plus tard."
 msgstr ""
 
-#: src/Connection.php:1541 src/Connection.php:1574
+#: src/Connection.php:1700
 msgid "Le registre a répondu par une erreur interne (5xx)."
 msgstr ""
 
-#: src/Connection.php:1545 src/Connection.php:1578
+#: src/Connection.php:1704
 msgid "Réponse inattendue du registre."
 msgstr ""
 
-#: src/Connection.php:1547 src/Connection.php:1580
+#: src/Connection.php:1706
 msgid "Registre injoignable (réseau, certificat, délai...)."
 msgstr ""
 
-#: src/Connection.php:1551 src/Connection.php:1584
+#: src/Connection.php:1710
 msgid "Registre non pris en charge : ni Docker Hub, ni un Harbor déclaré."
 msgstr ""
 
-#: src/Connection.php:1555 src/Connection.php:1588
+#: src/Connection.php:1714
 msgid "Registre privé : renseigner un compte robot sur la connexion Harbor."
 msgstr ""
 
-#: src/Connection.php:1559 src/Connection.php:1592
+#: src/Connection.php:1718
 msgid ""
 "Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus "
 "tard."
 msgstr ""
 
-#: src/Connection.php:1568 src/Connection.php:1601
+#: src/Connection.php:1727
 msgid "HTTPS obligatoire (sauf « Utiliser HTTP »)."
 msgstr ""
 
-#: src/Connection.php:1569 src/Connection.php:1602
+#: src/Connection.php:1728
 msgid "L'adresse ne doit pas contenir d'identifiants."
 msgstr ""
 
-#: src/Connection.php:1570 src/Connection.php:1603
+#: src/Connection.php:1729
 #, php-format
 msgid "Adresse invalide (exemple : %s)."
 msgstr ""
 
-#: src/Connection.php:1598 src/Connection.php:1631
+#: src/Connection.php:1757
 msgid ""
 "Dernières versions dans les registres (Docker Hub, Harbor) pour les services "
 "sans WUD"
 msgstr ""
 
-#: src/Connection.php:1604 src/Connection.php:1637
+#: src/Connection.php:1763
 msgid "Projets, artefacts et analyses de vulnérabilités depuis Harbor"
 msgstr ""
 
-#: src/Connection.php:1610 src/Connection.php:1643
+#: src/Connection.php:1769
 msgid "Import des namespaces, charges de travail et nœuds depuis Kubernetes"
 msgstr ""
 
-#: src/Connection.php:1615 src/Connection.php:1648
+#: src/Connection.php:1775
+msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
+msgstr ""
+
+#: src/Connection.php:1780
 msgid "Lecture des versions des images depuis What's Up Docker"
 msgstr ""
 
-#: src/Connection.php:1619 src/Connection.php:1652
+#: src/Connection.php:1784
 msgid ""
 "Import des stacks et services Docker (Swarm et Compose) depuis Portainer"
 msgstr ""
 
-#: src/Connection.php:1711 src/Connection.php:1744
+#: src/Connection.php:1900
 #, php-format
 msgid "%1$s : %2$s (%3$d conteneurs, %4$d services suivis, %5$d sans service)"
 msgstr ""
 
-#: src/Connection.php:1741 src/Connection.php:1774
+#: src/Connection.php:1930
 #, php-format
 msgid "%1$s : %2$s (%3$d services, %4$d retirés, %5$d nœuds ou hôtes)"
 msgstr ""
 
-#: src/ExploitSignal.php:140
+#: src/ExploitSignal.php:141
 msgid "Fichier illisible ou d’un format inattendu."
 msgstr ""
 
-#: src/ExploitSignal.php:141
+#: src/ExploitSignal.php:142
 msgid "Le fichier ne contient aucune CVE."
 msgstr ""
 
-#: src/ExploitSignal.php:143
+#: src/ExploitSignal.php:144
 msgid ""
 "Ce fichier n’est ni le catalogue CISA KEV (JSON) ni les scores EPSS (CSV)."
 msgstr ""
 
-#: src/ExploitSignal.php:146
+#: src/ExploitSignal.php:147
 msgid "Fichier trop volumineux."
 msgstr ""
 
-#: src/ExploitSignal.php:147
+#: src/ExploitSignal.php:148
 msgid "Source injoignable ou réponse refusée."
 msgstr ""
 
-#: src/ExploitSignal.php:149
+#: src/ExploitSignal.php:151
 msgid "Le fichier n’a pas pu être gardé dans le dossier des données du plugin."
 msgstr ""
 
-#: src/ExploitSignal.php:161
+#: src/ExploitSignal.php:163
 msgid "Catalogue CISA KEV"
 msgstr ""
 
-#: src/ExploitSignal.php:162
+#: src/ExploitSignal.php:164
 msgid "Scores EPSS"
 msgstr ""
 
-#: src/ExploitSignal.php:497
+#: src/ExploitSignal.php:502
 #, php-format
 msgid "%d CVE"
 msgstr ""
 
-#: src/ExploitSignal.php:525
+#: src/ExploitSignal.php:530
 msgid ""
 "Exploitation connue : téléchargement du catalogue CISA KEV et des scores EPSS"
 msgstr ""
 
-#: src/Exposure.php:130
+#: src/Exposure.php:134
 msgid ""
 "Nom d’hôte public ou adresse publique : sans doute joignable depuis Internet."
 msgstr ""
 
-#: src/Exposure.php:135 src/Hardening.php:184
+#: src/Exposure.php:139 src/Hardening.php:184
 msgid "Réseau de l’hôte"
 msgstr ""
 
-#: src/Exposure.php:139
+#: src/Exposure.php:143
 msgid ""
 "Port publié sur toutes les adresses de l’hôte : joignable par tout réseau "
 "qui atteint l’hôte."
 msgstr ""
 
-#: src/Exposure.php:144 src/Exposure.php:208
+#: src/Exposure.php:148 src/Exposure.php:217
 msgid "Réseau interne"
 msgstr ""
 
-#: src/Exposure.php:148
+#: src/Exposure.php:152
 msgid "Nom ou adresse d’un réseau interne, ou port des nœuds Kubernetes."
 msgstr ""
 
-#: src/Exposure.php:153
+#: src/Exposure.php:157
 msgid "Hôte seul"
 msgstr ""
 
-#: src/Exposure.php:157
+#: src/Exposure.php:161
 msgid ""
 "Port publié sur l’adresse de bouclage : joignable depuis l’hôte seulement."
 msgstr ""
 
-#: src/Exposure.php:164
+#: src/Exposure.php:168
 msgid "Port publié"
 msgstr ""
 
-#: src/Exposure.php:170
+#: src/Exposure.php:174
 msgid "Service Kubernetes"
 msgstr ""
 
-#: src/Exposure.php:207
+#: src/Exposure.php:216
 msgid "Internet"
 msgstr ""
 
@@ -3920,36 +4953,16 @@ msgstr ""
 msgid "Image Harbor"
 msgstr ""
 
-#: src/HarborArtifact.php:107 src/Hardening.php:131 src/AccessReview.php:84
-#: src/AccessReview.php:85
-msgid "Critique"
-msgstr ""
-
 #: src/HarborArtifact.php:110
 msgid "Au moins une vulnérabilité critique."
-msgstr ""
-
-#: src/HarborArtifact.php:113 src/Hardening.php:137 src/AccessReview.php:89
-#: src/AccessReview.php:90
-msgid "Haute"
 msgstr ""
 
 #: src/HarborArtifact.php:116
 msgid "Au moins une vulnérabilité haute, aucune critique."
 msgstr ""
 
-#: src/HarborArtifact.php:119 src/Hardening.php:143 src/AccessReview.php:94
-#: src/AccessReview.php:95
-msgid "Moyenne"
-msgstr ""
-
 #: src/HarborArtifact.php:122
 msgid "Vulnérabilités moyennes au plus."
-msgstr ""
-
-#: src/HarborArtifact.php:125 src/Hardening.php:149 src/AccessReview.php:99
-#: src/AccessReview.php:100
-msgid "Basse"
 msgstr ""
 
 #: src/HarborArtifact.php:128
@@ -4053,7 +5066,7 @@ msgstr ""
 msgid "Go"
 msgstr ""
 
-#: src/HarborArtifact.php:602 src/ImageVersion.php:607 src/Service.php:356
+#: src/HarborArtifact.php:602 src/ImageVersion.php:626 src/Service.php:362
 msgid "Namespace"
 msgstr ""
 
@@ -4180,7 +5193,7 @@ msgid ""
 "doute en root."
 msgstr ""
 
-#: src/Hardening.php:241
+#: src/Hardening.php:241 src/RiskCombination.php:169
 msgid "Définir un utilisateur non privilégié (user, runAsNonRoot)."
 msgstr ""
 
@@ -4337,114 +5350,117 @@ msgstr ""
 msgid "L’analyse n’a pas pu être enregistrée."
 msgstr ""
 
-#: src/ImageVersion.php:69
+#: src/ImageVersion.php:73
 msgid "Version d'image"
 msgstr ""
 
-#: src/ImageVersion.php:126
+#: src/ImageVersion.php:130
 msgid "Version majeure"
 msgstr ""
 
-#: src/ImageVersion.php:129
+#: src/ImageVersion.php:133
 msgid "Nouvelle version majeure : changements possiblement incompatibles."
 msgstr ""
 
-#: src/ImageVersion.php:132
+#: src/ImageVersion.php:136
 msgid "Version mineure"
 msgstr ""
 
-#: src/ImageVersion.php:136
+#: src/ImageVersion.php:140
 msgid ""
 "Nouvelle version mineure : nouvelles fonctions, en principe compatibles."
 msgstr ""
 
-#: src/ImageVersion.php:141
+#: src/ImageVersion.php:145
 msgid "Correctif"
 msgstr ""
 
-#: src/ImageVersion.php:144
+#: src/ImageVersion.php:148
 msgid "Correctif disponible (souvent des corrections de sécurité)."
 msgstr ""
 
-#: src/ImageVersion.php:147
+#: src/ImageVersion.php:151
 msgid "Préversion"
 msgstr ""
 
-#: src/ImageVersion.php:150
+#: src/ImageVersion.php:154
 msgid "Seule une préversion (ou une variante) plus récente existe."
 msgstr ""
 
-#: src/ImageVersion.php:153
+#: src/ImageVersion.php:157
 msgid "Empreinte seule"
 msgstr ""
 
-#: src/ImageVersion.php:156
+#: src/ImageVersion.php:160
 msgid "Même tag, image reconstruite : seule son empreinte a changé."
 msgstr ""
 
-#: src/ImageVersion.php:159
+#: src/ImageVersion.php:163
 msgid "Non suivable"
 msgstr ""
 
-#: src/ImageVersion.php:163
+#: src/ImageVersion.php:167
 msgid ""
 "Tag mobile (latest...) ou sans numéro de version : seule l’empreinte dit si "
 "l’image a changé."
 msgstr ""
 
-#: src/ImageVersion.php:168
+#: src/ImageVersion.php:172
 msgid "Non vérifié"
 msgstr ""
 
-#: src/ImageVersion.php:172
+#: src/ImageVersion.php:176
 msgid ""
 "Aucune version trouvée pour cette image (WUD ou registre), ou registre non "
 "pris en charge."
 msgstr ""
 
-#: src/ImageVersion.php:180
+#: src/ImageVersion.php:184
 msgid "Aucune version plus récente connue."
 msgstr ""
 
-#: src/ImageVersion.php:199
+#: src/ImageVersion.php:203
 msgid "Par identifiant ou nom du conteneur"
 msgstr ""
 
-#: src/ImageVersion.php:200
+#: src/ImageVersion.php:204
 msgid "Par empreinte de l’image"
 msgstr ""
 
-#: src/ImageVersion.php:201
+#: src/ImageVersion.php:205
 msgid "Par nom du service Swarm"
 msgstr ""
 
-#: src/ImageVersion.php:202
+#: src/ImageVersion.php:206
 msgid "Par image et tag"
 msgstr ""
 
-#: src/ImageVersion.php:203
+#: src/ImageVersion.php:207
 msgid "Plusieurs services possibles"
 msgstr ""
 
-#: src/ImageVersion.php:204
+#: src/ImageVersion.php:208
 msgid "Conteneur hors Swarm non importé"
 msgstr ""
 
-#: src/ImageVersion.php:205
+#: src/ImageVersion.php:209
 msgid "Aucun service importé correspondant"
 msgstr ""
 
-#: src/ImageVersion.php:216
+#: src/ImageVersion.php:220
 msgid "Registre de l'image"
 msgstr ""
 
-#: src/ImageVersion.php:279
+#: src/ImageVersion.php:283
 msgid "Mise à jour disponible"
 msgstr ""
 
-#: src/ImageVersion.php:359 src/Menu.php:112 src/Menu.php:114 src/Menu.php:117
-#: src/Menu.php:115
+#: src/ImageVersion.php:363 src/Menu.php:118
 msgid "Versions"
+msgstr ""
+
+#: src/ImageVersion.php:711
+msgid "Hôte Docker (Portainer)"
 msgstr ""
 
 #: src/Importer.php:383
@@ -4461,173 +5477,185 @@ msgid ""
 "(%2$s)."
 msgstr ""
 
-#: src/LifecycleProduct.php:126
+#: src/LifecycleProduct.php:127
 msgid ""
 "Nom d’image invalide (exemples : postgres, bitnami/redis, "
 "registry.exemple.test/outils/api)."
 msgstr ""
 
-#: src/LifecycleProduct.php:141
+#: src/LifecycleProduct.php:142
 #, php-format
 msgid "L’image %s a déjà une correspondance."
 msgstr ""
 
-#: src/LifecycleProduct.php:155
+#: src/LifecycleProduct.php:156
 msgid ""
 "Produit invalide : nom de la source en minuscules (exemples : postgresql, "
 "nodejs)."
 msgstr ""
 
-#: src/LifecycleProduct.php:203
+#: src/LifecycleProduct.php:204
 msgid "La branche déployée ne reçoit plus de correctifs de sécurité."
 msgstr ""
 
-#: src/LifecycleProduct.php:206
+#: src/LifecycleProduct.php:207
 msgid "Bientôt en fin de support"
 msgstr ""
 
-#: src/LifecycleProduct.php:209
+#: src/LifecycleProduct.php:210
 msgid "Prévoir le passage à une branche encore maintenue."
 msgstr ""
 
-#: src/LifecycleProduct.php:212
+#: src/LifecycleProduct.php:213
 msgid "Maintenue"
 msgstr ""
 
-#: src/LifecycleProduct.php:215
+#: src/LifecycleProduct.php:216
 msgid "La branche déployée reçoit encore des correctifs."
 msgstr ""
 
-#: src/LifecycleProduct.php:218
+#: src/LifecycleProduct.php:219
 msgid "Support inconnu"
 msgstr ""
 
-#: src/LifecycleProduct.php:221
+#: src/LifecycleProduct.php:222
 msgid "Fin de support non déterminée : jamais considérée comme maintenue."
 msgstr ""
 
-#: src/LifecycleProduct.php:242
+#: src/LifecycleProduct.php:243
 msgid "Source des cycles de vie désactivée."
 msgstr ""
 
-#: src/LifecycleProduct.php:244
+#: src/LifecycleProduct.php:245
 msgid "Image sans correspondance avec un produit."
 msgstr ""
 
-#: src/LifecycleProduct.php:247
+#: src/LifecycleProduct.php:248
 msgid "Tag sans numéro de version (latest...)."
 msgstr ""
 
-#: src/LifecycleProduct.php:249
+#: src/LifecycleProduct.php:250
 msgid ""
 "Cycles de vie pas encore lus (source pas encore interrogée ou injoignable)."
 msgstr ""
 
-#: src/LifecycleProduct.php:253
+#: src/LifecycleProduct.php:254
 msgid "Produit inconnu de la source : correspondance à corriger."
 msgstr ""
 
-#: src/LifecycleProduct.php:257
+#: src/LifecycleProduct.php:258
 msgid "Branche de cette version absente de la source."
 msgstr ""
 
-#: src/LifecycleProduct.php:271
+#: src/LifecycleProduct.php:272
 msgid "Produit inconnu de la source"
 msgstr ""
 
-#: src/LifecycleProduct.php:272
+#: src/LifecycleProduct.php:273
 msgid "Limite de requêtes atteinte"
 msgstr ""
 
-#: src/LifecycleProduct.php:273
+#: src/LifecycleProduct.php:274
 msgid "Erreur du serveur de la source"
 msgstr ""
 
-#: src/LifecycleProduct.php:275
+#: src/LifecycleProduct.php:276
 msgid ""
 "Adresse sur un réseau privé refusée par GLPI (contexte LifecycleContext à "
 "autoriser)"
 msgstr ""
 
-#: src/LifecycleProduct.php:278
+#: src/LifecycleProduct.php:279
 msgid "Réponse inattendue de la source"
 msgstr ""
 
-#: src/LifecycleProduct.php:279
+#: src/LifecycleProduct.php:280
 msgid "Source injoignable"
 msgstr ""
 
-#: src/LifecycleProduct.php:280
+#: src/LifecycleProduct.php:281
 msgid "Non interrogé (erreur précédente)"
 msgstr ""
 
-#: src/LifecycleProduct.php:297
+#: src/LifecycleProduct.php:299
 msgid "Fin de support atteinte (date non publiée)."
 msgstr ""
 
-#: src/LifecycleProduct.php:299
+#: src/LifecycleProduct.php:301
 msgid "Aucune fin de support annoncée."
 msgstr ""
 
-#: src/LifecycleProduct.php:301
+#: src/LifecycleProduct.php:303
 #, php-format
 msgid "Fin de support depuis le %s."
 msgstr ""
 
-#: src/LifecycleProduct.php:306
+#: src/LifecycleProduct.php:308
 #, php-format
 msgid "Fin de support le %1$s (dans %2$d jour)."
 msgid_plural "Fin de support le %1$s (dans %2$d jours)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/LifecycleProduct.php:342
+#: src/LifecycleProduct.php:344
 msgid "Source des cycles de vie désactivée : rien n’a été lu."
 msgstr ""
 
-#: src/LifecycleProduct.php:346
+#: src/LifecycleProduct.php:348
 #, php-format
 msgid ""
 "Cycles de vie : %1$d produits, %2$d lus, %3$d en cache, %4$d inconnus de la "
 "source, %5$d requêtes."
 msgstr ""
 
-#: src/LifecycleProduct.php:358
+#: src/LifecycleProduct.php:360
 #, php-format
 msgid "%d produit(s) non lu(s) : les données déjà en cache restent utilisées."
 msgstr ""
 
-#: src/LifecycleProduct.php:365
+#: src/LifecycleProduct.php:367
 #, php-format
 msgid "Tickets de fin de support : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr ""
 
-#: src/LifecycleProduct.php:380
+#: src/LifecycleProduct.php:382
 msgid ""
 "Fin de support des images : cycles de vie (une fois par jour) et tickets de "
 "fin de support"
 msgstr ""
 
-#: src/ManualRead.php:78 src/ManualRead.php:81
+#: src/ManualRead.php:82
 msgid "Cette connexion n’est pas un registre Harbor."
 msgstr ""
 
-#: src/ManualRead.php:174 src/ManualRead.php:201
+#: src/ManualRead.php:122
+msgid "Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
+msgstr ""
+
+#: src/ManualRead.php:212
 #, php-format
 msgid "%1$s importé : %2$d CVE."
 msgstr ""
 
-#: src/ManualRead.php:259 src/ManualRead.php:287
+#: src/ManualRead.php:298
 #, php-format
 msgid "Cette lecture se lance désormais depuis Parc > Inventaire Docker > %s."
 msgstr ""
 
-#: src/Menu.php:44 src/Profile.php:35 src/Menu.php:46
+#: src/Menu.php:47 src/Profile.php:35
 msgid "Inventaire Docker"
 msgstr ""
 
-#: src/Menu.php:124 src/Menu.php:126 src/Menu.php:129 src/Menu.php:127
+#: src/Menu.php:130
 msgid "Analyses"
+msgstr ""
+
+#: src/Menu.php:146
+msgid "Accès"
+msgstr ""
+
+#: src/Menu.php:148
+msgid "Droits Kubernetes"
 msgstr ""
 
 #: src/Node.php:39
@@ -4693,121 +5721,366 @@ msgstr ""
 msgid "Justification"
 msgstr ""
 
-#: src/Service.php:44
-msgid "Services de conteneurs"
+#: src/PortainerAccess.php:82
+msgid "Personne désactivée dans GLPI"
+msgstr ""
+
+#: src/PortainerAccess.php:85
+msgid ""
+"Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date "
+"de fin."
+msgstr ""
+
+#: src/PortainerAccess.php:89
+msgid "Supprimer le compte Portainer ou le confier à une personne en poste."
+msgstr ""
+
+#: src/PortainerAccess.php:94
+msgid "Administrateur Portainer"
+msgstr ""
+
+#: src/PortainerAccess.php:97
+msgid ""
+"Tous les environnements, tous les réglages, tous les utilisateurs : accès à "
+"privilèges."
+msgstr ""
+
+#: src/PortainerAccess.php:101
+msgid ""
+"Garder le moins d’administrateurs possible ; les autres en utilisateurs "
+"standard."
+msgstr ""
+
+#: src/PortainerAccess.php:106
+msgid "Compte local de secours"
+msgstr ""
+
+#: src/PortainerAccess.php:109
+msgid ""
+"L’administrateur initial se connecte toujours avec le mot de passe de "
+"Portainer, même avec l’annuaire."
+msgstr ""
+
+#: src/PortainerAccess.php:114
+msgid ""
+"Mot de passe long gardé au coffre, usage tracé, revu à chaque départ "
+"d’administrateur."
+msgstr ""
+
+#: src/PortainerAccess.php:119
+msgid "Accès à tous les environnements"
+msgstr ""
+
+#: src/PortainerAccess.php:122
+msgid ""
+"Cet utilisateur standard atteint chaque environnement, directement ou par "
+"une équipe."
+msgstr ""
+
+#: src/PortainerAccess.php:125
+msgid "Limiter l’accès aux environnements utiles à son travail."
+msgstr ""
+
+#: src/PortainerAccess.php:128
+msgid "Jeton d’API inutilisé"
+msgstr ""
+
+#: src/PortainerAccess.php:130
+msgid "Un jeton d’API n’a pas servi depuis plus de 90 jours, ou jamais."
+msgstr ""
+
+#: src/PortainerAccess.php:131
+msgid "Supprimer le jeton dans Portainer s’il ne sert plus."
+msgstr ""
+
+#: src/PortainerAccess.php:134
+msgid "Sans utilisateur GLPI"
+msgstr ""
+
+#: src/PortainerAccess.php:137
+msgid ""
+"Aucun utilisateur GLPI ne porte cet identifiant ou cette adresse de courriel."
+msgstr ""
+
+#: src/PortainerAccess.php:141
+msgid ""
+"Identifier le titulaire (compte technique ou personne) ; supprimer le compte "
+"s’il est orphelin."
+msgstr ""
+
+#: src/PortainerAccess.php:146
+msgid "Aucun environnement"
+msgstr ""
+
+#: src/PortainerAccess.php:148
+msgid "Le compte existe mais n’a accès à aucun environnement."
+msgstr ""
+
+#: src/PortainerAccess.php:149
+msgid "Supprimer le compte s’il ne sert plus."
+msgstr ""
+
+#: src/PortainerAccess.php:152
+msgid "Compte local"
+msgstr ""
+
+#: src/PortainerAccess.php:155
+msgid ""
+"Portainer authentifie lui-même ce compte, hors annuaire : un départ ne le "
+"ferme pas."
+msgstr ""
+
+#: src/PortainerAccess.php:159
+msgid ""
+"Brancher Portainer sur l’annuaire (LDAP ou OAuth), ou fermer le compte à "
+"chaque départ."
+msgstr ""
+
+#: src/PortainerAccess.php:180
+msgid "Comptes internes de Portainer"
+msgstr ""
+
+#: src/PortainerAccess.php:185
+msgid "Annuaire LDAP"
+msgstr ""
+
+#: src/PortainerAccess.php:190
+msgid "OAuth"
+msgstr ""
+
+#: src/PortainerAccess.php:206
+msgid "Administrateur : revue complète"
+msgstr ""
+
+#: src/PortainerAccess.php:210
+msgid "Chef d’équipe : seulement ses équipes"
+msgstr ""
+
+#: src/PortainerAccess.php:214
+msgid "Utilisateur standard : liste refusée"
+msgstr ""
+
+#: src/RiskCombination.php:89
+msgid "Services exposés sur Internet (probable)"
+msgstr ""
+
+#: src/RiskCombination.php:91
+msgid "Aussi les ports publiés sur toutes les adresses de l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:106
+msgid "Exposé, vulnérable et mal configuré"
+msgstr ""
+
+#: src/RiskCombination.php:109
+msgid ""
+"Une faille connue permet d’entrer dans ce service joignable, puis de prendre "
+"la main sur l’hôte."
+msgstr ""
+
+#: src/RiskCombination.php:113
+msgid ""
+"Corriger d’abord l’image ou retirer l’exposition, puis l’écart de "
+"configuration."
+msgstr ""
+
+#: src/RiskCombination.php:118
+msgid "Exposé avec une vulnérabilité exploitée activement"
+msgstr ""
+
+#: src/RiskCombination.php:121
+msgid ""
+"La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent "
+"déjà."
+msgstr ""
+
+#: src/RiskCombination.php:125
+msgid ""
+"Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
+msgstr ""
+
+#: src/RiskCombination.php:130
+msgid "Exposé avec une vulnérabilité critique"
+msgstr ""
+
+#: src/RiskCombination.php:133
+msgid "Le service joignable embarque une faille critique connue."
+msgstr ""
+
+#: src/RiskCombination.php:136
+msgid "Mettre à jour l’image vers une version corrigée."
+msgstr ""
+
+#: src/RiskCombination.php:139
+msgid "Exposé avec la main sur l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:142
+msgid ""
+"Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou "
+"socket du moteur)."
+msgstr ""
+
+#: src/RiskCombination.php:146
+msgid "Retirer le mode privilégié ou le socket, ou ne plus exposer ce service."
+msgstr ""
+
+#: src/RiskCombination.php:151
+msgid "Exposé avec un isolement affaibli"
+msgstr ""
+
+#: src/RiskCombination.php:154
+msgid ""
+"Le service joignable partage des ressources de l’hôte : une intrusion s’y "
+"étendrait facilement."
+msgstr ""
+
+#: src/RiskCombination.php:158
+msgid ""
+"Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
+msgstr ""
+
+#: src/RiskCombination.php:163
+msgid "Exposé et exécuté en root"
+msgstr ""
+
+#: src/RiskCombination.php:166
+msgid ""
+"Une intrusion dans ce service joignable donnerait directement les droits "
+"root du conteneur."
+msgstr ""
+
+#: src/RiskCombination.php:183
+msgid "Exposé sur Internet (probable)"
+msgstr ""
+
+#: src/RiskCombination.php:184
+msgid "Port publié sur toutes les adresses de l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:185
+msgid "Vulnérabilité exploitée activement (CISA KEV)"
+msgstr ""
+
+#: src/RiskCombination.php:186
+msgid "Vulnérabilité critique dans l’image"
 msgstr ""
 
 #: src/Service.php:45
+msgid "Services de conteneurs"
+msgstr ""
+
+#: src/Service.php:46
 msgid "Service de conteneur"
 msgstr ""
 
-#: src/Service.php:104
+#: src/Service.php:105
 msgid "Tag"
 msgstr ""
 
-#: src/Service.php:106
+#: src/Service.php:107
 msgid "Réplicas voulus"
 msgstr ""
 
-#: src/Service.php:107
+#: src/Service.php:108
 msgid "Réplicas en cours"
 msgstr ""
 
-#: src/Service.php:115
+#: src/Service.php:116
 msgid "Retiré le"
 msgstr ""
 
-#: src/Service.php:123
+#: src/Service.php:124
 msgid "Volumes sans sauvegarde déclarée"
 msgstr ""
 
-#: src/Service.php:176
+#: src/Service.php:177
 msgid "Service Swarm"
 msgstr ""
 
-#: src/Service.php:177
+#: src/Service.php:178
 msgid "Service Compose"
 msgstr ""
 
-#: src/Service.php:178
+#: src/Service.php:179
 msgid "Conteneur autonome"
 msgstr ""
 
-#: src/Service.php:194
+#: src/Service.php:195
 msgid "Disponible"
 msgstr ""
 
-#: src/Service.php:195
+#: src/Service.php:196
 msgid "Mise à jour en cours"
 msgstr ""
 
-#: src/Service.php:196
+#: src/Service.php:197
 msgid "Dégradé"
 msgstr ""
 
-#: src/Service.php:197
+#: src/Service.php:198
 msgid "Indisponible"
 msgstr ""
 
-#: src/Service.php:198
+#: src/Service.php:199
 msgid "Arrêté (0 réplica)"
 msgstr ""
 
-#: src/Service.php:199
+#: src/Service.php:200
 msgid "Suspendu"
 msgstr ""
 
-#: src/Service.php:200
+#: src/Service.php:201
 msgid "Tâche en cours"
 msgstr ""
 
-#: src/Service.php:201
+#: src/Service.php:202
 msgid "Planifié"
 msgstr ""
 
-#: src/Service.php:325
+#: src/Service.php:329
 #, php-format
 msgid "%d tâche(s) active(s)"
 msgstr ""
 
-#: src/Service.php:326
+#: src/Service.php:330
 #, php-format
 msgid "%d (global)"
 msgstr ""
 
-#: src/Service.php:347 src/VolumeBackup.php:425
+#: src/Service.php:351 src/VolumeBackup.php:425
 #, php-format
 msgid "volume anonyme %s"
 msgstr ""
 
-#: src/Ticket/EolTickets.php:236
+#: src/Ticket/EolTickets.php:224
 #, php-format
 msgid "Fin de support : %1$s %2$s (service %3$s)"
 msgstr ""
 
-#: src/Ticket/EolTickets.php:244
+#: src/Ticket/EolTickets.php:232
 #, php-format
 msgid "Fin de support : %1$s %2$s (service %3$s de la stack %4$s)"
 msgstr ""
 
-#: src/Ticket/UpdateTickets.php:315
+#: src/Ticket/UpdateTickets.php:302
 #, php-format
 msgid "Mettre à jour le service %1$s : %2$s → %3$s"
 msgstr ""
 
-#: src/Ticket/UpdateTickets.php:323
+#: src/Ticket/UpdateTickets.php:310
 #, php-format
 msgid "Mettre à jour le service %1$s de la stack %2$s : %3$s → %4$s"
 msgstr ""
 
-#: src/Ticket/VulnTickets.php:242
+#: src/Ticket/VulnTickets.php:230
 #, php-format
 msgid ""
 "Vulnérabilités dans l’image %1$s (service %2$s) : %3$d critique(s), %4$d "
 "haute(s)"
 msgstr ""
 
-#: src/Ticket/VulnTickets.php:256
+#: src/Ticket/VulnTickets.php:244
 #, php-format
 msgid ""
 "Vulnérabilités dans l’image %1$s (service %2$s de la stack %3$s) : %4$d "
@@ -4848,1052 +6121,4 @@ msgstr ""
 
 #: src/VolumeBackup.php:268
 msgid "La déclaration n’a pas pu être enregistrée."
-msgstr ""
-
-#: src/AccessReview.php:46 src/AccessReview.php:47
-msgid "Accès et activité"
-msgstr ""
-
-#: src/AccessReview.php:115 src/AccessReview.php:116
-msgid "Administrateur du cluster"
-msgstr ""
-
-#: src/AccessReview.php:119 src/AccessReview.php:120
-msgid ""
-"Toute action sur toute ressource (cluster-admin ou règle « * » sur « * »)."
-msgstr ""
-
-#: src/AccessReview.php:124 src/AccessReview.php:125
-msgid "À privilèges"
-msgstr ""
-
-#: src/AccessReview.php:128 src/AccessReview.php:129
-msgid ""
-"Joker, lecture des secrets, exécution dans les pods, création de charges ou "
-"escalade."
-msgstr ""
-
-#: src/AccessReview.php:133 src/AccessReview.php:134
-msgid "Limité"
-msgstr ""
-
-#: src/AccessReview.php:137 src/AccessReview.php:138
-msgid ""
-"Aucun des pouvoirs relevés : rôle à vérifier seulement s’il est inattendu."
-msgstr ""
-
-#: src/AccessReview.php:142 src/AccessReview.php:143
-msgid "Inconnu"
-msgstr ""
-
-#: src/AccessReview.php:146 src/AccessReview.php:147
-msgid "Rôle introuvable ou liste des rôles non lue par le compte du plugin."
-msgstr ""
-
-#: src/AccessReview.php:162 src/AccessReview.php:163
-msgid "tout"
-msgstr ""
-
-#: src/AccessReview.php:164 src/AccessReview.php:165
-msgid "Tous les verbes sur toutes les ressources de tous les groupes d’API."
-msgstr ""
-
-#: src/AccessReview.php:169 src/AccessReview.php:170
-msgid "joker"
-msgstr ""
-
-#: src/AccessReview.php:170 src/AccessReview.php:171
-msgid "« * » dans les verbes ou les ressources : accès trop large."
-msgstr ""
-
-#: src/AccessReview.php:173 src/AccessReview.php:174
-msgid "secrets"
-msgstr ""
-
-#: src/AccessReview.php:174 src/AccessReview.php:175
-msgid "Lecture des secrets : donne les jetons des comptes de service."
-msgstr ""
-
-#: src/AccessReview.php:177 src/AccessReview.php:178
-msgid "exec"
-msgstr ""
-
-#: src/AccessReview.php:178 src/AccessReview.php:179
-msgid "Exécution de commandes dans les pods (exec, attach, port-forward)."
-msgstr ""
-
-#: src/AccessReview.php:181 src/AccessReview.php:182
-msgid "charges"
-msgstr ""
-
-#: src/AccessReview.php:183 src/AccessReview.php:184
-msgid ""
-"Création de pods ou de charges : exécution sous n’importe quel compte du "
-"namespace."
-msgstr ""
-
-#: src/AccessReview.php:188 src/AccessReview.php:189
-msgid "escalade"
-msgstr ""
-
-#: src/AccessReview.php:190 src/AccessReview.php:191
-msgid ""
-"Verbes bind, escalate ou impersonate, ou écriture des rôles et liaisons."
-msgstr ""
-
-#: src/AccessReview.php:210 src/AccessReview.php:211
-msgid "Groupe"
-msgstr ""
-
-#: src/AccessReview.php:214 templates/access.html.twig src/AccessReview.php:215
-msgid "Compte de service"
-msgstr ""
-
-#: src/AccessReview.php:229 src/AccessReview.php:230
-msgid "Compte de service administrateur du cluster"
-msgstr ""
-
-#: src/AccessReview.php:232 src/AccessReview.php:233
-msgid ""
-"Un programme a tous les droits sur tout le cluster : son jeton vaut le "
-"cluster."
-msgstr ""
-
-#: src/AccessReview.php:235 src/AccessReview.php:236
-msgid "Remplacer cluster-admin par un rôle limité aux ressources utiles."
-msgstr ""
-
-#: src/AccessReview.php:238 src/AccessReview.php:239
-msgid "Compte de service à privilèges"
-msgstr ""
-
-#: src/AccessReview.php:241 src/AccessReview.php:242
-msgid "Le compte peut lire des secrets, exécuter dans des pods ou escalader."
-msgstr ""
-
-#: src/AccessReview.php:245 src/AccessReview.php:246
-msgid "Vérifier que chaque pouvoir est nécessaire ; sinon restreindre le rôle."
-msgstr ""
-
-#: src/AccessReview.php:250 src/AccessReview.php:251
-msgid "Utilisateur ou groupe administrateur du cluster"
-msgstr ""
-
-#: src/AccessReview.php:253 src/AccessReview.php:254
-msgid "Un accès super-utilisateur accordé en dehors des liaisons par défaut."
-msgstr ""
-
-#: src/AccessReview.php:257 src/AccessReview.php:258
-msgid ""
-"Confirmer que la personne est connue et toujours en poste ; sinon retirer."
-msgstr ""
-
-#: src/AccessReview.php:262 src/AccessReview.php:263
-msgid "Sujet trop large"
-msgstr ""
-
-#: src/AccessReview.php:265 src/AccessReview.php:266
-msgid ""
-"Tous les utilisateurs authentifiés, anonymes ou tous les comptes de service "
-"reçoivent le rôle."
-msgstr ""
-
-#: src/AccessReview.php:268 src/AccessReview.php:269
-msgid "Lier le rôle à des sujets nommés."
-msgstr ""
-
-#: src/AccessReview.php:271 src/AccessReview.php:272
-msgid "Sujet inconnu"
-msgstr ""
-
-#: src/AccessReview.php:273 src/AccessReview.php:274
-msgid "La liaison vise un compte de service qui n’existe pas (ou plus)."
-msgstr ""
-
-#: src/AccessReview.php:275 src/AccessReview.php:276
-msgid ""
-"Supprimer la liaison orpheline : un compte recréé du même nom hériterait du "
-"rôle."
-msgstr ""
-
-#: src/AccessReview.php:280 src/AccessReview.php:281
-msgid "Compte de service par défaut avec droits"
-msgstr ""
-
-#: src/AccessReview.php:283 src/AccessReview.php:284
-msgid ""
-"Le compte « default » sert à tout pod qui n’en nomme pas : chacun reçoit ces "
-"droits."
-msgstr ""
-
-#: src/AccessReview.php:287 src/AccessReview.php:288
-msgid ""
-"Créer un compte de service dédié à l’application et retirer la liaison du "
-"compte « default »."
-msgstr ""
-
-#: src/AccessReview.php:292 src/AccessReview.php:293
-msgid "Rôle introuvable"
-msgstr ""
-
-#: src/AccessReview.php:295 src/AccessReview.php:296
-msgid "La liaison vise un rôle qui n’existe pas : sans effet, mais trompeuse."
-msgstr ""
-
-#: src/AccessReview.php:298 src/AccessReview.php:299
-msgid "Supprimer la liaison ou recréer le rôle voulu."
-msgstr ""
-
-#: src/AccessReview.php:301 src/AccessReview.php:302
-msgid "Jeton longue durée"
-msgstr ""
-
-#: src/AccessReview.php:304 src/AccessReview.php:305
-msgid ""
-"Le compte référence un secret de type jeton (champ secrets) : ce jeton ne "
-"périme jamais."
-msgstr ""
-
-#: src/AccessReview.php:308 src/AccessReview.php:309
-msgid ""
-"Préférer des jetons courts (TokenRequest) ; supprimer les secrets inutiles."
-msgstr ""
-
-#: src/AccessReview.php:313 src/AccessReview.php:314
-msgid "Jeton monté d’office"
-msgstr ""
-
-#: src/AccessReview.php:316 src/AccessReview.php:317
-msgid ""
-"Les pods de ce compte à privilèges reçoivent son jeton sans le demander."
-msgstr ""
-
-#: src/AccessReview.php:320 src/AccessReview.php:321
-msgid ""
-"Mettre automountServiceAccountToken à false si les pods n’appellent pas "
-"l’API."
-msgstr ""
-
-#: src/Connection.php:908
-#, php-format
-msgid ""
-"Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de "
-"service à revoir, %5$d écarts."
-msgstr ""
-
-#: src/Menu.php:148 src/Menu.php:152 src/Menu.php:143
-msgid "Accès"
-msgstr ""
-
-#: templates/_access_account_row.html.twig
-#, php-format
-msgid "%d liaison"
-msgid_plural "%d liaisons"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/_access_account_row.html.twig
-#, php-format
-msgid "%d secret de jeton référencé par le compte"
-msgid_plural "%d secrets de jeton référencés par le compte"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/_access_account_row.html.twig
-msgid "Aucun jeton longue durée référencé"
-msgstr ""
-
-#: templates/_access_account_row.html.twig
-msgid "jeton non monté d’office"
-msgstr ""
-
-#: templates/_access_binding_row.html.twig
-msgid "Aucun utilisateur GLPI de ce nom"
-msgstr ""
-
-#: templates/_access_binding_row.html.twig
-msgid "Objet créé par Kubernetes (kubernetes.io/bootstrapping)."
-msgstr ""
-
-#: templates/_access_binding_row.html.twig
-msgid "Par défaut"
-msgstr ""
-
-#: templates/access.html.twig
-#, php-format
-msgid "%1$d liaisons lues, %2$d par défaut de Kubernetes"
-msgstr ""
-
-#: templates/access.html.twig
-#, php-format
-msgid "%1$d utilisateurs nommés, %2$d sans compte GLPI"
-msgstr ""
-
-#: templates/access.html.twig
-#, php-format
-msgid "%d comptes de service à revoir"
-msgstr ""
-
-#: templates/access.html.twig
-msgid ""
-"Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
-msgstr ""
-
-#: templates/access.html.twig
-msgid ""
-"Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Aucun compte de service ne correspond à ce filtre."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Aucun secret n’est lu, rien n’est modifié."
-msgstr ""
-
-#: templates/access.html.twig
-msgid ""
-"Aucune connexion Kubernetes : l’administrateur les ajoute dans la "
-"configuration du plugin."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Aucune liaison ne correspond à ce filtre."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Cluster"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Clusters Kubernetes"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Comptes de service administrateurs"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Comptes de service liés à un rôle ou porteurs d’un jeton longue durée."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Comptes de service à revoir"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Confirmez chaque accès à privilèges ou retirez-le sur le cluster."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Dernière lecture des droits"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Inactive"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Jamais"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Jetons"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Jetons longue durée"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "La revue précédente, s’il y en a une, reste affichée."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Le compte du plugin n’a pas le droit de lire :"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Lecture seule des rôles, liaisons et comptes de service du cluster."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Les droits sont relus à chaque clic sur « Lire les droits maintenant »."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Les jetons courts (TokenRequest) ne laissent aucun secret."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Liaison"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Liaisons de rôles"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Liaisons à privilèges"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Lire les droits maintenant"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Lisez les droits de chaque cluster."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Niveau"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Revoir qui a des droits étendus sur les clusters Kubernetes."
-msgstr ""
-
-#: templates/access.html.twig
-msgid ""
-"Revue des droits d’accès et droits privilégiés (ISO 27001, mesures A.5.18 et "
-"A.8.2)."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Rôle"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Sujets inconnus"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Tout"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "cluster-admin lié à un programme"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "« Tout » les montre."
-msgstr ""
-
-#: templates/access.html.twig
-msgid ""
-"« À revoir » cache les liaisons créées par Kubernetes lui-même et les rôles "
-"limités sans écart."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "À revoir"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Écarts"
-msgstr ""
-
-#: templates/_section_nav.html.twig
-msgid "Écrans de cet onglet"
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte."
-msgstr ""
-
-#: templates/access.html.twig
-msgid "Voir la documentation administrateur, section Kubernetes."
-msgstr ""
-
-#: src/Api/Evidence.php templates/_access_portainer_row.html.twig
-msgid "Administrateur"
-msgstr ""
-
-#: src/Api/Evidence.php templates/_access_portainer_row.html.twig
-msgid "Utilisateur standard"
-msgstr ""
-
-#: src/Api/Evidence.php
-msgid "Tout le cluster"
-msgstr ""
-
-#: src/Connection.php
-#, php-format
-msgid ""
-"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes "
-"locaux, %5$d jetons d’API inutilisés."
-msgstr ""
-
-#: src/Connection.php
-msgid "Lecture refusée par Portainer (403) : revue faite sans cette liste."
-msgstr ""
-
-#: src/Connection.php
-msgid ""
-"Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre "
-"qu’une partie des utilisateurs."
-msgstr ""
-
-#: src/ManualRead.php
-msgid "Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
-msgstr ""
-
-#: src/Menu.php
-msgid "Droits Kubernetes"
-msgstr ""
-
-#: src/PortainerAccess.php templates/access_portainer.html.twig
-msgid "Utilisateurs Portainer"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Personne désactivée dans GLPI"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date "
-"de fin."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Supprimer le compte Portainer ou le confier à une personne en poste."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Administrateur Portainer"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Tous les environnements, tous les réglages, tous les utilisateurs : accès à "
-"privilèges."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Garder le moins d’administrateurs possible ; les autres en utilisateurs "
-"standard."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Compte local de secours"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"L’administrateur initial se connecte toujours avec le mot de passe de "
-"Portainer, même avec l’annuaire."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Mot de passe long gardé au coffre, usage tracé, revu à chaque départ "
-"d’administrateur."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Accès à tous les environnements"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Cet utilisateur standard atteint chaque environnement, directement ou par "
-"une équipe."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Limiter l’accès aux environnements utiles à son travail."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Jeton d’API inutilisé"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Un jeton d’API n’a pas servi depuis plus de 90 jours, ou jamais."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Supprimer le jeton dans Portainer s’il ne sert plus."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Sans utilisateur GLPI"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Aucun utilisateur GLPI ne porte cet identifiant ou cette adresse de courriel."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Identifier le titulaire (compte technique ou personne) ; supprimer le compte "
-"s’il est orphelin."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Aucun environnement"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Le compte existe mais n’a accès à aucun environnement."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Supprimer le compte s’il ne sert plus."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Compte local"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Portainer authentifie lui-même ce compte, hors annuaire : un départ ne le "
-"ferme pas."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid ""
-"Brancher Portainer sur l’annuaire (LDAP ou OAuth), ou fermer le compte à "
-"chaque départ."
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Comptes internes de Portainer"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Annuaire LDAP"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "OAuth"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Administrateur : revue complète"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Chef d’équipe : seulement ses équipes"
-msgstr ""
-
-#: src/PortainerAccess.php
-msgid "Utilisateur standard : liste refusée"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-#, php-format
-msgid "(groupe %s)"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-msgid "Annuaire"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-#, php-format
-msgid "Dernier usage : %s"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-msgid "Désactivé"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-msgid "Jetons d’un autre administrateur : non montrés."
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-msgid "Local"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-msgid "Non lus"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-msgid "Tous, par son rôle"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-msgid "chef d’équipe"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-msgid "directement"
-msgstr ""
-
-#: templates/_access_portainer_row.html.twig
-#, php-format
-msgid "par l’équipe %s"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-#, php-format
-msgid "%d comptes sans utilisateur GLPI"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-#, php-format
-msgid "%d utilisateurs lus"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Administrateurs Portainer"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid ""
-"Administrateurs, comptes locaux, accès à tous les environnements, jetons "
-"inutilisés."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Aucun mot de passe ni jeton n’est lu, rien n’est modifié."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid ""
-"Aucun serveur n’a encore été lu : cliquez sur « Lire les accès maintenant »."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Aucun utilisateur ne correspond à ce filtre."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid ""
-"Aucune connexion Portainer : l’administrateur les ajoute dans la "
-"configuration du plugin."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Authentification"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Comptes locaux"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Confirmez chaque compte ou supprimez-le dans Portainer."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Dernière lecture des accès"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Environnements"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Et par la dernière utilisation des jetons d’API."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Jetons d’API"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Jetons d’API inutilisés"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Le jeton du plugin n’a pas le droit de lire :"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Lecture seule des utilisateurs, équipes, accès et jetons d’API."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Les accès sont relus à chaque clic sur « Lire les accès maintenant »."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Lire les accès maintenant"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Lisez les accès de chaque serveur Portainer."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "L’inactivité se juge donc par le compte GLPI rapproché."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Personnes désactivées dans GLPI"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Portainer CE ne publie pas la date de dernière connexion."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Portainer CE n’a pas de rôle en lecture seule."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Portainer réserve la liste des utilisateurs à ses administrateurs."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Pour la revue, utilisez le jeton d’un administrateur dédié."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Revoir qui peut agir sur les conteneurs par Portainer."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Rôle et équipes"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Serveur"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Serveurs Portainer"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid ""
-"Ses journaux d’activité et de connexion sont réservés à Portainer Business."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "Voir la documentation administrateur, section Portainer."
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "hors annuaire LDAP ou OAuth"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "plus de 90 jours sans usage"
-msgstr ""
-
-#: templates/access_portainer.html.twig
-msgid "« À revoir » cache les comptes sans écart."
-msgstr ""
-
-#: templates/exposure.html.twig templates/_combinations.html.twig
-#: templates/service_form.html.twig templates/exploits.html.twig
-#: src/RiskCombination.php:48
-msgid "Combinaison à risque"
-msgid_plural "Combinaisons à risque"
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/_combinations.html.twig templates/exploits.html.twig
-msgid ""
-"Un service exposé qui cumule une faille grave ou une configuration "
-"dangereuse : à traiter en premier."
-msgstr ""
-
-#: templates/_combinations.html.twig
-msgid "Raisons"
-msgstr ""
-
-#: templates/_combinations.html.twig
-msgid ""
-"Calcul local : exposition, vulnérabilités des images (analyses importées, "
-"Harbor) et configuration à risque."
-msgstr ""
-
-#: templates/_combinations.html.twig
-msgid ""
-"Un écart couvert par une exception en cours ne compte pas ; les variables "
-"d’environnement ne sont pas lues."
-msgstr ""
-
-#: templates/_combinations.html.twig
-msgid "Rien n’est modifié ni envoyé à l’extérieur."
-msgstr ""
-
-#: templates/service_form.html.twig
-msgid "Voir toutes les combinaisons à risque"
-msgstr ""
-
-#: templates/exploits.html.twig
-msgid ""
-"Signaux croisés avec l’exposition : vulnérabilités critiques ou exploitées "
-"activement (CISA KEV)."
-msgstr ""
-
-#: templates/exploits.html.twig
-msgid ""
-"Écarts de configuration pris en compte : mode privilégié, socket du moteur, "
-"isolement affaibli, root."
-msgstr ""
-
-#: templates/exploits.html.twig
-msgid "Exposition prise en compte"
-msgstr ""
-
-#: templates/exploits.html.twig
-msgid "Résultat : Parc > Inventaire Docker > Exposition."
-msgstr ""
-
-#: src/RiskCombination.php:81
-msgid "Services exposés sur Internet (probable)"
-msgstr ""
-
-#: src/RiskCombination.php:83
-msgid "Aussi les ports publiés sur toutes les adresses de l’hôte"
-msgstr ""
-
-#: src/RiskCombination.php:98
-msgid "Exposé, vulnérable et mal configuré"
-msgstr ""
-
-#: src/RiskCombination.php:101
-msgid ""
-"Une faille connue permet d’entrer dans ce service joignable, puis de prendre "
-"la main sur l’hôte."
-msgstr ""
-
-#: src/RiskCombination.php:105
-msgid ""
-"Corriger d’abord l’image ou retirer l’exposition, puis l’écart de "
-"configuration."
-msgstr ""
-
-#: src/RiskCombination.php:110
-msgid "Exposé avec une vulnérabilité exploitée activement"
-msgstr ""
-
-#: src/RiskCombination.php:113
-msgid ""
-"La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent "
-"déjà."
-msgstr ""
-
-#: src/RiskCombination.php:117
-msgid ""
-"Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
-msgstr ""
-
-#: src/RiskCombination.php:122
-msgid "Exposé avec une vulnérabilité critique"
-msgstr ""
-
-#: src/RiskCombination.php:125
-msgid "Le service joignable embarque une faille critique connue."
-msgstr ""
-
-#: src/RiskCombination.php:128
-msgid "Mettre à jour l’image vers une version corrigée."
-msgstr ""
-
-#: src/RiskCombination.php:131
-msgid "Exposé avec la main sur l’hôte"
-msgstr ""
-
-#: src/RiskCombination.php:134
-msgid ""
-"Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou "
-"socket du moteur)."
-msgstr ""
-
-#: src/RiskCombination.php:138
-msgid "Retirer le mode privilégié ou le socket, ou ne plus exposer ce service."
-msgstr ""
-
-#: src/RiskCombination.php:143
-msgid "Exposé avec un isolement affaibli"
-msgstr ""
-
-#: src/RiskCombination.php:146
-msgid ""
-"Le service joignable partage des ressources de l’hôte : une intrusion s’y "
-"étendrait facilement."
-msgstr ""
-
-#: src/RiskCombination.php:150
-msgid ""
-"Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
-msgstr ""
-
-#: src/RiskCombination.php:155
-msgid "Exposé et exécuté en root"
-msgstr ""
-
-#: src/RiskCombination.php:158
-msgid ""
-"Une intrusion dans ce service joignable donnerait directement les droits "
-"root du conteneur."
-msgstr ""
-
-#: src/RiskCombination.php:175
-msgid "Exposé sur Internet (probable)"
-msgstr ""
-
-#: src/RiskCombination.php:176
-msgid "Port publié sur toutes les adresses de l’hôte"
-msgstr ""
-
-#: src/RiskCombination.php:177
-msgid "Vulnérabilité exploitée activement (CISA KEV)"
-msgstr ""
-
-#: src/RiskCombination.php:178
-msgid "Vulnérabilité critique dans l’image"
-msgstr ""
-
-#: templates/lifecycle.html.twig
-msgid "Signaler une image non reconstruite depuis (jours)"
-msgstr ""
-
-#: templates/lifecycle.html.twig
-msgid "Date de construction déjà relevée (WUD, Portainer, Harbor), sans appel. 0 : jamais."
-msgstr ""
-
-#: templates/_version_rows.html.twig
-#, php-format
-msgid "Construite le %1$s (source : %2$s)."
-msgstr ""
-
-#: templates/_version_rows.html.twig
-#, php-format
-msgid "Non reconstruite depuis plus de %d jours : correctifs de l’image de base absents."
-msgstr ""
-
-#: templates/_version_rows.html.twig
-#, php-format
-msgid "Image ancienne : %d j"
-msgstr ""
-
-#: templates/_version_rows.html.twig
-#, php-format
-msgid "Construite il y a %d j"
-msgstr ""
-
-#: templates/versions.html.twig
-msgid "Âge des images"
-msgstr ""
-
-#: templates/versions.html.twig
-#, php-format
-msgid "Non reconstruites depuis plus de %d jours"
-msgstr ""
-
-#: templates/versions.html.twig
-msgid "Tag à jour ou non, les correctifs de l’image de base n’y sont pas : reconstruisez-la."
-msgstr ""
-
-#: src/ImageVersion.php
-msgid "Hôte Docker (Portainer)"
-msgstr ""
-
-#: src/Compat/Http.php
-msgid "Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
 msgstr ""
