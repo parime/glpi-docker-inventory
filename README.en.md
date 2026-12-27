@@ -111,6 +111,12 @@ Then **Setup > Plugins**, install and enable "Docker Inventory".
 The former addresses (*Setup > Docker connections*, *Setup > Image end of support*, up to version
 0.8.0) redirect to the new ones: bookmarks keep working.
 
+**Data backup**: before an uninstallation and before each update, the plugin backs up its data under
+`files/_plugins/dockerinventory/backups/` (if the backup fails, nothing is deleted or migrated).
+Restore from the console, always simulated first:
+`php bin/console plugins:dockerinventory:backup:restore <file> [--apply]`. Details, rollback after a
+failed update and retention: [administrator guide](docs/en/administrator.md#plugin-data-backup).
+
 ## Usage by role
 
 Each role has its path below and its detailed guide in [`docs/en/`](docs/en/).

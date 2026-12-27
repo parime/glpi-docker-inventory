@@ -111,6 +111,12 @@ Puis **Configuration > Plugins**, installer et activer « Inventaire Docker ».
 Les anciennes adresses (*Configuration > Connexions Docker*, *Configuration > Fin de support des
 images*, jusqu'à la version 0.8.0) redirigent vers les nouvelles : les favoris restent valables.
 
+**Sauvegarde des données** : avant une désinstallation et avant chaque mise à jour, le plugin
+sauvegarde ses données sous `files/_plugins/dockerinventory/backups/` (si la sauvegarde échoue, rien
+n'est supprimé ni migré). Restauration en console, toujours simulée d'abord :
+`php bin/console plugins:dockerinventory:backup:restore <fichier> [--apply]`. Détails, retour
+arrière après une mise à jour ratée et conservation : [guide de l'administrateur](docs/administrateur.md#sauvegarde-des-données-du-plugin).
+
 ## Utilisation par rôle
 
 Chaque rôle a son parcours ci-dessous et son guide détaillé dans [`docs/`](docs/).

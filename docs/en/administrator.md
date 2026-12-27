@@ -22,6 +22,7 @@ and the latest release on GitHub (the check can be turned off on a server withou
 - [Update, end-of-support and vulnerability tickets](#update-end-of-support-and-vulnerability-tickets)
 - [Rights of GLPI users](#rights-of-glpi-users)
 - [Automatic actions](#automatic-actions)
+- [Plugin data backup](#plugin-data-backup)
 - [Addresses allowed by GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST)](#addresses-allowed-by-glpi-11-glpi_serverside_url_allowlist)
 - [Private networks under GLPI 12, mirrors](#private-networks-under-glpi-12-mirrors)
 
@@ -496,6 +497,75 @@ status, priority or assignment. Details, from the technician's side, are in the
 | `exploitsignals` | once a day | CISA KEV catalog and EPSS scores (disabled by default) |
 | `hardeningexpiry` | once a day | Reminder of configuration exceptions expiring within 30 days (notification) |
 | `certificatecheck` | once a day | TLS certificates of HTTPS routes and reminder before expiry (disabled by default) |
+
+## Plugin data backup
+
+The plugin backs up its data before changing or deleting it: an uninstallation by mistake or an
+update that fails halfway does not cost the data. Component shared by all our plugins
+(`glpi-plugin-template`).
+
+**What is saved**: all the plugin tables (structure and rows: connections, services, versions,
+exceptions, imported scans...), its settings (**Setup > Plugins > Docker Inventory**) and its rights
+in each profile. Appliances and tickets created by the plugin are GLPI objects: uninstalling does
+not delete them, so they are not in the backup. Neither are the automatic action settings: the GLPI
+core removes them before calling the plugin, and reinstalling creates them again with their default
+values.
+
+**When**:
+
+- **before uninstalling**: full export. If the export fails (disk full, directory not writable),
+  the uninstallation stops with a message, **nothing is deleted** and the plugin stays installed;
+- **before each update**: copy `pre-update-<version>.jsonl.gz`. It is **never overwritten**: if
+  the update fails and is run again, the copy keeps the state from before the first attempt. If
+  the copy fails, the update is not run;
+- **on demand**: `plugins:dockerinventory:backup:create`.
+
+**Where**: `files/_plugins/dockerinventory/backups/` (under the GLPI files directory, outside the
+web root), readable by the web server account only. No GLPI page lists or downloads these files:
+everything goes through the server console.
+
+**Restore** (console, in the GLPI directory, with the web server account):
+
+```sh
+php bin/console plugins:dockerinventory:backup:list                        # backups present
+php bin/console plugins:dockerinventory:backup:restore <file>              # simulation: nothing written
+php bin/console plugins:dockerinventory:backup:restore <file> --apply      # restore
+php bin/console plugins:dockerinventory:backup:rollback [--apply]          # copy from before the last update
+```
+
+- After an uninstallation, **reinstall and enable the plugin first** (the commands only exist for
+  an enabled plugin), then restore the `uninstall-<date>-<time>.jsonl.gz` file.
+- The simulation shows, table by table, the number of rows in the backup and the number of current
+  rows they would replace. With `--apply`, the replaced state is saved first
+  (`pre-restore-<date>-<time>.jsonl.gz`).
+- Data older than the installed plugin (or a copy from before an update) puts the plugin back to
+  **to be updated**: run its update (**Setup > Plugins**) to replay the migration, then enable it.
+  Data from a newer version is refused.
+- The files are signed with the GLPI encryption key (`config/glpicrypt.key`): a file that was
+  modified, truncated or made by another GLPI instance is refused before anything is written. To
+  restore on another server, the same key is needed.
+
+**If the plugin no longer enables after a failed update**: GLPI only loads the commands of an
+enabled plugin. To run the rollback, put the plugin back to the "enabled" state for the version of
+its files (version shown in **Setup > Plugins**), on a backed-up database:
+
+```sql
+UPDATE glpi_plugins SET state = 1, version = '<version of the files>' WHERE directory = 'dockerinventory';
+```
+
+then `php bin/console plugins:dockerinventory:backup:rollback` (simulation) and
+`php bin/console plugins:dockerinventory:backup:rollback --apply`. The plugin goes back to "to be
+updated"; fix the cause of the failure, then run the update again.
+
+**Secrets**: the API key or password of the connections, encrypted with the GLPI key, stay
+encrypted in the backup; on restore, they are read with that same key. A value whose name suggests
+a secret without being encrypted is not copied. The names of the Docker secrets of a service, the
+number of API tokens of a Portainer user and their last use are kept: they are not secrets.
+
+**Personal data, retention**: a backup holds the plugin data, including user names (Portainer,
+Kubernetes) and GLPI accounts. Handle these files like the GLPI database: restricted access, entry
+in the record of processing activities, retention period from your policy. The plugin never deletes
+a backup: remove the ones you no longer need by hand.
 
 ## Addresses allowed by GLPI 11 (GLPI_SERVERSIDE_URL_ALLOWLIST)
 

@@ -5024,6 +5024,105 @@ msgstr "Utworzono komputery dla kontenerów: zobacz kontrolę pod połączeniem.
 msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 msgstr "Odczyt kontenerów Docker już zinwentaryzowanych przez agenta GLPI"
 
+#: src/Console/AbstractBackupCommand.php
+msgid "Écrire la restauration (sans cette option : simulation seulement)"
+msgstr "Zapisz przywracanie (bez tej opcji: tylko symulacja)"
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Simulation seulement, rien n'a été écrit. Relancez avec --apply pour restaurer."
+msgstr "Tylko symulacja, nic nie zapisano. Uruchom ponownie z --apply, aby przywrócić."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Restauration refusée : %s"
+msgstr "Przywracanie odrzucone: %s"
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Données remplacées par la restauration sauvegardées d'abord dans %s."
+msgstr "Dane zastąpione przez przywracanie zapisano wcześniej w %s."
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Restauration terminée."
+msgstr "Przywracanie zakończone."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
+msgstr "Kopia zapasowa %1$s: wersja %2$s, wykonana %3$s (%4$s)."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) actuelle(s)."
+msgstr "Tabela %1$s: %2$d wiersz(y) z kopii zapasowej zastąpią %3$d bieżący(ch) wiersz(y)."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
+msgstr "Ustawienia: %1$d wartość(i). Uprawnienia: %2$d uprawnienie(a) profili."
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour rejoue la migration."
+msgstr "Starsze dane: wtyczka zostaje oznaczona do aktualizacji, uruchom jej aktualizację, aby ponownie wykonać migrację."
+
+#: src/Console/BackupCreateCommand.php
+msgid "Sauvegarder les données du plugin"
+msgstr "Utwórz kopię zapasową danych wtyczki"
+
+#: src/Console/BackupCreateCommand.php
+#, php-format
+msgid "Échec de la sauvegarde : %s"
+msgstr "Tworzenie kopii zapasowej nie powiodło się: %s"
+
+#: src/Console/BackupCreateCommand.php
+#, php-format
+msgid "Sauvegarde écrite : %s"
+msgstr "Zapisano kopię zapasową: %s"
+
+#: src/Console/BackupListCommand.php
+msgid "Lister les sauvegardes des données du plugin"
+msgstr "Wyświetl kopie zapasowe danych wtyczki"
+
+#: src/Console/BackupListCommand.php
+#, php-format
+msgid "Dossier des sauvegardes : %s"
+msgstr "Katalog kopii zapasowych: %s"
+
+#: src/Console/BackupListCommand.php
+msgid "Aucune sauvegarde pour l'instant."
+msgstr "Brak kopii zapasowych."
+
+#: src/Console/BackupRestoreCommand.php
+msgid "Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+msgstr "Przywróć kopię zapasową danych wtyczki (symulacja bez --apply)"
+
+#: src/Console/BackupRestoreCommand.php
+msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
+msgstr "Nazwa pliku kopii zapasowej, jak pokazuje polecenie listy"
+
+#: src/Console/BackupRollbackCommand.php
+msgid "Restaurer la copie prise avant la dernière mise à jour (simulation sans --apply)"
+msgstr "Przywróć kopię wykonaną przed ostatnią aktualizacją (symulacja bez --apply)"
+
+#: src/Console/BackupRollbackCommand.php
+msgid "Aucune copie prise avant une mise à jour."
+msgstr "Brak kopii wykonanej przed aktualizacją."
+
+#: hook.php
+#, php-format
+msgid "La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été lancée : %s"
+msgstr "Kopia zapasowa przed aktualizacją nie powiodła się, więc aktualizacja nie została uruchomiona: %s"
+
+#: hook.php
+#, php-format
+msgid "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
+msgstr "Kopia zapasowa danych nie powiodła się, więc nic nie zostało usunięte: %s"
+
+#: hook.php
+#, php-format
+msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
+msgstr "Dane wtyczki zapisano w %s przed odinstalowaniem."
+
 #, php-format
 msgid "%1$d critiques, %2$d hautes"
 msgstr "%1$d krytycznych, %2$d wysokich"

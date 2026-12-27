@@ -5011,6 +5011,105 @@ msgstr "Des ordinateurs ont été créés pour des conteneurs : voir le contrôl
 msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 msgstr "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 
+#: src/Console/AbstractBackupCommand.php
+msgid "Écrire la restauration (sans cette option : simulation seulement)"
+msgstr "Écrire la restauration (sans cette option : simulation seulement)"
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Simulation seulement, rien n'a été écrit. Relancez avec --apply pour restaurer."
+msgstr "Simulation seulement, rien n'a été écrit. Relancez avec --apply pour restaurer."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Restauration refusée : %s"
+msgstr "Restauration refusée : %s"
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Données remplacées par la restauration sauvegardées d'abord dans %s."
+msgstr "Données remplacées par la restauration sauvegardées d'abord dans %s."
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Restauration terminée."
+msgstr "Restauration terminée."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
+msgstr "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) actuelle(s)."
+msgstr "Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) actuelle(s)."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
+msgstr "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour rejoue la migration."
+msgstr "Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour rejoue la migration."
+
+#: src/Console/BackupCreateCommand.php
+msgid "Sauvegarder les données du plugin"
+msgstr "Sauvegarder les données du plugin"
+
+#: src/Console/BackupCreateCommand.php
+#, php-format
+msgid "Échec de la sauvegarde : %s"
+msgstr "Échec de la sauvegarde : %s"
+
+#: src/Console/BackupCreateCommand.php
+#, php-format
+msgid "Sauvegarde écrite : %s"
+msgstr "Sauvegarde écrite : %s"
+
+#: src/Console/BackupListCommand.php
+msgid "Lister les sauvegardes des données du plugin"
+msgstr "Lister les sauvegardes des données du plugin"
+
+#: src/Console/BackupListCommand.php
+#, php-format
+msgid "Dossier des sauvegardes : %s"
+msgstr "Dossier des sauvegardes : %s"
+
+#: src/Console/BackupListCommand.php
+msgid "Aucune sauvegarde pour l'instant."
+msgstr "Aucune sauvegarde pour l'instant."
+
+#: src/Console/BackupRestoreCommand.php
+msgid "Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+msgstr "Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+
+#: src/Console/BackupRestoreCommand.php
+msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
+msgstr "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
+
+#: src/Console/BackupRollbackCommand.php
+msgid "Restaurer la copie prise avant la dernière mise à jour (simulation sans --apply)"
+msgstr "Restaurer la copie prise avant la dernière mise à jour (simulation sans --apply)"
+
+#: src/Console/BackupRollbackCommand.php
+msgid "Aucune copie prise avant une mise à jour."
+msgstr "Aucune copie prise avant une mise à jour."
+
+#: hook.php
+#, php-format
+msgid "La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été lancée : %s"
+msgstr "La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été lancée : %s"
+
+#: hook.php
+#, php-format
+msgid "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
+msgstr "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
+
+#: hook.php
+#, php-format
+msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
+msgstr "Données du plugin sauvegardées dans %s avant la désinstallation."
+
 #, php-format
 msgid "%1$d critiques, %2$d hautes"
 msgstr "%1$d critiques, %2$d hautes"
