@@ -134,7 +134,10 @@ final class SetupWizard
                     ),
                     __('C’est elle qui fournit les services inventoriés.', 'dockerinventory'),
                     __('Pour Portainer, collez la clé d’API d’un compte en lecture seule.', 'dockerinventory'),
-                    __('Testez-la, puis lisez-la : Parc > Inventaire Docker > Services, bloc Sources.', 'dockerinventory'),
+                    __(
+                        'Testez-la, puis lisez-la : Parc > Inventaire Docker > Services, bloc Sources.',
+                        'dockerinventory'
+                    ),
                 ),
                 static fn (): string => self::connectionsState(
                     self::connectionStatuses(self::ENGINE_TYPES),
