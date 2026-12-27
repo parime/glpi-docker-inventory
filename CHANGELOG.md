@@ -20,6 +20,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   automatiques, retirées par le cœur avant l'appel du plugin, sont réenregistrées quand la
   désinstallation est refusée. Procédure SQL documentée pour lancer le retour arrière quand le
   plugin ne s'active plus.
+- **Sauvegarde : version des données de la copie d'avant mise à jour** (#197). Reprise du modèle
+  (parime/glpi-plugin-template#46) : le cœur inscrivant la nouvelle version avant la migration, le
+  plugin garde lui-même la version des données (réglage `data_version` du contexte
+  `plugin:dockerinventory:backup`, écrit à la fin de l'installation et après une restauration,
+  retiré à la désinstallation). L'en-tête d'une copie `pre-update-<version>` porte la version des
+  données et, à part, la version cible ; `backup:list` affiche les deux colonnes (« Version des
+  données », « Avant la mise à jour vers ») ; une copie restaurée sur le code de ses données n'est
+  plus marquée « à mettre à jour ». Annotations `nosemgrep` justifiées sur la suppression du
+  fichier temporaire.
 
 ## [0.23.0] - 2026-12-27
 

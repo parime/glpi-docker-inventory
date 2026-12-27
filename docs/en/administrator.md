@@ -505,8 +505,11 @@ php bin/console plugins:dockerinventory:backup:rollback [--apply]          # cop
 - The simulation shows, table by table, the number of rows in the backup and the number of current
   rows they would replace. With `--apply`, the replaced state is saved first
   (`pre-restore-<date>-<time>.jsonl.gz`).
-- Data older than the installed plugin (or a copy from before an update) puts the plugin back to
-  **to be updated**: run its update (**Setup > Plugins**) to replay the migration, then enable it.
+- `backup:list` shows the **data version** of each backup and, for a copy from before an update,
+  the version the update was going **to** ("Before update to" column). Data version "Unknown": copy
+  taken before the plugin recorded it (update from a version without backups).
+- Data older than the installed plugin (or a copy from before an update whose data version is
+  unknown) puts the plugin back to **to be updated**: run its update (**Setup > Plugins**) to replay the migration, then enable it.
   Data from a newer version is refused.
 - The files are signed with the GLPI encryption key (`config/glpicrypt.key`): a file that was
   modified, truncated or made by another GLPI instance is refused before anything is written. To

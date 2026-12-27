@@ -29,8 +29,11 @@ function plugin_dockerinventory_install(): bool
 {
     // Copie des données avant migration (mise à jour seulement : rien à copier à la première
     // installation). Une copie déjà prise pour cette version, avant une migration en échec, est gardée.
+    // Son en-tête porte la version des données (enregistrée ci-dessous à la fin de l'installation)
+    // et la version cible.
+    $backup = Backup::forPlugin();
     try {
-        Backup::forPlugin()->beforeMigration();
+        $backup->beforeMigration();
     } catch (BackupException $e) {
         Session::addMessageAfterRedirect(htmlescape(sprintf(
             __(
@@ -43,7 +46,14 @@ function plugin_dockerinventory_install(): bool
         return false;
     }
 
-    return (new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION));
+    if (!(new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION))) {
+        return false;
+    }
+
+    // Données désormais dans la version du code : la prochaine copie d'avant migration la portera.
+    $backup->recordDataVersion();
+
+    return true;
 }
 
 function plugin_dockerinventory_uninstall(): bool
@@ -70,6 +80,8 @@ function plugin_dockerinventory_uninstall(): bool
         __('Données du plugin sauvegardées dans %s avant la désinstallation.', 'dockerinventory'),
         $backup->directory . '/' . $name,
     )), false, INFO);
+
+    $backup->forgetDataVersion();
 
     return (new Installer())->uninstall();
 }
