@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [0.23.0] - 2026-12-27
 
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
 ### Added
 
 - **Source « Inventaire de l'agent GLPI » : conteneurs Docker déjà remontés par l'agent** (#184).
