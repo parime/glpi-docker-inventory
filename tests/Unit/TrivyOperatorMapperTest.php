@@ -90,7 +90,9 @@ final class TrivyOperatorMapperTest extends TestCase
     {
         $scan = ScanReportParser::trivyOperator([
             'report' => [
-                'artifact' => ['repository' => 'boutique/vitrine', 'tag' => "1.0\0<script>", 'digest' => 'pas-une-empreinte'],
+                'artifact' => [
+                    'repository' => 'boutique/vitrine', 'tag' => "1.0\0<script>", 'digest' => 'pas-une-empreinte',
+                ],
                 'registry' => ['server' => 'registre.exemple.test'],
                 'scanner'  => ['name' => ['tableau'], 'version' => str_repeat('9', 100)],
                 'summary'  => ['criticalCount' => -4, 'highCount' => '7'],
