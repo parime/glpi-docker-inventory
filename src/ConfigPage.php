@@ -31,6 +31,8 @@ final class ConfigPage
     public const TAB_LIFECYCLE = 'lifecycle';
     public const TAB_EXPLOITS = 'exploits';
     public const TAB_CERTIFICATES = 'certificates';
+    /** Assistant de première configuration (#180) : onglet de la page, pas de menu de plus. */
+    public const TAB_SETUP = 'setup';
 
     public const TABS = [
         self::TAB_CONNECTIONS,
@@ -38,6 +40,7 @@ final class ConfigPage
         self::TAB_LIFECYCLE,
         self::TAB_EXPLOITS,
         self::TAB_CERTIFICATES,
+        self::TAB_SETUP,
     ];
 
     /** Réglage du composant « Version du plugin » (#121) : vérification sur GitHub, active par défaut. */
@@ -91,6 +94,27 @@ final class ConfigPage
     }
 
     /**
+     * Encadré de l'assistant de configuration (#180), juste après l'encadré « Version du plugin » :
+     * avancement, et retour vers l'assistant quand la page a été ouverte depuis une étape (wizard=1).
+     *
+     * @return array{
+     *     progress: array{done: int, total: int, remaining: int, errors: int}, finished: bool,
+     *     from_wizard: bool, url: string,
+     * }
+     */
+    public static function setupWizardSummary(bool $fromWizard): array
+    {
+        $wizard = SetupWizard::forPlugin();
+
+        return [
+            'progress'    => $wizard->progress(),
+            'finished'    => $wizard->isFinished(),
+            'from_wizard' => $fromWizard,
+            'url'         => self::url(self::TAB_SETUP),
+        ];
+    }
+
+    /**
      * Désinstallation : réglage et état mis en cache retirés.
      */
     public static function uninstallVersionCheck(): void
@@ -138,6 +162,7 @@ final class ConfigPage
             self::TAB_LIFECYCLE   => [LifecycleProduct::getTypeName(2), LifecycleProduct::getIcon()],
             self::TAB_EXPLOITS    => [ExploitSignal::getTypeName(), ExploitSignal::getIcon()],
             self::TAB_CERTIFICATES => [Certificate::getTypeName(2), Certificate::getIcon()],
+            self::TAB_SETUP       => [__('Assistant de configuration', 'dockerinventory'), 'ti ti-list-check'],
         ];
         $tabs = [];
         foreach ($labels as $tab => [$label, $icon]) {

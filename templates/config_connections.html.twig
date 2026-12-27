@@ -29,6 +29,8 @@
     }) }}
     {{ include('@dockerinventory/_section_nav.html.twig') }}
     {{ include('@dockerinventory/_plugin_version.html.twig') }}
+    {# Assistant de première configuration (#180) : juste après l'encadré de version. #}
+    {{ include('@dockerinventory/_setup_wizard_banner.html.twig') }}
     <div class="d-flex mb-3">
         <a href="{{ add_url }}" class="btn btn-primary ms-auto">
             <i class="ti ti-plus me-1" aria-hidden="true"></i>{{ __('Ajouter une connexion', 'dockerinventory') }}
