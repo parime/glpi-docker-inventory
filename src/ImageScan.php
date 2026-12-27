@@ -543,13 +543,6 @@ class ImageScan extends ImageScanBase
     {
         global $DB;
 
-        $colors = [
-            Connection::STATUS_NEVER   => 'secondary',
-            Connection::STATUS_OK      => 'success',
-            Connection::STATUS_PARTIAL => 'warning',
-            Connection::STATUS_ERROR   => 'danger',
-            Connection::STATUS_WARNING => 'warning',
-        ];
         $rows = [];
         foreach (
             $DB->request([
@@ -574,7 +567,7 @@ class ImageScan extends ImageScanBase
                 'date'         => (string) ($row['last_trivy_date'] ?? ''),
                 'status'       => $status,
                 'status_label' => Connection::statusLabel($status),
-                'status_color' => $colors[$status] ?? 'secondary',
+                'status_color' => Connection::statusColor($status),
                 'message'      => $report !== null ? Connection::trivyMessage($report) : '',
                 'audits'       => is_array($report['audits'] ?? null) ? $report['audits'] : [],
                 'forbidden'    => TrivyOperatorReader::forbidden($report),

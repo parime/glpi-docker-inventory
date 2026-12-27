@@ -226,13 +226,6 @@ class PortainerAccess extends CommonGLPI
     {
         global $DB;
 
-        $colors = [
-            Connection::STATUS_NEVER   => 'secondary',
-            Connection::STATUS_OK      => 'success',
-            Connection::STATUS_PARTIAL => 'warning',
-            Connection::STATUS_ERROR   => 'danger',
-            Connection::STATUS_WARNING => 'warning',
-        ];
         $rows = [];
         foreach (
             $DB->request([
@@ -253,7 +246,7 @@ class PortainerAccess extends CommonGLPI
                 'date'         => (string) ($row['last_rbac_date'] ?? ''),
                 'status'       => $status,
                 'status_label' => Connection::statusLabel($status),
-                'status_color' => $colors[$status] ?? 'secondary',
+                'status_color' => Connection::statusColor($status),
                 'message'      => $report !== null ? Connection::portainerAccessMessage($report) : '',
                 'forbidden'    => PortainerAccessReader::forbidden($report),
                 'token_role'   => (string) ($report['token_role'] ?? ''),

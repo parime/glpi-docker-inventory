@@ -926,11 +926,27 @@ class Connection extends ConnectionBase
     }
 
     /**
-     * Message de la lecture des rapports de Trivy Operator d'un cluster (#89, TrivyOperatorReader).
+     * Couleur de la pastille d'un état de lecture (STATUS_*).
+     */
+    public static function statusColor(int $status): string
+    {
+        return [
+            self::STATUS_NEVER   => 'secondary',
+            self::STATUS_OK      => 'success',
+            self::STATUS_PARTIAL => 'warning',
+            self::STATUS_ERROR   => 'danger',
+            self::STATUS_WARNING => 'warning',
+        ][$status] ?? 'secondary';
+    }
+
+    /**
+     * Message d'une lecture sur clic (droits, accès, rapports) : échec et sa cause, sinon état,
+     * compteurs dans l'ordre de $keys, avertissements et erreurs.
      *
      * @param array<string, mixed> $report
+     * @param list<string> $keys Compteurs de $report['counts'], dans l'ordre du format.
      */
-    public static function trivyMessage(array $report): string
+    private static function readMessage(array $report, string $format, array $keys): string
     {
         $errors = is_array($report['errors'] ?? null) ? $report['errors'] : [];
         if ((int) ($report['status'] ?? 0) === self::STATUS_ERROR && $errors !== []) {
@@ -939,18 +955,28 @@ class Connection extends ConnectionBase
             return sprintf(__('Échec : %s', 'dockerinventory'), self::errorLabels()[$code] ?? $code);
         }
         $counts = is_array($report['counts'] ?? null) ? $report['counts'] : [];
+        $values = array_map(static fn (string $key): int => (int) ($counts[$key] ?? 0), $keys);
 
-        return sprintf(
+        return sprintf($format, self::statusLabel((int) ($report['status'] ?? 0)), ...$values)
+            . self::warningsMessage($report) . self::errorsMessage($report);
+    }
+
+    /**
+     * Message de la lecture des rapports de Trivy Operator d'un cluster (#89, TrivyOperatorReader).
+     *
+     * @param array<string, mixed> $report
+     */
+    public static function trivyMessage(array $report): string
+    {
+        return self::readMessage(
+            $report,
             __(
                 'Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d avec une '
                 . 'vulnérabilité critique ; %4$d analyses retirées.',
                 'dockerinventory'
             ),
-            self::statusLabel((int) ($report['status'] ?? 0)),
-            (int) ($counts['images'] ?? 0),
-            (int) ($counts['critical'] ?? 0),
-            (int) ($counts['removed'] ?? 0)
-        ) . self::warningsMessage($report) . self::errorsMessage($report);
+            ['images', 'critical', 'removed']
+        );
     }
 
     /**
@@ -1004,26 +1030,15 @@ class Connection extends ConnectionBase
      */
     public static function rbacMessage(array $report): string
     {
-        $errors = is_array($report['errors'] ?? null) ? $report['errors'] : [];
-        if ((int) ($report['status'] ?? 0) === self::STATUS_ERROR && $errors !== []) {
-            $code = (string) ($errors[0]['code'] ?? '');
-
-            return sprintf(__('Échec : %s', 'dockerinventory'), self::errorLabels()[$code] ?? $code);
-        }
-        $counts = is_array($report['counts'] ?? null) ? $report['counts'] : [];
-
-        return sprintf(
+        return self::readMessage(
+            $report,
             __(
                 'Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de service à revoir, '
                 . '%5$d écarts.',
                 'dockerinventory'
             ),
-            self::statusLabel((int) ($report['status'] ?? 0)),
-            (int) ($counts['bindings'] ?? 0),
-            (int) ($counts['privileged'] ?? 0),
-            (int) ($counts['service_accounts'] ?? 0),
-            (int) ($counts['findings'] ?? 0)
-        ) . self::warningsMessage($report) . self::errorsMessage($report);
+            ['bindings', 'privileged', 'service_accounts', 'findings']
+        );
     }
 
     /**
@@ -1033,26 +1048,15 @@ class Connection extends ConnectionBase
      */
     public static function portainerAccessMessage(array $report): string
     {
-        $errors = is_array($report['errors'] ?? null) ? $report['errors'] : [];
-        if ((int) ($report['status'] ?? 0) === self::STATUS_ERROR && $errors !== []) {
-            $code = (string) ($errors[0]['code'] ?? '');
-
-            return sprintf(__('Échec : %s', 'dockerinventory'), self::errorLabels()[$code] ?? $code);
-        }
-        $counts = is_array($report['counts'] ?? null) ? $report['counts'] : [];
-
-        return sprintf(
+        return self::readMessage(
+            $report,
             __(
                 'Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes locaux, '
                 . '%5$d jetons d’API inutilisés.',
                 'dockerinventory'
             ),
-            self::statusLabel((int) ($report['status'] ?? 0)),
-            (int) ($counts['users'] ?? 0),
-            (int) ($counts['admins'] ?? 0),
-            (int) ($counts['local'] ?? 0),
-            (int) ($counts['idle_tokens'] ?? 0)
-        ) . self::warningsMessage($report) . self::errorsMessage($report);
+            ['users', 'admins', 'local', 'idle_tokens']
+        );
     }
 
     /**
@@ -1583,13 +1587,6 @@ class Connection extends ConnectionBase
         if ($types !== []) {
             $where['type'] = $types;
         }
-        $colors = [
-            self::STATUS_NEVER   => 'secondary',
-            self::STATUS_OK      => 'success',
-            self::STATUS_PARTIAL => 'warning',
-            self::STATUS_ERROR   => 'danger',
-            self::STATUS_WARNING => 'warning',
-        ];
         $rows = [];
         foreach (
             $DB->request([
@@ -1613,10 +1610,10 @@ class Connection extends ConnectionBase
                 'is_active'    => (bool) $row['is_active'],
                 'date'         => (string) ($row['last_import_date'] ?? ''),
                 'status_label' => self::statusLabel($status),
-                'status_color' => $colors[$status] ?? 'secondary',
+                'status_color' => self::statusColor($status),
                 'scan_date'    => (string) ($row['last_scan_date'] ?? ''),
                 'scan_label'   => self::statusLabel($scanStatus),
-                'scan_color'   => $colors[$scanStatus] ?? 'secondary',
+                'scan_color'   => self::statusColor($scanStatus),
                 'report'       => is_array($report) ? $report : null,
             ];
         }

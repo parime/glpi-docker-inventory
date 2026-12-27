@@ -236,22 +236,7 @@ final class TrivyOperatorReader
      */
     public static function forbidden(?array $report): array
     {
-        $forbidden = [];
-        $entries = array_merge(
-            is_array($report['warnings'] ?? null) ? $report['warnings'] : [],
-            is_array($report['errors'] ?? null) ? $report['errors'] : []
-        );
-        foreach ($entries as $entry) {
-            $code = is_array($entry) ? (string) ($entry['code'] ?? '') : '';
-            $endpoint = is_array($entry) ? (string) ($entry['endpoint'] ?? '') : '';
-            $denied = in_array($code, [KubernetesImporter::WARNING_FORBIDDEN, KubernetesException::FORBIDDEN], true);
-            $known = isset(KubernetesClient::TRIVY_RESOURCES[$endpoint]);
-            if ($denied && $known && !in_array($endpoint, $forbidden, true)) {
-                $forbidden[] = $endpoint;
-            }
-        }
-
-        return $forbidden;
+        return RbacReader::forbidden($report, array_keys(KubernetesClient::TRIVY_RESOURCES));
     }
 
     /**
