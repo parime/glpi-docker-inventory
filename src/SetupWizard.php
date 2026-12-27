@@ -171,9 +171,10 @@ final class SetupWizard
                     ),
                     __('La tâche de chaque type de connexion déclaré doit être active.', 'dockerinventory'),
                     __('Le cron de GLPI doit aussi tourner sur le serveur.', 'dockerinventory'),
+                    __('« Ouvrir » mène à la première tâche à régler.', 'dockerinventory'),
                 ),
                 static fn (): string => self::tasksState(self::importTasks(), (string) $_SESSION['glpi_currenttime']),
-                \CronTask::getSearchURL(),
+                self::tasksUrl(),
                 __('Configuration > Actions automatiques', 'dockerinventory'),
             )
             ->addStep(
@@ -485,7 +486,7 @@ final class SetupWizard
      * Tâches de lecture des types de connexion déclarés dans les entités actives (toutes, si aucune
      * connexion n'est encore déclarée).
      *
-     * @return list<array{state: int, lastrun: ?string}>
+     * @return list<array{id: int, state: int, lastrun: ?string}>
      */
     private static function importTasks(): array
     {
@@ -513,6 +514,7 @@ final class SetupWizard
         foreach ($names as $name) {
             if ($cron->getFromDBbyName(Connection::class, $name)) {
                 $tasks[] = [
+                    'id'      => (int) $cron->getID(),
                     'state'   => (int) $cron->fields['state'],
                     'lastrun' => $cron->fields['lastrun'] !== null ? (string) $cron->fields['lastrun'] : null,
                 ];
@@ -520,6 +522,22 @@ final class SetupWizard
         }
 
         return $tasks;
+    }
+
+    /**
+     * Lien de l'étape des tâches : la fiche de la première tâche à régler (désactivée, jamais lancée
+     * ou arrêtée), sinon la liste des actions automatiques.
+     */
+    private static function tasksUrl(): string
+    {
+        $now = (string) ($_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'));
+        foreach (self::importTasks() as $task) {
+            if (self::tasksState([$task], $now) !== self::STATE_DONE) {
+                return \CronTask::getFormURLWithID($task['id']);
+            }
+        }
+
+        return \CronTask::getSearchURL();
     }
 
     /** La tâche planifiée existe-t-elle et est-elle active ? */

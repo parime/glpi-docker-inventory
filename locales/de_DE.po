@@ -5192,3 +5192,6 @@ msgstr "Aktivieren Sie die Benachrichtigungen und den E-Mail-Versand."
 
 msgid "Configuration > Notifications"
 msgstr "Konfiguration > Benachrichtigungen"
+
+msgid "« Ouvrir » mène à la première tâche à régler."
+msgstr "„Öffnen“ führt zur ersten einzurichtenden Aufgabe."

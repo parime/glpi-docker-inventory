@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 17:15+0000\n"
+"POT-Creation-Date: 2026-12-27 17:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6191,124 +6191,128 @@ msgstr ""
 msgid "Pour Portainer, collez la clé d’API d’un compte en lecture seule."
 msgstr ""
 
-#: src/SetupWizard.php:137
+#: src/SetupWizard.php:138
 msgid ""
 "Testez-la, puis lisez-la : Parc > Inventaire Docker > Services, bloc Sources."
 msgstr ""
 
-#: src/SetupWizard.php:148
+#: src/SetupWizard.php:151
 msgid "Relier les registres d’images"
 msgstr ""
 
-#: src/SetupWizard.php:150
+#: src/SetupWizard.php:153
 msgid "Facultatif : Harbor ajoute les analyses de vulnérabilités des images."
 msgstr ""
 
-#: src/SetupWizard.php:151
+#: src/SetupWizard.php:154
 msgid "What’s Up Docker signale les mises à jour disponibles."
 msgstr ""
 
-#: src/SetupWizard.php:152
+#: src/SetupWizard.php:155
 msgid "Sans eux, l’inventaire des services fonctionne."
 msgstr ""
 
-#: src/SetupWizard.php:163
+#: src/SetupWizard.php:166
 msgid "Activer les tâches planifiées de lecture"
 msgstr ""
 
-#: src/SetupWizard.php:166
+#: src/SetupWizard.php:169
 msgid ""
 "Indispensable : les lectures automatiques sont des actions automatiques de "
 "GLPI."
 msgstr ""
 
-#: src/SetupWizard.php:169
+#: src/SetupWizard.php:172
 msgid "La tâche de chaque type de connexion déclaré doit être active."
 msgstr ""
 
-#: src/SetupWizard.php:170
+#: src/SetupWizard.php:173
 msgid "Le cron de GLPI doit aussi tourner sur le serveur."
 msgstr ""
 
 #: src/SetupWizard.php:174
-msgid "Configuration > Actions automatiques"
+msgid "« Ouvrir » mène à la première tâche à régler."
 msgstr ""
 
 #: src/SetupWizard.php:178
-msgid "Donner les droits du plugin aux profils"
-msgstr ""
-
-#: src/SetupWizard.php:180
-msgid "Au départ, seuls les profils qui administrent GLPI voient les services."
-msgstr ""
-
-#: src/SetupWizard.php:181
-msgid "Ouvrez le profil des techniciens, onglet Inventaire Docker."
+msgid "Configuration > Actions automatiques"
 msgstr ""
 
 #: src/SetupWizard.php:182
-msgid "Cochez au moins la lecture des services."
+msgid "Donner les droits du plugin aux profils"
+msgstr ""
+
+#: src/SetupWizard.php:184
+msgid "Au départ, seuls les profils qui administrent GLPI voient les services."
+msgstr ""
+
+#: src/SetupWizard.php:185
+msgid "Ouvrez le profil des techniciens, onglet Inventaire Docker."
 msgstr ""
 
 #: src/SetupWizard.php:186
+msgid "Cochez au moins la lecture des services."
+msgstr ""
+
+#: src/SetupWizard.php:190
 msgid "Administration > Profils > (profil) > Inventaire Docker"
 msgstr ""
 
-#: src/SetupWizard.php:191
+#: src/SetupWizard.php:195
 msgid "Suivre la fin de support des images"
 msgstr ""
 
-#: src/SetupWizard.php:193
+#: src/SetupWizard.php:197
 msgid "Facultatif : signale les images dont la version n’est plus maintenue."
 msgstr ""
 
-#: src/SetupWizard.php:195
+#: src/SetupWizard.php:199
 msgid ""
 "Activez la source endoflife.date, puis vérifiez les correspondances des "
 "images."
 msgstr ""
 
-#: src/SetupWizard.php:205
+#: src/SetupWizard.php:209
 msgid "Télécharger les catalogues d’exploitation connue"
-msgstr ""
-
-#: src/SetupWizard.php:208
-msgid ""
-"Facultatif : la liste KEV et les scores EPSS repèrent les failles exploitées."
 msgstr ""
 
 #: src/SetupWizard.php:212
 msgid ""
+"Facultatif : la liste KEV et les scores EPSS repèrent les failles exploitées."
+msgstr ""
+
+#: src/SetupWizard.php:216
+msgid ""
 "Le téléchargement quotidien reste désactivé tant que vous ne l’activez pas."
 msgstr ""
 
-#: src/SetupWizard.php:224
+#: src/SetupWizard.php:228
 msgid "Surveiller les certificats TLS"
 msgstr ""
 
-#: src/SetupWizard.php:227
+#: src/SetupWizard.php:231
 msgid ""
 "Facultatif : prévient avant l’expiration des certificats des routes d’entrée."
 msgstr ""
 
-#: src/SetupWizard.php:230
+#: src/SetupWizard.php:234
 msgid "La lecture se connecte aux hôtes des routes : activez-la vous-même."
 msgstr ""
 
-#: src/SetupWizard.php:240
+#: src/SetupWizard.php:244
 msgid "Activer les notifications de GLPI"
 msgstr ""
 
-#: src/SetupWizard.php:243
+#: src/SetupWizard.php:247
 msgid ""
 "Facultatif : les rappels d’expiration partent par les notifications de GLPI."
 msgstr ""
 
-#: src/SetupWizard.php:246
+#: src/SetupWizard.php:250
 msgid "Activez les notifications et l’envoi par courriel."
 msgstr ""
 
-#: src/SetupWizard.php:250
+#: src/SetupWizard.php:254
 msgid "Configuration > Notifications"
 msgstr ""
 
