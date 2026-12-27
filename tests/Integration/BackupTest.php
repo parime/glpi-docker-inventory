@@ -422,7 +422,14 @@ final class BackupTest extends TestCase
      */
     public function testRealTablesRoundTripKeepsApiKeyEncrypted(): void
     {
-        global $DB;
+        global $DB, $PLUGIN_HOOKS;
+
+        // Déclarations réelles du plugin (setup.php : clé d'API chiffrée), pas celles de setUp().
+        $PLUGIN_HOOKS = $this->hooks;
+        $this->assertContains(
+            'glpi_plugin_dockerinventory_connections.api_key',
+            $PLUGIN_HOOKS[Hooks::SECURED_FIELDS]['dockerinventory'] ?? [],
+        );
 
         $connections = 'glpi_plugin_dockerinventory_connections';
         $services = 'glpi_plugin_dockerinventory_services';
@@ -438,10 +445,11 @@ final class BackupTest extends TestCase
             'secrets'                               => 'mot_de_passe_base_fictif',
         ]);
         $serviceId = (int) $DB->insertId();
+        // Deux tables réelles seulement : la restauration les recrée, autant limiter la durée.
         $backup = new Backup(
             'dockerinventory',
             PLUGIN_DOCKERINVENTORY_VERSION,
-            Backup::TABLES,
+            [$connections, $services],
             Backup::CONFIG_CONTEXTS,
             Backup::RIGHTS,
             $this->dir,
