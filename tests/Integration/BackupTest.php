@@ -250,16 +250,19 @@ final class BackupTest extends TestCase
         $backup = $this->backup('9.9.9');
         $DB->doQuery('TRUNCATE TABLE `' . self::TABLE . '`');
         $this->assertFalse($backup->hasData());
-        $this->assertNull($backup->beforeMigration());
+        $copy = $backup->beforeMigration();
+        $this->assertNull($copy);
 
         $this->seed();
-        $name = $backup->beforeMigration();
-        $this->assertSame('pre-update-9.9.9.jsonl.gz', $name);
+        $name = 'pre-update-9.9.9.jsonl.gz';
+        $copy = $backup->beforeMigration();
+        $this->assertSame($name, $copy);
         $first = $this->content($name);
 
         // Failed migration, data changed, installation run again: the first copy stays.
         $DB->update(self::TABLE, ['name' => 'Half migrated'], ['name' => 'Ada Example']);
-        $this->assertSame($name, $backup->beforeMigration());
+        $again = $backup->beforeMigration();
+        $this->assertSame($name, $again);
         $this->assertSame($first, $this->content($name));
         $this->assertSame($name, $backup->latestPreUpdate());
     }
@@ -433,6 +436,18 @@ final class BackupTest extends TestCase
 
         $connections = 'glpi_plugin_dockerinventory_connections';
         $services = 'glpi_plugin_dockerinventory_services';
+        // Deux tables réelles seulement : la restauration les recrée, autant limiter la durée.
+        $backup = new Backup(
+            'dockerinventory',
+            PLUGIN_DOCKERINVENTORY_VERSION,
+            [$connections, $services],
+            Backup::CONFIG_CONTEXTS,
+            Backup::RIGHTS,
+            $this->dir,
+            self::KEY,
+            [$services . '.secrets'],
+        );
+        $this->assertContains($services . '.secrets', Backup::NOT_SECRET_COLUMNS);
         $key = 'ptr_cle-api-fictive-' . bin2hex(random_bytes(6));
         $DB->insert($connections, [
             'name'    => 'Portainer fictif sauvegarde',
@@ -445,17 +460,6 @@ final class BackupTest extends TestCase
             'secrets'                               => 'mot_de_passe_base_fictif',
         ]);
         $serviceId = (int) $DB->insertId();
-        // Deux tables réelles seulement : la restauration les recrée, autant limiter la durée.
-        $backup = new Backup(
-            'dockerinventory',
-            PLUGIN_DOCKERINVENTORY_VERSION,
-            [$connections, $services],
-            Backup::CONFIG_CONTEXTS,
-            Backup::RIGHTS,
-            $this->dir,
-            self::KEY,
-            Backup::NOT_SECRET_COLUMNS,
-        );
 
         try {
             $name = $backup->create(Backup::REASON_UNINSTALL);

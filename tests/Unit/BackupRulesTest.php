@@ -30,6 +30,10 @@ use PHPUnit\Framework\TestCase;
  */
 final class BackupRulesTest extends TestCase
 {
+    /**
+     * @param list<string> $tables
+     * @param list<string> $contexts
+     */
     private static function backup(array $tables = [], array $contexts = ['plugin:dockerinventory']): Backup
     {
         return new Backup('dockerinventory', '1.2.0', $tables, $contexts, ['plugin_dockerinventory'], '/backups', 'k');
