@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-27
+
 ### Added
 
 - **Source « Inventaire de l'agent GLPI » : conteneurs Docker déjà remontés par l'agent** (#184).
