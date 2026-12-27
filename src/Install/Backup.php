@@ -189,8 +189,13 @@ final class Backup
      *
      * @return array<string, string>
      */
-    public static function header(string $pluginKey, string $reason, string $codeVersion, ?string $dataVersion, string $created): array
-    {
+    public static function header(
+        string $pluginKey,
+        string $reason,
+        string $codeVersion,
+        ?string $dataVersion,
+        string $created,
+    ): array {
         $header = [
             'plugin'  => $pluginKey,
             'version' => $dataVersion ?? $codeVersion,
