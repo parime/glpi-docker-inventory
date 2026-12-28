@@ -30,7 +30,8 @@ use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
  * - Deployment, StatefulSet, DaemonSet, CronJob => une fiche de service par conteneur du modèle de
  *   pod (les init containers ne sont pas inventoriés) : image, tag, empreinte lue dans le statut
  *   des pods (imageID), réplicas voulus et prêts, état, ports, noms des secrets et des volumes
- *   persistants, réglages de sécurité (#71, HardeningMapper), jamais les variables d'environnement.
+ *   persistants, réglages de sécurité (#71, HardeningMapper) ; variables d'environnement examinées
+ *   seulement si la connexion le demande (#200, noms suspects gardés, jamais une valeur).
  * - Pod => rattaché à sa charge par ses propriétaires (ReplicaSet => Deployment, Job => CronJob
  *   par le nom du Job « <cronjob>-<horodatage> », les Jobs n'étant pas lus).
  * - Nœud => nom, rôle (control-plane ou worker), état (Ready), version du kubelet, adresses.
@@ -304,10 +305,16 @@ final class KubernetesMapper
      * @param list<array<string, mixed>> $items
      * @param PodIndex $pods
      * @param list<string> $excluded Motifs des namespaces ignorés.
+     * @param bool $environment Signaler les secrets en clair des variables (#200, option de la connexion).
      * @return list<Workload>
      */
-    public static function mapWorkloads(string $kind, array $items, array $pods, array $excluded = []): array
-    {
+    public static function mapWorkloads(
+        string $kind,
+        #[\SensitiveParameter] array $items,
+        array $pods,
+        array $excluded = [],
+        bool $environment = false
+    ): array {
         $workloads = [];
         foreach ($items as $item) {
             $metadata = self::arr($item['metadata'] ?? null);
@@ -365,7 +372,9 @@ final class KubernetesMapper
                     'container_names'  => $containerName,
                     'placement'        => $index['placement'],
                     // Configuration à risque (#71) : réglages de sécurité du modèle de pod seulement.
-                    'hardening'        => HardeningMapper::encode(HardeningMapper::fromPodSpec($podSpec, $container)),
+                    'hardening'        => HardeningMapper::encode(
+                        HardeningMapper::fromPodSpec($podSpec, $container, $environment)
+                    ),
                 ];
             }
         }
@@ -468,7 +477,7 @@ final class KubernetesMapper
 
     /**
      * Noms des secrets utilisés (volumes, variables par référence, accès aux registres), jamais
-     * leurs valeurs ni les variables d'environnement.
+     * leurs valeurs ni celles des variables d'environnement.
      *
      * @param array<mixed> $podSpec
      * @param array<mixed> $container

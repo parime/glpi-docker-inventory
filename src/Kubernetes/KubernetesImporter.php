@@ -24,6 +24,7 @@ use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
 use GlpiPlugin\Dockerinventory\InventoryStore;
 use GlpiPlugin\Dockerinventory\Node;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 
 /**
  * Import en lecture seule d'un cluster Kubernetes, dans les mêmes tables que Portainer :
@@ -40,9 +41,11 @@ use GlpiPlugin\Dockerinventory\Service;
  *   droits ne vide jamais l'inventaire).
  *
  * @phpstan-import-type Workload from KubernetesMapper
+ * @phpstan-import-type TicketReport from \GlpiPlugin\Dockerinventory\Ticket\UpdateTickets
  * @phpstan-type K8sReport array{status: int, version: string, namespaces: int, stacks: int, services: int,
  *     retired: int, nodes: int, linked_nodes: int, appliances_created: int, requests: int,
- *     errors: list<array{endpoint: string, code: string}>, warnings: list<array{endpoint: string, code: string}>}
+ *     errors: list<array{endpoint: string, code: string}>, warnings: list<array{endpoint: string, code: string}>,
+ *     tickets?: TicketReport}
  */
 final class KubernetesImporter
 {
@@ -165,9 +168,14 @@ final class KubernetesImporter
             if (!isset($this->incomplete[$resource])) {
                 $readKinds[] = $kind;
             }
-            foreach (KubernetesMapper::mapWorkloads($kind, $lists[$resource], $podIndex, $excluded) as $workload) {
-                $workloads[] = $workload;
-            }
+            $workloads = array_merge($workloads, KubernetesMapper::mapWorkloads(
+                $kind,
+                $lists[$resource],
+                $podIndex,
+                $excluded,
+                // Variables d'environnement seulement si la connexion le demande (#200).
+                $connection->checksEnvironment()
+            ));
         }
 
         // Exposition (#72) : routes recalculées seulement si services et ingress sont lus en entier ;
@@ -260,6 +268,9 @@ final class KubernetesImporter
             $report['status'] = Connection::STATUS_PARTIAL;
         } elseif ($report['warnings'] !== []) {
             $report['status'] = Connection::STATUS_WARNING;
+        }
+        if ($connection->checksEnvironment()) {
+            $report['tickets'] = (new EnvTickets())->process($connectionId);
         }
         $this->store->saveReport($connection, $report, $report['status']);
 

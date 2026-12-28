@@ -215,8 +215,42 @@ final class CombinationRulesTest extends TestCase
             ExposureMapper::SCOPE_INTERNET,
             0,
             0,
-            ['inconnu', 'plaintext_secret']
+            ['inconnu', 'env_secret']
         )));
+    }
+
+    /**
+     * Secret en clair (#200) : sa propre combinaison, à côté de l'isolement ou de root ; dans la
+     * combinaison triple avec une vulnérabilité grave.
+     */
+    public function testPlainTextSecretOnAnExposedService(): void
+    {
+        $secret = HardeningMapper::PLAINTEXT_SECRET;
+        $internet = CombinationRules::evaluate(self::signals(ExposureMapper::SCOPE_INTERNET, 0, 0, [$secret]));
+        $this->assertSame(
+            [CombinationRules::PLAINTEXT_SECRET => HardeningMapper::SEVERITY_HIGH],
+            self::codes($internet)
+        );
+        $this->assertSame([CombinationRules::REASON_INTERNET, $secret], $internet[0]['reasons']);
+
+        $host = self::signals(ExposureMapper::SCOPE_HOST, 0, 0, [$secret, HardeningMapper::HOST_NETWORK]);
+        $this->assertSame([], CombinationRules::evaluate($host));
+        $combinations = CombinationRules::evaluate($host, CombinationRules::SCOPE_HOST);
+        $this->assertSame([
+            CombinationRules::WEAK_ISOLATION   => HardeningMapper::SEVERITY_MEDIUM,
+            CombinationRules::PLAINTEXT_SECRET => HardeningMapper::SEVERITY_MEDIUM,
+        ], self::codes($combinations));
+        $this->assertNotContains($secret, $combinations[0]['reasons']);
+
+        $root = self::signals(ExposureMapper::SCOPE_INTERNET, 0, 0, [$secret, HardeningMapper::ROOT_USER]);
+        $this->assertSame(
+            [CombinationRules::PLAINTEXT_SECRET, CombinationRules::ROOT],
+            array_column(CombinationRules::evaluate($root), 'code')
+        );
+
+        $triple = CombinationRules::evaluate(self::signals(ExposureMapper::SCOPE_INTERNET, 1, 0, [$secret]));
+        $this->assertSame([CombinationRules::VULNERABLE_MISCONFIGURED], array_column($triple, 'code'));
+        $this->assertContains($secret, $triple[0]['reasons']);
     }
 
     public function testSettingIsReadDefensively(): void

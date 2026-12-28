@@ -464,5 +464,9 @@ final class InventoryStore
             'id' => (int) $connection->getID(),
         ]);
         $connection->getFromDB((int) $connection->getID());
+        if (!$connection->checksEnvironment()) {
+            // Option désactivée pendant l'import, ou service non relu cette fois (#200).
+            Hardening::removeSecretFindings((int) $connection->getID());
+        }
     }
 }

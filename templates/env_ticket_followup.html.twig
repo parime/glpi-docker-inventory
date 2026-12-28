@@ -1,0 +1,37 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Suivi d'un ticket « secret en clair » (#200) encore ouvert, quand la liste des variables change. #}
+<p>
+    {% if variables is empty %}
+        <strong>{{ __('Plus aucun secret en clair relevé sur ce service.', 'dockerinventory') }}</strong>
+    {% else %}
+        <strong>{{ __('Nouvelle situation', 'dockerinventory') }}</strong> :
+        {{ __('variables encore signalées', 'dockerinventory') }}
+    {% endif %}
+</p>
+{% if variables is not empty %}
+    {{ include('@dockerinventory/_env_ticket_variables.html.twig') }}
+{% endif %}
+{% if removed is not empty %}
+    <p>
+        {{ __('Variables qui ne sont plus signalées', 'dockerinventory') }} :
+        {% for name in removed %}<code>{{ name }}</code>{{ loop.last ? '.' : ', ' }}{% endfor %}
+    </p>
+{% endif %}
+<p>
+    {{ __('Suivi ajouté par Inventaire Docker : le statut du ticket n’est pas modifié.', 'dockerinventory') }}
+    <a href="{{ service_url }}">{{ __('Voir le service dans GLPI', 'dockerinventory') }}</a>
+</p>

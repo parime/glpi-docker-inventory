@@ -106,7 +106,7 @@ final class RiskCombination
                 'label' => __('Exposé, vulnérable et mal configuré', 'dockerinventory'),
                 'icon'  => 'ti ti-alert-hexagon',
                 'help'  => __(
-                    'Une faille connue permet d’entrer dans ce service joignable, puis de prendre la main sur l’hôte.',
+                    'Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé aggrave l’intrusion.',
                     'dockerinventory'
                 ),
                 'fix'   => __(
@@ -156,6 +156,18 @@ final class RiskCombination
                 ),
                 'fix'   => __(
                     'Corriger l’écart de configuration indiqué, ou ne plus exposer ce service.',
+                    'dockerinventory'
+                ),
+            ],
+            CombinationRules::PLAINTEXT_SECRET => [
+                'label' => __('Exposé avec un secret en clair', 'dockerinventory'),
+                'icon'  => 'ti ti-lock-open',
+                'help'  => __(
+                    'Une intrusion dans ce service joignable donnerait aussitôt les secrets de ses variables.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), puis changer le secret.',
                     'dockerinventory'
                 ),
             ],

@@ -31,6 +31,7 @@ use GlpiPlugin\Dockerinventory\Lifecycle\ProductMap;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 use GlpiPlugin\Dockerinventory\Ticket\EolTickets;
 use GlpiPlugin\Dockerinventory\Ticket\VulnTickets;
 use Migration;
@@ -367,6 +368,36 @@ final class InstallerTest extends TestCase
                 }
             }
         }
+    }
+
+    /**
+     * #200 : mise à jour depuis la 0.24.0, sans l'option des variables d'environnement ni la table
+     * de suivi de ses tickets ; option désactivée, et même schéma qu'une installation neuve (la
+     * structure d'avant le test). Deux passages : migration idempotente.
+     */
+    public function testUpgradeFrom024AddsEnvironmentSecrets(): void
+    {
+        global $DB;
+
+        $structure = static function (string $table) use ($DB): string {
+            $row = $DB->doQuery('SHOW CREATE TABLE ' . $DB->quoteName($table))->fetch_row();
+
+            return (string) preg_replace('/ AUTO_INCREMENT=\d+/', '', (string) $row[1]);
+        };
+        $tables = [Connection::getTable(), EnvTickets::TABLE];
+        $before = array_map($structure, $tables);
+        $DB->dropTable(EnvTickets::TABLE, true);
+        $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
+        $migration->dropField(Connection::getTable(), 'check_env_variables');
+        $migration->migrationOneTable(Connection::getTable());
+        $this->assertFalse($DB->fieldExists(Connection::getTable(), 'check_env_variables', false));
+
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            $this->assertSame($before, array_map($structure, $tables), 'passage ' . $run);
+        }
+        $this->assertContains(EnvTickets::TABLE, Installer::TABLES);
+        $this->assertMatchesRegularExpression("/`check_env_variables` tinyint\S* NOT NULL DEFAULT '?0\b/", $before[0]);
     }
 
     /**

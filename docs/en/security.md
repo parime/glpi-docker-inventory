@@ -171,7 +171,7 @@ service): security settings collected at each import, with no request beyond the
 | Severity | Findings |
 | --- | --- |
 | Critical | Privileged mode; container engine socket mounted (`docker.sock`, `containerd.sock`…) |
-| High | Host network or processes shared; dangerous capabilities (`SYS_ADMIN`, `NET_ADMIN`…); sensitive host directory mounted (`/etc`, `/`, `/var/lib/docker`…) |
+| High | Plaintext secret in an environment variable (option); host network or processes shared; dangerous capabilities (`SYS_ADMIN`, `NET_ADMIN`…); sensitive host directory mounted (`/etc`, `/`, `/var/lib/docker`…) |
 | Medium | Host shared memory (IPC); other added capabilities; running as root (no user set) |
 | Low | No memory limit; no CPU limit; writable file system |
 
@@ -202,6 +202,35 @@ current exception do not count. High severity is orange, distinct from the yello
 severity, as in GRC Manager. GRC Manager can read this summary through `Evidence::hardening()` as
 evidence for control A.8.9 (`expiring` field: exceptions expiring soon).
 
+### Plaintext secrets in environment variables
+
+Option of each Portainer or Kubernetes connection, **disabled by default**
+([setting](administrator.md#report-plaintext-secrets-in-variables-optional)). Without it, no variable
+is checked; the page and the service tab say so.
+
+**The value is never kept.** It is checked in memory during the import, then forgotten: it is not
+written to the database, a log, a message, a ticket or a history, and no part of it, length or
+fingerprint remains. Only the variable name and the reason for the report are kept:
+
+| Reason | Example of reported variable |
+| --- | --- |
+| Telling name, value written in plaintext | `DB_PASSWORD`, `API_KEY`, `CLIENT_SECRET` |
+| Known key or token format | PEM private key, AWS key identifier, GitHub, GitLab or Slack token, JWT |
+| Password in a connection address | `DATABASE_URL` such as `postgres://user:password@host/base` |
+
+Not reported: a `valueFrom` reference (`secretKeyRef`…), a `*_FILE` variable or a path under
+`/run/secrets`, a `${VARIABLE}` reference, an empty or boolean value, a name describing a setting
+(`TOKEN_TTL`, `PASSWORD_MIN_LENGTH`).
+
+Known limits: the check relies on known names and formats, so a secret with an ordinary name can be
+missed and a report must be verified. Kubernetes init containers, command arguments and variables
+loaded in bulk (`envFrom`) are not checked. An exception covers the whole finding of the service: it
+also covers a variable added later.
+
+Fix: move the secret to a [Docker](https://docs.docker.com/engine/swarm/secrets/) or
+[Kubernetes](https://kubernetes.io/docs/concepts/configuration/secret/) secret, then renew it, since it
+may have been read.
+
 ## Risk combinations (A.8.8, A.8.9)
 
 An exposed service that combines a serious flaw and a dangerous configuration is far riskier than
@@ -217,14 +246,15 @@ reasons (signals that make it up) and the advised fix.
 | Exposed with a critical vulnerability | High | Medium |
 | Exposed with control over the host (privileged mode, engine socket) | Critical | High |
 | Exposed with weakened isolation (host network or processes, dangerous capabilities, sensitive mount) | High | Medium |
+| Exposed with a plaintext secret in its variables (option) | High | Medium |
 | Exposed and running as root | Medium | Low |
 
 The triple combination replaces the others; otherwise one "vulnerability" combination and one
 "configuration" combination at most. The calculation is local, at each display, from what the plugin
 has already collected: exposure, imported scans and KEV catalog, Harbor vulnerabilities, risky
 configuration. Nothing is changed, nothing is sent, no automatic action. A finding covered by a
-current exception does not count. Environment variables are not read by the import: a plaintext
-secret is therefore not part of the calculation. By default, only services exposed to the Internet
+current exception does not count. A plaintext secret is part of the calculation only if the
+connection option is enabled. By default, only services exposed to the Internet
 (probable) count; the **Known exploitation** tab of the setup page can add ports published on all
 host addresses. GRC Manager can read these combinations through `Evidence::riskCombinations()`.
 
@@ -327,7 +357,7 @@ each route), [users](https://docs.portainer.io/admin/user/users) and
   minimal rights (see the [administrator guide](administrator.md#minimal-rights-in-the-sources)).
 - **Nothing is changed automatically** in GLPI: a service gone is "retired", not deleted; tickets
   never change status, priority or assignment on their own.
-- **No secret imported**: secret names only, never their content nor environment variable values;
-  API keys encrypted with the GLPI key.
+- **No secret imported**: secret names only, never their content; no environment variable value kept,
+  even with the option that checks them; API keys encrypted with the GLPI key.
 - **A loss of rights never empties the inventory**: an import that no longer sees anything is
   reported by a warning and retires nothing.

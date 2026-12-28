@@ -65,6 +65,7 @@ final class Installer
         'glpi_plugin_dockerinventory_harborprojects',
         'glpi_plugin_dockerinventory_harborartifacts',
         'glpi_plugin_dockerinventory_vulntickets',
+        'glpi_plugin_dockerinventory_envtickets',
         'glpi_plugin_dockerinventory_versionchanges',
         'glpi_plugin_dockerinventory_hardeningexceptions',
         'glpi_plugin_dockerinventory_imagescans',
@@ -515,6 +516,17 @@ final class Installer
                 KEY `digest` (`digest`),
                 KEY `severity` (`severity`),
                 KEY `is_retired` (`is_retired`)",
+            // Ticket « secret en clair » suivi pour chaque service (#200) : noms des variables au
+            // dernier ticket ou suivi (JSON), jamais une valeur.
+            'glpi_plugin_dockerinventory_envtickets' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_services_id` int {$sign} NOT NULL DEFAULT '0',
+                `tickets_id` int {$sign} NOT NULL DEFAULT '0',
+                `variables` text,
+                `date_mod` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `unicity` (`plugin_dockerinventory_services_id`),
+                KEY `tickets_id` (`tickets_id`)",
             // Ticket de vulnérabilité suivi pour chaque service, et l'image qu'il décrit.
             'glpi_plugin_dockerinventory_vulntickets' => "
                 `id` int {$sign} NOT NULL AUTO_INCREMENT,
@@ -821,6 +833,8 @@ final class Installer
         $migration->addField($table, 'k8s_trivy_operator', "tinyint NOT NULL DEFAULT '0'", [
             'after' => 'k8s_excluded_namespaces',
         ]);
+        // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
+        $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
         $migration->addKey($table, 'type');
         $migration->migrationOneTable($table);
         if (!$hadSuccessDate) {

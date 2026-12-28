@@ -5488,13 +5488,6 @@ msgid "Exposé, vulnérable et mal configuré"
 msgstr "Exposed, vulnerable and misconfigured"
 
 msgid ""
-"Une faille connue permet d’entrer dans ce service joignable, puis de prendre "
-"la main sur l’hôte."
-msgstr ""
-"A known flaw allows getting into this reachable service, then taking control "
-"of the host."
-
-msgid ""
 "Corriger d’abord l’image ou retirer l’exposition, puis l’écart de "
 "configuration."
 msgstr ""
@@ -6295,3 +6288,167 @@ msgstr "Setup > Notifications"
 
 msgid "« Ouvrir » mène à la première tâche à régler."
 msgstr "\"Open\" leads to the first task to set up."
+
+#: templates/hardening.html.twig
+#, php-format
+msgid ""
+"Secrets en clair dans les variables d’environnement : recherchés sur %1$d "
+"connexion(s) sur %2$d."
+msgstr "Plaintext secrets in environment variables: checked on %1$d of %2$d connection(s)."
+
+#: templates/hardening.html.twig
+msgid "Choisir dans les connexions"
+msgstr "Choose in the connections"
+
+#: templates/env_ticket_followup.html.twig
+msgid "Plus aucun secret en clair relevé sur ce service."
+msgstr "No plaintext secret is found on this service any more."
+
+#: templates/env_ticket_followup.html.twig
+msgid "variables encore signalées"
+msgstr "variables still reported"
+
+#: templates/env_ticket_followup.html.twig
+msgid "Variables qui ne sont plus signalées"
+msgstr "Variables no longer reported"
+
+#: templates/hardening_tab.html.twig
+msgid ""
+"Variables d’environnement examinées à chaque import : noms seulement, jamais "
+"les valeurs."
+msgstr "Environment variables checked at each import: names only, never values."
+
+#: templates/hardening_tab.html.twig
+msgid ""
+"Variables d’environnement non examinées : l’option de la connexion est "
+"désactivée."
+msgstr "Environment variables not checked: the option is disabled on the connection."
+
+#: templates/hardening_tab.html.twig
+msgid "Ticket « secret en clair »"
+msgstr "\"Plaintext secret\" ticket"
+
+#: templates/connection_form.html.twig
+msgid "Secrets en clair"
+msgstr "Plaintext secrets"
+
+#: templates/connection_form.html.twig
+msgid ""
+"Avec cette option, chaque import lit en mémoire les variables "
+"d’environnement des services."
+msgstr "With this option, each import reads the services' environment variables in memory."
+
+#: templates/connection_form.html.twig
+msgid ""
+"Seuls le nom des variables suspectes et la raison sont enregistrés, jamais "
+"une valeur."
+msgstr "Only the names of suspicious variables and the reason are stored, never a value."
+
+#: templates/connection_form.html.twig
+msgid ""
+"Ces noms sont visibles des personnes qui voient les services. La désactiver "
+"retire les constats."
+msgstr "These names are visible to anyone who can see the services. Disabling it removes the findings."
+
+#: templates/connection_form.html.twig
+msgid "Signaler les secrets en clair dans les variables"
+msgstr "Report plaintext secrets in variables"
+
+#: templates/connection_form.html.twig
+msgid ""
+"Désactivé par défaut. Aucun droit de plus : le contenu des secrets n’est "
+"jamais lu."
+msgstr "Disabled by default. No extra permission: the content of secrets is never read."
+
+#: templates/connection_form.html.twig
+msgid "Avant d’activer"
+msgstr "Before enabling"
+
+#: templates/connection_form.html.twig
+msgid ""
+"Avec « haute », un secret en clair signalé donne aussi un ticket par service."
+msgstr "With \"high\", a reported plaintext secret also gives one ticket per service."
+
+#: templates/env_ticket_content.html.twig
+msgid ""
+"Des variables d’environnement de ce service semblent contenir un secret "
+"écrit en clair."
+msgstr "Environment variables of this service seem to contain a secret written in plaintext."
+
+#: templates/env_ticket_content.html.twig
+msgid "Toute personne qui lit la configuration du service peut le voir."
+msgstr "Anyone who reads the service configuration can see it."
+
+#: templates/env_ticket_content.html.twig
+msgid ""
+"Déplacer chaque secret dans un secret Docker ou Kubernetes, puis le "
+"renouveler : il a pu être lu."
+msgstr "Move each secret to a Docker or Kubernetes secret, then renew it: it may have been read."
+
+#: templates/env_ticket_content.html.twig
+msgid ""
+"Le plugin ne conserve jamais la valeur, seulement le nom de la variable."
+msgstr "The plugin never keeps the value, only the variable name."
+
+#: src/Connection.php:295
+msgid "Secrets en clair signalés"
+msgstr "Plaintext secrets reported"
+
+#: src/Connection.php:977
+#, php-format
+msgid "Tickets de secrets en clair : %1$d créé(s), %2$d suivi(s) ajouté(s)."
+msgstr "Plaintext secret tickets: %1$d created, %2$d follow-up(s) added."
+
+#: src/Hardening.php:234
+msgid "Secret en clair dans une variable d’environnement"
+msgstr "Plaintext secret in an environment variable"
+
+#: src/Hardening.php:237
+msgid ""
+"Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais "
+"conservée ici."
+msgstr "Whoever reads the service configuration reads this secret. Its value is never kept here."
+
+#: src/Hardening.php:241 src/RiskCombination.php:170
+msgid ""
+"Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), "
+"puis changer le secret."
+msgstr "Use a Docker secret (_FILE variable) or a Kubernetes one (secretKeyRef), then change the secret."
+
+#: src/Hardening.php:301
+msgid "nom évocateur, valeur écrite en clair"
+msgstr "telling name, value written in plaintext"
+
+#: src/Hardening.php:302
+msgid "format connu de clé ou de jeton"
+msgstr "known key or token format"
+
+#: src/Hardening.php:304
+msgid "mot de passe dans une adresse de connexion"
+msgstr "password in a connection address"
+
+#: src/RiskCombination.php:109
+msgid ""
+"Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé "
+"aggrave l’intrusion."
+msgstr "A known flaw allows entry into this reachable service; the finding makes the intrusion worse."
+
+#: src/RiskCombination.php:163
+msgid "Exposé avec un secret en clair"
+msgstr "Exposed with a plaintext secret"
+
+#: src/RiskCombination.php:166
+msgid ""
+"Une intrusion dans ce service joignable donnerait aussitôt les secrets de "
+"ses variables."
+msgstr "An intrusion into this reachable service would immediately give away the secrets in its variables."
+
+#: src/Ticket/EnvTickets.php:185
+#, php-format
+msgid "Secret en clair dans les variables du service %s"
+msgstr "Plaintext secret in the variables of service %s"
+
+#: src/Ticket/EnvTickets.php:191
+#, php-format
+msgid "Secret en clair dans les variables du service %1$s de la stack %2$s"
+msgstr "Plaintext secret in the variables of service %1$s in stack %2$s"

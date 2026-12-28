@@ -97,4 +97,22 @@ final class TicketCreator
 
         return is_numeric($ticketId) ? (int) $ticketId : 0;
     }
+
+    /**
+     * Ajoute un suivi public, sans réouverture ni recalcul du statut du ticket.
+     */
+    public function followup(int $ticketId, string $content): bool
+    {
+        $id = (new \ITILFollowup())->add([
+            'itemtype'   => \Ticket::class,
+            'items_id'   => $ticketId,
+            'content'    => $content,
+            'is_private' => 0,
+            '_no_reopen'                      => 1,
+            '_do_not_compute_status'          => 1,
+            '_do_not_compute_takeintoaccount' => 1,
+        ]);
+
+        return $id !== false && (int) $id > 0;
+    }
 }

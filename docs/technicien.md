@@ -107,17 +107,19 @@ d'ajouter la correspondance. Branche d'un tag : la plus précise qui commence la
 | Ordinateur (nœud Swarm, hôte Docker, nœud Kubernetes) | **Services du nœud** | services qui tournent sur la machine |
 | Service | **Versions** | versions, fin de support, carte « Vulnérabilités de l'image (Harbor) », liens vers les tickets |
 | Service | **Volumes et sauvegarde** | volumes nommés ou persistants, sauvegarde déclarée (« sauvegardé par… », dernière vérification), volumes sans sauvegarde déclarée |
-| Service | **Configuration à risque** | écarts de sécurité (privilégié, root, socket Docker, réseau de l'hôte, limites…), gravité, correction conseillée, exceptions en cours |
+| Service | **Configuration à risque** | écarts de sécurité (privilégié, root, socket Docker, réseau de l'hôte, limites, noms des variables qui contiennent un secret en clair si l'option est activée…), gravité, correction conseillée, exceptions en cours |
 
 ## Tickets
 
-Si l'administrateur les a activés, le plugin crée trois sortes de tickets, rattachés à
+Si l'administrateur les a activés, le plugin crée quatre sortes de tickets, rattachés à
 l'application de la stack :
 
 - **mise à jour** : « Mettre à jour le service X de la stack Y : 1.2 → 1.4 », avec l'image, les
   versions, l'écart et un lien vers le service ;
 - **fin de support** : la branche déployée arrive en fin de support ;
-- **vulnérabilité** : l'image qui tourne a des vulnérabilités au-delà du seuil.
+- **vulnérabilité** : l'image qui tourne a des vulnérabilités au-delà du seuil ;
+- **secret en clair** : des variables d'environnement du service semblent contenir un secret (noms
+  seulement, lien dans l'onglet **Configuration à risque**).
 
 Règles communes :
 

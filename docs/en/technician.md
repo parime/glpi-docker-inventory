@@ -102,17 +102,19 @@ mapping. Branch of a tag: the most precise one that starts the version (`1.24` f
 | Computer (Swarm node, Docker host, Kubernetes node) | **Node services** | services running on the machine |
 | Service | **Versions** | versions, end of support, "Image vulnerabilities (Harbor)" card, links to tickets |
 | Service | **Volumes and backup** | named or persistent volumes, declared backup ("backed up by…", last check), volumes without a declared backup |
-| Service | **Risky configuration** | security findings (privileged, root, Docker socket, host network, limits…), severity, advised fix, current exceptions |
+| Service | **Risky configuration** | security findings (privileged, root, Docker socket, host network, limits, names of variables holding a plaintext secret if the option is enabled…), severity, advised fix, current exceptions |
 
 ## Tickets
 
-If the administrator enabled them, the plugin creates three kinds of tickets, linked to the
+If the administrator enabled them, the plugin creates four kinds of tickets, linked to the
 appliance of the stack:
 
 - **update**: "Update service X of stack Y: 1.2 → 1.4", with the image, versions, gap and a link to
   the service;
 - **end of support**: the deployed branch reaches its end of support;
-- **vulnerability**: the running image has vulnerabilities above the threshold.
+- **vulnerability**: the running image has vulnerabilities above the threshold;
+- **plaintext secret**: environment variables of the service seem to contain a secret (names only, link
+  in the **Risky configuration** tab).
 
 Shared rules:
 

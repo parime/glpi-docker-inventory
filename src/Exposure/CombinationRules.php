@@ -33,12 +33,14 @@ use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
  * - exposé + écart critique (mode privilégié, socket du moteur) : critique / haute ;
  * - exposé + écart haut (réseau ou processus de l'hôte, capacités dangereuses, montage sensible) :
  *   haute / moyenne ;
+ * - exposé + secret en clair dans une variable d'environnement (#200) : haute / moyenne ;
  * - exposé + exécution en root : moyenne / basse.
- * La combinaison triple remplace les autres ; sinon une combinaison « vulnérabilité » et une
- * combinaison « configuration » au plus (la plus grave de chaque famille).
+ * La combinaison triple remplace les autres ; sinon une combinaison « vulnérabilité », une
+ * combinaison « configuration » (la plus grave de chaque famille) et la combinaison « secret en
+ * clair » au plus.
  *
- * Les variables d'environnement ne sont jamais lues par l'import : un secret en clair n'entre pas
- * dans le calcul.
+ * Les variables d'environnement ne sont examinées que si la connexion le demande (#200) : sinon, un
+ * secret en clair n'entre pas dans le calcul. Seul le code de l'écart arrive ici.
  *
  * @phpstan-type Signals array{scope: string, kev: int, critical: int, hardening: list<string>}
  * @phpstan-type Combination array{code: string, severity: string, scope: string, reasons: list<string>}
@@ -50,12 +52,13 @@ final class CombinationRules
     public const CRITICAL_VULNERABILITY = 'exposed_critical_vulnerability';
     public const HOST_CONTROL = 'exposed_host_control';
     public const WEAK_ISOLATION = 'exposed_weak_isolation';
+    public const PLAINTEXT_SECRET = 'exposed_plaintext_secret';
     public const ROOT = 'exposed_root';
 
     /** Combinaisons, dans l'ordre d'affichage. */
     public const CODES = [
         self::VULNERABLE_MISCONFIGURED, self::KEV, self::CRITICAL_VULNERABILITY,
-        self::HOST_CONTROL, self::WEAK_ISOLATION, self::ROOT,
+        self::HOST_CONTROL, self::WEAK_ISOLATION, self::PLAINTEXT_SECRET, self::ROOT,
     ];
 
     /** Raisons qui ne sont pas des écarts de configuration (les écarts gardent leur code #71). */
@@ -76,6 +79,7 @@ final class CombinationRules
         self::CRITICAL_VULNERABILITY   => [HardeningMapper::SEVERITY_HIGH, HardeningMapper::SEVERITY_MEDIUM],
         self::HOST_CONTROL             => [HardeningMapper::SEVERITY_CRITICAL, HardeningMapper::SEVERITY_HIGH],
         self::WEAK_ISOLATION           => [HardeningMapper::SEVERITY_HIGH, HardeningMapper::SEVERITY_MEDIUM],
+        self::PLAINTEXT_SECRET         => [HardeningMapper::SEVERITY_HIGH, HardeningMapper::SEVERITY_MEDIUM],
         self::ROOT                     => [HardeningMapper::SEVERITY_MEDIUM, HardeningMapper::SEVERITY_LOW],
     ];
 
@@ -133,12 +137,21 @@ final class CombinationRules
                 [$exposure, self::REASON_CRITICAL]
             );
         }
+        // Le secret en clair n'affaiblit pas l'isolement : sa propre combinaison (#200).
+        $isolation = array_values(array_diff($high, [HardeningMapper::PLAINTEXT_SECRET]));
         if ($critical !== []) {
             $combinations[] = self::combination(self::HOST_CONTROL, $internet, [$exposure, ...$critical]);
-        } elseif ($high !== []) {
-            $combinations[] = self::combination(self::WEAK_ISOLATION, $internet, [$exposure, ...$high]);
+        } elseif ($isolation !== []) {
+            $combinations[] = self::combination(self::WEAK_ISOLATION, $internet, [$exposure, ...$isolation]);
         } elseif ($root) {
             $combinations[] = self::combination(self::ROOT, $internet, [$exposure, HardeningMapper::ROOT_USER]);
+        }
+        if ($isolation !== $high) {
+            $combinations[] = self::combination(
+                self::PLAINTEXT_SECRET,
+                $internet,
+                [$exposure, HardeningMapper::PLAINTEXT_SECRET]
+            );
         }
         $rank = array_flip(HardeningMapper::SEVERITIES);
         $order = array_flip(self::CODES);

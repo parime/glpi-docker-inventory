@@ -5,6 +5,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Secrets en clair dans les variables d'environnement** (#200). Option « Signaler les secrets en
+  clair dans les variables » des connexions Portainer et Kubernetes, **désactivée par défaut**. Un mot
+  de passe, un jeton ou une clé écrits en clair donnent un écart de gravité haute dans
+  **Configuration à risque** (page et onglet du service), avec le nom de la variable, la raison et la
+  correction conseillée. **La valeur n'est jamais conservée**, ni une partie, ni sa longueur, ni une
+  empreinte. Reconnus sans alerte : références `valueFrom` (`secretKeyRef`), secrets Docker, variables
+  `*_FILE`, références `${VAR}`, valeurs vides ou booléennes, noms de réglage (`TOKEN_TTL`). Aucun
+  droit de plus, aucun accès aux objets `Secret`. Désactiver l'option retire les constats. L'écart suit
+  les exceptions datées, entre dans les combinaisons à risque d'un service exposé et donne un ticket
+  par service quand les tickets de vulnérabilité sont activés au seuil « critiques et hautes ».
+
 ## [0.24.0] - 2026-12-28
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

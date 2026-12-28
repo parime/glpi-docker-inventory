@@ -241,6 +241,7 @@ if ($view === Menu::TAB_HARDENING) {
         'exception_filter' => Hardening::FILTER_EXCEPTION,
         'expiring_filter'  => Hardening::FILTER_EXPIRING,
         'remind_days'      => HardeningException::REMIND_DAYS,
+        'env_checks'       => Hardening::environmentChecks(),
     ] + Hardening::viewContext());
     Html::footer();
 

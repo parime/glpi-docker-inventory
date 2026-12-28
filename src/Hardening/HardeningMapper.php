@@ -26,13 +26,15 @@ namespace GlpiPlugin\Dockerinventory\Hardening;
  *
  * Seuls les champs de sécurité sont lus : mode privilégié, utilisateur, réseau, PID et IPC de
  * l'hôte, capacités ajoutées, limites de mémoire et de processeur, système de fichiers en lecture
- * seule, montages de l'hôte (chemin source). Jamais les variables d'environnement, ni les
- * commandes, ni le contenu des secrets.
+ * seule, montages de l'hôte (chemin source). Jamais les commandes ni le contenu des secrets. Les
+ * variables d'environnement ne sont examinées que si l'appelant le demande (option de la connexion,
+ * désactivée par défaut, #200) : EnvironmentSecrets n'en rend que des noms, jamais une valeur.
  *
  * Rien n'est corrigé ni signalé à la plateforme : le plugin constate, la personne décide (exception
  * justifiée et datée, voir HardeningException).
  *
- * @phpstan-type Finding array{code: string, detail: string}
+ * @phpstan-import-type Variable from EnvironmentSecrets
+ * @phpstan-type Finding array{code: string, detail: string, variables?: list<Variable>}
  */
 final class HardeningMapper
 {
@@ -50,6 +52,7 @@ final class HardeningMapper
     public const HOST_PID = 'host_pid';
     public const DANGEROUS_CAPABILITIES = 'dangerous_capabilities';
     public const SENSITIVE_MOUNT = 'sensitive_mount';
+    public const PLAINTEXT_SECRET = 'plaintext_secret';
     public const HOST_IPC = 'host_ipc';
     public const ADDED_CAPABILITIES = 'added_capabilities';
     public const ROOT_USER = 'root_user';
@@ -65,6 +68,7 @@ final class HardeningMapper
         self::HOST_PID               => self::SEVERITY_HIGH,
         self::DANGEROUS_CAPABILITIES => self::SEVERITY_HIGH,
         self::SENSITIVE_MOUNT        => self::SEVERITY_HIGH,
+        self::PLAINTEXT_SECRET       => self::SEVERITY_HIGH,
         self::HOST_IPC               => self::SEVERITY_MEDIUM,
         self::ADDED_CAPABILITIES     => self::SEVERITY_MEDIUM,
         self::ROOT_USER              => self::SEVERITY_MEDIUM,
@@ -96,13 +100,16 @@ final class HardeningMapper
     /**
      * Détail d'un conteneur Docker (hôte autonome) : HostConfig.{Privileged, NetworkMode, PidMode,
      * IpcMode, CapAdd, Memory, NanoCpus, CpuQuota, ReadonlyRootfs, Binds}, Config.User,
-     * Mounts[].{Type, Source}. Rien d'autre n'est lu.
+     * Mounts[].{Type, Source} et, si $environment, Config.Env (#200). Rien d'autre n'est lu.
      *
      * @param array<mixed> $inspect Réponse de /docker/containers/<id>/json.
+     * @param bool $environment Examiner les variables d'environnement (option de la connexion).
      * @return list<Finding>
      */
-    public static function fromContainerInspect(array $inspect): array
-    {
+    public static function fromContainerInspect(
+        #[\SensitiveParameter] array $inspect,
+        bool $environment = false
+    ): array {
         $host = self::arr($inspect['HostConfig'] ?? null);
         $config = self::arr($inspect['Config'] ?? null);
         $findings = [];
@@ -151,6 +158,10 @@ final class HardeningMapper
         if (($host['ReadonlyRootfs'] ?? false) !== true) {
             $findings[] = self::finding(self::WRITABLE_ROOTFS);
         }
+        if ($environment) {
+            $secrets = EnvironmentSecrets::fromDocker(self::arr($config['Env'] ?? null));
+            $findings = array_merge($findings, self::secretFindings($secrets));
+        }
 
         return self::sort($findings);
     }
@@ -158,14 +169,19 @@ final class HardeningMapper
     /**
      * Service Swarm (/docker/services) : Spec.TaskTemplate.ContainerSpec.{User, CapabilityAdd,
      * ReadOnly, Mounts[].{Type, Source}}, Spec.TaskTemplate.Resources.Limits.{MemoryBytes, NanoCPUs},
-     * réseaux (réseau « host »). Swarm ne connaît ni le mode privilégié ni le PID de l'hôte.
+     * réseaux (réseau « host ») et, si $environment, ContainerSpec.Env (#200). Swarm ne connaît ni
+     * le mode privilégié ni le PID de l'hôte.
      *
      * @param array<mixed> $service
      * @param array<string, string> $networkNames Identifiant de réseau => nom.
+     * @param bool $environment Examiner les variables d'environnement (option de la connexion).
      * @return list<Finding>
      */
-    public static function fromSwarmService(array $service, array $networkNames = []): array
-    {
+    public static function fromSwarmService(
+        #[\SensitiveParameter] array $service,
+        array $networkNames = [],
+        bool $environment = false
+    ): array {
         $spec = self::arr($service['Spec'] ?? null);
         $template = self::arr($spec['TaskTemplate'] ?? null);
         $container = self::arr($template['ContainerSpec'] ?? null);
@@ -205,6 +221,10 @@ final class HardeningMapper
         if (($container['ReadOnly'] ?? false) !== true) {
             $findings[] = self::finding(self::WRITABLE_ROOTFS);
         }
+        if ($environment) {
+            $secrets = EnvironmentSecrets::fromDocker(self::arr($container['Env'] ?? null));
+            $findings = array_merge($findings, self::secretFindings($secrets));
+        }
 
         return self::sort($findings);
     }
@@ -213,14 +233,18 @@ final class HardeningMapper
      * Conteneur d'un modèle de pod Kubernetes : spec.{hostNetwork, hostPID, hostIPC,
      * securityContext.{runAsUser, runAsNonRoot}, volumes[].hostPath.path} et, pour le conteneur,
      * securityContext.{privileged, runAsUser, runAsNonRoot, readOnlyRootFilesystem, capabilities.add},
-     * resources.limits.{memory, cpu}, volumeMounts[].name.
+     * resources.limits.{memory, cpu}, volumeMounts[].name et, si $environment, env[] (#200).
      *
      * @param array<mixed> $podSpec
      * @param array<mixed> $container
+     * @param bool $environment Examiner les variables d'environnement (option de la connexion).
      * @return list<Finding>
      */
-    public static function fromPodSpec(array $podSpec, array $container): array
-    {
+    public static function fromPodSpec(
+        #[\SensitiveParameter] array $podSpec,
+        #[\SensitiveParameter] array $container,
+        bool $environment = false
+    ): array {
         $podSecurity = self::arr($podSpec['securityContext'] ?? null);
         $security = self::arr($container['securityContext'] ?? null);
         $limits = self::arr(self::arr($container['resources'] ?? null)['limits'] ?? null);
@@ -274,8 +298,45 @@ final class HardeningMapper
         if (($security['readOnlyRootFilesystem'] ?? false) !== true) {
             $findings[] = self::finding(self::WRITABLE_ROOTFS);
         }
+        if ($environment) {
+            $secrets = EnvironmentSecrets::fromKubernetes(self::arr($container['env'] ?? null));
+            $findings = array_merge($findings, self::secretFindings($secrets));
+        }
 
         return self::sort($findings);
+    }
+
+    /**
+     * Écart « secret en clair » (#200) : noms des variables et raisons, jamais une valeur.
+     *
+     * @param list<Variable> $variables EnvironmentSecrets::fromDocker() ou fromKubernetes().
+     * @return list<Finding>
+     */
+    public static function secretFindings(array $variables): array
+    {
+        $variables = EnvironmentSecrets::normalize($variables);
+        if ($variables === []) {
+            return [];
+        }
+
+        return [
+            self::finding(self::PLAINTEXT_SECRET, implode(', ', array_column($variables, 'name')))
+            + ['variables' => $variables],
+        ];
+    }
+
+    /**
+     * Écarts enregistrés sans celui des secrets en clair (option désactivée, #200).
+     *
+     * @param list<Finding> $findings
+     * @return list<Finding>
+     */
+    public static function withoutSecrets(array $findings): array
+    {
+        return array_values(array_filter(
+            $findings,
+            static fn (array $finding): bool => $finding['code'] !== self::PLAINTEXT_SECRET
+        ));
     }
 
     /**
@@ -383,8 +444,13 @@ final class HardeningMapper
     public static function merge(array $lists): array
     {
         $details = [];
+        $variables = [];
         foreach ($lists as $findings) {
             foreach ($findings as $finding) {
+                if ($finding['code'] === self::PLAINTEXT_SECRET) {
+                    $variables = array_merge($variables, $finding['variables'] ?? []);
+                    continue;
+                }
                 $details[$finding['code']] ??= [];
                 foreach (explode(', ', $finding['detail']) as $part) {
                     if ($part !== '') {
@@ -398,7 +464,7 @@ final class HardeningMapper
             $merged[] = self::finding((string) $code, implode(', ', array_keys($parts)));
         }
 
-        return self::sort($merged);
+        return self::sort(array_merge($merged, self::secretFindings($variables)));
     }
 
     /**
@@ -456,6 +522,10 @@ final class HardeningMapper
             if (!is_array($finding) || !isset(self::RULES[$finding['code'] ?? null])) {
                 continue;
             }
+            if ($finding['code'] === self::PLAINTEXT_SECRET) {
+                $findings = array_merge($findings, self::secretFindings(self::arr($finding['variables'] ?? null)));
+                continue;
+            }
             $findings[] = self::finding((string) $finding['code'], self::str($finding['detail'] ?? null));
         }
 
@@ -468,7 +538,8 @@ final class HardeningMapper
      *
      * @param list<Finding> $findings
      * @param array<string, string> $exceptions Code => date de fin (AAAA-MM-JJ).
-     * @return list<array{code: string, detail: string, severity: string, exception: string}>
+     * @return list<array{code: string, detail: string, variables?: list<Variable>, severity: string,
+     *     exception: string}>
      *     `exception` : « active », « expired » ou ''.
      */
     public static function evaluate(array $findings, array $exceptions, string $today): array

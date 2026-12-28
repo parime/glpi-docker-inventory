@@ -225,15 +225,16 @@ final class UpdateTickets
     /**
      * Ticket suivi pour un service (onglet Versions), null s'il n'y en a pas ou s'il a disparu.
      *
+     * @param string $table Table de suivi (celle des tickets de mise à jour par défaut).
      * @return array{id: int, name: string, status: string, is_open: bool}|null
      */
-    public static function ticketFor(int $serviceId): ?array
+    public static function ticketFor(int $serviceId, string $table = self::TABLE): ?array
     {
         global $DB;
 
         $row = $DB->request([
             'SELECT' => ['tickets_id'],
-            'FROM'   => self::TABLE,
+            'FROM'   => $table,
             'WHERE'  => ['plugin_dockerinventory_services_id' => $serviceId],
             'LIMIT'  => 1,
         ])->current();

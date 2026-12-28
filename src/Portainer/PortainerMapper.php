@@ -40,8 +40,9 @@ use GlpiPlugin\Dockerinventory\Version\ImageAge;
  *   Mounts[].{Type, Name, Destination} ;
  * - image (/docker/images/json) : Id, RepoTags[], RepoDigests[], Created (date de construction, #91) ;
  * - détail d'un conteneur : HostConfig.RestartPolicy.{Name, MaximumRetryCount} ; réglages de sécurité
- *   (#71, voir HardeningMapper). Les variables d'environnement (Config.Env) et le contenu des secrets
- *   ne sont jamais lus.
+ *   (#71, voir HardeningMapper). Le contenu des secrets n'est jamais lu ; les variables
+ *   d'environnement (Config.Env) ne sont examinées que si la connexion le demande (#200), et seuls
+ *   les noms suspects sont gardés.
  * Étiquettes Traefik des services et des conteneurs (routes, #72) : voir ExposureMapper.
  *
  * @phpstan-import-type Route from ExposureMapper
@@ -112,6 +113,7 @@ final class PortainerMapper
      * @param array<string, mixed> $service Service tel que renvoyé par /docker/services.
      * @param array<string, string> $networkNames Identifiant de réseau => nom.
      * @param array<string, int> $runningByService Identifiant de service => tâches en cours.
+     * @param bool $environment Signaler les secrets en clair des variables (#200, option de la connexion).
      * @return array{service_uid: string, name: string, stack_name: string, image: string, tag: string,
      *     digest: string, mode: string, replicas: int|null, running_replicas: int, ports: string,
      *     networks: string, secrets: string, volumes: string, routes: string, hardening: string}|null Null
@@ -119,8 +121,12 @@ final class PortainerMapper
      *     `routes` : routes Traefik des étiquettes du service (JSON, ExposureMapper) ;
      *     `hardening` : configuration à risque (JSON, HardeningMapper, #71).
      */
-    public static function mapService(array $service, array $networkNames = [], array $runningByService = []): ?array
-    {
+    public static function mapService(
+        #[\SensitiveParameter] array $service,
+        array $networkNames = [],
+        array $runningByService = [],
+        bool $environment = false
+    ): ?array {
         $uid = self::str($service['ID'] ?? null);
         if ($uid === '') {
             return null;
@@ -211,7 +217,9 @@ final class PortainerMapper
             'secrets'          => self::join($secretList),
             'volumes'          => self::join($volumeList),
             'routes'           => ExposureMapper::encode(ExposureMapper::traefikRoutes($labels)),
-            'hardening'        => HardeningMapper::encode(HardeningMapper::fromSwarmService($service, $networkNames)),
+            'hardening'        => HardeningMapper::encode(
+                HardeningMapper::fromSwarmService($service, $networkNames, $environment)
+            ),
         ];
     }
 

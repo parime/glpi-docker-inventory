@@ -22,13 +22,17 @@ namespace GlpiPlugin\Dockerinventory;
 use CommonGLPI;
 use DbUtils;
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Dockerinventory\Hardening\EnvironmentSecrets;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
+use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
+use GlpiPlugin\Dockerinventory\Ticket\UpdateTickets;
 
 /**
  * Configuration à risque des services (#71) : mode privilégié, root, socket Docker, réseau ou PID
  * de l'hôte, capacités ajoutées, absence de limites, système de fichiers en écriture, montages
- * sensibles de l'hôte, relevés par l'import (lecture seule). Onglet « Configuration à risque » des
- * services et sous-page du même nom de l'entrée Parc > Inventaire Docker.
+ * sensibles de l'hôte, secrets en clair dans les variables (#200, option), relevés par l'import
+ * (lecture seule). Onglet « Configuration à risque » des services et sous-page du même nom de
+ * l'entrée Parc > Inventaire Docker.
  *
  * Le plugin constate ; la personne corrige sur la plateforme ou enregistre une exception justifiée
  * et datée (HardeningException). Rien n'est jamais modifié sur les plateformes.
@@ -90,8 +94,17 @@ class Hardening extends CommonGLPI
         if (!$item instanceof Service || !self::canView() || !$item->can($item->getID(), READ)) {
             return false;
         }
+        // #200 : ticket « secret en clair » du service, et examen des variables activé ou non.
+        $ticket = UpdateTickets::ticketFor((int) $item->getID(), EnvTickets::TABLE);
+        if ($ticket !== null && !(new \Ticket())->can($ticket['id'], READ)) {
+            $ticket = null;
+        }
+        $connection = new Connection();
+        $known = $connection->getFromDB((int) $item->fields['plugin_dockerinventory_connections_id']);
         TemplateRenderer::getInstance()->display('@dockerinventory/hardening_tab.html.twig', [
             'service'  => self::describe($item->fields),
+            'ticket'   => $ticket === null ? null : $ticket + ['url' => \Ticket::getFormURLWithID($ticket['id'])],
+            'env_checked' => $known && $connection->checksEnvironment(),
         ] + self::viewContext());
 
         return true;
@@ -109,6 +122,7 @@ class Hardening extends CommonGLPI
         return [
             'infos'       => self::infos(),
             'severities'  => self::severityInfos(),
+            'secret_reasons' => self::secretReasonLabels(),
             'page_url'    => self::getPageURL(),
             'action_url'  => self::getFormURLForActions(),
             'can_create'  => HardeningException::canCreate(),
@@ -219,6 +233,18 @@ class Hardening extends CommonGLPI
                     'dockerinventory'
                 ),
             ],
+            HardeningMapper::PLAINTEXT_SECRET => [
+                'label' => __('Secret en clair dans une variable d’environnement', 'dockerinventory'),
+                'icon'  => 'ti ti-lock-open',
+                'help'  => __(
+                    'Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais conservée ici.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), puis changer le secret.',
+                    'dockerinventory'
+                ),
+            ],
             HardeningMapper::HOST_IPC => [
                 'label' => __('Mémoire partagée de l’hôte', 'dockerinventory'),
                 'icon'  => 'ti ti-arrows-exchange',
@@ -265,6 +291,70 @@ class Hardening extends CommonGLPI
                 ),
             ],
         ];
+    }
+
+    /**
+     * Raisons de signaler une variable d'environnement (#200).
+     *
+     * @return array<string, string>
+     */
+    public static function secretReasonLabels(): array
+    {
+        return [
+            EnvironmentSecrets::REASON_NAME       => __('nom évocateur, valeur écrite en clair', 'dockerinventory'),
+            EnvironmentSecrets::REASON_KEY        => __('format connu de clé ou de jeton', 'dockerinventory'),
+            EnvironmentSecrets::REASON_CONNECTION => __(
+                'mot de passe dans une adresse de connexion',
+                'dockerinventory'
+            ),
+        ];
+    }
+
+    /**
+     * Examen des variables d'environnement (#200) : connexions des entités actives qui le demandent,
+     * parmi celles qui importent des services.
+     *
+     * @return array{active: int, total: int, config_url: string} `config_url` vide sans le droit de
+     *     modifier la configuration.
+     */
+    public static function environmentChecks(): array
+    {
+        $table = Connection::getTable();
+        $where = ['type' => Connection::WORKLOAD_TYPES, 'is_active' => 1]
+            + (new DbUtils())->getEntitiesRestrictCriteria($table, '', '', true);
+
+        return [
+            'active'     => countElementsInTable($table, $where + ['check_env_variables' => 1]),
+            'total'      => countElementsInTable($table, $where),
+            'config_url' => Connection::canUpdate() ? ConfigPage::url() : '',
+        ];
+    }
+
+    /**
+     * Retire l'écart « secret en clair » des services d'une connexion qui n'examine pas (ou plus)
+     * les variables d'environnement (#200) : un constat jamais mis à jour serait trompeur. Les
+     * autres écarts et les exceptions restent.
+     */
+    public static function removeSecretFindings(int $connectionId): void
+    {
+        global $DB;
+
+        $rows = $DB->request([
+            'SELECT' => ['id', 'hardening'],
+            'FROM'   => Service::getTable(),
+            'WHERE'  => [
+                'plugin_dockerinventory_connections_id' => $connectionId,
+                'hardening' => ['LIKE', '%"' . HardeningMapper::PLAINTEXT_SECRET . '"%'],
+            ],
+        ]);
+        foreach ($rows as $row) {
+            $findings = HardeningMapper::withoutSecrets(HardeningMapper::decode((string) $row['hardening']) ?? []);
+            $DB->update(
+                Service::getTable(),
+                ['hardening' => HardeningMapper::encode($findings)],
+                ['id' => (int) $row['id']]
+            );
+        }
     }
 
     /**

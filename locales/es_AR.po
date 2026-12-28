@@ -5641,13 +5641,6 @@ msgid "Exposé, vulnérable et mal configuré"
 msgstr "Expuesto, vulnerable y mal configurado"
 
 msgid ""
-"Une faille connue permet d’entrer dans ce service joignable, puis de prendre "
-"la main sur l’hôte."
-msgstr ""
-"Una falla conocida permite entrar en este servicio accesible y luego tomar "
-"el control del host."
-
-msgid ""
 "Corriger d’abord l’image ou retirer l’exposition, puis l’écart de "
 "configuration."
 msgstr ""
@@ -6489,3 +6482,167 @@ msgstr "Configuración > Notificaciones"
 
 msgid "« Ouvrir » mène à la première tâche à régler."
 msgstr "«Abrir» lleva a la primera tarea que configurar."
+
+#: templates/hardening.html.twig
+#, php-format
+msgid ""
+"Secrets en clair dans les variables d’environnement : recherchés sur %1$d "
+"connexion(s) sur %2$d."
+msgstr "Secretos en texto claro en las variables de entorno: buscados en %1$d de %2$d conexión(es)."
+
+#: templates/hardening.html.twig
+msgid "Choisir dans les connexions"
+msgstr "Elegir en las conexiones"
+
+#: templates/env_ticket_followup.html.twig
+msgid "Plus aucun secret en clair relevé sur ce service."
+msgstr "Ya no se detecta ningún secreto en texto claro en este servicio."
+
+#: templates/env_ticket_followup.html.twig
+msgid "variables encore signalées"
+msgstr "variables todavía señaladas"
+
+#: templates/env_ticket_followup.html.twig
+msgid "Variables qui ne sont plus signalées"
+msgstr "Variables que ya no se señalan"
+
+#: templates/hardening_tab.html.twig
+msgid ""
+"Variables d’environnement examinées à chaque import : noms seulement, jamais "
+"les valeurs."
+msgstr "Variables de entorno examinadas en cada importación: solo los nombres, nunca los valores."
+
+#: templates/hardening_tab.html.twig
+msgid ""
+"Variables d’environnement non examinées : l’option de la connexion est "
+"désactivée."
+msgstr "Variables de entorno no examinadas: la opción de la conexión está desactivada."
+
+#: templates/hardening_tab.html.twig
+msgid "Ticket « secret en clair »"
+msgstr "Ticket «secreto en texto claro»"
+
+#: templates/connection_form.html.twig
+msgid "Secrets en clair"
+msgstr "Secretos en texto claro"
+
+#: templates/connection_form.html.twig
+msgid ""
+"Avec cette option, chaque import lit en mémoire les variables "
+"d’environnement des services."
+msgstr "Con esta opción, cada importación lee en memoria las variables de entorno de los servicios."
+
+#: templates/connection_form.html.twig
+msgid ""
+"Seuls le nom des variables suspectes et la raison sont enregistrés, jamais "
+"une valeur."
+msgstr "Solo se guardan el nombre de las variables sospechosas y el motivo, nunca un valor."
+
+#: templates/connection_form.html.twig
+msgid ""
+"Ces noms sont visibles des personnes qui voient les services. La désactiver "
+"retire les constats."
+msgstr "Estos nombres son visibles para quien ve los servicios. Al desactivarla se retiran los hallazgos."
+
+#: templates/connection_form.html.twig
+msgid "Signaler les secrets en clair dans les variables"
+msgstr "Señalar los secretos en texto claro en las variables"
+
+#: templates/connection_form.html.twig
+msgid ""
+"Désactivé par défaut. Aucun droit de plus : le contenu des secrets n’est "
+"jamais lu."
+msgstr "Desactivado por defecto. Ningún permiso más: el contenido de los secretos nunca se lee."
+
+#: templates/connection_form.html.twig
+msgid "Avant d’activer"
+msgstr "Antes de activar"
+
+#: templates/connection_form.html.twig
+msgid ""
+"Avec « haute », un secret en clair signalé donne aussi un ticket par service."
+msgstr "Con «alta», un secreto en texto claro señalado también genera un ticket por servicio."
+
+#: templates/env_ticket_content.html.twig
+msgid ""
+"Des variables d’environnement de ce service semblent contenir un secret "
+"écrit en clair."
+msgstr "Variables de entorno de este servicio parecen contener un secreto escrito en texto claro."
+
+#: templates/env_ticket_content.html.twig
+msgid "Toute personne qui lit la configuration du service peut le voir."
+msgstr "Cualquiera que lea la configuración del servicio puede verlo."
+
+#: templates/env_ticket_content.html.twig
+msgid ""
+"Déplacer chaque secret dans un secret Docker ou Kubernetes, puis le "
+"renouveler : il a pu être lu."
+msgstr "Mover cada secreto a un secreto de Docker o Kubernetes y luego renovarlo: puede haber sido leído."
+
+#: templates/env_ticket_content.html.twig
+msgid ""
+"Le plugin ne conserve jamais la valeur, seulement le nom de la variable."
+msgstr "El plugin nunca conserva el valor, solo el nombre de la variable."
+
+#: src/Connection.php:295
+msgid "Secrets en clair signalés"
+msgstr "Secretos en texto claro señalados"
+
+#: src/Connection.php:977
+#, php-format
+msgid "Tickets de secrets en clair : %1$d créé(s), %2$d suivi(s) ajouté(s)."
+msgstr "Tickets de secretos en texto claro: %1$d creado(s), %2$d seguimiento(s) añadido(s)."
+
+#: src/Hardening.php:234
+msgid "Secret en clair dans une variable d’environnement"
+msgstr "Secreto en texto claro en una variable de entorno"
+
+#: src/Hardening.php:237
+msgid ""
+"Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais "
+"conservée ici."
+msgstr "Quien lee la configuración del servicio lee este secreto. Su valor nunca se conserva aquí."
+
+#: src/Hardening.php:241 src/RiskCombination.php:170
+msgid ""
+"Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), "
+"puis changer le secret."
+msgstr "Usar un secreto de Docker (variable _FILE) o de Kubernetes (secretKeyRef) y luego cambiar el secreto."
+
+#: src/Hardening.php:301
+msgid "nom évocateur, valeur écrite en clair"
+msgstr "nombre revelador, valor escrito en texto claro"
+
+#: src/Hardening.php:302
+msgid "format connu de clé ou de jeton"
+msgstr "formato conocido de clave o token"
+
+#: src/Hardening.php:304
+msgid "mot de passe dans une adresse de connexion"
+msgstr "contraseña en una dirección de conexión"
+
+#: src/RiskCombination.php:109
+msgid ""
+"Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé "
+"aggrave l’intrusion."
+msgstr "Un fallo conocido permite entrar en este servicio accesible; la desviación detectada agrava la intrusión."
+
+#: src/RiskCombination.php:163
+msgid "Exposé avec un secret en clair"
+msgstr "Expuesto con un secreto en texto claro"
+
+#: src/RiskCombination.php:166
+msgid ""
+"Une intrusion dans ce service joignable donnerait aussitôt les secrets de "
+"ses variables."
+msgstr "Una intrusión en este servicio accesible daría de inmediato los secretos de sus variables."
+
+#: src/Ticket/EnvTickets.php:185
+#, php-format
+msgid "Secret en clair dans les variables du service %s"
+msgstr "Secreto en texto claro en las variables del servicio %s"
+
+#: src/Ticket/EnvTickets.php:191
+#, php-format
+msgid "Secret en clair dans les variables du service %1$s de la stack %2$s"
+msgstr "Secreto en texto claro en las variables del servicio %1$s del stack %2$s"

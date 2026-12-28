@@ -173,7 +173,7 @@ service) : réglages de sécurité relevés à chaque import, sans requête de p
 | Gravité | Écarts |
 | --- | --- |
 | Critique | Mode privilégié ; socket d'un moteur de conteneurs monté (`docker.sock`, `containerd.sock`…) |
-| Haute | Réseau ou processus de l'hôte partagés ; capacités dangereuses (`SYS_ADMIN`, `NET_ADMIN`…) ; répertoire sensible de l'hôte monté (`/etc`, `/`, `/var/lib/docker`…) |
+| Haute | Secret en clair dans une variable d'environnement (option) ; réseau ou processus de l'hôte partagés ; capacités dangereuses (`SYS_ADMIN`, `NET_ADMIN`…) ; répertoire sensible de l'hôte monté (`/etc`, `/`, `/var/lib/docker`…) |
 | Moyenne | Mémoire partagée (IPC) de l'hôte ; autres capacités ajoutées ; exécution en root (aucun utilisateur défini) |
 | Basse | Aucune limite de mémoire ; aucune limite de processeur ; système de fichiers en écriture |
 
@@ -204,6 +204,36 @@ une exception en cours ne comptent pas. Gravité haute en orange, distincte du j
 moyenne, comme dans GRC Manager. GRC Manager peut lire cette synthèse par `Evidence::hardening()`
 comme preuve de la mesure A.8.9 (champ `expiring` : exceptions qui expirent bientôt).
 
+### Secrets en clair dans les variables d'environnement
+
+Option de chaque connexion Portainer ou Kubernetes, **désactivée par défaut**
+([réglage](administrateur.md#signaler-les-secrets-en-clair-dans-les-variables-facultatif)). Sans elle,
+aucune variable n'est examinée ; la page et l'onglet du service le disent.
+
+**La valeur n'est jamais conservée.** Elle est examinée en mémoire pendant l'import, puis oubliée :
+elle n'est écrite ni en base, ni dans un journal, un message, un ticket ou un historique, et il n'en
+reste ni une partie, ni la longueur, ni une empreinte. Seuls sont gardés le nom de la variable et la
+raison du signalement :
+
+| Raison | Exemple de variable signalée |
+| --- | --- |
+| Nom évocateur, valeur écrite en clair | `DB_PASSWORD`, `API_KEY`, `CLIENT_SECRET` |
+| Format connu de clé ou de jeton | clé privée PEM, identifiant de clé AWS, jeton GitHub, GitLab ou Slack, jeton JWT |
+| Mot de passe dans une adresse de connexion | `DATABASE_URL` de la forme `postgres://utilisateur:motdepasse@hote/base` |
+
+Ne sont pas signalés : une référence `valueFrom` (`secretKeyRef`…), une variable `*_FILE` ou un chemin
+sous `/run/secrets`, une référence `${VARIABLE}`, une valeur vide ou booléenne, un nom qui décrit un
+réglage (`TOKEN_TTL`, `PASSWORD_MIN_LENGTH`).
+
+Limites à connaître : l'analyse repose sur des noms et des formats connus, un secret au nom anodin peut
+donc lui échapper et un signalement reste à vérifier. Les conteneurs d'initialisation de Kubernetes,
+les arguments de commande et les variables chargées en bloc (`envFrom`) ne sont pas examinés. Une
+exception vaut pour l'écart entier du service : elle couvre aussi une variable ajoutée ensuite.
+
+Correction : déplacer le secret dans un [secret Docker](https://docs.docker.com/engine/swarm/secrets/)
+ou [Kubernetes](https://kubernetes.io/docs/concepts/configuration/secret/), puis le renouveler, car il
+a pu être lu.
+
 ## Combinaisons à risque (A.8.8, A.8.9)
 
 Un service exposé qui cumule une faille grave et une configuration dangereuse est bien plus
@@ -219,14 +249,15 @@ explication lisible, les raisons (signaux qui la composent) et la correction con
 | Exposé avec une vulnérabilité critique | Haute | Moyenne |
 | Exposé avec la main sur l'hôte (mode privilégié, socket du moteur) | Critique | Haute |
 | Exposé avec un isolement affaibli (réseau ou processus de l'hôte, capacités dangereuses, montage sensible) | Haute | Moyenne |
+| Exposé avec un secret en clair dans ses variables (option) | Haute | Moyenne |
 | Exposé et exécuté en root | Moyenne | Basse |
 
 La combinaison triple remplace les autres ; sinon une combinaison « vulnérabilité » et une
 combinaison « configuration » au plus. Le calcul est local, à chaque affichage, à partir de ce que
 le plugin a déjà relevé : exposition, analyses importées et catalogue KEV, vulnérabilités Harbor,
 configuration à risque. Rien n'est modifié, rien n'est envoyé, aucune action automatique. Un écart
-couvert par une exception en cours ne compte pas. Les variables d'environnement ne sont pas lues par
-l'import : un secret en clair n'entre donc pas dans le calcul. Par défaut, seuls les services
+couvert par une exception en cours ne compte pas. Un secret en clair n'entre dans le calcul que si
+l'option de la connexion est activée. Par défaut, seuls les services
 exposés sur Internet (probable) comptent ; l'onglet **Exploitation connue** de la configuration
 permet d'y ajouter les ports publiés sur toutes les adresses de l'hôte. GRC Manager peut lire ces
 combinaisons par `Evidence::riskCombinations()`.
@@ -334,7 +365,7 @@ chaque route), [utilisateurs](https://docs.portainer.io/admin/user/users) et
   dédiés aux droits minimaux (voir le [guide de l'administrateur](administrateur.md#droits-minimaux-dans-les-sources)).
 - **Rien n'est modifié automatiquement** dans GLPI : un service disparu est « retiré », pas
   supprimé ; les tickets ne changent jamais de statut, de priorité ni d'affectation tout seuls.
-- **Pas de secret importé** : noms des secrets seulement, jamais leur contenu ni les valeurs des
-  variables d'environnement ; clés d'API chiffrées avec la clé de GLPI.
+- **Pas de secret importé** : noms des secrets seulement, jamais leur contenu ; aucune valeur de
+  variable d'environnement conservée, même avec l'option qui les examine ; clés d'API chiffrées avec la clé de GLPI.
 - **Une perte de droits ne vide jamais l'inventaire** : un import qui ne voit plus rien est
   signalé par un avertissement et ne retire rien.
