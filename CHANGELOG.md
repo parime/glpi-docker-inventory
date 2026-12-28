@@ -5,6 +5,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Security
+
+- **Contrôles de sécurité communs v1.16.1** (depuis v1.15.6) : règle Semgrep bloquante contre un
+  secret déchiffré par `GLPIKey::decrypt()` écrit dans un fichier ou un journal, essai CSRF de la
+  matrice d'accès commune valable sous GLPI 12 (en-têtes `Origin` et `Sec-Fetch-Site`
+  d'un autre site), téléchargement d'axe-core fiable pour le parcours des pages (registre npm,
+  jsDelivr puis unpkg, empreinte vérifiée).
+
 ### Added
 
 - **Sauvegarde des données du plugin avant la désinstallation et avant chaque mise à jour, avec
