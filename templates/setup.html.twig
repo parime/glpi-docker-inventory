@@ -1,0 +1,153 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Écran « Assistant de configuration » de la page de configuration (#180, composant commun
+   parime/glpi-plugin-template#37) : une ligne par étape, avec son état calculé à chaque affichage
+   depuis la configuration réelle, un bouton direct vers le réglage et le chemin complet du menu
+   (charte, section 9). « Passer » et « Terminer » ne changent que l'état de l'assistant, jamais un
+   réglage. Variables : tabs, nav_title, steps, progress, finished, page_url. #}
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+{% set badges = {
+    'done':     ['success', 'ti-circle-check', __('Fait', 'dockerinventory')],
+    'todo':     ['warning', 'ti-clock', __('À faire', 'dockerinventory')],
+    'optional': ['secondary', 'ti-circle-dashed', __('Facultatif', 'dockerinventory')],
+    'error':    ['danger', 'ti-alert-circle', __('En erreur', 'dockerinventory')],
+} %}
+<div class="container-fluid">
+    {{ include('@dockerinventory/_page_help.html.twig', {
+        page: 'setup',
+        purpose: __(
+            'Voir d’un coup d’œil ce qu’il reste à régler pour que le plugin fonctionne.',
+            'dockerinventory'
+        ) ~ ' ' ~ __('L’assistant ne modifie rien lui-même.', 'dockerinventory'),
+        expected: __(
+            'Ouvrez chaque étape « À faire » ou « En erreur », réglez-la, puis revenez ici.',
+            'dockerinventory'
+        ) ~ ' ' ~ __('Passez ce qui ne vous concerne pas, puis terminez.', 'dockerinventory'),
+    }) }}
+    {{ include('@dockerinventory/_section_nav.html.twig') }}
+    <div class="card mb-3" id="dockerinventory-setup-steps">
+        <div class="card-header d-flex flex-wrap align-items-center gap-2">
+            <h2 class="card-title mb-0">
+                <i class="ti ti-list-check me-2" aria-hidden="true"></i>
+                {{- __('Assistant de configuration', 'dockerinventory') -}}
+            </h2>
+            <span class="ms-auto text-muted">
+                {{ __('%1$d étape(s) faite(s) sur %2$d', 'dockerinventory')|format(progress.done, progress.total) }}
+            </span>
+        </div>
+
+        {% if finished %}
+            <div class="card-body border-bottom d-flex flex-wrap align-items-center gap-2">
+                <span class="badge {{ tone.badge('success') }}">
+                    <i class="ti ti-circle-check me-1" aria-hidden="true"></i>
+                    {{- __('Assistant terminé', 'dockerinventory') -}}
+                </span>
+                <span class="text-muted small">
+                    {{ __('Il ne s’ouvre plus seul ; les états ci-dessous restent à jour.', 'dockerinventory') }}
+                </span>
+                <form method="post" action="{{ page_url }}" class="ms-auto">
+                    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" name="setup_wizard_action" value="reopen"
+                            class="btn btn-sm btn-outline-secondary">
+                        <i class="ti ti-refresh me-1" aria-hidden="true"></i>
+                        {{- __('Rouvrir l’assistant', 'dockerinventory') -}}
+                    </button>
+                </form>
+            </div>
+        {% endif %}
+
+        {% if steps is empty %}
+            <div class="card-body text-muted">
+                {{ __('Aucune étape à afficher avec votre profil.', 'dockerinventory') }}
+            </div>
+        {% else %}
+            <ol class="list-group list-group-flush list-group-numbered">
+                {% for step in steps %}
+                    {% set badge = step.skipped
+                        ? ['secondary', 'ti-player-skip-forward', __('Passée', 'dockerinventory')]
+                        : badges[step.state] %}
+                    <li class="list-group-item d-flex align-items-start gap-3" data-step="{{ step.key }}"
+                        data-state="{{ step.skipped ? 'skipped' : step.state }}">
+                        <div class="flex-fill">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <span class="fw-bold">{{ step.title }}</span>
+                                <span class="badge {{ tone.badge(badge[0]) }}">
+                                    <i class="ti {{ badge[1] }} me-1" aria-hidden="true"></i>{{ badge[2] }}
+                                </span>
+                            </div>
+                            <div class="text-muted">{{ step.description }}</div>
+                            <div class="small text-muted mt-1">
+                                <i class="ti ti-route me-1" aria-hidden="true"></i>{{ step.path }}
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ step.url }}" class="btn btn-sm btn-primary">
+                                <i class="ti ti-arrow-right me-1" aria-hidden="true"></i>
+                                {{- __('Ouvrir', 'dockerinventory') -}}
+                            </a>
+                            {% if step.skipped or step.state == 'todo' %}
+                                <form method="post" action="{{ page_url }}">
+                                    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="step" value="{{ step.key }}">
+                                    {% if step.skipped %}
+                                        <button type="submit" name="setup_wizard_action" value="unskip"
+                                                class="btn btn-sm btn-outline-secondary">
+                                            <i class="ti ti-arrow-back-up me-1" aria-hidden="true"></i>
+                                            {{- __('Ne plus passer', 'dockerinventory') -}}
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" name="setup_wizard_action" value="skip"
+                                                class="btn btn-sm btn-outline-secondary">
+                                            <i class="ti ti-player-skip-forward me-1" aria-hidden="true"></i>
+                                            {{- __('Passer', 'dockerinventory') -}}
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+
+        {% if not finished %}
+            <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+                <span class="text-muted small">
+                    {{ __(
+                        'L’assistant ne s’ouvrira plus seul ; l’encadré de l’onglet Connexions y ramène.',
+                        'dockerinventory'
+                    ) }}
+                </span>
+                {# Même action dans les deux cas : « Terminer » quand rien ne reste à faire, sinon
+                   « Passer l'assistant ». #}
+                <form method="post" action="{{ page_url }}" class="ms-auto">
+                    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                    {% if progress.remaining == 0 %}
+                        <button type="submit" name="setup_wizard_action" value="finish" class="btn btn-success">
+                            <i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Terminer', 'dockerinventory') }}
+                        </button>
+                    {% else %}
+                        <button type="submit" name="setup_wizard_action" value="finish"
+                                class="btn btn-outline-secondary">
+                            <i class="ti ti-player-track-next me-1" aria-hidden="true"></i>
+                            {{- __('Passer l’assistant', 'dockerinventory') -}}
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        {% endif %}
+    </div>
+</div>

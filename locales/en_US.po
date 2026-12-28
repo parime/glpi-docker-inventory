@@ -36,12 +36,20 @@ msgid "qui n’est pas dans la liste des registres maîtrisés"
 msgstr "which is not in the list of managed registries"
 
 #: templates/_harbor_service.html.twig
-msgid "Elle n’est ni analysée ni contrôlée par Harbor : la reconstruire depuis le registre maîtrisé."
-msgstr "It is neither scanned nor controlled by Harbor: rebuild it from the managed registry."
+msgid ""
+"Elle n’est ni analysée ni contrôlée par Harbor : la reconstruire depuis le "
+"registre maîtrisé."
+msgstr ""
+"It is neither scanned nor controlled by Harbor: rebuild it from the managed "
+"registry."
 
 #: templates/_harbor_service.html.twig
-msgid "Souvent une image multi-plateforme poussée depuis un hôte (Harbor n’en garde qu’une plateforme)."
-msgstr "Often a multi-platform image pushed from a host (Harbor keeps only one platform)."
+msgid ""
+"Souvent une image multi-plateforme poussée depuis un hôte (Harbor n’en garde "
+"qu’une plateforme)."
+msgstr ""
+"Often a multi-platform image pushed from a host (Harbor keeps only one "
+"platform)."
 
 #: templates/_harbor_service.html.twig
 msgid "L’analyse ci-dessous est celle de l’image actuelle de ce tag."
@@ -55,11 +63,13 @@ msgstr "no scan result for this image in Harbor."
 msgid "Artefact Harbor"
 msgstr "Harbor artifact"
 
-#: templates/_harbor_service.html.twig templates/version_tab.html.twig src/ImageVersion.php
+#: templates/_harbor_service.html.twig templates/version_tab.html.twig
+#: src/ImageVersion.php
 msgid "Rattachement"
 msgstr "Link"
 
-#: templates/_harbor_service.html.twig templates/harbor_images.html.twig templates/vuln_ticket_content.html.twig
+#: templates/_harbor_service.html.twig templates/harbor_images.html.twig
+#: templates/vuln_ticket_content.html.twig
 msgid "Empreinte"
 msgstr "Digest"
 
@@ -75,7 +85,8 @@ msgstr "no tag"
 msgid "Publié le"
 msgstr "Pushed on"
 
-#: templates/_harbor_service.html.twig templates/harbor_images.html.twig templates/vuln_ticket_content.html.twig
+#: templates/_harbor_service.html.twig templates/harbor_images.html.twig
+#: templates/vuln_ticket_content.html.twig
 msgid "Analyse"
 msgstr "Scan"
 
@@ -83,7 +94,8 @@ msgstr "Scan"
 msgid "Total"
 msgstr "Total"
 
-#: templates/_harbor_service.html.twig templates/harbor_images.html.twig templates/vuln_ticket_content.html.twig
+#: templates/_harbor_service.html.twig templates/harbor_images.html.twig
+#: templates/vuln_ticket_content.html.twig
 msgid "corrigibles"
 msgstr "fixable"
 
@@ -92,12 +104,16 @@ msgid "Image introuvable dans Harbor"
 msgstr "Image not found in Harbor"
 
 #: templates/_harbor_service.html.twig
-msgid "(ni par son empreinte, ni par son tag). Harbor est lu toutes les heures."
+msgid ""
+"(ni par son empreinte, ni par son tag). Harbor est lu toutes les heures."
 msgstr "(neither by its digest nor by its tag). Harbor is read every hour."
 
 #: templates/_harbor_service.html.twig
-msgid "Image hors des registres Harbor déclarés : pas d’analyse de vulnérabilités connue."
-msgstr "Image outside the declared Harbor registries: no known vulnerability scan."
+msgid ""
+"Image hors des registres Harbor déclarés : pas d’analyse de vulnérabilités "
+"connue."
+msgstr ""
+"Image outside the declared Harbor registries: no known vulnerability scan."
 
 #: templates/_harbor_service.html.twig
 msgid "Aucune connexion Harbor : pas d’analyse de vulnérabilités connue."
@@ -111,7 +127,9 @@ msgstr "See all Harbor images and their vulnerabilities"
 msgid "Tag mobile : la version réelle est donnée par l’empreinte."
 msgstr "Moving tag: the actual version is given by the digest."
 
-#: templates/_service_rows.html.twig templates/_version_rows.html.twig templates/eol_ticket_content.html.twig templates/harbor_images.html.twig templates/ticket_content.html.twig templates/vuln_ticket_content.html.twig
+#: templates/_service_rows.html.twig templates/_version_rows.html.twig
+#: templates/eol_ticket_content.html.twig templates/harbor_images.html.twig
+#: templates/ticket_content.html.twig templates/vuln_ticket_content.html.twig
 msgid "Service"
 msgstr "Service"
 
@@ -119,7 +137,8 @@ msgstr "Service"
 msgid "Image et tag"
 msgstr "Image and tag"
 
-#: templates/_service_rows.html.twig templates/service_form.html.twig src/Service.php
+#: templates/_service_rows.html.twig templates/service_form.html.twig
+#: src/Service.php
 msgid "Empreinte (digest)"
 msgstr "Digest"
 
@@ -131,7 +150,8 @@ msgstr "Replicas or containers"
 msgid "En cours sur ce nœud"
 msgstr "Running on this node"
 
-#: templates/_service_rows.html.twig templates/service_form.html.twig src/Service.php
+#: templates/_service_rows.html.twig templates/service_form.html.twig
+#: src/Service.php
 msgid "Ports publiés"
 msgstr "Published ports"
 
@@ -139,11 +159,15 @@ msgstr "Published ports"
 msgid "Statut"
 msgstr "Status"
 
-#: templates/_service_rows.html.twig templates/computer_nodes.html.twig templates/service_form.html.twig src/Service.php
+#: templates/_service_rows.html.twig templates/computer_nodes.html.twig
+#: templates/service_form.html.twig src/Service.php
 msgid "Vu la dernière fois"
 msgstr "Last seen"
 
-#: templates/_service_rows.html.twig templates/_version_rows.html.twig templates/eol_ticket_content.html.twig templates/harbor_images.html.twig templates/ticket_content.html.twig templates/vuln_ticket_content.html.twig src/ImageVersion.php src/Service.php
+#: templates/_service_rows.html.twig templates/_version_rows.html.twig
+#: templates/eol_ticket_content.html.twig templates/harbor_images.html.twig
+#: templates/ticket_content.html.twig templates/vuln_ticket_content.html.twig
+#: src/ImageVersion.php src/Service.php
 msgid "Stack"
 msgstr "Stack"
 
@@ -151,7 +175,8 @@ msgstr "Stack"
 msgid "C"
 msgstr "C"
 
-#: templates/_severity_badge.html.twig templates/vuln_ticket_content.html.twig templates/vuln_ticket_followup.html.twig
+#: templates/_severity_badge.html.twig templates/vuln_ticket_content.html.twig
+#: templates/vuln_ticket_followup.html.twig
 msgid "critiques"
 msgstr "critical"
 
@@ -159,7 +184,8 @@ msgstr "critical"
 msgid "H"
 msgstr "H"
 
-#: templates/_severity_badge.html.twig templates/vuln_ticket_content.html.twig templates/vuln_ticket_followup.html.twig
+#: templates/_severity_badge.html.twig templates/vuln_ticket_content.html.twig
+#: templates/vuln_ticket_followup.html.twig
 msgid "hautes"
 msgstr "high"
 
@@ -187,7 +213,8 @@ msgstr "Running"
 msgid "Arrêté"
 msgstr "Stopped"
 
-#: templates/_status_badge.html.twig templates/_version_rows.html.twig templates/computer_nodes.html.twig src/Service.php
+#: templates/_status_badge.html.twig templates/_version_rows.html.twig
+#: templates/computer_nodes.html.twig src/Service.php
 msgid "Retiré"
 msgstr "Retired"
 
@@ -211,35 +238,47 @@ msgstr "Why no service"
 msgid "Application et environnement"
 msgstr "Appliance and environment"
 
-#: templates/_version_rows.html.twig templates/eol_ticket_content.html.twig templates/harbor_images.html.twig templates/lifecycle.html.twig templates/service_form.html.twig templates/ticket_content.html.twig templates/version_tab.html.twig templates/vuln_ticket_content.html.twig src/ImageVersion.php src/Service.php
+#: templates/_version_rows.html.twig templates/eol_ticket_content.html.twig
+#: templates/harbor_images.html.twig templates/lifecycle.html.twig
+#: templates/service_form.html.twig templates/ticket_content.html.twig
+#: templates/version_tab.html.twig templates/vuln_ticket_content.html.twig
+#: src/ImageVersion.php src/Service.php
 msgid "Image"
 msgstr "Image"
 
-#: templates/_version_rows.html.twig templates/ticket_content.html.twig src/ImageVersion.php
+#: templates/_version_rows.html.twig templates/ticket_content.html.twig
+#: src/ImageVersion.php
 msgid "Version déployée"
 msgstr "Deployed version"
 
-#: templates/_version_rows.html.twig templates/ticket_content.html.twig src/ImageVersion.php
+#: templates/_version_rows.html.twig templates/ticket_content.html.twig
+#: src/ImageVersion.php
 msgid "Dernière version"
 msgstr "Latest version"
 
-#: templates/_version_rows.html.twig templates/ticket_content.html.twig templates/versions.html.twig src/ImageVersion.php
+#: templates/_version_rows.html.twig templates/ticket_content.html.twig
+#: templates/versions.html.twig src/ImageVersion.php
 msgid "Écart"
 msgstr "Gap"
 
-#: templates/_version_rows.html.twig templates/eol_ticket_content.html.twig templates/eol_ticket_followup.html.twig templates/version_tab.html.twig templates/versions.html.twig src/LifecycleProduct.php
+#: templates/_version_rows.html.twig templates/eol_ticket_content.html.twig
+#: templates/eol_ticket_followup.html.twig templates/version_tab.html.twig
+#: templates/versions.html.twig src/LifecycleProduct.php
 msgid "Fin de support"
 msgstr "End of support"
 
-#: templates/_version_rows.html.twig templates/version_tab.html.twig src/ImageVersion.php
+#: templates/_version_rows.html.twig templates/version_tab.html.twig
+#: src/ImageVersion.php
 msgid "Vérifié le"
 msgstr "Checked on"
 
-#: templates/_version_rows.html.twig templates/version_tab.html.twig src/ImageVersion.php
+#: templates/_version_rows.html.twig templates/version_tab.html.twig
+#: src/ImageVersion.php
 msgid "Registre"
 msgstr "Registry"
 
-#: templates/_version_rows.html.twig templates/version_tab.html.twig templates/wud_actions.html.twig src/ImageVersion.php
+#: templates/_version_rows.html.twig templates/version_tab.html.twig
+#: templates/wud_actions.html.twig src/ImageVersion.php
 msgid "Réplicas désynchronisés"
 msgstr "Replicas out of sync"
 
@@ -251,11 +290,13 @@ msgstr "New digest available"
 msgid "Erreur WUD"
 msgstr "WUD error"
 
-#: templates/_versions_tabs.html.twig templates/lifecycle.html.twig templates/versions.html.twig src/ImageVersion.php
+#: templates/_versions_tabs.html.twig templates/lifecycle.html.twig
+#: templates/versions.html.twig src/ImageVersion.php
 msgid "Versions des images"
 msgstr "Image versions"
 
-#: templates/_versions_tabs.html.twig templates/harbor_actions.html.twig templates/harbor_images.html.twig templates/managed_registries.html.twig
+#: templates/_versions_tabs.html.twig templates/harbor_actions.html.twig
+#: templates/harbor_images.html.twig templates/managed_registries.html.twig
 msgid "Images Harbor et vulnérabilités"
 msgstr "Harbor images and vulnerabilities"
 
@@ -312,8 +353,11 @@ msgid "Import depuis Portainer"
 msgstr "Import from Portainer"
 
 #: templates/connection_actions.html.twig
-msgid "L'import lit Portainer sans rien y modifier et tourne toutes les heures."
-msgstr "The import reads Portainer without changing anything there and runs every hour."
+msgid ""
+"L'import lit Portainer sans rien y modifier et tourne toutes les heures."
+msgstr ""
+"The import reads Portainer without changing anything there and runs every "
+"hour."
 
 #: templates/connection_actions.html.twig
 msgid "Le bouton « Importer maintenant » le lance tout de suite."
@@ -327,7 +371,8 @@ msgstr "Last import"
 msgid "Stacks"
 msgstr "Stacks"
 
-#: templates/connection_actions.html.twig templates/versions.html.twig src/Service.php
+#: templates/connection_actions.html.twig templates/versions.html.twig
+#: src/Service.php
 msgid "Services"
 msgstr "Services"
 
@@ -347,7 +392,8 @@ msgstr "linked to a computer"
 msgid "Applications créées"
 msgstr "Appliances created"
 
-#: templates/connection_actions.html.twig templates/harbor_actions.html.twig templates/wud_actions.html.twig
+#: templates/connection_actions.html.twig templates/harbor_actions.html.twig
+#: templates/wud_actions.html.twig
 msgid "Tester la connexion"
 msgstr "Test the connection"
 
@@ -359,7 +405,8 @@ msgstr "Import now"
 msgid "Portainer sur un réseau privé (GLPI 12)"
 msgstr "Portainer on a private network (GLPI 12)"
 
-#: templates/connection_actions.html.twig templates/harbor_actions.html.twig templates/wud_actions.html.twig
+#: templates/connection_actions.html.twig templates/harbor_actions.html.twig
+#: templates/wud_actions.html.twig
 msgid "GLPI 12 refuse par défaut les appels vers un réseau privé."
 msgstr "By default, GLPI 12 refuses calls to a private network."
 
@@ -368,7 +415,8 @@ msgid "Pour Portainer seulement, ajouter dans config/local_define.php :"
 msgstr "To allow them for Portainer only, add to config/local_define.php:"
 
 #: templates/connection_form.html.twig
-msgid "Un mot de passe est enregistré (chiffré) : laisser vide pour le conserver."
+msgid ""
+"Un mot de passe est enregistré (chiffré) : laisser vide pour le conserver."
 msgstr "A password is stored (encrypted): leave empty to keep it."
 
 #: templates/connection_form.html.twig
@@ -384,12 +432,16 @@ msgid "Une clé est enregistrée (chiffrée) : laisser vide pour la conserver."
 msgstr "A key is stored (encrypted): leave empty to keep it."
 
 #: templates/connection_form.html.twig
-msgid "Jeton d'accès d'un utilisateur Portainer dédié, aux droits de lecture seuls."
+msgid ""
+"Jeton d'accès d'un utilisateur Portainer dédié, aux droits de lecture seuls."
 msgstr "Access token of a dedicated Portainer user with read-only rights."
 
 #: templates/connection_form.html.twig
-msgid "Appliqué seulement aux applications créées par l'import, jamais aux applications existantes."
-msgstr "Applied only to appliances created by the import, never to existing ones."
+msgid ""
+"Appliqué seulement aux applications créées par l'import, jamais aux "
+"applications existantes."
+msgstr ""
+"Applied only to appliances created by the import, never to existing ones."
 
 #: templates/connection_form.html.twig src/Connection.php
 msgid "Type"
@@ -420,16 +472,24 @@ msgid "Hôte dans les images"
 msgstr "Host in the images"
 
 #: templates/connection_form.html.twig
-msgid "Seulement s’il diffère de l’adresse : début des images (registry.exemple.test:5000/...)."
-msgstr "Only if it differs from the address: start of the images (registry.exemple.test:5000/...)."
+msgid ""
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
+msgstr ""
+"Only if it differs from the address: start of the images (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
 msgstr "Robot account"
 
 #: templates/connection_form.html.twig
-msgid "Compte robot Harbor avec le seul droit de lecture (pull) ; vide pour les projets publics."
-msgstr "Harbor robot account with the read (pull) right only; empty for public projects."
+msgid ""
+"Compte robot Harbor avec le seul droit de lecture (pull) ; vide pour les "
+"projets publics."
+msgstr ""
+"Harbor robot account with the read (pull) right only; empty for public "
+"projects."
 
 #: templates/connection_form.html.twig
 msgid "Mot de passe"
@@ -440,7 +500,8 @@ msgid "Effacer le mot de passe"
 msgstr "Clear the password"
 
 #: templates/connection_form.html.twig
-msgid "Oui : le mot de passe enregistré est supprimé (projets publics seulement)."
+msgid ""
+"Oui : le mot de passe enregistré est supprimé (projets publics seulement)."
 msgstr "Yes: the stored password is deleted (public projects only)."
 
 #: templates/connection_form.html.twig
@@ -488,8 +549,12 @@ msgid "Créer des tickets de mise à jour"
 msgstr "Create update tickets"
 
 #: templates/connection_form.html.twig
-msgid "Désactivé par défaut. Un ticket par service, puis des suivis : jamais de doublon."
-msgstr "Disabled by default. One ticket per service, then follow-ups: never a duplicate."
+msgid ""
+"Désactivé par défaut. Un ticket par service, puis des suivis : jamais de "
+"doublon."
+msgstr ""
+"Disabled by default. One ticket per service, then follow-ups: never a "
+"duplicate."
 
 #: templates/connection_form.html.twig
 msgid "Seuil"
@@ -517,7 +582,9 @@ msgstr "Ticket template"
 
 #: templates/connection_form.html.twig
 msgid "Ses champs prédéfinis (type, urgence, demandeur...) servent de départ."
-msgstr "Its predefined fields (type, urgency, requester...) are used as a starting point."
+msgstr ""
+"Its predefined fields (type, urgency, requester...) are used as a starting "
+"point."
 
 #: templates/connection_form.html.twig
 msgid "Tickets de fin de support"
@@ -528,7 +595,8 @@ msgid "Créer des tickets de fin de support"
 msgstr "Create end-of-support tickets"
 
 #: templates/connection_form.html.twig
-msgid "Désactivé par défaut. La source des cycles de vie doit aussi être activée."
+msgid ""
+"Désactivé par défaut. La source des cycles de vie doit aussi être activée."
 msgstr "Disabled by default. The lifecycle source must also be enabled."
 
 #: templates/connection_form.html.twig
@@ -536,11 +604,16 @@ msgid "Délai avant la fin de support (jours)"
 msgstr "Notice before end of support (days)"
 
 #: templates/connection_form.html.twig
-msgid "Ticket quand la branche déployée arrive en fin de support dans ce délai (0 : une fois atteinte)."
-msgstr "Ticket when the deployed branch reaches end of support within this period (0: once reached)."
+msgid ""
+"Ticket quand la branche déployée arrive en fin de support dans ce délai (0 : "
+"une fois atteinte)."
+msgstr ""
+"Ticket when the deployed branch reaches end of support within this period "
+"(0: once reached)."
 
 #: templates/connection_form.html.twig
-msgid "Catégorie, groupe et modèle : ceux des tickets de mise à jour ci-dessus."
+msgid ""
+"Catégorie, groupe et modèle : ceux des tickets de mise à jour ci-dessus."
 msgstr "Category, group and template: those of the update tickets above."
 
 #: templates/connection_form.html.twig
@@ -556,8 +629,12 @@ msgid "Créer des tickets de vulnérabilité"
 msgstr "Create vulnerability tickets"
 
 #: templates/connection_form.html.twig
-msgid "Désactivé par défaut. Selon l’analyse Harbor de l’image qui tourne : un ticket par service, puis des suivis."
-msgstr "Disabled by default. Based on the Harbor scan of the running image: one ticket per service, then follow-ups."
+msgid ""
+"Désactivé par défaut. Selon l’analyse Harbor de l’image qui tourne : un "
+"ticket par service, puis des suivis."
+msgstr ""
+"Disabled by default. Based on the Harbor scan of the running image: one "
+"ticket per service, then follow-ups."
 
 #: templates/connection_form.html.twig
 msgid "Gravité minimale des vulnérabilités qui donne un ticket."
@@ -572,16 +649,26 @@ msgid "Le plugin lit ces outils sans jamais rien y modifier."
 msgstr "The plugin reads these tools without ever changing anything in them."
 
 #: templates/connection_type_choice.html.twig
-msgid "Commencez par Portainer : WUD complète les services que Portainer a importés."
-msgstr "Start with Portainer: WUD completes the services that Portainer imported."
+msgid ""
+"Commencez par Portainer : WUD complète les services que Portainer a importés."
+msgstr ""
+"Start with Portainer: WUD completes the services that Portainer imported."
 
 #: templates/connection_type_choice.html.twig
-msgid "Sans WUD, Docker Hub est lu directement ; Harbor sert aux images de vos projets."
-msgstr "Without WUD, Docker Hub is read directly; Harbor serves the images of your projects."
+msgid ""
+"Sans WUD, Docker Hub est lu directement ; Harbor sert aux images de vos "
+"projets."
+msgstr ""
+"Without WUD, Docker Hub is read directly; Harbor serves the images of your "
+"projects."
 
 #: templates/connection_type_choice.html.twig
-msgid "Stacks Swarm et Compose, services, conteneurs et hôtes : ce qui tourne, et où."
-msgstr "Swarm and Compose stacks, services, containers and hosts: what runs, and where."
+msgid ""
+"Stacks Swarm et Compose, services, conteneurs et hôtes : ce qui tourne, et "
+"où."
+msgstr ""
+"Swarm and Compose stacks, services, containers and hosts: what runs, and "
+"where."
 
 #: templates/connection_type_choice.html.twig
 msgid "Version déployée et dernière version disponible de chaque image."
@@ -592,14 +679,23 @@ msgid "Registre privé : dernières versions de vos images, sans WUD."
 msgstr "Private registry: latest versions of your images, without WUD."
 
 #: templates/eol_ticket_content.html.twig
-msgid "La branche de l’image déployée par ce service arrive en fin de support, ou l’a dépassée."
-msgstr "The branch of the image deployed by this service is reaching, or has passed, its end of support."
+msgid ""
+"La branche de l’image déployée par ce service arrive en fin de support, ou "
+"l’a dépassée."
+msgstr ""
+"The branch of the image deployed by this service is reaching, or has passed, "
+"its end of support."
 
 #: templates/eol_ticket_content.html.twig
-msgid "Elle ne recevra plus de correctifs de sécurité : prévoir le passage à une branche maintenue."
-msgstr "It will no longer receive security fixes: plan the move to a maintained branch."
+msgid ""
+"Elle ne recevra plus de correctifs de sécurité : prévoir le passage à une "
+"branche maintenue."
+msgstr ""
+"It will no longer receive security fixes: plan the move to a maintained "
+"branch."
 
-#: templates/eol_ticket_content.html.twig templates/ticket_content.html.twig templates/vuln_ticket_content.html.twig
+#: templates/eol_ticket_content.html.twig templates/ticket_content.html.twig
+#: templates/vuln_ticket_content.html.twig
 msgid "Application"
 msgstr "Appliance"
 
@@ -611,7 +707,10 @@ msgstr "Branch"
 msgid "atteinte (date non publiée)"
 msgstr "reached (date not published)"
 
-#: templates/eol_ticket_content.html.twig templates/eol_ticket_followup.html.twig templates/ticket_content.html.twig templates/ticket_followup.html.twig templates/vuln_ticket_content.html.twig templates/vuln_ticket_followup.html.twig
+#: templates/eol_ticket_content.html.twig
+#: templates/eol_ticket_followup.html.twig templates/ticket_content.html.twig
+#: templates/ticket_followup.html.twig templates/vuln_ticket_content.html.twig
+#: templates/vuln_ticket_followup.html.twig
 msgid "Voir le service dans GLPI"
 msgstr "View the service in GLPI"
 
@@ -619,9 +718,14 @@ msgstr "View the service in GLPI"
 msgid "Ticket créé par Inventaire Docker, délai choisi (jours) :"
 msgstr "Ticket created by Docker Inventory, chosen notice (days):"
 
-#: templates/eol_ticket_content.html.twig templates/ticket_content.html.twig templates/vuln_ticket_content.html.twig
-msgid "Un suivi sera ajouté si la situation change ; jamais de changement de statut, de priorité ni d’affectation."
-msgstr "A follow-up will be added if the situation changes; never any change of status, priority or assignment."
+#: templates/eol_ticket_content.html.twig templates/ticket_content.html.twig
+#: templates/vuln_ticket_content.html.twig
+msgid ""
+"Un suivi sera ajouté si la situation change ; jamais de changement de "
+"statut, de priorité ni d’affectation."
+msgstr ""
+"A follow-up will be added if the situation changes; never any change of "
+"status, priority or assignment."
 
 #: templates/eol_ticket_followup.html.twig
 msgid "Branche maintenue"
@@ -631,16 +735,20 @@ msgstr "Maintained branch"
 msgid "le service utilise maintenant"
 msgstr "the service now uses"
 
-#: templates/eol_ticket_followup.html.twig templates/ticket_followup.html.twig templates/vuln_ticket_followup.html.twig
+#: templates/eol_ticket_followup.html.twig templates/ticket_followup.html.twig
+#: templates/vuln_ticket_followup.html.twig
 msgid "Nouvelle situation"
 msgstr "New situation"
 
-#: templates/eol_ticket_followup.html.twig templates/ticket_followup.html.twig templates/vuln_ticket_followup.html.twig
+#: templates/eol_ticket_followup.html.twig templates/ticket_followup.html.twig
+#: templates/vuln_ticket_followup.html.twig
 msgid "Situation précédente"
 msgstr "Previous situation"
 
-#: templates/eol_ticket_followup.html.twig templates/ticket_followup.html.twig templates/vuln_ticket_followup.html.twig
-msgid "Suivi ajouté par Inventaire Docker : le statut du ticket n’est pas modifié."
+#: templates/eol_ticket_followup.html.twig templates/ticket_followup.html.twig
+#: templates/vuln_ticket_followup.html.twig
+msgid ""
+"Suivi ajouté par Inventaire Docker : le statut du ticket n’est pas modifié."
 msgstr "Follow-up added by Docker Inventory: the ticket status is not changed."
 
 #: templates/harbor_actions.html.twig
@@ -648,15 +756,20 @@ msgid "Versions depuis le registre Harbor"
 msgstr "Versions from the Harbor registry"
 
 #: templates/harbor_actions.html.twig
-msgid "Pour les services qu’aucune connexion WUD ne suit, le plugin lit la liste des tags de leur image."
-msgstr "For services that no WUD connection follows, the plugin reads the tag list of their image."
+msgid ""
+"Pour les services qu’aucune connexion WUD ne suit, le plugin lit la liste "
+"des tags de leur image."
+msgstr ""
+"For services that no WUD connection follows, the plugin reads the tag list "
+"of their image."
 
 #: templates/harbor_actions.html.twig
 msgid "Seule cette liste est lue : rien n’est modifié dans Harbor."
 msgstr "Only this list is read: nothing is changed in Harbor."
 
 #: templates/harbor_actions.html.twig
-msgid "La vérification tourne toutes les heures ; le bouton la lance tout de suite."
+msgid ""
+"La vérification tourne toutes les heures ; le bouton la lance tout de suite."
 msgstr "The check runs every hour; the button starts it right away."
 
 #: templates/harbor_actions.html.twig
@@ -700,12 +813,20 @@ msgid "Projets, artefacts et analyses de vulnérabilités"
 msgstr "Projects, artifacts and vulnerability scans"
 
 #: templates/harbor_actions.html.twig
-msgid "Le plugin lit les projets, dépôts et artefacts visibles par le compte robot, avec le résumé de leur analyse."
-msgstr "The plugin reads the projects, repositories and artifacts visible to the robot account, with their scan summary."
+msgid ""
+"Le plugin lit les projets, dépôts et artefacts visibles par le compte robot, "
+"avec le résumé de leur analyse."
+msgstr ""
+"The plugin reads the projects, repositories and artifacts visible to the "
+"robot account, with their scan summary."
 
 #: templates/harbor_actions.html.twig
-msgid "Droits suffisants : lecture des projets, dépôts et artefacts ; aucun droit d’écriture ni de lancement d’analyse."
-msgstr "Sufficient permissions: read projects, repositories and artifacts; no write or scan permission."
+msgid ""
+"Droits suffisants : lecture des projets, dépôts et artefacts ; aucun droit "
+"d’écriture ni de lancement d’analyse."
+msgstr ""
+"Sufficient permissions: read projects, repositories and artifacts; no write "
+"or scan permission."
 
 #: templates/harbor_actions.html.twig
 msgid "La lecture tourne toutes les heures ; le bouton la lance tout de suite."
@@ -748,8 +869,12 @@ msgid "Connexions et registres maîtrisés"
 msgstr "Connections and managed registries"
 
 #: templates/harbor_images.html.twig
-msgid "Pour chaque image déployée : l’artefact Harbor qui lui correspond et le résumé de son analyse de vulnérabilités."
-msgstr "For each deployed image: the matching Harbor artifact and the summary of its vulnerability scan."
+msgid ""
+"Pour chaque image déployée : l’artefact Harbor qui lui correspond et le "
+"résumé de son analyse de vulnérabilités."
+msgstr ""
+"For each deployed image: the matching Harbor artifact and the summary of its "
+"vulnerability scan."
 
 #: templates/harbor_images.html.twig
 msgid "Données lues dans Harbor toutes les heures, sans rien y modifier."
@@ -760,8 +885,12 @@ msgid "Aucune connexion Harbor pour le moment."
 msgstr "No Harbor connection yet."
 
 #: templates/harbor_images.html.twig
-msgid "Ajoutez une connexion de type Harbor (compte robot en lecture seule) dans la configuration du plugin."
-msgstr "Add a Harbor connection (read-only robot account) in the plugin configuration."
+msgid ""
+"Ajoutez une connexion de type Harbor (compte robot en lecture seule) dans la "
+"configuration du plugin."
+msgstr ""
+"Add a Harbor connection (read-only robot account) in the plugin "
+"configuration."
 
 #: templates/harbor_images.html.twig
 msgid "Ajouter une connexion Harbor"
@@ -884,22 +1013,38 @@ msgid "Désactivée"
 msgstr "Disabled"
 
 #: templates/lifecycle.html.twig
-msgid "Une image peut être à jour dans sa branche alors que cette branche ne reçoit plus de correctifs."
-msgstr "An image can be up to date within its branch while that branch no longer receives fixes."
+msgid ""
+"Une image peut être à jour dans sa branche alors que cette branche ne reçoit "
+"plus de correctifs."
+msgstr ""
+"An image can be up to date within its branch while that branch no longer "
+"receives fixes."
 
 #: templates/lifecycle.html.twig
-msgid "Le plugin compare la branche déployée aux dates de fin de support publiées par une source ouverte."
-msgstr "The plugin compares the deployed branch with end-of-support dates published by an open source."
+msgid ""
+"Le plugin compare la branche déployée aux dates de fin de support publiées "
+"par une source ouverte."
+msgstr ""
+"The plugin compares the deployed branch with end-of-support dates published "
+"by an open source."
 
 #: templates/lifecycle.html.twig
-msgid "Appel sortant, désactivé par défaut : une requête par produit et par jour au plus."
-msgstr "Outgoing call, disabled by default: at most one request per product per day."
+msgid ""
+"Appel sortant, désactivé par défaut : une requête par produit et par jour au "
+"plus."
+msgstr ""
+"Outgoing call, disabled by default: at most one request per product per day."
 
 #: templates/lifecycle.html.twig
-msgid "Seul le nom du produit est envoyé (postgresql, nodejs...), jamais vos services ni vos hôtes."
-msgstr "Only the product name is sent (postgresql, nodejs...), never your services or hosts."
+msgid ""
+"Seul le nom du produit est envoyé (postgresql, nodejs...), jamais vos "
+"services ni vos hôtes."
+msgstr ""
+"Only the product name is sent (postgresql, nodejs...), never your services "
+"or hosts."
 
-#: templates/lifecycle.html.twig templates/ticket_content.html.twig templates/version_tab.html.twig src/ImageVersion.php
+#: templates/lifecycle.html.twig templates/ticket_content.html.twig
+#: templates/version_tab.html.twig src/ImageVersion.php
 msgid "Source"
 msgstr "Source"
 
@@ -940,7 +1085,9 @@ msgid "Aucune donnée pour le moment."
 msgstr "No data yet."
 
 #: templates/lifecycle.html.twig
-msgid "Cliquez sur « Mettre à jour maintenant » ou attendez la tâche automatique (une fois par jour)."
+msgid ""
+"Cliquez sur « Mettre à jour maintenant » ou attendez la tâche automatique "
+"(une fois par jour)."
 msgstr "Click \"Update now\" or wait for the automatic action (once a day)."
 
 #: templates/lifecycle.html.twig
@@ -948,8 +1095,11 @@ msgid "Activez la lecture des cycles de vie ci-dessus."
 msgstr "Enable lifecycle reading above."
 
 #: templates/lifecycle.html.twig
-msgid "Produits non lus à la dernière mise à jour (les données déjà en cache restent utilisées) :"
-msgstr "Products not read at the last update (data already cached is still used):"
+msgid ""
+"Produits non lus à la dernière mise à jour (les données déjà en cache "
+"restent utilisées) :"
+msgstr ""
+"Products not read at the last update (data already cached is still used):"
 
 #: templates/lifecycle.html.twig
 msgid "données du"
@@ -960,8 +1110,12 @@ msgid "Images en service sans correspondance"
 msgstr "Images in use without mapping"
 
 #: templates/lifecycle.html.twig
-msgid "Leur fin de support reste « inconnue » : le plugin ne devine jamais le produit d’une image."
-msgstr "Their end of support stays \"unknown\": the plugin never guesses the product of an image."
+msgid ""
+"Leur fin de support reste « inconnue » : le plugin ne devine jamais le "
+"produit d’une image."
+msgstr ""
+"Their end of support stays \"unknown\": the plugin never guesses the product "
+"of an image."
 
 #: templates/lifecycle.html.twig
 msgid "Ajoutez une correspondance pour celles qui ont un cycle de vie publié."
@@ -980,12 +1134,20 @@ msgid "Correspondance image → produit"
 msgstr "Image → product mapping"
 
 #: templates/lifecycle.html.twig
-msgid "Image : nom sans tag (postgres, bitnami/redis, registry.exemple.test/outils/api)."
-msgstr "Image: name without tag (postgres, bitnami/redis, registry.exemple.test/outils/api)."
+msgid ""
+"Image : nom sans tag (postgres, bitnami/redis, registry.exemple.test/outils/"
+"api)."
+msgstr ""
+"Image: name without tag (postgres, bitnami/redis, registry.exemple.test/"
+"outils/api)."
 
 #: templates/lifecycle.html.twig
-msgid "Produit : son nom dans la source, en minuscules (postgresql, nodejs, apache-http-server)."
-msgstr "Product: its name in the source, in lowercase (postgresql, nodejs, apache-http-server)."
+msgid ""
+"Produit : son nom dans la source, en minuscules (postgresql, nodejs, apache-"
+"http-server)."
+msgstr ""
+"Product: its name in the source, in lowercase (postgresql, nodejs, apache-"
+"http-server)."
 
 #: templates/lifecycle.html.twig
 msgid "Produit"
@@ -1032,20 +1194,32 @@ msgid "Images déployées hors de ces registres : signalées."
 msgstr "Deployed images outside these registries: flagged."
 
 #: templates/managed_registries.html.twig
-msgid "Une image qui ne vient pas d’un registre maîtrisé n’est ni analysée ni contrôlée."
-msgstr "An image that does not come from a managed registry is neither scanned nor controlled."
+msgid ""
+"Une image qui ne vient pas d’un registre maîtrisé n’est ni analysée ni "
+"contrôlée."
+msgstr ""
+"An image that does not come from a managed registry is neither scanned nor "
+"controlled."
 
 #: templates/managed_registries.html.twig
-msgid "Elle est signalée dans l’onglet « Images Harbor et vulnérabilités » et sur la fiche du service."
-msgstr "It is flagged in the \"Harbor images and vulnerabilities\" tab and on the service form."
+msgid ""
+"Elle est signalée dans l’onglet « Images Harbor et vulnérabilités » et sur "
+"la fiche du service."
+msgstr ""
+"It is flagged in the \"Harbor images and vulnerabilities\" tab and on the "
+"service form."
 
 #: templates/managed_registries.html.twig
 msgid "Hôtes des registres maîtrisés, un par ligne"
 msgstr "Hosts of the managed registries, one per line"
 
 #: templates/managed_registries.html.twig
-msgid "Tel qu’écrit au début des images (registry.exemple.test:5000/outils/wiki). docker.io : Docker Hub."
-msgstr "As written at the beginning of images (registry.exemple.test:5000/outils/wiki). docker.io: Docker Hub."
+msgid ""
+"Tel qu’écrit au début des images (registry.exemple.test:5000/outils/wiki). "
+"docker.io : Docker Hub."
+msgstr ""
+"As written at the beginning of images (registry.exemple.test:5000/outils/"
+"wiki). docker.io: Docker Hub."
 
 #: templates/managed_registries.html.twig
 msgid "Laisser vide pour utiliser les hôtes des connexions Harbor :"
@@ -1180,10 +1354,13 @@ msgid "Aucune version connue pour le moment."
 msgstr "No known version yet."
 
 #: templates/version_tab.html.twig templates/versions.html.twig
-msgid "Ajoutez une connexion WUD, ou lancez la vérification des registres (toutes les heures)."
+msgid ""
+"Ajoutez une connexion WUD, ou lancez la vérification des registres (toutes "
+"les heures)."
 msgstr "Add a WUD connection, or run the registry check (every hour)."
 
-#: templates/version_tab.html.twig templates/versions.html.twig src/Connection.php
+#: templates/version_tab.html.twig templates/versions.html.twig
+#: src/Connection.php
 msgid "Connexions Docker"
 msgstr "Docker connections"
 
@@ -1192,7 +1369,8 @@ msgid "Aucune version connue pour ce service (ni WUD, ni registre)."
 msgstr "No known version for this service (neither WUD nor registry)."
 
 #: templates/version_tab.html.twig
-msgid "Les registres sont vérifiés toutes les heures pour les services sans WUD."
+msgid ""
+"Les registres sont vérifiés toutes les heures pour les services sans WUD."
 msgstr "Registries are checked every hour for services without WUD."
 
 #: templates/version_tab.html.twig
@@ -1212,7 +1390,8 @@ msgid "Version de l’image"
 msgstr "Image version"
 
 #: templates/version_tab.html.twig
-msgid "Conteneurs dans des versions différentes (mise à jour en cours ou bloquée) :"
+msgid ""
+"Conteneurs dans des versions différentes (mise à jour en cours ou bloquée) :"
 msgstr "Containers in different versions (update in progress or stuck):"
 
 #: templates/version_tab.html.twig
@@ -1264,8 +1443,12 @@ msgid "Versions des images de cette application"
 msgstr "Image versions of this appliance"
 
 #: templates/version_tab.html.twig
-msgid "Versions lues dans What’s Up Docker ou dans le registre de l’image, sans rien y modifier."
-msgstr "Versions read in What’s Up Docker or in the image registry, without changing anything."
+msgid ""
+"Versions lues dans What’s Up Docker ou dans le registre de l’image, sans "
+"rien y modifier."
+msgstr ""
+"Versions read in What’s Up Docker or in the image registry, without changing "
+"anything."
 
 #: templates/version_tab.html.twig
 msgid "Voir toutes les versions des images"
@@ -1280,12 +1463,17 @@ msgid "Recherche avancée et export"
 msgstr "Advanced search and export"
 
 #: templates/versions.html.twig
-msgid "Pour chaque service : version déployée, dernière version disponible et écart."
+msgid ""
+"Pour chaque service : version déployée, dernière version disponible et écart."
 msgstr "For each service: deployed version, latest available version and gap."
 
 #: templates/versions.html.twig
-msgid "Source : What’s Up Docker, sinon le registre de l’image (Docker Hub, Harbor), sans rien y modifier."
-msgstr "Source: What’s Up Docker, otherwise the image registry (Docker Hub, Harbor), without changing anything."
+msgid ""
+"Source : What’s Up Docker, sinon le registre de l’image (Docker Hub, "
+"Harbor), sans rien y modifier."
+msgstr ""
+"Source: What’s Up Docker, otherwise the image registry (Docker Hub, Harbor), "
+"without changing anything."
 
 #: templates/versions.html.twig
 msgid "À mettre à jour"
@@ -1300,11 +1488,14 @@ msgid "Cycles de vie mis à jour le"
 msgstr "Lifecycles updated on"
 
 #: templates/versions.html.twig
-msgid "Cycles de vie pas encore lus : prochaine mise à jour par la tâche automatique."
+msgid ""
+"Cycles de vie pas encore lus : prochaine mise à jour par la tâche "
+"automatique."
 msgstr "Lifecycles not read yet: next update by the automatic action."
 
 #: templates/versions.html.twig
-msgid "Dernière mise à jour incomplète : les données en cache restent utilisées."
+msgid ""
+"Dernière mise à jour incomplète : les données en cache restent utilisées."
 msgstr "Last update incomplete: cached data is still used."
 
 #: templates/versions.html.twig
@@ -1316,7 +1507,8 @@ msgid "Fin de support des images : désactivée."
 msgstr "Image end of support: disabled."
 
 #: templates/versions.html.twig
-msgid "Une fois activée, chaque image indique si sa branche est encore maintenue."
+msgid ""
+"Une fois activée, chaque image indique si sa branche est encore maintenue."
 msgstr "Once enabled, each image shows whether its branch is still maintained."
 
 #: templates/versions.html.twig
@@ -1336,8 +1528,11 @@ msgid "Conteneurs sans service importé"
 msgstr "Containers without an imported service"
 
 #: templates/versions.html.twig
-msgid "Conteneurs suivis par WUD qui ne correspondent à aucun service importé de Portainer."
-msgstr "Containers watched by WUD that match no service imported from Portainer."
+msgid ""
+"Conteneurs suivis par WUD qui ne correspondent à aucun service importé de "
+"Portainer."
+msgstr ""
+"Containers watched by WUD that match no service imported from Portainer."
 
 #: templates/versions.html.twig
 msgid "Ils ne sont pas ignorés : leur version est suivie ici."
@@ -1348,11 +1543,17 @@ msgid "« Non suivable » : tag mobile (latest...) ou sans numéro de version."
 msgstr "“Not trackable”: moving tag (latest...) or without a version number."
 
 #: templates/vuln_ticket_content.html.twig
-msgid "L’analyse Harbor de l’image déployée par ce service signale des vulnérabilités au-delà du seuil choisi."
-msgstr "The Harbor scan of the image deployed by this service reports vulnerabilities above the chosen threshold."
+msgid ""
+"L’analyse Harbor de l’image déployée par ce service signale des "
+"vulnérabilités au-delà du seuil choisi."
+msgstr ""
+"The Harbor scan of the image deployed by this service reports "
+"vulnerabilities above the chosen threshold."
 
 #: templates/vuln_ticket_content.html.twig
-msgid "Prévoir une image corrigée (version plus récente ou image reconstruite), puis la redéployer."
+msgid ""
+"Prévoir une image corrigée (version plus récente ou image reconstruite), "
+"puis la redéployer."
 msgstr "Plan a fixed image (newer version or rebuilt image), then redeploy it."
 
 #: templates/vuln_ticket_followup.html.twig
@@ -1368,7 +1569,9 @@ msgid "Versions depuis What’s Up Docker"
 msgstr "Versions from What’s Up Docker"
 
 #: templates/wud_actions.html.twig
-msgid "La lecture de WUD ne modifie rien dans WUD (aucun déclencheur) et tourne toutes les heures."
+msgid ""
+"La lecture de WUD ne modifie rien dans WUD (aucun déclencheur) et tourne "
+"toutes les heures."
 msgstr "Reading WUD changes nothing in WUD (no trigger) and runs every hour."
 
 #: templates/wud_actions.html.twig
@@ -1376,12 +1579,19 @@ msgid "Le bouton « Lire WUD maintenant » la lance tout de suite."
 msgstr "The “Read WUD now” button runs it immediately."
 
 #: templates/wud_actions.html.twig
-msgid "Les conteneurs vus par WUD sont rattachés aux services importés de Portainer."
-msgstr "The containers seen by WUD are linked to the services imported from Portainer."
+msgid ""
+"Les conteneurs vus par WUD sont rattachés aux services importés de Portainer."
+msgstr ""
+"The containers seen by WUD are linked to the services imported from "
+"Portainer."
 
 #: templates/wud_actions.html.twig
-msgid "Lancez d’abord l’import Portainer, sinon ils seront tous listés « sans service »."
-msgstr "Run the Portainer import first, otherwise they will all be listed “without service”."
+msgid ""
+"Lancez d’abord l’import Portainer, sinon ils seront tous listés « sans "
+"service »."
+msgstr ""
+"Run the Portainer import first, otherwise they will all be listed “without "
+"service”."
 
 #: templates/wud_actions.html.twig
 msgid "Conteneurs suivis"
@@ -1463,8 +1673,12 @@ msgstr "Failed: %s"
 
 #: src/Connection.php
 #, php-format
-msgid "Harbor lu (%1$s) : %2$d projets, %3$d dépôts, %4$d artefacts dont %5$d analysés, %6$d retirés."
-msgstr "Harbor read (%1$s): %2$d projects, %3$d repositories, %4$d artifacts including %5$d scanned, %6$d retired."
+msgid ""
+"Harbor lu (%1$s) : %2$d projets, %3$d dépôts, %4$d artefacts dont %5$d "
+"analysés, %6$d retirés."
+msgstr ""
+"Harbor read (%1$s): %2$d projects, %3$d repositories, %4$d artifacts "
+"including %5$d scanned, %6$d retired."
 
 #: src/Connection.php
 #, php-format
@@ -1473,8 +1687,12 @@ msgstr "Vulnerability tickets: %1$d created, %2$d follow-up(s) added."
 
 #: src/Connection.php
 #, php-format
-msgid "Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds ou hôtes."
-msgstr "Import finished (%1$s): %2$d stacks, %3$d services, %4$d retired, %5$d nodes or hosts."
+msgid ""
+"Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds "
+"ou hôtes."
+msgstr ""
+"Import finished (%1$s): %2$d stacks, %3$d services, %4$d retired, %5$d nodes "
+"or hosts."
 
 #: src/Connection.php
 #, php-format
@@ -1483,21 +1701,33 @@ msgstr "Update tickets: %1$d created, %2$d follow-up(s) added."
 
 #: src/Connection.php
 #, php-format
-msgid "Lecture de WUD terminée (%1$s) : %2$d conteneurs, %3$d services suivis, %4$d sans service."
-msgstr "WUD read finished (%1$s): %2$d containers, %3$d services tracked, %4$d without service."
+msgid ""
+"Lecture de WUD terminée (%1$s) : %2$d conteneurs, %3$d services suivis, %4$d "
+"sans service."
+msgstr ""
+"WUD read finished (%1$s): %2$d containers, %3$d services tracked, %4$d "
+"without service."
 
 #: src/Connection.php
 #, php-format
-msgid "Registres lus (%1$s) : %2$d versions trouvées, %3$d non suivables, %4$d non vérifiées, %5$d requêtes."
-msgstr "Registries read (%1$s): %2$d versions found, %3$d not trackable, %4$d not checked, %5$d requests."
+msgid ""
+"Registres lus (%1$s) : %2$d versions trouvées, %3$d non suivables, %4$d non "
+"vérifiées, %5$d requêtes."
+msgstr ""
+"Registries read (%1$s): %2$d versions found, %3$d not trackable, %4$d not "
+"checked, %5$d requests."
 
 #: src/Connection.php
 msgid "Connexion réussie : le registre Harbor accepte ce compte."
 msgstr "Connection successful: the Harbor registry accepts this account."
 
 #: src/Connection.php
-msgid "Connexion réussie : registre joignable sans compte (projets publics seulement)."
-msgstr "Connection successful: registry reachable without an account (public projects only)."
+msgid ""
+"Connexion réussie : registre joignable sans compte (projets publics "
+"seulement)."
+msgstr ""
+"Connection successful: registry reachable without an account (public "
+"projects only)."
 
 #: src/Connection.php
 #, php-format
@@ -1516,8 +1746,10 @@ msgstr "Connection successful: WUD %1$s, %2$d watched container(s)."
 
 #: src/Connection.php
 #, php-format
-msgid "Connexion réussie : %d environnement(s) Portainer visible(s) avec cette clé."
-msgstr "Connection successful: %d Portainer environment(s) visible with this key."
+msgid ""
+"Connexion réussie : %d environnement(s) Portainer visible(s) avec cette clé."
+msgstr ""
+"Connection successful: %d Portainer environment(s) visible with this key."
 
 #: src/Connection.php
 msgid "Réussi"
@@ -1620,7 +1852,9 @@ msgid "Registre privé : renseigner un compte robot sur la connexion Harbor."
 msgstr "Private registry: enter a robot account on the Harbor connection."
 
 #: src/Connection.php
-msgid "Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus tard."
+msgid ""
+"Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus "
+"tard."
 msgstr "Docker Hub not queried this time (limit or network): will retry later."
 
 #: src/Connection.php
@@ -1633,8 +1867,12 @@ msgid "Adresse invalide (exemple : %s)."
 msgstr "Invalid address (example: %s)."
 
 #: src/Connection.php
-msgid "Dernières versions dans les registres (Docker Hub, Harbor) pour les services sans WUD"
-msgstr "Latest versions in the registries (Docker Hub, Harbor) for services without WUD"
+msgid ""
+"Dernières versions dans les registres (Docker Hub, Harbor) pour les services "
+"sans WUD"
+msgstr ""
+"Latest versions in the registries (Docker Hub, Harbor) for services without "
+"WUD"
 
 #: src/Connection.php
 msgid "Projets, artefacts et analyses de vulnérabilités depuis Harbor"
@@ -1645,13 +1883,16 @@ msgid "Lecture des versions des images depuis What's Up Docker"
 msgstr "Reading image versions from What's Up Docker"
 
 #: src/Connection.php
-msgid "Import des stacks et services Docker (Swarm et Compose) depuis Portainer"
-msgstr "Import of Docker stacks and services (Swarm and Compose) from Portainer"
+msgid ""
+"Import des stacks et services Docker (Swarm et Compose) depuis Portainer"
+msgstr ""
+"Import of Docker stacks and services (Swarm and Compose) from Portainer"
 
 #: src/Connection.php
 #, php-format
 msgid "%1$s : %2$s (%3$d conteneurs, %4$d services suivis, %5$d sans service)"
-msgstr "%1$s: %2$s (%3$d containers, %4$d services tracked, %5$d without service)"
+msgstr ""
+"%1$s: %2$s (%3$d containers, %4$d services tracked, %5$d without service)"
 
 #: src/Connection.php
 #, php-format
@@ -1711,11 +1952,14 @@ msgid "Non analysée"
 msgstr "Not scanned"
 
 #: src/HarborArtifact.php
-msgid "Pas d’analyse réussie dans Harbor (jamais lancée, en cours ou en échec)."
+msgid ""
+"Pas d’analyse réussie dans Harbor (jamais lancée, en cours ou en échec)."
 msgstr "No successful scan in Harbor (never run, running or failed)."
 
 #: src/HarborArtifact.php
-msgid "Pas encore de résultat d’analyse dans Harbor pour cette image : voir l’état de l’analyse."
+msgid ""
+"Pas encore de résultat d’analyse dans Harbor pour cette image : voir l’état "
+"de l’analyse."
 msgstr "No scan result in Harbor for this image yet: see the scan status."
 
 #: src/HarborArtifact.php
@@ -1763,8 +2007,12 @@ msgid "L’image vient de l’un des registres maîtrisés."
 msgstr "The image comes from one of the managed registries."
 
 #: src/HarborArtifact.php
-msgid "L’image ne vient d’aucun registre maîtrisé : ni analysée ni contrôlée par Harbor."
-msgstr "The image comes from no managed registry: neither scanned nor controlled by Harbor."
+msgid ""
+"L’image ne vient d’aucun registre maîtrisé : ni analysée ni contrôlée par "
+"Harbor."
+msgstr ""
+"The image comes from no managed registry: neither scanned nor controlled by "
+"Harbor."
 
 #: src/HarborArtifact.php
 msgid "Provenance non évaluée"
@@ -1807,7 +2055,8 @@ msgid "Version mineure"
 msgstr "Minor version"
 
 #: src/ImageVersion.php
-msgid "Nouvelle version mineure : nouvelles fonctions, en principe compatibles."
+msgid ""
+"Nouvelle version mineure : nouvelles fonctions, en principe compatibles."
 msgstr "New minor version: new features, normally compatible."
 
 #: src/ImageVersion.php
@@ -1839,16 +2088,23 @@ msgid "Non suivable"
 msgstr "Not trackable"
 
 #: src/ImageVersion.php
-msgid "Tag mobile (latest...) ou sans numéro de version : seule l’empreinte dit si l’image a changé."
-msgstr "Moving tag (latest...) or without a version number: only the digest tells whether the image changed."
+msgid ""
+"Tag mobile (latest...) ou sans numéro de version : seule l’empreinte dit si "
+"l’image a changé."
+msgstr ""
+"Moving tag (latest...) or without a version number: only the digest tells "
+"whether the image changed."
 
 #: src/ImageVersion.php
 msgid "Non vérifié"
 msgstr "Not checked"
 
 #: src/ImageVersion.php
-msgid "Aucune version trouvée pour cette image (WUD ou registre), ou registre non pris en charge."
-msgstr "No version found for this image (WUD or registry), or registry not supported."
+msgid ""
+"Aucune version trouvée pour cette image (WUD ou registre), ou registre non "
+"pris en charge."
+msgstr ""
+"No version found for this image (WUD or registry), or registry not supported."
 
 #: src/ImageVersion.php
 msgid "À jour"
@@ -1900,12 +2156,19 @@ msgstr "Versions"
 
 #: src/Importer.php
 #, php-format
-msgid "Créée par le plugin Inventaire Docker pour la stack Portainer « %1$s » (%2$s)."
-msgstr "Created by the Docker Inventory plugin for the Portainer stack “%1$s” (%2$s)."
+msgid ""
+"Créée par le plugin Inventaire Docker pour la stack Portainer « %1$s » "
+"(%2$s)."
+msgstr ""
+"Created by the Docker Inventory plugin for the Portainer stack “%1$s” (%2$s)."
 
 #: src/LifecycleProduct.php
-msgid "Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple.test/outils/api)."
-msgstr "Invalid image name (examples: postgres, bitnami/redis, registry.exemple.test/outils/api)."
+msgid ""
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
+msgstr ""
+"Invalid image name (examples: postgres, bitnami/redis, registry.exemple.test/"
+"outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -1913,8 +2176,12 @@ msgid "L’image %s a déjà une correspondance."
 msgstr "Image %s already has a mapping."
 
 #: src/LifecycleProduct.php
-msgid "Produit invalide : nom de la source en minuscules (exemples : postgresql, nodejs)."
-msgstr "Invalid product: name in the source, in lowercase (examples: postgresql, nodejs)."
+msgid ""
+"Produit invalide : nom de la source en minuscules (exemples : postgresql, "
+"nodejs)."
+msgstr ""
+"Invalid product: name in the source, in lowercase (examples: postgresql, "
+"nodejs)."
 
 #: src/LifecycleProduct.php
 msgid "La branche déployée ne reçoit plus de correctifs de sécurité."
@@ -1957,7 +2224,8 @@ msgid "Tag sans numéro de version (latest...)."
 msgstr "Tag without a version number (latest...)."
 
 #: src/LifecycleProduct.php
-msgid "Cycles de vie pas encore lus (source pas encore interrogée ou injoignable)."
+msgid ""
+"Cycles de vie pas encore lus (source pas encore interrogée ou injoignable)."
 msgstr "Lifecycles not read yet (source not queried yet or unreachable)."
 
 #: src/LifecycleProduct.php
@@ -1981,8 +2249,11 @@ msgid "Erreur du serveur de la source"
 msgstr "Source server error"
 
 #: src/LifecycleProduct.php
-msgid "Adresse sur un réseau privé refusée par GLPI (contexte LifecycleContext à autoriser)"
-msgstr "Private network address refused by GLPI (allow the LifecycleContext context)"
+msgid ""
+"Adresse sur un réseau privé refusée par GLPI (contexte LifecycleContext à "
+"autoriser)"
+msgstr ""
+"Private network address refused by GLPI (allow the LifecycleContext context)"
 
 #: src/LifecycleProduct.php
 msgid "Réponse inattendue de la source"
@@ -2022,8 +2293,12 @@ msgstr "Lifecycle source disabled: nothing was read."
 
 #: src/LifecycleProduct.php
 #, php-format
-msgid "Cycles de vie : %1$d produits, %2$d lus, %3$d en cache, %4$d inconnus de la source, %5$d requêtes."
-msgstr "Lifecycles: %1$d products, %2$d read, %3$d cached, %4$d unknown to the source, %5$d requests."
+msgid ""
+"Cycles de vie : %1$d produits, %2$d lus, %3$d en cache, %4$d inconnus de la "
+"source, %5$d requêtes."
+msgstr ""
+"Lifecycles: %1$d products, %2$d read, %3$d cached, %4$d unknown to the "
+"source, %5$d requests."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -2036,8 +2311,11 @@ msgid "Tickets de fin de support : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr "End-of-support tickets: %1$d created, %2$d follow-up(s) added."
 
 #: src/LifecycleProduct.php
-msgid "Fin de support des images : cycles de vie (une fois par jour) et tickets de fin de support"
-msgstr "Image end of support: lifecycles (once a day) and end-of-support tickets"
+msgid ""
+"Fin de support des images : cycles de vie (une fois par jour) et tickets de "
+"fin de support"
+msgstr ""
+"Image end of support: lifecycles (once a day) and end-of-support tickets"
 
 #: src/Node.php
 msgid "Nœuds Swarm"
@@ -2118,29 +2396,47 @@ msgstr "Update the service %1$s of the stack %2$s: %3$s → %4$s"
 
 #: src/Ticket/VulnTickets.php
 #, php-format
-msgid "Vulnérabilités dans l’image %1$s (service %2$s) : %3$d critique(s), %4$d haute(s)"
+msgid ""
+"Vulnérabilités dans l’image %1$s (service %2$s) : %3$d critique(s), %4$d "
+"haute(s)"
 msgstr "Vulnerabilities in image %1$s (service %2$s): %3$d critical, %4$d high"
 
 #: src/Ticket/VulnTickets.php
 #, php-format
-msgid "Vulnérabilités dans l’image %1$s (service %2$s de la stack %3$s) : %4$d critique(s), %5$d haute(s)"
-msgstr "Vulnerabilities in image %1$s (service %2$s of stack %3$s): %4$d critical, %5$d high"
+msgid ""
+"Vulnérabilités dans l’image %1$s (service %2$s de la stack %3$s) : %4$d "
+"critique(s), %5$d haute(s)"
+msgstr ""
+"Vulnerabilities in image %1$s (service %2$s of stack %3$s): %4$d critical, "
+"%5$d high"
 
 #: src/Connection.php
-msgid "Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer (voir README)."
-msgstr "The account cannot see any environment: check its access in Portainer (see README)."
+msgid ""
+"Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer "
+"(voir README)."
+msgstr ""
+"The account cannot see any environment: check its access in Portainer (see "
+"README)."
 
 #: src/Connection.php
-msgid "Portainer annonce des services ou des conteneurs que ce compte ne voit pas."
+msgid ""
+"Portainer annonce des services ou des conteneurs que ce compte ne voit pas."
 msgstr "Portainer reports services or containers that this account cannot see."
 
 #: src/Connection.php
-msgid "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir README)."
-msgstr "Nothing was retired here: check the account's access in Portainer (see README)."
+msgid ""
+"Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir "
+"README)."
+msgstr ""
+"Nothing was retired here: check the account's access in Portainer (see "
+"README)."
 
 #: src/Connection.php
-msgid "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été retiré."
-msgstr "Nothing found although the previous import found items: nothing was retired."
+msgid ""
+"Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été "
+"retiré."
+msgstr ""
+"Nothing found although the previous import found items: nothing was retired."
 
 #: src/Connection.php
 msgid "Vérifiez les accès du compte dans Portainer (voir README)."
@@ -2193,11 +2489,17 @@ msgstr "Kubelet version"
 msgid "Import depuis Kubernetes"
 msgstr "Import from Kubernetes"
 
-msgid "L'import lit le cluster sans rien y modifier et tourne toutes les heures."
-msgstr "The import reads the cluster without changing anything and runs every hour."
+msgid ""
+"L'import lit le cluster sans rien y modifier et tourne toutes les heures."
+msgstr ""
+"The import reads the cluster without changing anything and runs every hour."
 
-msgid "Chaque namespace qui a des charges devient une application ; chaque conteneur, une fiche de service."
-msgstr "Each namespace with workloads becomes an appliance; each container, a service record."
+msgid ""
+"Chaque namespace qui a des charges devient une application ; chaque "
+"conteneur, une fiche de service."
+msgstr ""
+"Each namespace with workloads becomes an appliance; each container, a "
+"service record."
 
 msgid "Namespaces visibles"
 msgstr "Visible namespaces"
@@ -2214,7 +2516,8 @@ msgstr "To check in the cluster"
 msgid "Créer le compte de service en lecture seule"
 msgstr "Create the read-only service account"
 
-msgid "Appliquer le manifeste du README (kubectl apply -f), puis lire le jeton :"
+msgid ""
+"Appliquer le manifeste du README (kubectl apply -f), puis lire le jeton :"
 msgstr "Apply the README manifest (kubectl apply -f), then read the token:"
 
 msgid "Cluster sur un réseau privé (GLPI 12)"
@@ -2223,11 +2526,17 @@ msgstr "Cluster on a private network (GLPI 12)"
 msgid "Pour Kubernetes seulement, ajouter dans config/local_define.php :"
 msgstr "For Kubernetes only, add to config/local_define.php:"
 
-msgid "Kubernetes remplace Portainer pour les applications qui tournent sur un cluster."
+msgid ""
+"Kubernetes remplace Portainer pour les applications qui tournent sur un "
+"cluster."
 msgstr "Kubernetes replaces Portainer for applications running on a cluster."
 
-msgid "Namespaces, Deployments, StatefulSets, DaemonSets, CronJobs et nœuds d’un cluster."
-msgstr "Namespaces, Deployments, StatefulSets, DaemonSets, CronJobs and nodes of a cluster."
+msgid ""
+"Namespaces, Deployments, StatefulSets, DaemonSets, CronJobs et nœuds d’un "
+"cluster."
+msgstr ""
+"Namespaces, Deployments, StatefulSets, DaemonSets, CronJobs and nodes of a "
+"cluster."
 
 msgid "prêts / voulus"
 msgstr "ready / desired"
@@ -2274,43 +2583,67 @@ msgstr "Service account token"
 msgid "Certificat d'autorité du cluster"
 msgstr "Cluster certificate authority"
 
-msgid "Facultatif : contenu PEM (ca.crt) si le cluster a sa propre autorité ; vide : autorités du système."
-msgstr "Optional: PEM content (ca.crt) if the cluster has its own authority; empty: system authorities."
+msgid ""
+"Facultatif : contenu PEM (ca.crt) si le cluster a sa propre autorité ; "
+"vide : autorités du système."
+msgstr ""
+"Optional: PEM content (ca.crt) if the cluster has its own authority; empty: "
+"system authorities."
 
 msgid "Namespaces ignorés"
 msgstr "Ignored namespaces"
 
-msgid "Séparés par des virgules ; « * » accepté (cattle-*). Par défaut : namespaces du système."
-msgstr "Comma-separated; \"*\" accepted (cattle-*). Default: system namespaces."
+msgid ""
+"Séparés par des virgules ; « * » accepté (cattle-*). Par défaut : namespaces "
+"du système."
+msgstr ""
+"Comma-separated; \"*\" accepted (cattle-*). Default: system namespaces."
 
 msgid "Namespace"
 msgstr "Namespace"
 
 #, php-format
-msgid "Créée par le plugin Inventaire Docker pour le namespace Kubernetes « %1$s » (%2$s)."
-msgstr "Created by the Docker Inventory plugin for the Kubernetes namespace \"%1$s\" (%2$s)."
+msgid ""
+"Créée par le plugin Inventaire Docker pour le namespace Kubernetes « %1$s » "
+"(%2$s)."
+msgstr ""
+"Created by the Docker Inventory plugin for the Kubernetes namespace \"%1$s\" "
+"(%2$s)."
 
 msgid "Le jeton du compte de service Kubernetes est obligatoire."
 msgstr "The Kubernetes service account token is required."
 
-msgid "Certificat d'autorité invalide : coller le contenu PEM (-----BEGIN CERTIFICATE-----...)."
-msgstr "Invalid certificate authority: paste the PEM content (-----BEGIN CERTIFICATE-----...)."
+msgid ""
+"Certificat d'autorité invalide : coller le contenu PEM (-----BEGIN "
+"CERTIFICATE-----...)."
+msgstr ""
+"Invalid certificate authority: paste the PEM content (-----BEGIN "
+"CERTIFICATE-----...)."
 
 #, php-format
-msgid "Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, %5$d retirés, %6$d nœuds."
-msgstr "Import finished (%1$s): %2$d namespaces, %3$d appliances, %4$d services, %5$d retired, %6$d nodes."
+msgid ""
+"Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, "
+"%5$d retirés, %6$d nœuds."
+msgstr ""
+"Import finished (%1$s): %2$d namespaces, %3$d appliances, %4$d services, "
+"%5$d retired, %6$d nodes."
 
-msgid "Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README)."
+msgid ""
+"Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README)."
 msgstr "The account sees no namespace: check its ClusterRole (see README)."
 
 msgid "Lecture refusée au compte de service (403) : rien n’en a été retiré."
-msgstr "Reading refused to the service account (403): nothing was retired from it."
+msgstr ""
+"Reading refused to the service account (403): nothing was retired from it."
 
 msgid "Vérifiez son ClusterRole (voir README)."
 msgstr "Check its ClusterRole (see README)."
 
-msgid "Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été retiré."
-msgstr "No workload found although the last import found some: nothing was retired."
+msgid ""
+"Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été "
+"retiré."
+msgstr ""
+"No workload found although the last import found some: nothing was retired."
 
 msgid "Vérifiez les droits du compte de service (voir README)."
 msgstr "Check the service account rights (see README)."
@@ -2319,33 +2652,54 @@ msgid "Liste trop longue, lue en partie : rien n’en a été retiré."
 msgstr "List too long, partly read: nothing was retired from it."
 
 #, php-format
-msgid "Connexion réussie : Kubernetes %1$s, %2$d namespace(s) visible(s) avec ce jeton."
-msgstr "Connection successful: Kubernetes %1$s, %2$d namespace(s) visible with this token."
+msgid ""
+"Connexion réussie : Kubernetes %1$s, %2$d namespace(s) visible(s) avec ce "
+"jeton."
+msgstr ""
+"Connection successful: Kubernetes %1$s, %2$d namespace(s) visible with this "
+"token."
 
 #, php-format
 msgid "Lecture refusée (403) : %s. Complétez le ClusterRole (voir README)."
 msgstr "Reading refused (403): %s. Complete the ClusterRole (see README)."
 
-msgid "Jeton refusé par le cluster (401) : jeton expiré ou compte de service supprimé ?"
-msgstr "Token refused by the cluster (401): expired token or deleted service account?"
+msgid ""
+"Jeton refusé par le cluster (401) : jeton expiré ou compte de service "
+"supprimé ?"
+msgstr ""
+"Token refused by the cluster (401): expired token or deleted service account?"
 
-msgid "Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir README)."
-msgstr "Reading refused to the service account (403): check its ClusterRole (see README)."
+msgid ""
+"Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir "
+"README)."
+msgstr ""
+"Reading refused to the service account (403): check its ClusterRole (see "
+"README)."
 
-msgid "Adresse introuvable (404) : indiquer l'adresse de l'API du cluster (port 6443 en général)."
-msgstr "Address not found (404): enter the cluster API address (usually port 6443)."
+msgid ""
+"Adresse introuvable (404) : indiquer l'adresse de l'API du cluster (port "
+"6443 en général)."
+msgstr ""
+"Address not found (404): enter the cluster API address (usually port 6443)."
 
-msgid "Liste modifiée pendant la lecture (410) : nouvel essai au prochain import."
+msgid ""
+"Liste modifiée pendant la lecture (410) : nouvel essai au prochain import."
 msgstr "List changed while being read (410): new try at the next import."
 
-msgid "Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain import."
+msgid ""
+"Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain "
+"import."
 msgstr "API request limit reached (429): the rest is read at the next import."
 
 msgid "L'API du cluster a répondu par une erreur interne (5xx)."
 msgstr "The cluster API answered with an internal error (5xx)."
 
-msgid "Certificat du cluster non reconnu : coller le certificat d'autorité du cluster (voir README)."
-msgstr "Cluster certificate not recognized: paste the cluster certificate authority (see README)."
+msgid ""
+"Certificat du cluster non reconnu : coller le certificat d'autorité du "
+"cluster (voir README)."
+msgstr ""
+"Cluster certificate not recognized: paste the cluster certificate authority "
+"(see README)."
 
 msgid "Réponse inattendue : est-ce bien l'API d'un cluster Kubernetes ?"
 msgstr "Unexpected answer: is this really the API of a Kubernetes cluster?"
@@ -2396,20 +2750,36 @@ msgstr "What is this page for?"
 msgid "Ce qui est attendu :"
 msgstr "What is expected:"
 
-msgid "Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs autonomes et Kubernetes."
-msgstr "All inventoried container services: Swarm, Compose, standalone containers and Kubernetes."
+msgid ""
+"Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs "
+"autonomes et Kubernetes."
+msgstr ""
+"All inventoried container services: Swarm, Compose, standalone containers "
+"and Kubernetes."
 
-msgid "Recherchez ou filtrez, puis ouvrez un service pour voir son image, sa version et son état."
-msgstr "Search or filter, then open a service to see its image, version and state."
+msgid ""
+"Recherchez ou filtrez, puis ouvrez un service pour voir son image, sa "
+"version et son état."
+msgstr ""
+"Search or filter, then open a service to see its image, version and state."
 
 msgid "Un service disparu de la source est marqué « retiré », jamais supprimé."
-msgstr "A service that has disappeared from the source is marked \"retired\", never deleted."
+msgstr ""
+"A service that has disappeared from the source is marked \"retired\", never "
+"deleted."
 
-msgid "Repérer les images à mettre à jour : version déployée, dernière version, écart, fin de support."
-msgstr "Spot the images to update: deployed version, latest version, gap, end of support."
+msgid ""
+"Repérer les images à mettre à jour : version déployée, dernière version, "
+"écart, fin de support."
+msgstr ""
+"Spot the images to update: deployed version, latest version, gap, end of "
+"support."
 
-msgid "Cliquez sur un compteur ou filtrez par écart ou par environnement, puis planifiez les mises à jour."
-msgstr "Click a counter or filter by gap or by environment, then plan the updates."
+msgid ""
+"Cliquez sur un compteur ou filtrez par écart ou par environnement, puis "
+"planifiez les mises à jour."
+msgstr ""
+"Click a counter or filter by gap or by environment, then plan the updates."
 
 msgid "Le plugin ne met rien à jour lui-même."
 msgstr "The plugin does not update anything itself."
@@ -2420,59 +2790,95 @@ msgstr "See the vulnerabilities of the deployed images, read from Harbor."
 msgid "Repérer les images qui ne viennent pas d’un registre maîtrisé."
 msgstr "Spot the images that do not come from a managed registry."
 
-msgid "Filtrez par gravité ou par projet ; traitez d’abord les vulnérabilités critiques et hautes."
-msgstr "Filter by severity or by project; deal with critical and high vulnerabilities first."
+msgid ""
+"Filtrez par gravité ou par projet ; traitez d’abord les vulnérabilités "
+"critiques et hautes."
+msgstr ""
+"Filter by severity or by project; deal with critical and high "
+"vulnerabilities first."
 
 msgid "Faites reconstruire ou remplacer les images non maîtrisées."
 msgstr "Have unmanaged images rebuilt or replaced."
 
-msgid "Savoir quelles images tournent sur une branche qui ne reçoit plus de correctifs."
+msgid ""
+"Savoir quelles images tournent sur une branche qui ne reçoit plus de "
+"correctifs."
 msgstr "Know which images run on a branch that no longer receives fixes."
 
-msgid "Activez la source, puis associez chaque image sans correspondance au produit qui lui convient."
-msgstr "Enable the source, then map each unmatched image to the product that suits it."
+msgid ""
+"Activez la source, puis associez chaque image sans correspondance au produit "
+"qui lui convient."
+msgstr ""
+"Enable the source, then map each unmatched image to the product that suits "
+"it."
 
 msgid "Le résultat apparaît dans « Versions des images »."
 msgstr "The result appears in \"Image versions\"."
 
-msgid "Déclarer les sources lues par le plugin : Portainer, Kubernetes, What’s Up Docker et Harbor."
-msgstr "Declare the sources read by the plugin: Portainer, Kubernetes, What’s Up Docker and Harbor."
+msgid ""
+"Déclarer les sources lues par le plugin : Portainer, Kubernetes, What’s Up "
+"Docker et Harbor."
+msgstr ""
+"Declare the sources read by the plugin: Portainer, Kubernetes, What’s Up "
+"Docker and Harbor."
 
 msgid "Le plugin les lit seulement, sans rien y modifier."
 msgstr "The plugin only reads them, without changing anything there."
 
-msgid "Ajoutez une connexion avec un compte aux droits minimaux, testez-la, puis lancez un import."
-msgstr "Add a connection with a least-privilege account, test it, then start an import."
+msgid ""
+"Ajoutez une connexion avec un compte aux droits minimaux, testez-la, puis "
+"lancez un import."
+msgstr ""
+"Add a connection with a least-privilege account, test it, then start an "
+"import."
 
 msgid "Les imports tournent ensuite tout seuls."
 msgstr "Imports then run on their own."
 
-msgid "Demandez à l’administrateur de GLPI de l’activer dans la configuration du plugin."
+msgid ""
+"Demandez à l’administrateur de GLPI de l’activer dans la configuration du "
+"plugin."
 msgstr "Ask your GLPI administrator to enable it in the plugin configuration."
 
 msgid "Indiquez les hôtes de vos registres, un par ligne, puis enregistrez."
 msgstr "Enter the hosts of your registries, one per line, then save."
 
-msgid "Planifiez d’abord le passage des images en fin de support vers une branche encore maintenue."
-msgstr "First plan to move end-of-life images to a branch that is still maintained."
+msgid ""
+"Planifiez d’abord le passage des images en fin de support vers une branche "
+"encore maintenue."
+msgstr ""
+"First plan to move end-of-life images to a branch that is still maintained."
 
 msgid "Voir les images concernées"
 msgstr "See the affected images"
 
-msgid "« Support inconnu » : image sans correspondance avec un produit, ou branche absente de la source."
-msgstr "“Support unknown”: image not mapped to a product, or branch missing from the source."
+msgid ""
+"« Support inconnu » : image sans correspondance avec un produit, ou branche "
+"absente de la source."
+msgstr ""
+"“Support unknown”: image not mapped to a product, or branch missing from the "
+"source."
 
 msgid "Ajouter une connexion"
 msgstr "Add a connection"
 
-msgid "Voir ce qui est réellement joignable : ports publiés, routes Traefik, ingress et services Kubernetes."
-msgstr "See what can really be reached: published ports, Traefik routes, ingresses and Kubernetes services."
+msgid ""
+"Voir ce qui est réellement joignable : ports publiés, routes Traefik, "
+"ingress et services Kubernetes."
+msgstr ""
+"See what can really be reached: published ports, Traefik routes, ingresses "
+"and Kubernetes services."
 
-msgid "Vérifiez que chaque service exposé sur Internet est voulu et documenté dans la matrice des flux."
-msgstr "Check that each service exposed on the Internet is intended and documented in the flow matrix."
+msgid ""
+"Vérifiez que chaque service exposé sur Internet est voulu et documenté dans "
+"la matrice des flux."
+msgstr ""
+"Check that each service exposed on the Internet is intended and documented "
+"in the flow matrix."
 
 msgid "Le plugin ne modifie rien, ni dans les plateformes ni dans GRC Manager."
-msgstr "The plugin changes nothing, neither in the platforms nor in GRC Manager."
+msgstr ""
+"The plugin changes nothing, neither in the platforms nor in GRC Manager."
 
 msgid "Services exposés"
 msgstr "Exposed services"
@@ -2483,11 +2889,16 @@ msgstr "Exposed on the Internet"
 msgid "Sans flux documenté"
 msgstr "No documented flow"
 
-msgid "Les ports et les routes sont relevés à chaque import Portainer ou Kubernetes."
+msgid ""
+"Les ports et les routes sont relevés à chaque import Portainer ou Kubernetes."
 msgstr "Ports and routes are collected at each Portainer or Kubernetes import."
 
-msgid "Une route HTTP est comptée sur le port 443 avec TLS, 80 sinon : le port réel est celui du point d’entrée."
-msgstr "An HTTP route counts as port 443 with TLS, 80 otherwise: the real port is that of the entry point."
+msgid ""
+"Une route HTTP est comptée sur le port 443 avec TLS, 80 sinon : le port réel "
+"est celui du point d’entrée."
+msgstr ""
+"An HTTP route counts as port 443 with TLS, 80 otherwise: the real port is "
+"that of the entry point."
 
 msgid "Sans TLS"
 msgstr "No TLS"
@@ -2501,7 +2912,9 @@ msgstr "Documented flow"
 msgid "Aucun flux documenté"
 msgstr "No documented flow"
 
-msgid "Ouvre le formulaire d’un nouveau flux dans GRC Manager : relisez puis enregistrez."
+msgid ""
+"Ouvre le formulaire d’un nouveau flux dans GRC Manager : relisez puis "
+"enregistrez."
 msgstr "Opens the form of a new flow in GRC Manager: review it, then save."
 
 msgid "Proposer le flux"
@@ -2513,17 +2926,28 @@ msgstr "Published on the Internet (inbound)"
 msgid "Flux interne"
 msgstr "Internal flow"
 
-msgid "GRC Manager est installé : chaque exposition est comparée aux flux actifs de sa matrice des flux."
-msgstr "GRC Manager is installed: each exposure is compared with the active flows of its flow matrix."
+msgid ""
+"GRC Manager est installé : chaque exposition est comparée aux flux actifs de "
+"sa matrice des flux."
+msgstr ""
+"GRC Manager is installed: each exposure is compared with the active flows of "
+"its flow matrix."
 
-msgid "« Proposer le flux » ouvre un nouveau flux dans GRC : rien n’est enregistré sans vous."
-msgstr "“Suggest the flow” opens a new flow in GRC: nothing is saved without you."
+msgid ""
+"« Proposer le flux » ouvre un nouveau flux dans GRC : rien n’est enregistré "
+"sans vous."
+msgstr ""
+"“Suggest the flow” opens a new flow in GRC: nothing is saved without you."
 
 msgid "Ouvrir la matrice des flux"
 msgstr "Open the flow matrix"
 
-msgid "Avec GRC Manager, chaque exposition est comparée à sa matrice des flux et un flux est proposé."
-msgstr "With GRC Manager, each exposure is compared with its flow matrix and a flow is suggested."
+msgid ""
+"Avec GRC Manager, chaque exposition est comparée à sa matrice des flux et un "
+"flux est proposé."
+msgstr ""
+"With GRC Manager, each exposure is compared with its flow matrix and a flow "
+"is suggested."
 
 msgid "Exposition"
 msgstr "Exposure"
@@ -2531,8 +2955,12 @@ msgstr "Exposure"
 msgid "Tous les services exposés"
 msgstr "All exposed services"
 
-msgid "Ports publiés par Docker, routes Traefik, ingress et services Kubernetes déclarés pour ce service."
-msgstr "Ports published by Docker, Traefik routes, ingresses and Kubernetes services declared for this service."
+msgid ""
+"Ports publiés par Docker, routes Traefik, ingress et services Kubernetes "
+"déclarés pour ce service."
+msgstr ""
+"Ports published by Docker, Traefik routes, ingresses and Kubernetes services "
+"declared for this service."
 
 msgid "La portée est déduite du nom d’hôte ou de l’adresse : vérifiez-la."
 msgstr "The reach is inferred from the host name or address: check it."
@@ -2540,8 +2968,10 @@ msgstr "The reach is inferred from the host name or address: check it."
 msgid "Aucun port publié ni aucune route d’entrée."
 msgstr "No published port and no entry route."
 
-msgid "Ce service n’est joignable que par les autres conteneurs de ses réseaux."
-msgstr "This service can only be reached by the other containers of its networks."
+msgid ""
+"Ce service n’est joignable que par les autres conteneurs de ses réseaux."
+msgstr ""
+"This service can only be reached by the other containers of its networks."
 
 msgid "Point d’entrée"
 msgstr "Entry point"
@@ -2558,25 +2988,33 @@ msgstr "Flow matrix (GRC Manager)"
 msgid "Internet (probable)"
 msgstr "Internet (likely)"
 
-msgid "Nom d’hôte public ou adresse publique : sans doute joignable depuis Internet."
-msgstr "Public host name or public address: probably reachable from the Internet."
+msgid ""
+"Nom d’hôte public ou adresse publique : sans doute joignable depuis Internet."
+msgstr ""
+"Public host name or public address: probably reachable from the Internet."
 
 msgid "Réseau de l’hôte"
 msgstr "Host network"
 
-msgid "Port publié sur toutes les adresses de l’hôte : joignable par tout réseau qui atteint l’hôte."
-msgstr "Port published on all host addresses: reachable from any network that reaches the host."
+msgid ""
+"Port publié sur toutes les adresses de l’hôte : joignable par tout réseau "
+"qui atteint l’hôte."
+msgstr ""
+"Port published on all host addresses: reachable from any network that "
+"reaches the host."
 
 msgid "Réseau interne"
 msgstr "Internal network"
 
 msgid "Nom ou adresse d’un réseau interne, ou port des nœuds Kubernetes."
-msgstr "Name or address of an internal network, or port of the Kubernetes nodes."
+msgstr ""
+"Name or address of an internal network, or port of the Kubernetes nodes."
 
 msgid "Hôte seul"
 msgstr "Host only"
 
-msgid "Port publié sur l’adresse de bouclage : joignable depuis l’hôte seulement."
+msgid ""
+"Port publié sur l’adresse de bouclage : joignable depuis l’hôte seulement."
 msgstr "Port published on the loopback address: reachable from the host only."
 
 msgid "Port publié"
@@ -2624,11 +3062,18 @@ msgstr "Container engine socket mounted"
 msgid "Qui accède à ce socket pilote le moteur, donc l’hôte entier."
 msgstr "Whoever reaches this socket drives the engine, hence the whole host."
 
-msgid "Retirer le montage, ou passer par un proxy du socket en lecture seule limité aux appels utiles."
-msgstr "Remove the mount, or use a read-only socket proxy limited to the calls needed."
+msgid ""
+"Retirer le montage, ou passer par un proxy du socket en lecture seule limité "
+"aux appels utiles."
+msgstr ""
+"Remove the mount, or use a read-only socket proxy limited to the calls "
+"needed."
 
-msgid "Le conteneur partage les interfaces réseau de l’hôte : aucun isolement réseau."
-msgstr "The container shares the host’s network interfaces: no network isolation."
+msgid ""
+"Le conteneur partage les interfaces réseau de l’hôte : aucun isolement "
+"réseau."
+msgstr ""
+"The container shares the host’s network interfaces: no network isolation."
 
 msgid "Utiliser un réseau dédié et publier seulement les ports utiles."
 msgstr "Use a dedicated network and publish only the ports needed."
@@ -2657,7 +3102,8 @@ msgstr "Sensitive host directory mounted"
 msgid "Le conteneur lit ou modifie des fichiers système de l’hôte."
 msgstr "The container reads or changes system files of the host."
 
-msgid "Monter un volume ou un sous-répertoire dédié, en lecture seule si possible."
+msgid ""
+"Monter un volume ou un sous-répertoire dédié, en lecture seule si possible."
 msgstr "Mount a dedicated volume or subdirectory, read-only if possible."
 
 msgid "Mémoire partagée de l’hôte"
@@ -2681,7 +3127,9 @@ msgstr "Check that each capability is needed."
 msgid "Exécution en root"
 msgstr "Running as root"
 
-msgid "Aucun utilisateur non privilégié n’est défini : le processus tourne sans doute en root."
+msgid ""
+"Aucun utilisateur non privilégié n’est défini : le processus tourne sans "
+"doute en root."
 msgstr "No unprivileged user is set: the process most likely runs as root."
 
 msgid "Définir un utilisateur non privilégié (user, runAsNonRoot)."
@@ -2711,7 +3159,9 @@ msgstr "Writable file system"
 msgid "Un attaquant peut modifier les fichiers de l’image dans le conteneur."
 msgstr "An attacker can change the image’s files inside the container."
 
-msgid "Passer le système de fichiers en lecture seule, avec des volumes pour les données."
+msgid ""
+"Passer le système de fichiers en lecture seule, avec des volumes pour les "
+"données."
 msgstr "Make the file system read-only, with volumes for the data."
 
 msgid "Exceptions de configuration"
@@ -2790,8 +3240,11 @@ msgstr "Hardening and configuration management (ISO 27001, control A.8.9)."
 msgid "En cours ou expirée"
 msgstr "Current or expired"
 
-msgid "La configuration des conteneurs est lue à chaque import Portainer ou Kubernetes."
-msgstr "Container configuration is read at each Portainer or Kubernetes import."
+msgid ""
+"La configuration des conteneurs est lue à chaque import Portainer ou "
+"Kubernetes."
+msgstr ""
+"Container configuration is read at each Portainer or Kubernetes import."
 
 msgid "Le plugin ne modifie rien sur les plateformes."
 msgstr "The plugin changes nothing on the platforms."
@@ -2808,8 +3261,12 @@ msgstr "No critical or high finding"
 msgid "Services sans écart ouvert"
 msgstr "Services with no open finding"
 
-msgid "Un filtre de gravité montre les services dont l’écart ouvert le plus grave a cette gravité."
-msgstr "A severity filter shows the services whose most severe open finding has that severity."
+msgid ""
+"Un filtre de gravité montre les services dont l’écart ouvert le plus grave a "
+"cette gravité."
+msgstr ""
+"A severity filter shows the services whose most severe open finding has that "
+"severity."
 
 msgid "Écarts couverts par une exception en cours exclus"
 msgstr "Findings covered by a current exception are excluded"
@@ -2823,11 +3280,19 @@ msgstr "None of the risky settings checked was found on this service."
 msgid "Aucun écart relevé."
 msgstr "No finding."
 
-msgid "Corrigez sur la plateforme, ou acceptez le risque avec une justification et une date de fin."
-msgstr "Fix it on the platform, or accept the risk with a justification and an end date."
+msgid ""
+"Corrigez sur la plateforme, ou acceptez le risque avec une justification et "
+"une date de fin."
+msgstr ""
+"Fix it on the platform, or accept the risk with a justification and an end "
+"date."
 
-msgid "La configuration est lue au prochain import Portainer ou Kubernetes de ce service."
-msgstr "The configuration is read at the next Portainer or Kubernetes import of this service."
+msgid ""
+"La configuration est lue au prochain import Portainer ou Kubernetes de ce "
+"service."
+msgstr ""
+"The configuration is read at the next Portainer or Kubernetes import of this "
+"service."
 
 msgid "Pas encore analysé."
 msgstr "Not analysed yet."
@@ -2835,7 +3300,8 @@ msgstr "Not analysed yet."
 msgid "Tous les services"
 msgstr "All services"
 
-msgid "Repérer les conteneurs dont la configuration affaiblit la sécurité de l’hôte."
+msgid ""
+"Repérer les conteneurs dont la configuration affaiblit la sécurité de l’hôte."
 msgstr "Spot the containers whose configuration weakens the host’s security."
 
 msgid "Corrigez les écarts critiques et hauts sur la plateforme."
@@ -2844,11 +3310,19 @@ msgstr "Fix critical and high findings on the platform."
 msgid "Pour un écart voulu, enregistrez une exception justifiée et datée."
 msgstr "For an intended finding, record a justified and dated exception."
 
-msgid "Réglages de sécurité relevés à chaque import : privilégié, root, accès à l’hôte, limites, montages."
-msgstr "Security settings collected at each import: privileged, root, host access, limits, mounts."
+msgid ""
+"Réglages de sécurité relevés à chaque import : privilégié, root, accès à "
+"l’hôte, limites, montages."
+msgstr ""
+"Security settings collected at each import: privileged, root, host access, "
+"limits, mounts."
 
-msgid "Traefik lu (%1$s) : %2$d route(s), %3$d signalement(s), %4$d déclarée(s) non appliquée(s)."
-msgstr "Traefik read finished (%1$s): %2$d route(s), %3$d finding(s), %4$d declared route(s) not applied."
+msgid ""
+"Traefik lu (%1$s) : %2$d route(s), %3$d signalement(s), %4$d déclarée(s) non "
+"appliquée(s)."
+msgstr ""
+"Traefik read finished (%1$s): %2$d route(s), %3$d finding(s), %4$d declared "
+"route(s) not applied."
 
 msgid "Conforme aux étiquettes"
 msgstr "Matches the labels"
@@ -2913,16 +3387,26 @@ msgstr "Free name, for example \"Traefik production\"."
 msgid "Oui : le secret enregistré est supprimé (API sans authentification)."
 msgstr "Yes: the stored secret is deleted (API without authentication)."
 
-msgid "Pour une API protégée par basicAuth. Vide : le secret est envoyé comme jeton (Bearer)."
-msgstr "For an API protected by basicAuth. Empty: the secret is sent as a token (Bearer)."
+msgid ""
+"Pour une API protégée par basicAuth. Vide : le secret est envoyé comme jeton "
+"(Bearer)."
+msgstr ""
+"For an API protected by basicAuth. Empty: the secret is sent as a token "
+"(Bearer)."
 
-msgid "Un mot de passe ou jeton est enregistré (chiffré) : laisser vide pour le conserver."
+msgid ""
+"Un mot de passe ou jeton est enregistré (chiffré) : laisser vide pour le "
+"conserver."
 msgstr "A password or token is stored (encrypted): leave empty to keep it."
 
-msgid "Routes, points d’entrée et middlewares appliqués, contrôles TLS et authentification."
-msgstr "Applied routes, entry points and middlewares, TLS and authentication checks."
+msgid ""
+"Routes, points d’entrée et middlewares appliqués, contrôles TLS et "
+"authentification."
+msgstr ""
+"Applied routes, entry points and middlewares, TLS and authentication checks."
 
-msgid "Traefik montre les routes réellement appliquées, à comparer aux étiquettes."
+msgid ""
+"Traefik montre les routes réellement appliquées, à comparer aux étiquettes."
 msgstr "Traefik shows the routes actually applied, to compare with the labels."
 
 msgid "%d serveur"
@@ -2930,8 +3414,11 @@ msgid_plural "%d serveurs"
 msgstr[0] "%d server"
 msgstr[1] "%d servers"
 
-msgid "Aucune route signalée, et aucune route déclarée dans les étiquettes qui ne soit pas appliquée."
-msgstr "No flagged route, and no route declared in the labels that is not applied."
+msgid ""
+"Aucune route signalée, et aucune route déclarée dans les étiquettes qui ne "
+"soit pas appliquée."
+msgstr ""
+"No flagged route, and no route declared in the labels that is not applied."
 
 msgid "Déclarées non appliquées"
 msgstr "Declared, not applied"
@@ -2942,8 +3429,12 @@ msgstr "Host and path"
 msgid "Lire Traefik maintenant"
 msgstr "Read Traefik now"
 
-msgid "Comparer les routes vraiment appliquées par Traefik aux étiquettes des services inventoriés."
-msgstr "Read, read-only, the routes Traefik really applies and compare them with the labels of the inventoried services."
+msgid ""
+"Comparer les routes vraiment appliquées par Traefik aux étiquettes des "
+"services inventoriés."
+msgstr ""
+"Read, read-only, the routes Traefik really applies and compare them with the "
+"labels of the inventoried services."
 
 msgid "Liste tronquée : seules les 100 premières routes sont affichées."
 msgstr "Truncated list: only the first 100 routes are displayed."
@@ -2951,8 +3442,11 @@ msgstr "Truncated list: only the first 100 routes are displayed."
 msgid "Middlewares"
 msgstr "Middlewares"
 
-msgid "Pas de tâche automatique : la lecture se fait quand vous cliquez sur « Lire Traefik maintenant »."
-msgstr "No automatic action: reading happens when you click \"Read Traefik now\"."
+msgid ""
+"Pas de tâche automatique : la lecture se fait quand vous cliquez sur « Lire "
+"Traefik maintenant »."
+msgstr ""
+"No automatic action: reading happens when you click \"Read Traefik now\"."
 
 msgid "Points d’entrée"
 msgstr "Entry points"
@@ -2960,8 +3454,12 @@ msgstr "Entry points"
 msgid "Pour Traefik seulement, ajouter dans config/local_define.php :"
 msgstr "For Traefik only, add to config/local_define.php:"
 
-msgid "Rien n’est modifié dans Traefik : seules des lectures GET sont envoyées, à l’adresse de la connexion."
-msgstr "Nothing is changed in Traefik: only GET reads are sent, to the connection address."
+msgid ""
+"Rien n’est modifié dans Traefik : seules des lectures GET sont envoyées, à "
+"l’adresse de la connexion."
+msgstr ""
+"Nothing is changed in Traefik: only GET reads are sent, to the connection "
+"address."
 
 msgid "Route"
 msgstr "Route"
@@ -2987,8 +3485,12 @@ msgstr "All hosts"
 msgid "Traefik sur un réseau privé (GLPI 12)"
 msgstr "Traefik on a private network (GLPI 12)"
 
-msgid "Étiquette erronée, service arrêté, réseau non partagé avec Traefik ou import à relancer."
-msgstr "Wrong label, stopped service, network not shared with Traefik or inventory to reimport."
+msgid ""
+"Étiquette erronée, service arrêté, réseau non partagé avec Traefik ou import "
+"à relancer."
+msgstr ""
+"Wrong label, stopped service, network not shared with Traefik or inventory "
+"to reimport."
 
 msgid "Étiquettes"
 msgstr "Labels"
@@ -3082,8 +3584,7 @@ msgstr "Package"
 
 #, php-format
 msgid ""
-"Seules les %d plus graves sont détaillées ; les compteurs portent sur "
-"toutes."
+"Seules les %d plus graves sont détaillées ; les compteurs portent sur toutes."
 msgstr "Only the %d most severe are detailed; the counters cover all of them."
 
 msgid "Version installée"
@@ -3147,8 +3648,7 @@ msgstr "Fix critical and high vulnerabilities first."
 msgid ""
 "Déposez le rapport de Trivy, de Grype ou de Docker Scout de chaque image "
 "déployée."
-msgstr ""
-"Upload the Trivy, Grype or Docker Scout report of each deployed image."
+msgstr "Upload the Trivy, Grype or Docker Scout report of each deployed image."
 
 msgid "Gestion des vulnérabilités techniques (ISO 27001, mesure A.8.8)."
 msgstr "Management of technical vulnerabilities (ISO 27001, control A.8.8)."
@@ -3215,8 +3715,10 @@ msgid "Le fichier ne contient aucune CVE."
 msgstr "The file contains no CVE."
 
 #: src/ExploitSignal.php
-msgid "Ce fichier n’est ni le catalogue CISA KEV (JSON) ni les scores EPSS (CSV)."
-msgstr "This file is neither the CISA KEV catalog (JSON) nor the EPSS scores (CSV)."
+msgid ""
+"Ce fichier n’est ni le catalogue CISA KEV (JSON) ni les scores EPSS (CSV)."
+msgstr ""
+"This file is neither the CISA KEV catalog (JSON) nor the EPSS scores (CSV)."
 
 #: src/ExploitSignal.php
 msgid "Fichier trop volumineux."
@@ -3244,7 +3746,8 @@ msgid "%d CVE"
 msgstr "%d CVEs"
 
 #: src/ExploitSignal.php
-msgid "Exploitation connue : téléchargement du catalogue CISA KEV et des scores EPSS"
+msgid ""
+"Exploitation connue : téléchargement du catalogue CISA KEV et des scores EPSS"
 msgstr "Known exploitation: download of the CISA KEV catalog and EPSS scores"
 
 #: templates/_exploit_badges.html.twig
@@ -3269,16 +3772,22 @@ msgstr[0] "%d ransomware"
 msgstr[1] "%d ransomware"
 
 #: templates/_exploit_badges.html.twig
-msgid "Probabilité d’exploitation (EPSS) au-dessus du seuil choisi dans les réglages."
-msgstr "Exploitation probability (EPSS) above the threshold chosen in the settings."
+msgid ""
+"Probabilité d’exploitation (EPSS) au-dessus du seuil choisi dans les "
+"réglages."
+msgstr ""
+"Exploitation probability (EPSS) above the threshold chosen in the settings."
 
 #: templates/_exploit_badges.html.twig
 msgid "Utilisées dans des campagnes de rançongiciel connues."
 msgstr "Used in known ransomware campaigns."
 
 #: templates/_exploit_badges.html.twig
-msgid "Vulnérabilités du catalogue CISA KEV : exploitées activement, à corriger en premier."
-msgstr "Vulnerabilities in the CISA KEV catalog: actively exploited, fix them first."
+msgid ""
+"Vulnérabilités du catalogue CISA KEV : exploitées activement, à corriger en "
+"premier."
+msgstr ""
+"Vulnerabilities in the CISA KEV catalog: actively exploited, fix them first."
 
 #: templates/_image_scan_findings.html.twig
 msgid "Exploitée activement"
@@ -3315,8 +3824,12 @@ msgstr "CISA KEV catalog (JSON) or EPSS scores (CSV, compressed or not)"
 
 #: templates/exploits.html.twig
 #, php-format
-msgid "Dans les analyses importées : %1$d CVE exploitées activement, %2$d CVE avec un score EPSS."
-msgstr "In the imported scans: %1$d actively exploited CVEs, %2$d CVEs with an EPSS score."
+msgid ""
+"Dans les analyses importées : %1$d CVE exploitées activement, %2$d CVE avec "
+"un score EPSS."
+msgstr ""
+"In the imported scans: %1$d actively exploited CVEs, %2$d CVEs with an EPSS "
+"score."
 
 #: templates/exploits.html.twig
 msgid "Données en cache"
@@ -3339,12 +3852,20 @@ msgid "Le catalogue CISA KEV liste les vulnérabilités exploitées activement."
 msgstr "The CISA KEV catalog lists actively exploited vulnerabilities."
 
 #: templates/exploits.html.twig
-msgid "Le score EPSS estime la probabilité qu’une vulnérabilité soit exploitée dans les 30 jours."
-msgstr "The EPSS score estimates the probability that a vulnerability will be exploited within 30 days."
+msgid ""
+"Le score EPSS estime la probabilité qu’une vulnérabilité soit exploitée dans "
+"les 30 jours."
+msgstr ""
+"The EPSS score estimates the probability that a vulnerability will be "
+"exploited within 30 days."
 
 #: templates/exploits.html.twig
-msgid "Le plugin télécharge les fichiers publics complets : aucune CVE, aucune image ni aucun hôte n’est envoyé."
-msgstr "The plugin downloads the complete public files: no CVE, image or host is sent."
+msgid ""
+"Le plugin télécharge les fichiers publics complets : aucune CVE, aucune "
+"image ni aucun hôte n’est envoyé."
+msgstr ""
+"The plugin downloads the complete public files: no CVE, image or host is "
+"sent."
 
 #: templates/exploits.html.twig
 msgid "Mis à jour le"
@@ -3355,8 +3876,12 @@ msgid "Mode hors ligne"
 msgstr "Offline mode"
 
 #: templates/exploits.html.twig
-msgid "Ordre de traitement : exploitées activement (catalogue CISA KEV), puis gravité, puis exposition."
-msgstr "Handling order: actively exploited (CISA KEV catalog), then severity, then exposure."
+msgid ""
+"Ordre de traitement : exploitées activement (catalogue CISA KEV), puis "
+"gravité, puis exposition."
+msgstr ""
+"Handling order: actively exploited (CISA KEV catalog), then severity, then "
+"exposure."
 
 #: templates/exploits.html.twig
 msgid "Origine"
@@ -3367,24 +3892,36 @@ msgid "Ouvrir la tâche automatique"
 msgstr "Open the automatic action"
 
 #: templates/exploits.html.twig
-msgid "Repérer les vulnérabilités des images exploitées activement, pour les corriger en premier."
+msgid ""
+"Repérer les vulnérabilités des images exploitées activement, pour les "
+"corriger en premier."
 msgstr "Spot actively exploited image vulnerabilities, to fix them first."
 
 #: templates/exploits.html.twig
-msgid "Rien n’est téléchargé tant que vous ne cliquez pas ou n’activez pas la tâche automatique."
+msgid ""
+"Rien n’est téléchargé tant que vous ne cliquez pas ou n’activez pas la tâche "
+"automatique."
 msgstr "Nothing is downloaded until you click or enable the automatic action."
 
 #: templates/exploits.html.twig
-msgid "Serveur sans accès à Internet : téléchargez le fichier sur un autre poste, puis déposez-le ici."
-msgstr "Server without Internet access: download the file on another computer, then upload it here."
+msgid ""
+"Serveur sans accès à Internet : téléchargez le fichier sur un autre poste, "
+"puis déposez-le ici."
+msgstr ""
+"Server without Internet access: download the file on another computer, then "
+"upload it here."
 
 #: templates/exploits.html.twig
 msgid "Tâche automatique « exploitsignals » active : une mise à jour par jour."
 msgstr "Automatic action \"exploitsignals\" enabled: one update per day."
 
 #: templates/exploits.html.twig
-msgid "Tâche automatique « exploitsignals » désactivée : activez-la pour une mise à jour par jour."
-msgstr "Automatic action \"exploitsignals\" disabled: enable it for one update per day."
+msgid ""
+"Tâche automatique « exploitsignals » désactivée : activez-la pour une mise à "
+"jour par jour."
+msgstr ""
+"Automatic action \"exploitsignals\" disabled: enable it for one update per "
+"day."
 
 #: templates/exploits.html.twig
 msgid "Téléchargement"
@@ -3399,8 +3936,12 @@ msgid "Télécharger maintenant"
 msgstr "Download now"
 
 #: templates/exploits.html.twig
-msgid "Téléchargez le catalogue CISA KEV (ou déposez-le hors ligne), puis consultez « Analyses importées »."
-msgstr "Download the CISA KEV catalog (or upload it offline), then open \"Imported scans\"."
+msgid ""
+"Téléchargez le catalogue CISA KEV (ou déposez-le hors ligne), puis consultez "
+"« Analyses importées »."
+msgstr ""
+"Download the CISA KEV catalog (or upload it offline), then open \"Imported "
+"scans\"."
 
 #: templates/exploits.html.twig
 msgid "Voir les images exploitées activement"
@@ -3436,8 +3977,11 @@ msgstr[1] "%1$d exceptions expire within %2$d days"
 
 #: templates/hardening.html.twig
 #, php-format
-msgid "Exceptions en cours qui finissent dans les %d jours : à renouveler ou à corriger."
-msgstr "Current exceptions ending within %d days: renew them or fix the finding."
+msgid ""
+"Exceptions en cours qui finissent dans les %d jours : à renouveler ou à "
+"corriger."
+msgstr ""
+"Current exceptions ending within %d days: renew them or fix the finding."
 
 #: templates/hardening.html.twig
 msgid "Expire bientôt"
@@ -3456,7 +4000,8 @@ msgstr[1] "Expires in %d days: renew it or fix the finding"
 
 #: src/HardeningException.php:247
 #, php-format
-msgid "Configuration à risque : rappel des exceptions qui expirent dans les %d jours"
+msgid ""
+"Configuration à risque : rappel des exceptions qui expirent dans les %d jours"
 msgstr "Risky configuration: reminder of exceptions expiring within %d days"
 
 #: src/HardeningException.php:260
@@ -3488,8 +4033,12 @@ msgid "Auteur de l’exception"
 msgstr "Exception author"
 
 #: src/Install/ExpiryNotification.php:127
-msgid "Renouvelez l’exception avec une justification à jour, ou corrigez l’écart sur la plateforme."
-msgstr "Renew the exception with an up-to-date justification, or fix the finding on the platform."
+msgid ""
+"Renouvelez l’exception avec une justification à jour, ou corrigez l’écart "
+"sur la plateforme."
+msgstr ""
+"Renew the exception with an up-to-date justification, or fix the finding on "
+"the platform."
 
 #: src/NotificationTargetHardeningException.php:44
 msgid "Exception de configuration qui expire bientôt"
@@ -3502,8 +4051,12 @@ msgstr "What to do"
 msgid "Pas encore lu : pas de tâche automatique, la lecture se fait sur clic."
 msgstr "Not read yet: no automatic action, reading happens on click."
 
-msgid "Pour lire sans attendre : Parc > Inventaire Docker > Services, bloc « Sources »."
-msgstr "To read without waiting: Assets > Docker Inventory > Services, “Sources” block."
+msgid ""
+"Pour lire sans attendre : Parc > Inventaire Docker > Services, bloc "
+"« Sources »."
+msgstr ""
+"To read without waiting: Assets > Docker Inventory > Services, “Sources” "
+"block."
 
 msgid "Catalogues KEV et EPSS"
 msgstr "KEV and EPSS catalogues"
@@ -3511,17 +4064,31 @@ msgstr "KEV and EPSS catalogues"
 msgid "Lecture de Traefik"
 msgstr "Traefik reading"
 
-msgid "Pas de tâche automatique : la lecture se lance depuis Parc > Inventaire Docker > Exposition."
-msgstr "No automatic action: reading is started from Assets > Docker Inventory > Exposure."
+msgid ""
+"Pas de tâche automatique : la lecture se lance depuis Parc > Inventaire "
+"Docker > Exposition."
+msgstr ""
+"No automatic action: reading is started from Assets > Docker Inventory > "
+"Exposure."
 
-msgid "Routes lues et lecture sur clic : Parc > Inventaire Docker > Exposition."
-msgstr "Routes read and reading on click: Assets > Docker Inventory > Exposure."
+msgid ""
+"Routes lues et lecture sur clic : Parc > Inventaire Docker > Exposition."
+msgstr ""
+"Routes read and reading on click: Assets > Docker Inventory > Exposure."
 
-msgid "Choisissez ici les scores EPSS et leur seuil ; activez la tâche automatique pour une mise à jour quotidienne."
-msgstr "Choose here whether to use EPSS scores and their threshold; enable the automatic action for a daily update."
+msgid ""
+"Choisissez ici les scores EPSS et leur seuil ; activez la tâche automatique "
+"pour une mise à jour quotidienne."
+msgstr ""
+"Choose here whether to use EPSS scores and their threshold; enable the "
+"automatic action for a daily update."
 
-msgid "Téléchargement sur clic et dépôt hors ligne : Parc > Inventaire Docker > Analyses importées."
-msgstr "Download on click and offline upload: Assets > Docker Inventory > Imported scans."
+msgid ""
+"Téléchargement sur clic et dépôt hors ligne : Parc > Inventaire Docker > "
+"Analyses importées."
+msgstr ""
+"Download on click and offline upload: Assets > Docker Inventory > Imported "
+"scans."
 
 msgid "Mise à jour des catalogues"
 msgstr "Catalogue update"
@@ -3529,9 +4096,11 @@ msgstr "Catalogue update"
 msgid "Correspondances de fin de support"
 msgstr "End-of-support mappings"
 
-
-msgid "Aucune connexion pour le moment : l’administrateur les ajoute dans la configuration du plugin."
-msgstr "No connection yet: the administrator adds them in the plugin configuration."
+msgid ""
+"Aucune connexion pour le moment : l’administrateur les ajoute dans la "
+"configuration du plugin."
+msgstr ""
+"No connection yet: the administrator adds them in the plugin configuration."
 
 msgid "Connexion"
 msgstr "Connection"
@@ -3548,8 +4117,12 @@ msgstr "Read now"
 msgid "Lecture de Harbor"
 msgstr "Harbor reading"
 
-msgid "Projets, dépôts, artefacts et résumé des analyses, lus toutes les heures ; « Lire maintenant » ne les attend pas."
-msgstr "Projects, repositories, artifacts and scan summaries, read every hour; “Read now” does not wait."
+msgid ""
+"Projets, dépôts, artefacts et résumé des analyses, lus toutes les heures ; "
+"« Lire maintenant » ne les attend pas."
+msgstr ""
+"Projects, repositories, artifacts and scan summaries, read every hour; “Read "
+"now” does not wait."
 
 msgid "La vérification tourne toutes les heures."
 msgstr "The check runs every hour."
@@ -3557,14 +4130,22 @@ msgstr "The check runs every hour."
 msgid "La lecture tourne toutes les heures."
 msgstr "Reading runs every hour."
 
-msgid "Pour lire Harbor sans attendre : Parc > Inventaire Docker > Images Harbor et vulnérabilités."
-msgstr "To read Harbor without waiting: Assets > Docker Inventory > Harbor images and vulnerabilities."
+msgid ""
+"Pour lire Harbor sans attendre : Parc > Inventaire Docker > Images Harbor et "
+"vulnérabilités."
+msgstr ""
+"To read Harbor without waiting: Assets > Docker Inventory > Harbor images "
+"and vulnerabilities."
 
 msgid "Sources"
 msgstr "Sources"
 
-msgid "Plateformes lues par le plugin, sans rien y modifier, par les tâches automatiques ou sur clic."
-msgstr "Platforms read by the plugin, without changing anything, by automatic actions or on click."
+msgid ""
+"Plateformes lues par le plugin, sans rien y modifier, par les tâches "
+"automatiques ou sur clic."
+msgstr ""
+"Platforms read by the plugin, without changing anything, by automatic "
+"actions or on click."
 
 msgid "Cette connexion n’est pas un registre Harbor."
 msgstr "This connection is not a Harbor registry."
@@ -3576,17 +4157,26 @@ msgstr "This reading is now started from Assets > Docker Inventory > %s."
 msgid "La tâche automatique les lit une fois par jour."
 msgstr "The automatic action reads them once a day."
 
-msgid "Pour ne pas attendre : Parc > Inventaire Docker > Fin de support des images."
+msgid ""
+"Pour ne pas attendre : Parc > Inventaire Docker > Fin de support des images."
 msgstr "To avoid waiting: Assets > Docker Inventory > Image end of support."
 
 msgid "la vérification est désactivée ci-dessous"
 msgstr "the check is turned off below"
 
-msgid "GitHub est injoignable depuis le serveur GLPI (pas d’accès à Internet, proxy ou pare-feu)"
-msgstr "GitHub cannot be reached from the GLPI server (no Internet access, proxy or firewall)"
+msgid ""
+"GitHub est injoignable depuis le serveur GLPI (pas d’accès à Internet, proxy "
+"ou pare-feu)"
+msgstr ""
+"GitHub cannot be reached from the GLPI server (no Internet access, proxy or "
+"firewall)"
 
-msgid "la limite de requêtes de GitHub est atteinte, nouvel essai dans une heure au plus"
-msgstr "the GitHub request limit is reached, a new attempt will be made within an hour"
+msgid ""
+"la limite de requêtes de GitHub est atteinte, nouvel essai dans une heure au "
+"plus"
+msgstr ""
+"the GitHub request limit is reached, a new attempt will be made within an "
+"hour"
 
 msgid "GitHub n’a pas répondu dans les 3 secondes"
 msgstr "GitHub did not answer within 3 seconds"
@@ -3645,8 +4235,12 @@ msgstr "Last checked: %s (checked again every 12 hours)."
 msgid "Vérifier les nouvelles versions sur GitHub"
 msgstr "Check for new versions on GitHub"
 
-msgid "Lit la dernière version publiée sur GitHub toutes les 12 heures au plus, sans rien envoyer de ce GLPI."
-msgstr "Reads the latest release published on GitHub at most every 12 hours, without sending anything about this GLPI."
+msgid ""
+"Lit la dernière version publiée sur GitHub toutes les 12 heures au plus, "
+"sans rien envoyer de ce GLPI."
+msgstr ""
+"Reads the latest release published on GitHub at most every 12 hours, without "
+"sending anything about this GLPI."
 
 msgid "À désactiver sur un serveur sans accès à Internet."
 msgstr "Turn it off on a server without Internet access."
@@ -3668,12 +4262,18 @@ msgid "Être prévenu avant qu’un certificat TLS d’une route d’entrée n�
 msgstr "Be warned before a TLS certificate of an entry route expires."
 
 #: templates/config_certificates.html.twig
-msgid "Choisissez le délai d’alerte ; activez la tâche automatique pour une lecture et un rappel quotidiens."
-msgstr "Choose the alert delay; enable the automatic action for a daily reading and reminder."
+msgid ""
+"Choisissez le délai d’alerte ; activez la tâche automatique pour une lecture "
+"et un rappel quotidiens."
+msgstr ""
+"Choose the alert delay; enable the automatic action for a daily reading and "
+"reminder."
 
 #: templates/config_certificates.html.twig
-msgid "Certificats et lecture sur clic : Parc > Inventaire Docker > Exposition."
-msgstr "Certificates and reading on click: Assets > Docker Inventory > Exposure."
+msgid ""
+"Certificats et lecture sur clic : Parc > Inventaire Docker > Exposition."
+msgstr ""
+"Certificates and reading on click: Assets > Docker Inventory > Exposure."
 
 #: templates/config_certificates.html.twig
 msgid "Utilisation de la cryptographie (ISO 27001, mesure A.8.24)."
@@ -3685,12 +4285,20 @@ msgid "Certificats TLS"
 msgstr "TLS certificates"
 
 #: templates/config_certificates.html.twig
-msgid "Le plugin lit le certificat présenté sur le port 443 par chaque route HTTPS (Traefik, ingress)."
-msgstr "The plugin reads the certificate presented on port 443 by each HTTPS route (Traefik, ingress)."
+msgid ""
+"Le plugin lit le certificat présenté sur le port 443 par chaque route HTTPS "
+"(Traefik, ingress)."
+msgstr ""
+"The plugin reads the certificate presented on port 443 by each HTTPS route "
+"(Traefik, ingress)."
 
 #: templates/config_certificates.html.twig
-msgid "Seul le certificat public est lu : aucune requête, aucun identifiant, rien n’est renouvelé."
-msgstr "Only the public certificate is read: no request, no credentials, nothing is renewed."
+msgid ""
+"Seul le certificat public est lu : aucune requête, aucun identifiant, rien "
+"n’est renouvelé."
+msgstr ""
+"Only the public certificate is read: no request, no credentials, nothing is "
+"renewed."
 
 #: templates/config_certificates.html.twig
 msgid "Alerter avant l’expiration (jours)"
@@ -3701,16 +4309,25 @@ msgid "Lecture et rappel quotidiens"
 msgstr "Daily reading and reminder"
 
 #: templates/config_certificates.html.twig
-msgid "Tâche automatique « certificatecheck » active : lecture et rappel une fois par jour."
-msgstr "Automatic action “certificatecheck” active: reading and reminder once a day."
+msgid ""
+"Tâche automatique « certificatecheck » active : lecture et rappel une fois "
+"par jour."
+msgstr ""
+"Automatic action “certificatecheck” active: reading and reminder once a day."
 
 #: templates/config_certificates.html.twig
-msgid "Tâche automatique « certificatecheck » désactivée : activez-la pour être prévenu à temps."
-msgstr "Automatic action “certificatecheck” disabled: enable it to be warned in time."
+msgid ""
+"Tâche automatique « certificatecheck » désactivée : activez-la pour être "
+"prévenu à temps."
+msgstr ""
+"Automatic action “certificatecheck” disabled: enable it to be warned in time."
 
 #: templates/config_certificates.html.twig
-msgid "Destinataires du rappel : Configuration > Notifications, « Certificat TLS qui expire bientôt »."
-msgstr "Reminder recipients: Setup > Notifications, “TLS certificate expiring soon”."
+msgid ""
+"Destinataires du rappel : Configuration > Notifications, « Certificat TLS "
+"qui expire bientôt »."
+msgstr ""
+"Reminder recipients: Setup > Notifications, “TLS certificate expiring soon”."
 
 #: templates/volume_backups_tab.html.twig src/VolumeBackup.php:132
 msgid "Volumes et sauvegarde"
@@ -3728,11 +4345,16 @@ msgid "Services avec un volume sans sauvegarde"
 msgstr "Services with a volume without backup"
 
 #: templates/volume_backups_tab.html.twig
-msgid "Les données de ces volumes survivent au conteneur : indiquez ce qui les sauvegarde."
-msgstr "The data in these volumes outlives the container: state what backs it up."
+msgid ""
+"Les données de ces volumes survivent au conteneur : indiquez ce qui les "
+"sauvegarde."
+msgstr ""
+"The data in these volumes outlives the container: state what backs it up."
 
 #: templates/volume_backups_tab.html.twig
-msgid "Notez la date de la dernière vérification (restauration testée, rapport relu)."
+msgid ""
+"Notez la date de la dernière vérification (restauration testée, rapport "
+"relu)."
 msgstr "Note the date of the last check (restore tested, report reviewed)."
 
 #: templates/volume_backups_tab.html.twig
@@ -3744,8 +4366,12 @@ msgid "Aucun volume persistant connu pour ce service."
 msgstr "No persistent volume known for this service."
 
 #: templates/volume_backups_tab.html.twig
-msgid "Sont relevés les volumes nommés (Docker, Swarm) et les volumes persistants (Kubernetes)."
-msgstr "Named volumes (Docker, Swarm) and persistent volumes (Kubernetes) are recorded."
+msgid ""
+"Sont relevés les volumes nommés (Docker, Swarm) et les volumes persistants "
+"(Kubernetes)."
+msgstr ""
+"Named volumes (Docker, Swarm) and persistent volumes (Kubernetes) are "
+"recorded."
 
 #: templates/volume_backups_tab.html.twig
 msgid "Les répertoires de l’hôte montés dans le conteneur ne le sont pas."
@@ -3832,13 +4458,20 @@ msgid "Lire les certificats maintenant"
 msgstr "Read certificates now"
 
 #: templates/_certificates.html.twig
-msgid "Certificat présenté sur le port 443 par chaque route HTTPS (Traefik, ingress) avec un nom d’hôte."
-msgstr "Certificate presented on port 443 by each HTTPS route (Traefik, ingress) with a host name."
+msgid ""
+"Certificat présenté sur le port 443 par chaque route HTTPS (Traefik, "
+"ingress) avec un nom d’hôte."
+msgstr ""
+"Certificate presented on port 443 by each HTTPS route (Traefik, ingress) "
+"with a host name."
 
 #: templates/_certificates.html.twig
 #, php-format
-msgid "Alerte %d jours avant l’expiration (réglage du plugin) ; le plugin ne renouvelle rien."
-msgstr "Alert %d days before expiry (plugin setting); the plugin renews nothing."
+msgid ""
+"Alerte %d jours avant l’expiration (réglage du plugin) ; le plugin ne "
+"renouvelle rien."
+msgstr ""
+"Alert %d days before expiry (plugin setting); the plugin renews nothing."
 
 #: templates/_certificates.html.twig
 msgid "Aucune route HTTPS avec un nom d’hôte."
@@ -3898,8 +4531,11 @@ msgid "Nom d’hôte non lisible."
 msgstr "Unreadable host name."
 
 #: src/Certificate.php:387
-msgid "Connexion TLS impossible (hôte injoignable depuis GLPI, port fermé ou délai dépassé)."
-msgstr "TLS connection failed (host unreachable from GLPI, port closed or timeout)."
+msgid ""
+"Connexion TLS impossible (hôte injoignable depuis GLPI, port fermé ou délai "
+"dépassé)."
+msgstr ""
+"TLS connection failed (host unreachable from GLPI, port closed or timeout)."
 
 #: src/Certificate.php:391
 msgid "Le serveur n’a présenté aucun certificat."
@@ -3910,7 +4546,8 @@ msgid "Certificat présenté illisible."
 msgstr "The certificate presented is unreadable."
 
 #: src/Certificate.php:470
-msgid "Certificats TLS des routes d’entrée : lecture et rappel avant l’expiration"
+msgid ""
+"Certificats TLS des routes d’entrée : lecture et rappel avant l’expiration"
 msgstr "TLS certificates of entry routes: reading and reminder before expiry"
 
 #: src/NotificationTargetCertificate.php:42
@@ -3918,8 +4555,12 @@ msgid "Certificat TLS qui expire bientôt"
 msgstr "TLS certificate expiring soon"
 
 #: src/NotificationTargetCertificate.php:99
-msgid "Renouvelez le certificat sur le point d’entrée (Traefik, ingress) : le plugin ne le fait pas."
-msgstr "Renew the certificate on the entry point (Traefik, ingress): the plugin does not do it."
+msgid ""
+"Renouvelez le certificat sur le point d’entrée (Traefik, ingress) : le "
+"plugin ne le fait pas."
+msgstr ""
+"Renew the certificate on the entry point (Traefik, ingress): the plugin does "
+"not do it."
 
 #: src/NotificationTargetCertificate.php:109
 msgid "Port"
@@ -3979,7 +4620,8 @@ msgstr "Nothing to check: no service in the inventory has an image."
 msgid "La vérification lit les tags des images des services inventoriés."
 msgstr "The check reads the tags of the images of inventoried services."
 
-msgid "Ajoutez une connexion Portainer, Docker ou Kubernetes et lisez-la d’abord."
+msgid ""
+"Ajoutez une connexion Portainer, Docker ou Kubernetes et lisez-la d’abord."
 msgstr "Add a Portainer, Docker or Kubernetes connection and read it first."
 
 msgid "Images et vulnérabilités de Harbor : « Lire Harbor maintenant »."
@@ -4006,20 +4648,30 @@ msgstr "Check \"Host in images\" and the entity of the Harbor connection."
 msgid "Aucun service de l’inventaire n’utilise une image de ce registre."
 msgstr "No service in the inventory uses an image from this registry."
 
-msgid "Seuls les services importés depuis Portainer, Docker ou Kubernetes sont vérifiés."
-msgstr "Only services imported from Portainer, Docker or Kubernetes are checked."
+msgid ""
+"Seuls les services importés depuis Portainer, Docker ou Kubernetes sont "
+"vérifiés."
+msgstr ""
+"Only services imported from Portainer, Docker or Kubernetes are checked."
 
 #: templates/_address_fields.html.twig
 msgid "Chemin de base"
 msgstr "Base path"
 
 #: src/Connection.php
-msgid "Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement (exemple : /portainer)."
-msgstr "Invalid path: letters, digits, “-”, “_”, “.” and “/” only (example: /portainer)."
+msgid ""
+"Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement "
+"(exemple : /portainer)."
+msgstr ""
+"Invalid path: letters, digits, “-”, “_”, “.” and “/” only (example: /"
+"portainer)."
 
 #: templates/_address_fields.html.twig
-msgid "Facultatif : seulement si la source est publiée sous un chemin (exemple : /portainer)."
-msgstr "Optional: only if the source is published under a path (example: /portainer)."
+msgid ""
+"Facultatif : seulement si la source est publiée sous un chemin (exemple : /"
+"portainer)."
+msgstr ""
+"Optional: only if the source is published under a path (example: /portainer)."
 
 #: src/Connection.php
 msgid "HTTPS obligatoire (sauf « Utiliser HTTP »)."
@@ -4027,28 +4679,47 @@ msgstr "HTTPS required (unless “Use HTTP”)."
 
 #: src/Connection.php
 #, php-format
-msgid "Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
+msgid ""
+"Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
 msgstr "Invalid host: a name or an IP address, without protocol (example: %s)."
 
 #: templates/connection_form.html.twig
-msgid "Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en HTTPS."
-msgstr "Name (or IP) and port of the “server” field of the kubeconfig file; always over HTTPS."
+msgid ""
+"Nom (ou IP) et port du champ « server » du fichier kubeconfig ; toujours en "
+"HTTPS."
+msgstr ""
+"Name (or IP) and port of the “server” field of the kubeconfig file; always "
+"over HTTPS."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le plugin."
-msgstr "Name or IP address of the Portainer interface; the protocol is added by the plugin."
+msgid ""
+"Nom ou adresse IP de l'interface Portainer ; le protocole est ajouté par le "
+"plugin."
+msgstr ""
+"Name or IP address of the Portainer interface; the protocol is added by the "
+"plugin."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est ajouté par le plugin."
-msgstr "Name or IP address of the What's Up Docker interface; the protocol is added by the plugin."
+msgid ""
+"Nom ou adresse IP de l'interface de What's Up Docker ; le protocole est "
+"ajouté par le plugin."
+msgstr ""
+"Name or IP address of the What's Up Docker interface; the protocol is added "
+"by the plugin."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il n’est pas standard."
-msgstr "Name or IP address of the Harbor registry, without protocol; port only if it is not standard."
+msgid ""
+"Nom ou adresse IP du registre Harbor, sans protocole ; port seulement s’il "
+"n’est pas standard."
+msgstr ""
+"Name or IP address of the Harbor registry, without protocol; port only if it "
+"is not standard."
 
 #: templates/connection_form.html.twig
-msgid "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
-msgstr "Name or IP address where /api/version answers. Only this address is called."
+msgid ""
+"Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
+msgstr ""
+"Name or IP address where /api/version answers. Only this address is called."
 
 #: src/Connection.php
 msgid "Port invalide : un nombre de 1 à 65535, ou vide."
@@ -4068,19 +4739,24 @@ msgstr "Access and activity"
 msgid "Administrateur du cluster"
 msgstr "Cluster administrator"
 
-msgid "Toute action sur toute ressource (cluster-admin ou règle « * » sur « * »)."
+msgid ""
+"Toute action sur toute ressource (cluster-admin ou règle « * » sur « * »)."
 msgstr "Any action on any resource (cluster-admin or a \"*\" on \"*\" rule)."
 
 msgid "À privilèges"
 msgstr "Privileged"
 
-msgid "Joker, lecture des secrets, exécution dans les pods, création de charges ou escalade."
-msgstr "Wildcard, reading secrets, exec into pods, creating workloads or escalation."
+msgid ""
+"Joker, lecture des secrets, exécution dans les pods, création de charges ou "
+"escalade."
+msgstr ""
+"Wildcard, reading secrets, exec into pods, creating workloads or escalation."
 
 msgid "Limité"
 msgstr "Limited"
 
-msgid "Aucun des pouvoirs relevés : rôle à vérifier seulement s’il est inattendu."
+msgid ""
+"Aucun des pouvoirs relevés : rôle à vérifier seulement s’il est inattendu."
 msgstr "None of the listed powers: check the role only if it is unexpected."
 
 msgid "Inconnu"
@@ -4116,13 +4792,16 @@ msgstr "Running commands in pods (exec, attach, port-forward)."
 msgid "charges"
 msgstr "workloads"
 
-msgid "Création de pods ou de charges : exécution sous n’importe quel compte du namespace."
+msgid ""
+"Création de pods ou de charges : exécution sous n’importe quel compte du "
+"namespace."
 msgstr "Creating pods or workloads: running as any account of the namespace."
 
 msgid "escalade"
 msgstr "escalation"
 
-msgid "Verbes bind, escalate ou impersonate, ou écriture des rôles et liaisons."
+msgid ""
+"Verbes bind, escalate ou impersonate, ou écriture des rôles et liaisons."
 msgstr "bind, escalate or impersonate verbs, or writing roles and bindings."
 
 msgid "Groupe"
@@ -4134,8 +4813,12 @@ msgstr "Service account"
 msgid "Compte de service administrateur du cluster"
 msgstr "Cluster administrator service account"
 
-msgid "Un programme a tous les droits sur tout le cluster : son jeton vaut le cluster."
-msgstr "A program has every right on the whole cluster: its token is worth the cluster."
+msgid ""
+"Un programme a tous les droits sur tout le cluster : son jeton vaut le "
+"cluster."
+msgstr ""
+"A program has every right on the whole cluster: its token is worth the "
+"cluster."
 
 msgid "Remplacer cluster-admin par un rôle limité aux ressources utiles."
 msgstr "Replace cluster-admin with a role limited to the resources needed."
@@ -4155,14 +4838,19 @@ msgstr "Cluster administrator user or group"
 msgid "Un accès super-utilisateur accordé en dehors des liaisons par défaut."
 msgstr "Superuser access granted outside the default bindings."
 
-msgid "Confirmer que la personne est connue et toujours en poste ; sinon retirer."
+msgid ""
+"Confirmer que la personne est connue et toujours en poste ; sinon retirer."
 msgstr "Confirm the person is known and still in post; otherwise remove."
 
 msgid "Sujet trop large"
 msgstr "Subject too broad"
 
-msgid "Tous les utilisateurs authentifiés, anonymes ou tous les comptes de service reçoivent le rôle."
-msgstr "All authenticated users, anonymous users or all service accounts get the role."
+msgid ""
+"Tous les utilisateurs authentifiés, anonymes ou tous les comptes de service "
+"reçoivent le rôle."
+msgstr ""
+"All authenticated users, anonymous users or all service accounts get the "
+"role."
 
 msgid "Lier le rôle à des sujets nommés."
 msgstr "Bind the role to named subjects."
@@ -4173,23 +4861,36 @@ msgstr "Unknown subject"
 msgid "La liaison vise un compte de service qui n’existe pas (ou plus)."
 msgstr "The binding targets a service account that does not exist (any more)."
 
-msgid "Supprimer la liaison orpheline : un compte recréé du même nom hériterait du rôle."
-msgstr "Delete the orphan binding: an account recreated with the same name would inherit the role."
+msgid ""
+"Supprimer la liaison orpheline : un compte recréé du même nom hériterait du "
+"rôle."
+msgstr ""
+"Delete the orphan binding: an account recreated with the same name would "
+"inherit the role."
 
 msgid "Compte de service par défaut avec droits"
 msgstr "Default service account with rights"
 
-msgid "Le compte « default » sert à tout pod qui n’en nomme pas : chacun reçoit ces droits."
-msgstr "The \"default\" account is used by every pod that names none: each one gets these rights."
+msgid ""
+"Le compte « default » sert à tout pod qui n’en nomme pas : chacun reçoit ces "
+"droits."
+msgstr ""
+"The \"default\" account is used by every pod that names none: each one gets "
+"these rights."
 
-msgid "Créer un compte de service dédié à l’application et retirer la liaison du compte « default »."
-msgstr "Create a service account dedicated to the application and remove the binding of the \"default\" account."
+msgid ""
+"Créer un compte de service dédié à l’application et retirer la liaison du "
+"compte « default »."
+msgstr ""
+"Create a service account dedicated to the application and remove the binding "
+"of the \"default\" account."
 
 msgid "Rôle introuvable"
 msgstr "Role not found"
 
 msgid "La liaison vise un rôle qui n’existe pas : sans effet, mais trompeuse."
-msgstr "The binding targets a role that does not exist: no effect, but misleading."
+msgstr ""
+"The binding targets a role that does not exist: no effect, but misleading."
 
 msgid "Supprimer la liaison ou recréer le rôle voulu."
 msgstr "Delete the binding or recreate the intended role."
@@ -4197,24 +4898,38 @@ msgstr "Delete the binding or recreate the intended role."
 msgid "Jeton longue durée"
 msgstr "Long-lived token"
 
-msgid "Le compte référence un secret de type jeton (champ secrets) : ce jeton ne périme jamais."
-msgstr "The account references a token secret (secrets field): this token never expires."
+msgid ""
+"Le compte référence un secret de type jeton (champ secrets) : ce jeton ne "
+"périme jamais."
+msgstr ""
+"The account references a token secret (secrets field): this token never "
+"expires."
 
-msgid "Préférer des jetons courts (TokenRequest) ; supprimer les secrets inutiles."
+msgid ""
+"Préférer des jetons courts (TokenRequest) ; supprimer les secrets inutiles."
 msgstr "Prefer short-lived tokens (TokenRequest); delete unneeded secrets."
 
 msgid "Jeton monté d’office"
 msgstr "Token mounted by default"
 
-msgid "Les pods de ce compte à privilèges reçoivent son jeton sans le demander."
-msgstr "The pods of this privileged account get its token without asking for it."
+msgid ""
+"Les pods de ce compte à privilèges reçoivent son jeton sans le demander."
+msgstr ""
+"The pods of this privileged account get its token without asking for it."
 
-msgid "Mettre automountServiceAccountToken à false si les pods n’appellent pas l’API."
-msgstr "Set automountServiceAccountToken to false if the pods do not call the API."
+msgid ""
+"Mettre automountServiceAccountToken à false si les pods n’appellent pas "
+"l’API."
+msgstr ""
+"Set automountServiceAccountToken to false if the pods do not call the API."
 
 #, php-format
-msgid "Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de service à revoir, %5$d écarts."
-msgstr "Rights read (%1$s): %2$d bindings including %3$d privileged, %4$d service accounts to review, %5$d findings."
+msgid ""
+"Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de "
+"service à revoir, %5$d écarts."
+msgstr ""
+"Rights read (%1$s): %2$d bindings including %3$d privileged, %4$d service "
+"accounts to review, %5$d findings."
 
 msgid "Accès"
 msgstr "Access"
@@ -4258,7 +4973,8 @@ msgstr "%1$d named users, %2$d without a GLPI account"
 msgid "%d comptes de service à revoir"
 msgstr "%d service accounts to review"
 
-msgid "Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
+msgid ""
+"Administrateurs, comptes de service à privilèges, jetons qui ne périment pas."
 msgstr "Administrators, privileged service accounts, tokens that never expire."
 
 msgid "Ajoutez get et list sur ces ressources au ClusterRole du compte."
@@ -4267,7 +4983,8 @@ msgstr "Add get and list on these resources to the account's ClusterRole."
 msgid "Voir la documentation administrateur, section Kubernetes."
 msgstr "See the administrator guide, Kubernetes section."
 
-msgid "Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
+msgid ""
+"Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
 msgstr "No cluster has been read yet: click \"Read rights now\"."
 
 msgid "Aucun compte de service ne correspond à ce filtre."
@@ -4276,8 +4993,12 @@ msgstr "No service account matches this filter."
 msgid "Aucun secret n’est lu, rien n’est modifié."
 msgstr "No secret is read, nothing is changed."
 
-msgid "Aucune connexion Kubernetes : l’administrateur les ajoute dans la configuration du plugin."
-msgstr "No Kubernetes connection: the administrator adds them in the plugin configuration."
+msgid ""
+"Aucune connexion Kubernetes : l’administrateur les ajoute dans la "
+"configuration du plugin."
+msgstr ""
+"No Kubernetes connection: the administrator adds them in the plugin "
+"configuration."
 
 msgid "Aucune liaison ne correspond à ce filtre."
 msgstr "No binding matches this filter."
@@ -4322,7 +5043,8 @@ msgid "Le compte du plugin n’a pas le droit de lire :"
 msgstr "The plugin account is not allowed to read:"
 
 msgid "Lecture seule des rôles, liaisons et comptes de service du cluster."
-msgstr "Read only access to the cluster's roles, bindings and service accounts."
+msgstr ""
+"Read only access to the cluster's roles, bindings and service accounts."
 
 msgid "Les droits sont relus à chaque clic sur « Lire les droits maintenant »."
 msgstr "Rights are read again at each click on \"Read rights now\"."
@@ -4351,8 +5073,12 @@ msgstr "Level"
 msgid "Revoir qui a des droits étendus sur les clusters Kubernetes."
 msgstr "Review who has extended rights on the Kubernetes clusters."
 
-msgid "Revue des droits d’accès et droits privilégiés (ISO 27001, mesures A.5.18 et A.8.2)."
-msgstr "Review of access rights and privileged access rights (ISO 27001, controls A.5.18 and A.8.2)."
+msgid ""
+"Revue des droits d’accès et droits privilégiés (ISO 27001, mesures A.5.18 et "
+"A.8.2)."
+msgstr ""
+"Review of access rights and privileged access rights (ISO 27001, controls "
+"A.5.18 and A.8.2)."
 
 msgid "Rôle"
 msgstr "Role"
@@ -4369,8 +5095,12 @@ msgstr "cluster-admin bound to a program"
 msgid "« Tout » les montre."
 msgstr "\"All\" shows them."
 
-msgid "« À revoir » cache les liaisons créées par Kubernetes lui-même et les rôles limités sans écart."
-msgstr "\"To review\" hides the bindings created by Kubernetes itself and limited roles without findings."
+msgid ""
+"« À revoir » cache les liaisons créées par Kubernetes lui-même et les rôles "
+"limités sans écart."
+msgstr ""
+"\"To review\" hides the bindings created by Kubernetes itself and limited "
+"roles without findings."
 
 msgid "À revoir"
 msgstr "To review"
@@ -4392,8 +5122,8 @@ msgstr "Whole cluster"
 
 #, php-format
 msgid ""
-"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes"
-" locaux, %5$d jetons d’API inutilisés."
+"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes "
+"locaux, %5$d jetons d’API inutilisés."
 msgstr ""
 "Access read (%1$s): %2$d users including %3$d administrators, %4$d local "
 "accounts, %5$d unused API tokens."
@@ -4408,8 +5138,7 @@ msgstr ""
 "The token is not an administrator's: Portainer only shows it part of the "
 "users."
 
-msgid ""
-"Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
+msgid "Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
 msgstr ""
 "This connection is neither a Kubernetes cluster nor a Portainer server."
 
@@ -4423,8 +5152,8 @@ msgid "Personne désactivée dans GLPI"
 msgstr "Person disabled in GLPI"
 
 msgid ""
-"Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date"
-" de fin."
+"Le compte GLPI de cette personne est désactivé, supprimé ou arrivé à sa date "
+"de fin."
 msgstr "This person's GLPI account is disabled, deleted or past its end date."
 
 msgid "Supprimer le compte Portainer ou le confier à une personne en poste."
@@ -4485,13 +5214,12 @@ msgid "Sans utilisateur GLPI"
 msgstr "No GLPI user"
 
 msgid ""
-"Aucun utilisateur GLPI ne porte cet identifiant ou cette adresse de "
-"courriel."
+"Aucun utilisateur GLPI ne porte cet identifiant ou cette adresse de courriel."
 msgstr "No GLPI user has this login or email address."
 
 msgid ""
-"Identifier le titulaire (compte technique ou personne) ; supprimer le compte"
-" s’il est orphelin."
+"Identifier le titulaire (compte technique ou personne) ; supprimer le compte "
+"s’il est orphelin."
 msgstr ""
 "Identify the holder (technical account or person); delete the account if it "
 "is orphaned."
@@ -4700,17 +5428,29 @@ msgid_plural "Combinaisons à risque"
 msgstr[0] "Risk combination"
 msgstr[1] "Risk combinations"
 
-msgid "Un service exposé qui cumule une faille grave ou une configuration dangereuse : à traiter en premier."
-msgstr "An exposed service that combines a serious flaw or a dangerous configuration: deal with it first."
+msgid ""
+"Un service exposé qui cumule une faille grave ou une configuration "
+"dangereuse : à traiter en premier."
+msgstr ""
+"An exposed service that combines a serious flaw or a dangerous "
+"configuration: deal with it first."
 
 msgid "Raisons"
 msgstr "Reasons"
 
-msgid "Calcul local : exposition, vulnérabilités des images (analyses importées, Harbor) et configuration à risque."
-msgstr "Local calculation: exposure, image vulnerabilities (imported scans, Harbor) and risky configuration."
+msgid ""
+"Calcul local : exposition, vulnérabilités des images (analyses importées, "
+"Harbor) et configuration à risque."
+msgstr ""
+"Local calculation: exposure, image vulnerabilities (imported scans, Harbor) "
+"and risky configuration."
 
-msgid "Un écart couvert par une exception en cours ne compte pas ; les variables d’environnement ne sont pas lues."
-msgstr "A deviation covered by a current exception does not count; environment variables are not read."
+msgid ""
+"Un écart couvert par une exception en cours ne compte pas ; les variables "
+"d’environnement ne sont pas lues."
+msgstr ""
+"A deviation covered by a current exception does not count; environment "
+"variables are not read."
 
 msgid "Rien n’est modifié ni envoyé à l’extérieur."
 msgstr "Nothing is changed or sent outside."
@@ -4718,11 +5458,19 @@ msgstr "Nothing is changed or sent outside."
 msgid "Voir toutes les combinaisons à risque"
 msgstr "See all risk combinations"
 
-msgid "Signaux croisés avec l’exposition : vulnérabilités critiques ou exploitées activement (CISA KEV)."
-msgstr "Signals combined with exposure: critical or actively exploited vulnerabilities (CISA KEV)."
+msgid ""
+"Signaux croisés avec l’exposition : vulnérabilités critiques ou exploitées "
+"activement (CISA KEV)."
+msgstr ""
+"Signals combined with exposure: critical or actively exploited "
+"vulnerabilities (CISA KEV)."
 
-msgid "Écarts de configuration pris en compte : mode privilégié, socket du moteur, isolement affaibli, root."
-msgstr "Configuration deviations taken into account: privileged mode, engine socket, weakened isolation, root."
+msgid ""
+"Écarts de configuration pris en compte : mode privilégié, socket du moteur, "
+"isolement affaibli, root."
+msgstr ""
+"Configuration deviations taken into account: privileged mode, engine socket, "
+"weakened isolation, root."
 
 msgid "Exposition prise en compte"
 msgstr "Exposure taken into account"
@@ -4739,20 +5487,31 @@ msgstr "Also ports published on all host addresses"
 msgid "Exposé, vulnérable et mal configuré"
 msgstr "Exposed, vulnerable and misconfigured"
 
-msgid "Une faille connue permet d’entrer dans ce service joignable, puis de prendre la main sur l’hôte."
-msgstr "A known flaw allows getting into this reachable service, then taking control of the host."
+msgid ""
+"Une faille connue permet d’entrer dans ce service joignable, puis de prendre "
+"la main sur l’hôte."
+msgstr ""
+"A known flaw allows getting into this reachable service, then taking control "
+"of the host."
 
-msgid "Corriger d’abord l’image ou retirer l’exposition, puis l’écart de configuration."
-msgstr "First fix the image or remove the exposure, then the configuration deviation."
+msgid ""
+"Corriger d’abord l’image ou retirer l’exposition, puis l’écart de "
+"configuration."
+msgstr ""
+"First fix the image or remove the exposure, then the configuration deviation."
 
 msgid "Exposé avec une vulnérabilité exploitée activement"
 msgstr "Exposed with an actively exploited vulnerability"
 
-msgid "La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent déjà."
+msgid ""
+"La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent "
+"déjà."
 msgstr "The flaw is in the CISA KEV catalogue: real attacks already use it."
 
-msgid "Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
-msgstr "Update the image as a priority, or remove the exposure in the meantime."
+msgid ""
+"Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
+msgstr ""
+"Update the image as a priority, or remove the exposure in the meantime."
 
 msgid "Exposé avec une vulnérabilité critique"
 msgstr "Exposed with a critical vulnerability"
@@ -4766,8 +5525,12 @@ msgstr "Update the image to a fixed version."
 msgid "Exposé avec la main sur l’hôte"
 msgstr "Exposed with control over the host"
 
-msgid "Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou socket du moteur)."
-msgstr "Whoever compromises this reachable service also controls the host (privileged mode or engine socket)."
+msgid ""
+"Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou "
+"socket du moteur)."
+msgstr ""
+"Whoever compromises this reachable service also controls the host "
+"(privileged mode or engine socket)."
 
 msgid "Retirer le mode privilégié ou le socket, ou ne plus exposer ce service."
 msgstr "Remove privileged mode or the socket, or stop exposing this service."
@@ -4775,17 +5538,26 @@ msgstr "Remove privileged mode or the socket, or stop exposing this service."
 msgid "Exposé avec un isolement affaibli"
 msgstr "Exposed with weakened isolation"
 
-msgid "Le service joignable partage des ressources de l’hôte : une intrusion s’y étendrait facilement."
-msgstr "The reachable service shares host resources: an intrusion would easily spread there."
+msgid ""
+"Le service joignable partage des ressources de l’hôte : une intrusion s’y "
+"étendrait facilement."
+msgstr ""
+"The reachable service shares host resources: an intrusion would easily "
+"spread there."
 
-msgid "Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
+msgid ""
+"Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
 msgstr "Fix the configuration deviation shown, or stop exposing this service."
 
 msgid "Exposé et exécuté en root"
 msgstr "Exposed and running as root"
 
-msgid "Une intrusion dans ce service joignable donnerait directement les droits root du conteneur."
-msgstr "An intrusion into this reachable service would directly give the container's root rights."
+msgid ""
+"Une intrusion dans ce service joignable donnerait directement les droits "
+"root du conteneur."
+msgstr ""
+"An intrusion into this reachable service would directly give the container's "
+"root rights."
 
 msgid "Exposé sur Internet (probable)"
 msgstr "Exposed to the Internet (probable)"
@@ -4804,8 +5576,12 @@ msgid "Signaler une image non reconstruite depuis (jours)"
 msgstr "Flag an image not rebuilt for (days)"
 
 #: templates/lifecycle.html.twig
-msgid "Date de construction déjà relevée (WUD, Portainer, Harbor), sans appel. 0 : jamais."
-msgstr "Build date already collected (WUD, Portainer, Harbor), no extra request. 0: never."
+msgid ""
+"Date de construction déjà relevée (WUD, Portainer, Harbor), sans appel. 0 : "
+"jamais."
+msgstr ""
+"Build date already collected (WUD, Portainer, Harbor), no extra request. 0: "
+"never."
 
 #: templates/_version_rows.html.twig
 #, php-format
@@ -4814,7 +5590,9 @@ msgstr "Built on %1$s (source: %2$s)."
 
 #: templates/_version_rows.html.twig
 #, php-format
-msgid "Non reconstruite depuis plus de %d jours : correctifs de l’image de base absents."
+msgid ""
+"Non reconstruite depuis plus de %d jours : correctifs de l’image de base "
+"absents."
 msgstr "Not rebuilt for more than %d days: base image fixes are missing."
 
 #: templates/_version_rows.html.twig
@@ -4837,43 +5615,68 @@ msgid "Non reconstruites depuis plus de %d jours"
 msgstr "Not rebuilt for more than %d days"
 
 #: templates/versions.html.twig
-msgid "Tag à jour ou non, les correctifs de l’image de base n’y sont pas : reconstruisez-la."
-msgstr "Whether or not the tag is up to date, base image fixes are missing: rebuild it."
+msgid ""
+"Tag à jour ou non, les correctifs de l’image de base n’y sont pas : "
+"reconstruisez-la."
+msgstr ""
+"Whether or not the tag is up to date, base image fixes are missing: rebuild "
+"it."
 
 #: src/ImageVersion.php
 msgid "Hôte Docker (Portainer)"
 msgstr "Docker host (Portainer)"
 
 #: src/Compat/Http.php
-msgid "Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
-msgstr "Address refused by GLPI: its scheme or host is not in the GLPI_SERVERSIDE_URL_ALLOWLIST list (config/local_define.php)."
+msgid ""
+"Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la "
+"liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
+msgstr ""
+"Address refused by GLPI: its scheme or host is not in the "
+"GLPI_SERVERSIDE_URL_ALLOWLIST list (config/local_define.php)."
 
-msgid "Sans aucun de ces outils, l’inventaire de l’agent GLPI donne déjà les conteneurs de vos hôtes."
-msgstr "Without any of these tools, the GLPI agent inventory already gives the containers of your hosts."
+msgid ""
+"Sans aucun de ces outils, l’inventaire de l’agent GLPI donne déjà les "
+"conteneurs de vos hôtes."
+msgstr ""
+"Without any of these tools, the GLPI agent inventory already gives the "
+"containers of your hosts."
 
 msgid "Inventaire de l'agent GLPI"
 msgstr "GLPI agent inventory"
 
-msgid "Conteneurs déjà remontés par l’agent GLPI sur vos ordinateurs : ni adresse, ni compte."
-msgstr "Containers already reported by the GLPI agent on your computers: no address, no account."
+msgid ""
+"Conteneurs déjà remontés par l’agent GLPI sur vos ordinateurs : ni adresse, "
+"ni compte."
+msgstr ""
+"Containers already reported by the GLPI agent on your computers: no address, "
+"no account."
 
 msgid "Ordinateur (agent GLPI)"
 msgstr "Computer (GLPI agent)"
 
-msgid "Non transmise par l’agent GLPI : versions et vulnérabilités non suivies."
-msgstr "Not sent by the GLPI agent: versions and vulnerabilities are not tracked."
+msgid ""
+"Non transmise par l’agent GLPI : versions et vulnérabilités non suivies."
+msgstr ""
+"Not sent by the GLPI agent: versions and vulnerabilities are not tracked."
 
 msgid "Nom libre, par exemple « Conteneurs de l’agent GLPI »."
 msgstr "Free name, for example “GLPI agent containers”."
 
-msgid "Ni adresse ni compte : le plugin lit les conteneurs Docker déjà inventoriés par l’agent GLPI."
-msgstr "No address, no account: the plugin reads the Docker containers already inventoried by the GLPI agent."
+msgid ""
+"Ni adresse ni compte : le plugin lit les conteneurs Docker déjà inventoriés "
+"par l’agent GLPI."
+msgstr ""
+"No address, no account: the plugin reads the Docker containers already "
+"inventoried by the GLPI agent."
 
 msgid "Ils apparaissent dans l’onglet « Virtualisation » des ordinateurs."
 msgstr "They appear in the “Virtualization” tab of computers."
 
-msgid "Seuls les ordinateurs de l’entité de cette connexion et de ses sous-entités sont lus."
-msgstr "Only computers of this connection’s entity and its sub-entities are read."
+msgid ""
+"Seuls les ordinateurs de l’entité de cette connexion et de ses sous-entités "
+"sont lus."
+msgstr ""
+"Only computers of this connection’s entity and its sub-entities are read."
 
 msgid "Rien n’est envoyé à l’extérieur ni modifié dans l’inventaire de GLPI."
 msgstr "Nothing is sent outside or changed in the GLPI inventory."
@@ -4884,8 +5687,12 @@ msgstr "Containers inventoried by the GLPI agent"
 msgid "La lecture tourne toutes les heures, dans la base de GLPI seulement."
 msgstr "The read runs every hour, in the GLPI database only."
 
-msgid "Chaque ordinateur qui porte des conteneurs devient un hôte Docker ; chaque conteneur, une fiche."
-msgstr "Each computer running containers becomes a Docker host; each container, a record."
+msgid ""
+"Chaque ordinateur qui porte des conteneurs devient un hôte Docker ; chaque "
+"conteneur, une fiche."
+msgstr ""
+"Each computer running containers becomes a Docker host; each container, a "
+"record."
 
 msgid "Réglages de l’inventaire de GLPI"
 msgstr "GLPI inventory settings"
@@ -4902,7 +5709,8 @@ msgstr "to enable, otherwise GLPI records no container."
 msgid "Créer un ordinateur pour les machines virtuelles"
 msgstr "Create computer for virtual machines"
 
-msgid "chaque conteneur peut devenir un ordinateur (voir le contrôle ci-dessous)."
+msgid ""
+"chaque conteneur peut devenir un ordinateur (voir le contrôle ci-dessous)."
 msgstr "each container may become a computer (see the check below)."
 
 msgid "aucun ordinateur n’est créé pour les conteneurs."
@@ -4929,26 +5737,44 @@ msgstr "Count visible containers"
 msgid "Limites de cette source"
 msgstr "Limits of this source"
 
-msgid "GLPI ne garde ni l’image ni sa version : pas de suivi des versions ni des vulnérabilités."
-msgstr "GLPI keeps neither the image nor its version: no version or vulnerability tracking."
+msgid ""
+"GLPI ne garde ni l’image ni sa version : pas de suivi des versions ni des "
+"vulnérabilités."
+msgstr ""
+"GLPI keeps neither the image nor its version: no version or vulnerability "
+"tracking."
 
-msgid "Pour ce suivi, ajoutez Portainer : ses conteneurs remplacent ceux de l’agent sur l’hôte."
-msgstr "For this tracking, add Portainer: its containers replace the agent’s on the host."
+msgid ""
+"Pour ce suivi, ajoutez Portainer : ses conteneurs remplacent ceux de l’agent "
+"sur l’hôte."
+msgstr ""
+"For this tracking, add Portainer: its containers replace the agent’s on the "
+"host."
 
-msgid "Conteneur absent de l’inventaire complet de son hôte : marqué « retiré », jamais supprimé."
-msgstr "Container missing from its host’s full inventory: marked “retired”, never deleted."
+msgid ""
+"Conteneur absent de l’inventaire complet de son hôte : marqué « retiré », "
+"jamais supprimé."
+msgstr ""
+"Container missing from its host’s full inventory: marked “retired”, never "
+"deleted."
 
 msgid "Contrôle : ordinateurs créés pour des conteneurs"
 msgstr "Check: computers created for containers"
 
-msgid "Aucun ordinateur n’a été créé pour un conteneur Docker dans ces entités."
+msgid ""
+"Aucun ordinateur n’a été créé pour un conteneur Docker dans ces entités."
 msgstr "No computer was created for a Docker container in these entities."
 
-msgid "Ces ordinateurs portent l’identifiant d’un conteneur : ils faussent le parc et les licences."
-msgstr "These computers carry a container’s identifier: they distort the inventory and licences."
+msgid ""
+"Ces ordinateurs portent l’identifiant d’un conteneur : ils faussent le parc "
+"et les licences."
+msgstr ""
+"These computers carry a container’s identifier: they distort the inventory "
+"and licences."
 
 msgid "Le plugin ne les modifie pas ; à vous de les mettre à la corbeille."
-msgstr "The plugin does not change them; it is up to you to move them to the trash."
+msgstr ""
+"The plugin does not change them; it is up to you to move them to the trash."
 
 #, php-format
 msgid "Liste limitée aux %d premiers ordinateurs."
@@ -4957,8 +5783,12 @@ msgstr "List limited to the first %d computers."
 msgid "Règle d’import proposée pour l’éviter"
 msgstr "Suggested import rule to avoid it"
 
-msgid "Dans Administration > Règles > Règles d’import et de liaison des équipements, ajoutez en tête :"
-msgstr "In Administration > Rules > Rules for import and link equipments, add at the top:"
+msgid ""
+"Dans Administration > Règles > Règles d’import et de liaison des "
+"équipements, ajoutez en tête :"
+msgstr ""
+"In Administration > Rules > Rules for import and link equipments, add at the "
+"top:"
 
 msgid "Critère : Type d’élément est Ordinateur"
 msgstr "Criterion: Item type is Computer"
@@ -4969,8 +5799,12 @@ msgstr "Criterion: Virtual machine type is docker"
 msgid "Action : Refuser l’import"
 msgstr "Action: Refuse import"
 
-msgid "Les conteneurs restent dans l’onglet « Virtualisation » de leur hôte, et donc dans ce plugin."
-msgstr "Containers remain in their host’s “Virtualization” tab, and therefore in this plugin."
+msgid ""
+"Les conteneurs restent dans l’onglet « Virtualisation » de leur hôte, et "
+"donc dans ce plugin."
+msgstr ""
+"Containers remain in their host’s “Virtualization” tab, and therefore in "
+"this plugin."
 
 msgid "Le plugin propose cette règle mais ne la crée jamais."
 msgstr "The plugin suggests this rule but never creates it."
@@ -4979,18 +5813,32 @@ msgid "Ouvrir les règles d’import et de liaison"
 msgstr "Open the import and link rules"
 
 #, php-format
-msgid "%1$d conteneur(s) Docker sur %2$d ordinateur(s) inventorié(s) par l’agent GLPI."
-msgstr "%1$d Docker container(s) on %2$d computer(s) inventoried by the GLPI agent."
+msgid ""
+"%1$d conteneur(s) Docker sur %2$d ordinateur(s) inventorié(s) par l’agent "
+"GLPI."
+msgstr ""
+"%1$d Docker container(s) on %2$d computer(s) inventoried by the GLPI agent."
 
 #, php-format
-msgid "Lecture terminée (%1$s) : %2$d conteneurs sur %3$d ordinateurs, %4$d déjà connus d’une autre source, %5$d retirés."
-msgstr "Read finished (%1$s): %2$d containers on %3$d computers, %4$d already known from another source, %5$d retired."
+msgid ""
+"Lecture terminée (%1$s) : %2$d conteneurs sur %3$d ordinateurs, %4$d déjà "
+"connus d’une autre source, %5$d retirés."
+msgstr ""
+"Read finished (%1$s): %2$d containers on %3$d computers, %4$d already known "
+"from another source, %5$d retired."
 
-msgid "L’option « Importer les machines virtuelles » de l’inventaire de GLPI est désactivée : les conteneurs ne sont plus mis à jour, rien n’a été retiré."
-msgstr "The “Import virtual machines” option of the GLPI inventory is disabled: containers are no longer updated, nothing was retired."
+msgid ""
+"L’option « Importer les machines virtuelles » de l’inventaire de GLPI est "
+"désactivée : les conteneurs ne sont plus mis à jour, rien n’a été retiré."
+msgstr ""
+"The “Import virtual machines” option of the GLPI inventory is disabled: "
+"containers are no longer updated, nothing was retired."
 
-msgid "Des ordinateurs ont été créés pour des conteneurs : voir le contrôle sous la connexion."
-msgstr "Computers were created for containers: see the check under the connection."
+msgid ""
+"Des ordinateurs ont été créés pour des conteneurs : voir le contrôle sous la "
+"connexion."
+msgstr ""
+"Computers were created for containers: see the check under the connection."
 
 msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 msgstr "Read of the Docker containers already inventoried by the GLPI agent"
@@ -5000,8 +5848,11 @@ msgid "Écrire la restauration (sans cette option : simulation seulement)"
 msgstr "Write the restore (without it: simulation only)"
 
 #: src/Console/AbstractBackupCommand.php
-msgid "Simulation seulement, rien n'a été écrit. Relancez avec --apply pour restaurer."
-msgstr "Simulation only, nothing was written. Run again with --apply to restore."
+msgid ""
+"Simulation seulement, rien n'a été écrit. Relancez avec --apply pour "
+"restaurer."
+msgstr ""
+"Simulation only, nothing was written. Run again with --apply to restore."
 
 #: src/Console/AbstractBackupCommand.php
 #, php-format
@@ -5037,7 +5888,9 @@ msgstr "Before update to"
 
 #: src/Console/AbstractBackupCommand.php
 #, php-format
-msgid "Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) actuelle(s)."
+msgid ""
+"Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
+"actuelle(s)."
 msgstr "Table %1$s: %2$d row(s) in the backup replace the %3$d current row(s)."
 
 #: src/Console/AbstractBackupCommand.php
@@ -5046,8 +5899,12 @@ msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
 msgstr "Settings: %1$d value(s). Rights: %2$d profile right(s)."
 
 #: src/Console/AbstractBackupCommand.php
-msgid "Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour rejoue la migration."
-msgstr "Older data: the plugin is marked as to be updated, run its update to replay the migration."
+msgid ""
+"Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour "
+"rejoue la migration."
+msgstr ""
+"Older data: the plugin is marked as to be updated, run its update to replay "
+"the migration."
 
 #: src/Console/BackupCreateCommand.php
 msgid "Sauvegarder les données du plugin"
@@ -5077,7 +5934,8 @@ msgid "Aucune sauvegarde pour l'instant."
 msgstr "No backup yet."
 
 #: src/Console/BackupRestoreCommand.php
-msgid "Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+msgid ""
+"Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
 msgstr "Restore a plugin data backup (simulation without --apply)"
 
 #: src/Console/BackupRestoreCommand.php
@@ -5085,8 +5943,11 @@ msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
 msgstr "Backup file name, as shown by the list command"
 
 #: src/Console/BackupRollbackCommand.php
-msgid "Restaurer la copie prise avant la dernière mise à jour (simulation sans --apply)"
-msgstr "Restore the copy taken before the last update (simulation without --apply)"
+msgid ""
+"Restaurer la copie prise avant la dernière mise à jour (simulation sans --"
+"apply)"
+msgstr ""
+"Restore the copy taken before the last update (simulation without --apply)"
 
 #: src/Console/BackupRollbackCommand.php
 msgid "Aucune copie prise avant une mise à jour."
@@ -5094,7 +5955,9 @@ msgstr "No copy taken before an update."
 
 #: hook.php
 #, php-format
-msgid "La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été lancée : %s"
+msgid ""
+"La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été "
+"lancée : %s"
 msgstr "The backup before the update failed, so the update was not run: %s"
 
 #: hook.php
@@ -5106,3 +5969,209 @@ msgstr "The data backup failed, so nothing was deleted: %s"
 #, php-format
 msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
 msgstr "Plugin data saved in %s before uninstallation."
+
+msgid "Fait"
+msgstr "Done"
+
+msgid "À faire"
+msgstr "To do"
+
+msgid "Facultatif"
+msgstr "Optional"
+
+msgid "En erreur"
+msgstr "In error"
+
+msgid ""
+"Voir d’un coup d’œil ce qu’il reste à régler pour que le plugin fonctionne."
+msgstr "See at a glance what is left to set up for the plugin to work."
+
+msgid "L’assistant ne modifie rien lui-même."
+msgstr "The assistant changes nothing by itself."
+
+msgid ""
+"Ouvrez chaque étape « À faire » ou « En erreur », réglez-la, puis revenez "
+"ici."
+msgstr ""
+"Open each step marked \"To do\" or \"In error\", set it up, then come back "
+"here."
+
+msgid "Passez ce qui ne vous concerne pas, puis terminez."
+msgstr "Skip what does not apply to you, then finish."
+
+msgid "Assistant de configuration"
+msgstr "Setup assistant"
+
+#, php-format
+msgid "%1$d étape(s) faite(s) sur %2$d"
+msgstr "%1$d of %2$d step(s) done"
+
+msgid "Assistant terminé"
+msgstr "Assistant finished"
+
+msgid "Il ne s’ouvre plus seul ; les états ci-dessous restent à jour."
+msgstr "It no longer opens by itself; the states below stay up to date."
+
+msgid "Rouvrir l’assistant"
+msgstr "Reopen the assistant"
+
+msgid "Aucune étape à afficher avec votre profil."
+msgstr "No step to show with your profile."
+
+msgid "Passée"
+msgstr "Skipped"
+
+msgid "Ouvrir"
+msgstr "Open"
+
+msgid "Ne plus passer"
+msgstr "Do not skip"
+
+msgid "Passer"
+msgstr "Skip"
+
+msgid ""
+"L’assistant ne s’ouvrira plus seul ; l’encadré de l’onglet Connexions y "
+"ramène."
+msgstr ""
+"The assistant will no longer open by itself; the box in the Connections tab "
+"leads back to it."
+
+msgid "Terminer"
+msgstr "Finish"
+
+msgid "Passer l’assistant"
+msgstr "Skip the assistant"
+
+msgid "Terminé"
+msgstr "Finished"
+
+#, php-format
+msgid "%d étape(s) en erreur"
+msgstr "%d step(s) in error"
+
+#, php-format
+msgid "%d étape(s) à faire"
+msgstr "%d step(s) to do"
+
+msgid "Retour à l’assistant de configuration"
+msgstr "Back to the setup assistant"
+
+msgid "Ouvrir l’assistant de configuration"
+msgstr "Open the setup assistant"
+
+msgid "Action inconnue."
+msgstr "Unknown action."
+
+msgid "Configuration > Plugins > Inventaire Docker"
+msgstr "Setup > Plugins > Docker Inventory"
+
+msgid "Connecter un moteur de conteneurs"
+msgstr "Connect a container engine"
+
+msgid ""
+"Indispensable : au moins une connexion Portainer, Kubernetes ou agent GLPI."
+msgstr "Required: at least one Portainer, Kubernetes or GLPI agent connection."
+
+msgid "C’est elle qui fournit les services inventoriés."
+msgstr "It provides the inventoried services."
+
+msgid "Pour Portainer, collez la clé d’API d’un compte en lecture seule."
+msgstr "For Portainer, paste the API key of a read-only account."
+
+msgid ""
+"Testez-la, puis lisez-la : Parc > Inventaire Docker > Services, bloc Sources."
+msgstr ""
+"Test it, then read it: Assets > Docker Inventory > Services, Sources block."
+
+msgid "Relier les registres d’images"
+msgstr "Link the image registries"
+
+msgid "Facultatif : Harbor ajoute les analyses de vulnérabilités des images."
+msgstr "Optional: Harbor adds the vulnerability scans of the images."
+
+msgid "What’s Up Docker signale les mises à jour disponibles."
+msgstr "What's Up Docker reports the available updates."
+
+msgid "Sans eux, l’inventaire des services fonctionne."
+msgstr "Without them, the service inventory still works."
+
+msgid "Activer les tâches planifiées de lecture"
+msgstr "Enable the scheduled read tasks"
+
+msgid ""
+"Indispensable : les lectures automatiques sont des actions automatiques de "
+"GLPI."
+msgstr "Required: automatic reads are GLPI automatic actions."
+
+msgid "La tâche de chaque type de connexion déclaré doit être active."
+msgstr "The task of each declared connection type must be active."
+
+msgid "Le cron de GLPI doit aussi tourner sur le serveur."
+msgstr "The GLPI cron must also run on the server."
+
+msgid "Configuration > Actions automatiques"
+msgstr "Setup > Automatic actions"
+
+msgid "Donner les droits du plugin aux profils"
+msgstr "Give the plugin rights to the profiles"
+
+msgid "Au départ, seuls les profils qui administrent GLPI voient les services."
+msgstr "At first, only the profiles that administer GLPI see the services."
+
+msgid "Ouvrez le profil des techniciens, onglet Inventaire Docker."
+msgstr "Open the technicians' profile, Docker Inventory tab."
+
+msgid "Cochez au moins la lecture des services."
+msgstr "Tick at least the read right on services."
+
+msgid "Administration > Profils > (profil) > Inventaire Docker"
+msgstr "Administration > Profiles > (profile) > Docker Inventory"
+
+msgid "Suivre la fin de support des images"
+msgstr "Track the end of support of images"
+
+msgid "Facultatif : signale les images dont la version n’est plus maintenue."
+msgstr "Optional: reports images whose version is no longer maintained."
+
+msgid ""
+"Activez la source endoflife.date, puis vérifiez les correspondances des "
+"images."
+msgstr "Enable the endoflife.date source, then check the image mappings."
+
+msgid "Télécharger les catalogues d’exploitation connue"
+msgstr "Download the known exploitation catalogues"
+
+msgid ""
+"Facultatif : la liste KEV et les scores EPSS repèrent les failles exploitées."
+msgstr "Optional: the KEV list and EPSS scores spot exploited vulnerabilities."
+
+msgid ""
+"Le téléchargement quotidien reste désactivé tant que vous ne l’activez pas."
+msgstr "The daily download stays disabled until you enable it."
+
+msgid "Surveiller les certificats TLS"
+msgstr "Monitor TLS certificates"
+
+msgid ""
+"Facultatif : prévient avant l’expiration des certificats des routes d’entrée."
+msgstr "Optional: warns before the certificates of ingress routes expire."
+
+msgid "La lecture se connecte aux hôtes des routes : activez-la vous-même."
+msgstr "The read connects to the route hosts: enable it yourself."
+
+msgid "Activer les notifications de GLPI"
+msgstr "Enable GLPI notifications"
+
+msgid ""
+"Facultatif : les rappels d’expiration partent par les notifications de GLPI."
+msgstr "Optional: expiry reminders are sent through GLPI notifications."
+
+msgid "Activez les notifications et l’envoi par courriel."
+msgstr "Enable notifications and email sending."
+
+msgid "Configuration > Notifications"
+msgstr "Setup > Notifications"
+
+msgid "« Ouvrir » mène à la première tâche à régler."
+msgstr "\"Open\" leads to the first task to set up."

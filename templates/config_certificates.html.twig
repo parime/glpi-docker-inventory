@@ -33,6 +33,8 @@
         reference: __('Utilisation de la cryptographie (ISO 27001, mesure A.8.24).', 'dockerinventory'),
     }) }}
     {{ include('@dockerinventory/_section_nav.html.twig') }}
+    {# Retour vers l'assistant de configuration quand la page est ouverte depuis une étape (#180). #}
+    {{ include('@dockerinventory/_setup_wizard_banner.html.twig') }}
     <div class="card mb-3">
         <div class="card-header">
             <h2 class="card-title mb-0">

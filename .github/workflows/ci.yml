@@ -25,7 +25,7 @@ jobs:
   # à matrice exigé sous son nom développé (glpi12), passent en vert sans rien lancer. Push, nuit,
   # lancement manuel, tout autre fichier : tout tourne.
   changes:
-    uses: parime/glpi-plugin-security/.github/workflows/changes.yml@v1.15.6
+    uses: parime/glpi-plugin-security/.github/workflows/changes.yml@v1.17.0
 
   generate-ci-matrix:
     name: "Matrice de la CI officielle GLPI"
@@ -288,8 +288,8 @@ jobs:
   sonar:
     needs: glpi12
     if: ${{ !cancelled() && github.event_name != 'schedule' }}
-    # Commit de fusion de parime/glpi-plugin-security#63, à remplacer par l'étiquette v1.14.0 une fois publiée.
-    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.15.6
+    # Même version que security.yml.
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.17.0
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:

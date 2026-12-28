@@ -5,6 +5,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Security
+
+- **Contrôles de sécurité communs v1.17.0** (depuis v1.16.1, parime/glpi-plugin-security#62) :
+  cliquet de couverture des tests (la couverture globale, tests unitaires et d'intégration, ne peut
+  plus passer de plus de 0,5 point sous le seuil `.github/coverage-baseline.txt`, qui ne fait que
+  monter), OpenSSF Scorecard (`.github/workflows/scorecard.yml`), rapport qualité joint à chaque
+  version publiée (couverture, notes SonarQube Cloud, PHPStan, tests, Scorecard, contrôles du
+  commit), badges OpenSSF Scorecard et niveau PHPStan dans les README.
+- **Contrôles de sécurité communs v1.16.1** (depuis v1.15.6) : règle Semgrep bloquante contre un
+  secret déchiffré par `GLPIKey::decrypt()` écrit dans un fichier ou un journal, essai CSRF de la
+  matrice d'accès commune valable sous GLPI 12 (en-têtes `Origin` et `Sec-Fetch-Site`
+  d'un autre site), téléchargement d'axe-core fiable pour le parcours des pages (registre npm,
+  jsDelivr puis unpkg, empreinte vérifiée).
+
 ### Added
 
 - **Sauvegarde des données du plugin avant la désinstallation et avant chaque mise à jour, avec
@@ -20,6 +34,24 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   automatiques, retirées par le cœur avant l'appel du plugin, sont réenregistrées quand la
   désinstallation est refusée. Procédure SQL documentée pour lancer le retour arrière quand le
   plugin ne s'active plus.
+- **Assistant de première configuration avec l'état de chaque étape** (#180). Nouvel écran
+  « Assistant de configuration » de **Configuration > Plugins > Inventaire Docker** (composant
+  commun de glpi-plugin-template, charte section 9 quater), ouvert par l'encadré placé sous
+  « Version du plugin » ; ni menu ni onglet de plus (la barre d'onglets reste sur une ligne). Huit étapes :
+  moteur de conteneurs (Portainer, Kubernetes ou agent GLPI, avec la clé d'API), registres Harbor et
+  What's Up Docker, tâches planifiées de lecture, droits des profils, fin de support, exploitation
+  connue, certificats TLS, notifications de GLPI. L'état de chaque étape (« Fait », « À faire »,
+  « Facultatif », « En erreur ») est calculé à chaque affichage depuis la configuration réelle,
+  dans les entités actives seulement : une connexion dont la dernière lecture a échoué, ou une
+  tâche horaire qui n'a pas tourné depuis un jour (cron de GLPI arrêté), passe « En erreur ».
+  Chaque étape explique le réglage, donne le chemin complet du menu et un bouton « Ouvrir » ; les
+  onglets ouverts depuis l'assistant affichent « Retour à l'assistant de configuration ».
+  L'assistant s'ouvre seul à la première visite de la page de configuration (une fois par session)
+  tant qu'une étape reste à faire ; « Passer l'assistant » ou « Terminer » l'en empêchent, et
+  l'encadré placé sous « Version du plugin » y ramène. Il ne modifie aucun réglage : seul son état
+  (étapes passées, assistant terminé) est gardé, retiré à la désinstallation. Actions en POST avec
+  jeton CSRF, droit de configuration de GLPI ; l'étape des droits n'apparaît qu'avec le droit de
+  lecture des profils.
 - **Sauvegarde : version des données de la copie d'avant mise à jour** (#197). Reprise du modèle
   (parime/glpi-plugin-template#46) : le cœur inscrivant la nouvelle version avant la migration, le
   plugin garde lui-même la version des données (réglage `data_version` du contexte

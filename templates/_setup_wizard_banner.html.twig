@@ -1,0 +1,60 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Encadré de l'assistant de première configuration (#180, composant commun
+   parime/glpi-plugin-template#37) : juste après l'encadré « Version du plugin » du premier onglet, et
+   en tête des autres onglets quand la page a été ouverte depuis une étape (wizard=1, bouton de retour).
+   Variable : setup_wizard (ConfigPage::setupWizardSummary()), absente ou nulle sinon. #}
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+{% if setup_wizard is defined and setup_wizard %}
+    {% set sw = setup_wizard %}
+    <div class="card card-sm mb-3" id="dockerinventory-setup-wizard">
+        <div class="card-body d-flex flex-wrap align-items-center gap-2">
+            <i class="ti ti-list-check fs-2 text-primary" aria-hidden="true"></i>
+            <span class="fw-bold">{{ __('Assistant de configuration', 'dockerinventory') }}</span>
+            {% if sw.finished %}
+                <span class="badge {{ tone.badge('success') }}">
+                    <i class="ti ti-circle-check me-1" aria-hidden="true"></i>{{ __('Terminé', 'dockerinventory') }}
+                </span>
+            {% else %}
+                <span class="text-muted">
+                    {{ __('%1$d étape(s) faite(s) sur %2$d', 'dockerinventory')
+                        |format(sw.progress.done, sw.progress.total) }}
+                </span>
+            {% endif %}
+            {% if sw.progress.errors > 0 %}
+                <span class="badge {{ tone.badge('danger') }}">
+                    <i class="ti ti-alert-circle me-1" aria-hidden="true"></i>
+                    {{- __('%d étape(s) en erreur', 'dockerinventory')|format(sw.progress.errors) -}}
+                </span>
+            {% elseif sw.progress.remaining > 0 %}
+                <span class="badge {{ tone.badge('warning') }}">
+                    <i class="ti ti-clock me-1" aria-hidden="true"></i>
+                    {{- __('%d étape(s) à faire', 'dockerinventory')|format(sw.progress.remaining) -}}
+                </span>
+            {% endif %}
+            <a href="{{ sw.url }}"
+               class="btn btn-sm {{ sw.from_wizard ? 'btn-primary' : 'btn-outline-primary' }} ms-auto">
+                {% if sw.from_wizard %}
+                    <i class="ti ti-arrow-left me-1" aria-hidden="true"></i>
+                    {{- __('Retour à l’assistant de configuration', 'dockerinventory') -}}
+                {% else %}
+                    <i class="ti ti-arrow-right me-1" aria-hidden="true"></i>
+                    {{- __('Ouvrir l’assistant de configuration', 'dockerinventory') -}}
+                {% endif %}
+            </a>
+        </div>
+    </div>
+{% endif %}
