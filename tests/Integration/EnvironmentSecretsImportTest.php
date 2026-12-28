@@ -55,6 +55,12 @@ final class EnvironmentSecretsImportTest extends TestCase
 
     private const SCRIPT = '<script>alert("di200")</script>';
 
+    /** Tables du cœur où un import, un ticket ou une erreur laissent une trace. */
+    private const CORE_TABLES = [
+        'glpi_logs', 'glpi_events', 'glpi_tickets', 'glpi_itilfollowups', 'glpi_items_tickets', 'glpi_appliances',
+        'glpi_crontasks', 'glpi_crontasklogs', 'glpi_queuednotifications', 'glpi_queuedwebhooks', 'glpi_configs',
+    ];
+
     private int $entityId = 0;
 
     private int $portainerId = 0;
@@ -271,13 +277,20 @@ final class EnvironmentSecretsImportTest extends TestCase
 
     /**
      * Toutes les colonnes de texte de toutes les tables de la base, celles du cœur comprises
-     * (historique, événements, tâches automatiques, notifications, tickets, réglages).
+     * (historique, événements, tâches automatiques, notifications, tickets, réglages). La base
+     * entière est parcourue une fois, dans le test principal ; ailleurs, les tables du plugin et
+     * celles du cœur où il peut écrire.
      *
      * @return int Nombre de colonnes examinées.
      */
-    private function assertNoValueInDatabase(): int
+    private function assertNoValueInDatabase(bool $everywhere = false): int
     {
         global $DB;
+
+        $pattern = implode('|', array_map(
+            static fn(string $forbidden): string => preg_quote($forbidden),
+            self::forbidden()
+        ));
 
         $columns = [];
         foreach (
@@ -300,11 +313,12 @@ final class EnvironmentSecretsImportTest extends TestCase
         }
         $count = 0;
         foreach ($columns as $table => $names) {
+            if (!$everywhere && !in_array($table, [...Installer::TABLES, ...self::CORE_TABLES], true)) {
+                continue;
+            }
             $or = [];
             foreach ($names as $name) {
-                foreach (self::forbidden() as $forbidden) {
-                    $or[] = [$name => ['LIKE', '%' . $forbidden . '%']];
-                }
+                $or[] = [$name => ['REGEXP', $pattern]];
                 $count++;
             }
             $this->assertSame(0, countElementsInTable($table, ['OR' => $or]), $table . ' : valeur retrouvée');
@@ -374,7 +388,7 @@ final class EnvironmentSecretsImportTest extends TestCase
         $this->assertSame(1, $kubernetes['tickets']['created'] ?? null);
 
         // Contrôle du contrôle : la recherche trouve bien une valeur présente dans la base.
-        $this->assertGreaterThan(500, $this->assertNoValueInDatabase());
+        $this->assertGreaterThan(500, $this->assertNoValueInDatabase(true));
         $canary = $this->connection($this->portainerId);
         $canary->update(['id' => $this->portainerId, 'comment' => 'x' . self::PIECES[1]]);
         try {
