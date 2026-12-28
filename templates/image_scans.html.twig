@@ -27,6 +27,9 @@
         expected: __(
             'Déposez le rapport de Trivy, de Grype ou de Docker Scout de chaque image déployée.',
             'dockerinventory'
+        ) ~ ' ' ~ __(
+            'Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien déposer.',
+            'dockerinventory'
         ) ~ ' ' ~ __('Corrigez d’abord les vulnérabilités critiques et hautes.', 'dockerinventory')
             ~ ' ' ~ __('Le plugin ne lance aucune analyse.', 'dockerinventory')
             ~ ' ' ~ __('Le plugin ne modifie rien sur les plateformes.', 'dockerinventory'),
@@ -138,6 +141,8 @@
             </div>
         </div>
     {% endif %}
+    {# Rapports de Trivy Operator lus dans les clusters Kubernetes (#89). #}
+    {{ include('@dockerinventory/_trivy_operator.html.twig', trivy, with_context = false) }}
     <div class="card mb-3">
         <div class="card-header">
             <h2 class="card-title mb-0">

@@ -39,7 +39,7 @@ inventory evidence**" section, read live through the plugin's read API
 | Control | Evidence |
 | --- | --- |
 | A.5.9 Inventory of information and other associated assets | Services, stacks, nodes; date of the last successful import of each connection (inventory freshness) |
-| A.8.8 Management of technical vulnerabilities | Version gaps (major, minor, patch); Harbor vulnerabilities of the deployed images; imported Trivy, Grype or Docker Scout scans |
+| A.8.8 Management of technical vulnerabilities | Version gaps (major, minor, patch); Harbor vulnerabilities of the deployed images; imported Trivy, Grype or Docker Scout scans, or read in the cluster (Trivy Operator) |
 | A.8.9 Configuration management | Service configuration and image provenance (managed registry or not) |
 | A.8.32 Change management | Version changes of the last 90 days (other image, other tag, image rebuilt under the same tag) |
 
@@ -107,6 +107,15 @@ vulnerabilities by severity, the fixable ones, the scan date (flagged after 30 d
 the rate of covered services and the detail of the 500 most severe vulnerabilities. The service's
 **Versions** tab shows the same card. **Imported image scans** profile right: import, delete
 (granted to administrators).
+
+**With Trivy Operator in a Kubernetes cluster**, nothing to upload: the **Trivy Operator reports**
+block of the same page reads its reports
+([VulnerabilityReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/vulnerability-report/))
+through the Kubernetes API, on click ("Read now") or at each import when the connection asks for it.
+Each scanned image becomes an imported scan, marked with the cluster name, handled like an uploaded
+report. The same block counts the workload configuration issues, the secrets found in images (never
+their content) and the role issues reported by the operator. Settings and account rights:
+administrator guide, Kubernetes section.
 
 ### Actively exploited first (CISA KEV, EPSS)
 

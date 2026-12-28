@@ -150,6 +150,16 @@ if ($view === Menu::TAB_SCANS) {
         'form_url'      => ImageScan::getFormURLForActions(),
         'can_create'    => ImageScan::canCreate(),
         'can_purge'     => ImageScan::canPurge(),
+        // Rapports de Trivy Operator lus dans les clusters (#89), sur clic (ManualRead::ACTION_TRIVY).
+        'trivy'         => [
+            'clusters'    => ImageScan::trivyClusters(),
+            'audits'      => ImageScan::auditInfos(),
+            'action'      => ManualRead::ACTION_TRIVY,
+            'read_url'    => ManualRead::formURL(),
+            'can_run'     => ManualRead::canRun(),
+            'form_url'    => Connection::canView() ? Connection::getFormURL() : '',
+            'config_url'  => Connection::canView() ? ConfigPage::url(ConfigPage::TAB_CONNECTIONS) : '',
+        ],
     ]);
     Html::footer();
 

@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-28
+
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
 ### Security
 
 - **Contrôles de sécurité communs v1.18.1** (parime/glpi-plugin-security#62) : images Docker de la
@@ -27,6 +31,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Added
 
+- **Rapports de Trivy Operator lus dans le cluster par l'API Kubernetes** (#89). Sous-page
+  **Analyses importées**, nouveau bloc « Rapports de Trivy Operator » : pour chaque connexion
+  Kubernetes, dernière lecture et « Lire maintenant ». Chaque
+  [VulnerabilityReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/vulnerability-report/)
+  devient une analyse importée (une par image, tag et empreinte, la plus récente), dans l'entité de
+  la connexion, marquée du nom du cluster et traitée comme un rapport déposé (gravités, CISA KEV,
+  EPSS, rattachement aux services) ; l'analyse d'une image sans rapport est retirée après une
+  lecture complète, jamais un rapport déposé à la main. ConfigAuditReport, ExposedSecretReport et
+  RbacAssessmentReport : compteurs par gravité et ressources les plus touchées, sans jamais lire le
+  contenu des secrets. Lecture seule (GET, pages de 50 rapports) ; cluster sans l'opérateur (404) ou
+  rapport refusé (403) dits dans la page. Option de la connexion « Lire aussi les rapports de Trivy
+  Operator » (désactivée par défaut) pour lire à chaque import automatique. Le ClusterRole du guide
+  gagne une règle de lecture sur `aquasecurity.github.io`.
 - **Sauvegarde des données du plugin avant la désinstallation et avant chaque mise à jour, avec
   restauration** (#179). Composant commun du modèle de plugin (parime/glpi-plugin-template#41),
   repris tel quel : export complet sous `files/_plugins/dockerinventory/backups/` avant la
@@ -58,6 +75,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   (étapes passées, assistant terminé) est gardé, retiré à la désinstallation. Actions en POST avec
   jeton CSRF, droit de configuration de GLPI ; l'étape des droits n'apparaît qu'avec le droit de
   lecture des profils.
+- **Sauvegarde : version des données de la copie d'avant mise à jour** (#197). Reprise du modèle
+  (parime/glpi-plugin-template#46) : le cœur inscrivant la nouvelle version avant la migration, le
+  plugin garde lui-même la version des données (réglage `data_version` du contexte
+  `plugin:dockerinventory:backup`, écrit à la fin de l'installation et après une restauration,
+  retiré à la désinstallation). L'en-tête d'une copie `pre-update-<version>` porte la version des
+  données et, à part, la version cible ; `backup:list` affiche les deux colonnes (« Version des
+  données », « Avant la mise à jour vers ») ; une copie restaurée sur le code de ses données n'est
+  plus marquée « à mettre à jour ». Annotations `nosemgrep` justifiées sur la suppression du
+  fichier temporaire.
 
 ## [0.23.0] - 2026-12-27
 

@@ -7,7 +7,10 @@ requête (on peut donc ajouter une charge ou changer un état pendant un test) :
   GET /apis/apps/v1/{deployments,statefulsets,daemonsets,replicasets} ;
   GET /apis/batch/v1/cronjobs ;
   GET /api/v1/{services,serviceaccounts}, /apis/networking.k8s.io/v1/ingresses ;
-  GET /apis/rbac.authorization.k8s.io/v1/{clusterroles,clusterrolebindings,roles,rolebindings}.
+  GET /apis/rbac.authorization.k8s.io/v1/{clusterroles,clusterrolebindings,roles,rolebindings} ;
+  GET /apis/aquasecurity.github.io/v1alpha1/{vulnerabilityreports,configauditreports,
+      exposedsecretreports,rbacassessmentreports} : rapports de Trivy Operator (#89). Ressource
+      absente du fichier : 404, comme un cluster sans Trivy Operator.
 Aucun secret n'est servi : le plugin ne les lit jamais.
 Pagination comme l'API : paramètre limit, jeton metadata.continue à renvoyer en paramètre continue.
 Toute autre méthode (POST, PUT, PATCH, DELETE...) est refusée (405) : le plugin ne doit jamais rien
@@ -60,6 +63,11 @@ RESOURCES = {
     '/apis/rbac.authorization.k8s.io/v1/roles': 'roles',
     '/apis/rbac.authorization.k8s.io/v1/rolebindings': 'rolebindings',
     '/api/v1/serviceaccounts': 'serviceaccounts',
+    # Rapports de Trivy Operator (#89), d'après https://aquasecurity.github.io/trivy-operator/latest/docs/crds/
+    '/apis/aquasecurity.github.io/v1alpha1/vulnerabilityreports': 'vulnerabilityreports',
+    '/apis/aquasecurity.github.io/v1alpha1/configauditreports': 'configauditreports',
+    '/apis/aquasecurity.github.io/v1alpha1/exposedsecretreports': 'exposedsecretreports',
+    '/apis/aquasecurity.github.io/v1alpha1/rbacassessmentreports': 'rbacassessmentreports',
 }
 
 
@@ -110,6 +118,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, data['version'])
         resource = RESOURCES.get(path)
         if resource is None:
+            return self.reply(404, status(404, 'NotFound', 'the server could not find the requested resource'))
+        if path.startswith('/apis/aquasecurity.github.io/') and resource not in data:
+            # Trivy Operator absent : ses ressources (CRD) n'existent pas dans le cluster.
             return self.reply(404, status(404, 'NotFound', 'the server could not find the requested resource'))
         if simulate == '403:' + resource:
             return self.reply(403, status(403, 'Forbidden', f'{resource} is forbidden: User cannot list resource'))

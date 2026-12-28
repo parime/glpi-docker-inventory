@@ -5982,6 +5982,266 @@ msgstr ""
 msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 msgstr "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
 
+#: src/Console/AbstractBackupCommand.php
+msgid "Écrire la restauration (sans cette option : simulation seulement)"
+msgstr "Écrire la restauration (sans cette option : simulation seulement)"
+
+#: src/Console/AbstractBackupCommand.php
+msgid ""
+"Simulation seulement, rien n'a été écrit. Relancez avec --apply pour "
+"restaurer."
+msgstr ""
+"Simulation seulement, rien n'a été écrit. Relancez avec --apply pour "
+"restaurer."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Restauration refusée : %s"
+msgstr "Restauration refusée : %s"
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Données remplacées par la restauration sauvegardées d'abord dans %s."
+msgstr "Données remplacées par la restauration sauvegardées d'abord dans %s."
+
+#: src/Console/AbstractBackupCommand.php
+msgid "Restauration terminée."
+msgstr "Restauration terminée."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
+msgstr "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid ""
+"Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
+"actuelle(s)."
+msgstr ""
+"Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
+"actuelle(s)."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
+msgstr "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
+
+#: src/Console/AbstractBackupCommand.php
+msgid ""
+"Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour "
+"rejoue la migration."
+msgstr ""
+"Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour "
+"rejoue la migration."
+
+#: src/Console/BackupCreateCommand.php
+msgid "Sauvegarder les données du plugin"
+msgstr "Sauvegarder les données du plugin"
+
+#: src/Console/BackupCreateCommand.php
+#, php-format
+msgid "Échec de la sauvegarde : %s"
+msgstr "Échec de la sauvegarde : %s"
+
+#: src/Console/BackupCreateCommand.php
+#, php-format
+msgid "Sauvegarde écrite : %s"
+msgstr "Sauvegarde écrite : %s"
+
+#: src/Console/BackupListCommand.php
+msgid "Lister les sauvegardes des données du plugin"
+msgstr "Lister les sauvegardes des données du plugin"
+
+#: src/Console/BackupListCommand.php
+#, php-format
+msgid "Dossier des sauvegardes : %s"
+msgstr "Dossier des sauvegardes : %s"
+
+#: src/Console/BackupListCommand.php
+msgid "Aucune sauvegarde pour l'instant."
+msgstr "Aucune sauvegarde pour l'instant."
+
+#: src/Console/BackupRestoreCommand.php
+msgid ""
+"Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+msgstr ""
+"Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+
+#: src/Console/BackupRestoreCommand.php
+msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
+msgstr "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
+
+#: src/Console/BackupRollbackCommand.php
+msgid ""
+"Restaurer la copie prise avant la dernière mise à jour (simulation sans --"
+"apply)"
+msgstr ""
+"Restaurer la copie prise avant la dernière mise à jour (simulation sans --"
+"apply)"
+
+#: src/Console/BackupRollbackCommand.php
+msgid "Aucune copie prise avant une mise à jour."
+msgstr "Aucune copie prise avant une mise à jour."
+
+#: hook.php
+#, php-format
+msgid ""
+"La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été "
+"lancée : %s"
+msgstr ""
+"La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été "
+"lancée : %s"
+
+#: hook.php
+#, php-format
+msgid "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
+msgstr "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
+
+#: hook.php
+#, php-format
+msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
+msgstr "Données du plugin sauvegardées dans %s avant la désinstallation."
+
+#, php-format
+msgid "critiques : %1$d, hautes : %2$d"
+msgstr "critiques : %1$d, hautes : %2$d"
+
+#, php-format
+msgid "rapports lus : %d"
+msgstr "rapports lus : %d"
+
+msgid ""
+"Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien "
+"déposer."
+msgstr ""
+"Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien "
+"déposer."
+
+msgid "Cette connexion n’est pas un cluster Kubernetes."
+msgstr "Cette connexion n’est pas un cluster Kubernetes."
+
+msgid "Configuration des charges"
+msgstr "Configuration des charges"
+
+msgid ""
+"Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de "
+"l’hôte)."
+msgstr ""
+"Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de "
+"l’hôte)."
+
+msgid "Contrôles RbacAssessmentReport des rôles du cluster."
+msgstr "Contrôles RbacAssessmentReport des rôles du cluster."
+
+msgid ""
+"Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou "
+"trop de vulnérabilités."
+msgstr ""
+"Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou "
+"trop de vulnérabilités."
+
+msgid "Droits des rôles"
+msgstr "Droits des rôles"
+
+msgid "Le contenu des secrets trouvés n’est jamais lu."
+msgstr "Le contenu des secrets trouvés n’est jamais lu."
+
+msgid ""
+"Lecture seule par l’API Kubernetes : rien n’est lancé ni modifié dans le "
+"cluster."
+msgstr ""
+"Lecture seule par l’API Kubernetes : rien n’est lancé ni modifié dans le "
+"cluster."
+
+msgid "Lire aussi les rapports de Trivy Operator"
+msgstr "Lire aussi les rapports de Trivy Operator"
+
+msgid "Lu aussi à chaque import automatique"
+msgstr "Lu aussi à chaque import automatique"
+
+msgid "Lu seulement sur demande"
+msgstr "Lu seulement sur demande"
+
+msgid "Rapport lu dans le cluster par l’API Kubernetes."
+msgstr "Rapport lu dans le cluster par l’API Kubernetes."
+
+msgid ""
+"Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image."
+msgstr ""
+"Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image."
+
+msgid ""
+"Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas "
+"installée."
+msgstr ""
+"Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas "
+"installée."
+
+msgid "Rapports de Trivy Operator"
+msgstr "Rapports de Trivy Operator"
+
+#, php-format
+msgid ""
+"Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d "
+"avec une vulnérabilité critique ; %4$d analyses retirées."
+msgstr ""
+"Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d "
+"avec une vulnérabilité critique ; %4$d analyses retirées."
+
+msgid "Ressources les plus touchées"
+msgstr "Ressources les plus touchées"
+
+msgid "Secrets dans les images"
+msgstr "Secrets dans les images"
+
+msgid ""
+"Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est "
+"jamais lu."
+msgstr ""
+"Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est "
+"jamais lu."
+
+msgid ""
+"Si Trivy Operator analyse déjà vos clusters, ses rapports sont lus ici, sans "
+"fichier à déposer."
+msgstr ""
+"Si Trivy Operator analyse déjà vos clusters, ses rapports sont lus ici, sans "
+"fichier à déposer."
+
+msgid ""
+"Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses "
+"importées."
+msgstr ""
+"Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses "
+"importées."
+
+msgid "Trivy Operator doit déjà tourner dans le cluster."
+msgstr "Trivy Operator doit déjà tourner dans le cluster."
+
+msgid ""
+"Trivy Operator n’est pas installé dans ce cluster (ressource "
+"VulnerabilityReport absente, 404)."
+msgstr ""
+"Trivy Operator n’est pas installé dans ce cluster (ressource "
+"VulnerabilityReport absente, 404)."
+
+msgid "À chaque import automatique, en lecture seule."
+msgstr "À chaque import automatique, en lecture seule."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Copie des données prise avant la mise à jour vers la version %s."
+msgstr "Copie des données prise avant la mise à jour vers la version %s."
+
+#: src/Console/BackupListCommand.php
+msgid "Version des données"
+msgstr "Version des données"
+
+#: src/Console/BackupListCommand.php
+msgid "Avant la mise à jour vers"
+msgstr "Avant la mise à jour vers"
+
 msgid "Fait"
 msgstr "Fait"
 
@@ -6198,124 +6458,3 @@ msgstr "Configuration > Notifications"
 
 msgid "« Ouvrir » mène à la première tâche à régler."
 msgstr "« Ouvrir » mène à la première tâche à régler."
-
-#: src/Console/AbstractBackupCommand.php
-msgid "Écrire la restauration (sans cette option : simulation seulement)"
-msgstr "Écrire la restauration (sans cette option : simulation seulement)"
-
-#: src/Console/AbstractBackupCommand.php
-msgid ""
-"Simulation seulement, rien n'a été écrit. Relancez avec --apply pour "
-"restaurer."
-msgstr ""
-"Simulation seulement, rien n'a été écrit. Relancez avec --apply pour "
-"restaurer."
-
-#: src/Console/AbstractBackupCommand.php
-#, php-format
-msgid "Restauration refusée : %s"
-msgstr "Restauration refusée : %s"
-
-#: src/Console/AbstractBackupCommand.php
-#, php-format
-msgid "Données remplacées par la restauration sauvegardées d'abord dans %s."
-msgstr "Données remplacées par la restauration sauvegardées d'abord dans %s."
-
-#: src/Console/AbstractBackupCommand.php
-msgid "Restauration terminée."
-msgstr "Restauration terminée."
-
-#: src/Console/AbstractBackupCommand.php
-#, php-format
-msgid "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
-msgstr "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
-
-#: src/Console/AbstractBackupCommand.php
-#, php-format
-msgid ""
-"Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
-"actuelle(s)."
-msgstr ""
-"Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
-"actuelle(s)."
-
-#: src/Console/AbstractBackupCommand.php
-#, php-format
-msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
-msgstr "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
-
-#: src/Console/AbstractBackupCommand.php
-msgid ""
-"Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour "
-"rejoue la migration."
-msgstr ""
-"Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour "
-"rejoue la migration."
-
-#: src/Console/BackupCreateCommand.php
-msgid "Sauvegarder les données du plugin"
-msgstr "Sauvegarder les données du plugin"
-
-#: src/Console/BackupCreateCommand.php
-#, php-format
-msgid "Échec de la sauvegarde : %s"
-msgstr "Échec de la sauvegarde : %s"
-
-#: src/Console/BackupCreateCommand.php
-#, php-format
-msgid "Sauvegarde écrite : %s"
-msgstr "Sauvegarde écrite : %s"
-
-#: src/Console/BackupListCommand.php
-msgid "Lister les sauvegardes des données du plugin"
-msgstr "Lister les sauvegardes des données du plugin"
-
-#: src/Console/BackupListCommand.php
-#, php-format
-msgid "Dossier des sauvegardes : %s"
-msgstr "Dossier des sauvegardes : %s"
-
-#: src/Console/BackupListCommand.php
-msgid "Aucune sauvegarde pour l'instant."
-msgstr "Aucune sauvegarde pour l'instant."
-
-#: src/Console/BackupRestoreCommand.php
-msgid ""
-"Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
-msgstr ""
-"Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
-
-#: src/Console/BackupRestoreCommand.php
-msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
-msgstr "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
-
-#: src/Console/BackupRollbackCommand.php
-msgid ""
-"Restaurer la copie prise avant la dernière mise à jour (simulation sans --"
-"apply)"
-msgstr ""
-"Restaurer la copie prise avant la dernière mise à jour (simulation sans --"
-"apply)"
-
-#: src/Console/BackupRollbackCommand.php
-msgid "Aucune copie prise avant une mise à jour."
-msgstr "Aucune copie prise avant une mise à jour."
-
-#: hook.php
-#, php-format
-msgid ""
-"La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été "
-"lancée : %s"
-msgstr ""
-"La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été "
-"lancée : %s"
-
-#: hook.php
-#, php-format
-msgid "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
-msgstr "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
-
-#: hook.php
-#, php-format
-msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
-msgstr "Données du plugin sauvegardées dans %s avant la désinstallation."

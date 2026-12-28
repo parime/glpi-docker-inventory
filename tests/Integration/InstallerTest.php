@@ -23,6 +23,7 @@ use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
+use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Install\Installer;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
@@ -330,6 +331,42 @@ final class InstallerTest extends TestCase
         $this->assertSame(Settings::MAX_DAYS, Settings::imageMaxAge());
         Settings::save(false, Settings::DEFAULT_WARNING_DAYS, -5);
         $this->assertSame(0, Settings::imageMaxAge());
+    }
+
+    /**
+     * #89 : mise à jour depuis la 0.23.0, sans les rapports de Trivy Operator ; les colonnes de la
+     * connexion (lecture à chaque import, dernière lecture) et la connexion d'origine des analyses
+     * reviennent, désactivées et à 0. Deux passages : migration idempotente.
+     */
+    public function testUpgradeFrom023AddsTrivyOperator(): void
+    {
+        global $DB;
+
+        $fields = [
+            Connection::getTable() => [
+                'k8s_trivy_operator', 'last_trivy_date', 'last_trivy_status', 'last_trivy_report',
+            ],
+            ImageScan::getTable()  => ['plugin_dockerinventory_connections_id'],
+        ];
+        $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
+        foreach ($fields as $table => $columns) {
+            foreach ($columns as $column) {
+                $migration->dropField($table, $column);
+            }
+            $migration->migrationOneTable($table);
+            foreach ($columns as $column) {
+                $this->assertFalse($DB->fieldExists($table, $column, false), $column);
+            }
+        }
+
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            foreach ($fields as $table => $columns) {
+                foreach ($columns as $column) {
+                    $this->assertTrue($DB->fieldExists($table, $column, false), $column . ' ' . $run);
+                }
+            }
+        }
     }
 
     /**

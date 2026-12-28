@@ -30,7 +30,10 @@ use GlpiPlugin\Dockerinventory\Compat\Http;
  * - GET /apis/batch/v1/cronjobs ;
  * - GET /api/v1/services et /apis/networking.k8s.io/v1/ingresses (exposition, #72) ;
  * - GET /apis/rbac.authorization.k8s.io/v1/{clusterroles,clusterrolebindings,roles,rolebindings} et
- *   GET /api/v1/serviceaccounts (revue des droits, #90). Jamais les secrets.
+ *   GET /api/v1/serviceaccounts (revue des droits, #90). Jamais les secrets ;
+ * - GET /apis/aquasecurity.github.io/v1alpha1/{vulnerabilityreports,configauditreports,
+ *   exposedsecretreports,rbacassessmentreports} : rapports de Trivy Operator (#89), par pages plus
+ *   petites (TRIVY_PAGE_SIZE) car chaque rapport peut peser jusqu'à 1,5 Mio.
  * Listes de tout le cluster (ClusterRole get/list/watch), paginées par l'API (limit, continue) : au
  * plus MAX_PAGES pages par liste, au-delà la liste est « incomplète » et rien n'en est retiré.
  *
@@ -74,6 +77,21 @@ final class KubernetesClient
         'rolebindings'        => '/apis/rbac.authorization.k8s.io/v1/rolebindings',
         'serviceaccounts'     => '/api/v1/serviceaccounts',
     ];
+
+    /**
+     * Rapports de Trivy Operator (#89), hors import : nom de la ressource => chemin de l'API
+     * (https://aquasecurity.github.io/trivy-operator/latest/docs/crds/). Ressources d'un namespace,
+     * listées pour tout le cluster.
+     */
+    public const TRIVY_RESOURCES = [
+        'vulnerabilityreports'  => '/apis/aquasecurity.github.io/v1alpha1/vulnerabilityreports',
+        'configauditreports'    => '/apis/aquasecurity.github.io/v1alpha1/configauditreports',
+        'exposedsecretreports'  => '/apis/aquasecurity.github.io/v1alpha1/exposedsecretreports',
+        'rbacassessmentreports' => '/apis/aquasecurity.github.io/v1alpha1/rbacassessmentreports',
+    ];
+
+    /** Rapports de Trivy Operator par page : un rapport détaillé peut peser jusqu'à 1,5 Mio. */
+    public const TRIVY_PAGE_SIZE = 50;
 
     /** @var callable(string, array<string, scalar>, array<string, string>): string */
     private $transport;
@@ -124,29 +142,33 @@ final class KubernetesClient
     }
 
     /**
-     * Chemin de l'API d'une ressource lue par le plugin (import ou revue des droits).
+     * Chemin de l'API d'une ressource lue par le plugin (import, revue des droits, Trivy Operator).
      *
-     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES> $resource
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES> $resource
      */
     public static function pathOf(string $resource): string
     {
-        return self::RESOURCES[$resource] ?? self::RBAC_RESOURCES[$resource];
+        return self::RESOURCES[$resource] ?? self::RBAC_RESOURCES[$resource] ?? self::TRIVY_RESOURCES[$resource];
     }
 
     /**
      * Liste complète d'une ressource du cluster (toutes les pages).
      *
-     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES> $resource
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES> $resource
      * @return Page
      * @throws KubernetesException
      */
     public function list(string $resource): array
     {
         $path = self::pathOf($resource);
+        // Rapports de Trivy Operator : pages plus petites, sans dépasser la taille donnée au client.
+        $limit = isset(self::TRIVY_RESOURCES[$resource])
+            ? min($this->pageSize, self::TRIVY_PAGE_SIZE)
+            : $this->pageSize;
         $items = [];
         $continue = '';
         for ($page = 1; $page <= self::MAX_PAGES; $page++) {
-            $query = ['limit' => $this->pageSize] + ($continue !== '' ? ['continue' => $continue] : []);
+            $query = ['limit' => $limit] + ($continue !== '' ? ['continue' => $continue] : []);
             $data = $this->get($path, $query);
             if (!array_key_exists('items', $data) || !is_array($data['items'] ?? [])) {
                 throw new KubernetesException(KubernetesException::UNEXPECTED);
@@ -169,7 +191,7 @@ final class KubernetesClient
     /**
      * Le compte peut-il lister cette ressource ? Une seule requête (limit=1).
      *
-     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES> $resource
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES> $resource
      * @throws KubernetesException Toute erreur autre qu'un refus (403).
      */
     public function canList(string $resource): bool

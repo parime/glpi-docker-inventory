@@ -154,9 +154,10 @@ final class RbacReader
      * les nomme et donne la règle à ajouter au ClusterRole au lieu d'un simple échec.
      *
      * @param array<string, mixed>|null $report
+     * @param list<string> $lists Listes concernées (par défaut celles de la revue des droits).
      * @return list<string>
      */
-    public static function forbidden(?array $report): array
+    public static function forbidden(?array $report, array $lists = self::LISTS): array
     {
         $forbidden = [];
         $entries = array_merge(
@@ -167,7 +168,7 @@ final class RbacReader
             $code = is_array($entry) ? (string) ($entry['code'] ?? '') : '';
             $endpoint = is_array($entry) ? (string) ($entry['endpoint'] ?? '') : '';
             $denied = in_array($code, [KubernetesImporter::WARNING_FORBIDDEN, KubernetesException::FORBIDDEN], true);
-            if ($denied && in_array($endpoint, self::LISTS, true) && !in_array($endpoint, $forbidden, true)) {
+            if ($denied && in_array($endpoint, $lists, true) && !in_array($endpoint, $forbidden, true)) {
                 $forbidden[] = $endpoint;
             }
         }

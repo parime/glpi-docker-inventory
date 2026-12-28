@@ -48,8 +48,16 @@ final class ScanReportParser
     public const SCANNER_SCOUT = 'scout';
     /** SARIF d'un autre outil. */
     public const SCANNER_SARIF = 'sarif';
+    /** Rapport VulnerabilityReport de Trivy Operator, lu dans un cluster Kubernetes (#89). */
+    public const SCANNER_TRIVY_OPERATOR = 'trivy-operator';
 
-    public const SCANNERS = [self::SCANNER_TRIVY, self::SCANNER_GRYPE, self::SCANNER_SCOUT, self::SCANNER_SARIF];
+    public const SCANNERS = [
+        self::SCANNER_TRIVY, self::SCANNER_GRYPE, self::SCANNER_SCOUT, self::SCANNER_SARIF,
+        self::SCANNER_TRIVY_OPERATOR,
+    ];
+
+    /** Registres de Docker Hub tels que Trivy Operator les nomme (report.registry.server). */
+    private const DOCKER_HUB_SERVERS = ['docker.io', 'index.docker.io', 'registry-1.docker.io'];
 
     /** Gravité inconnue, négligeable ou non reconnue. */
     public const OTHER = 'other';
@@ -209,6 +217,81 @@ final class ScanReportParser
         }
 
         return self::finish($report, $findings);
+    }
+
+    /**
+     * Ressource VulnerabilityReport de Trivy Operator (groupe aquasecurity.github.io/v1alpha1, #89),
+     * lue par l'API Kubernetes : image (report.registry.server et report.artifact), outil
+     * (report.scanner), date (report.updateTimestamp, sinon metadata.creationTimestamp) et
+     * vulnérabilités (report.vulnerabilities[] : vulnerabilityID, resource, installedVersion,
+     * fixedVersion, severity). Sans liste détaillée, les compteurs de report.summary servent.
+     * Voir https://aquasecurity.github.io/trivy-operator/latest/docs/crds/vulnerability-report/.
+     *
+     * @param array<mixed> $item Élément de la liste de l'API.
+     * @return Report
+     * @throws ScanReportException NO_IMAGE si l'image analysée est illisible, TOO_MANY au-delà de MAX_FINDINGS.
+     */
+    public static function trivyOperator(array $item): array
+    {
+        $metadata = self::arr($item['metadata'] ?? null);
+        $data = self::arr($item['report'] ?? null);
+        $artifact = self::arr($data['artifact'] ?? null);
+        $server = strtolower(self::str(self::arr($data['registry'] ?? null)['server'] ?? '', 255));
+        $repository = strtolower(self::str($artifact['repository'] ?? '', 255));
+        if (in_array($server, self::DOCKER_HUB_SERVERS, true) || $server === '') {
+            // Docker Hub : même forme que dans les services (« nginx », « bitnami/redis »).
+            $name = str_starts_with($repository, 'library/') ? substr($repository, 8) : $repository;
+        } else {
+            $name = $server . '/' . $repository;
+        }
+        $tag = self::str($artifact['tag'] ?? '', 128);
+        $digest = self::str($artifact['digest'] ?? '', 80);
+        $scanner = self::arr($data['scanner'] ?? null);
+        $report = self::report(
+            self::SCANNER_TRIVY_OPERATOR,
+            self::str($scanner['name'] ?? '', 64) ?: 'Trivy',
+            self::str($scanner['version'] ?? '', 32),
+            $name . ($tag !== '' ? ':' . $tag : '') . ($digest !== '' ? '@' . $digest : ''),
+            [],
+            self::date($data['updateTimestamp'] ?? null) ?? self::date($metadata['creationTimestamp'] ?? null)
+        );
+        if ($report['image'] === '') {
+            throw new ScanReportException(ScanReportException::NO_IMAGE);
+        }
+        $findings = [];
+        foreach (self::arr($data['vulnerabilities'] ?? null) as $vuln) {
+            $vuln = self::arr($vuln);
+            self::add($findings, [
+                'id'        => self::str($vuln['vulnerabilityID'] ?? '', 64),
+                'severity'  => self::severity($vuln['severity'] ?? ''),
+                'package'   => self::str($vuln['resource'] ?? '', 128),
+                'installed' => self::str($vuln['installedVersion'] ?? '', 64),
+                'fixed'     => self::str($vuln['fixedVersion'] ?? '', 64),
+            ]);
+        }
+        $report = self::finish($report, $findings);
+        if ($findings === []) {
+            // Rapport sans détail : compteurs du résumé (criticalCount, highCount...).
+            $summary = self::arr($data['summary'] ?? null);
+            $keys = [
+                'critical' => 'criticalCount', 'high' => 'highCount', 'medium' => 'mediumCount',
+                'low' => 'lowCount', 'other' => 'unknownCount',
+            ];
+            foreach ($keys as $key => $field) {
+                $report['counts'][$key] = self::count($summary[$field] ?? 0);
+            }
+            $report['total'] = array_sum($report['counts']);
+        }
+
+        return $report;
+    }
+
+    /**
+     * Compteur positif d'un résumé, 0 sinon (borné à MAX_FINDINGS).
+     */
+    public static function count(mixed $value): int
+    {
+        return is_int($value) && $value > 0 ? min($value, self::MAX_FINDINGS) : 0;
     }
 
     /**

@@ -40,7 +40,7 @@ Avec GRC Manager installé, la fiche de quatre mesures de l'Annexe A d'ISO 27001
 | Mesure | Preuve |
 | --- | --- |
 | A.5.9 Inventaire des informations et autres actifs associés | Services, stacks, nœuds ; date du dernier import réussi de chaque connexion (fraîcheur de l'inventaire) |
-| A.8.8 Gestion des vulnérabilités techniques | Écarts de version (majeure, mineure, correctif) ; vulnérabilités Harbor des images déployées ; analyses importées de Trivy, Grype ou Docker Scout |
+| A.8.8 Gestion des vulnérabilités techniques | Écarts de version (majeure, mineure, correctif) ; vulnérabilités Harbor des images déployées ; analyses importées de Trivy, Grype ou Docker Scout, ou lues dans le cluster (Trivy Operator) |
 | A.8.9 Gestion de la configuration | Configuration des services et provenance des images (registre maîtrisé ou non) |
 | A.8.32 Gestion des changements | Changements de version des 90 derniers jours (autre image, autre tag, image reconstruite sous le même tag) |
 
@@ -109,6 +109,15 @@ page donne les vulnérabilités par gravité, les corrigeables, la date de l'ana
 de 30 jours ou si elle est inconnue), le taux de services couverts et le détail des 500
 vulnérabilités les plus graves. L'onglet **Versions** du service affiche la même carte. Droit
 **Analyses d'images importées** du profil : importer, supprimer (accordé aux administrateurs).
+
+**Avec Trivy Operator dans un cluster Kubernetes**, rien à déposer : le bloc **Rapports de Trivy
+Operator** de la même page lit ses rapports
+([VulnerabilityReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/vulnerability-report/))
+par l'API Kubernetes, sur clic (« Lire maintenant ») ou à chaque import si la connexion le demande.
+Chaque image analysée devient une analyse importée, marquée du nom du cluster, traitée comme un
+rapport déposé. Le même bloc compte les écarts de configuration des charges, les secrets trouvés
+dans les images (jamais leur contenu) et les écarts des rôles relevés par l'opérateur. Réglages et
+droits du compte : guide de l'administrateur, section Kubernetes.
 
 ### Exploitées activement d'abord (CISA KEV, EPSS)
 

@@ -335,13 +335,6 @@ class AccessReview extends CommonGLPI
     {
         global $DB;
 
-        $colors = [
-            Connection::STATUS_NEVER   => 'secondary',
-            Connection::STATUS_OK      => 'success',
-            Connection::STATUS_PARTIAL => 'warning',
-            Connection::STATUS_ERROR   => 'danger',
-            Connection::STATUS_WARNING => 'warning',
-        ];
         $rows = [];
         foreach (
             $DB->request([
@@ -363,7 +356,7 @@ class AccessReview extends CommonGLPI
                 'date'         => (string) ($row['last_rbac_date'] ?? ''),
                 'status'       => $status,
                 'status_label' => Connection::statusLabel($status),
-                'status_color' => $colors[$status] ?? 'secondary',
+                'status_color' => Connection::statusColor($status),
                 'report'       => is_array($report) ? $report : null,
                 'message'      => is_array($report) ? Connection::rbacMessage($report) : '',
                 // Listes refusées au compte du plugin (403) : nommées dans l'écran, pas un simple échec.

@@ -521,7 +521,7 @@ final class AccessControlTest extends TestCase
         yield 'lecture : page' => ['front/source.form.php', [], []];
         $reads = [
             'read', 'harbor_read', 'registry_check', 'eol_refresh', 'download_exploits', 'import_exploits',
-            'certificate_read', 'rbac_read',
+            'certificate_read', 'rbac_read', 'trivy_read',
         ];
         foreach ($reads as $action) {
             yield 'lecture : ' . $action => ['front/source.form.php', [], [$action => 1, 'id' => 1]];
@@ -683,6 +683,10 @@ final class AccessControlTest extends TestCase
         $this->assertStringContainsString('ti-file-search', $scans);
         $this->assertStringNotContainsString('import_scan', $scans);
         $this->assertStringNotContainsString('purge_scan', $scans);
+        // Rapports de Trivy Operator (#89) : clusters affichés, sans bouton de lecture.
+        $this->assertStringContainsString('dockerinventory-trivy-operator', $scans);
+        $this->assertStringNotContainsString('trivy_read', $scans);
+        $this->assertRefused('front/source.form.php', [], ['trivy_read' => 1, 'id' => $this->kubernetesB]);
         $this->assertRefused('front/imagescan.form.php', [], ['purge_scan' => 1, 'id' => $this->scans['a']]);
         $this->assertFalse(ImageScan::import('{"matches": []}', 'r.json', 'nginx:1')['ok']);
         $this->assertTrue((new ImageScan())->getFromDB($this->scans['a']));

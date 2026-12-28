@@ -73,7 +73,7 @@ Where things are (since version 0.9.0):
 | Screen | Path | Right |
 | --- | --- | --- |
 | Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans**, **Image end of support**, **Exposure**, **Risky configuration** sub-pages | Read (profile, "Docker Inventory" tab) |
-| On-click readings | **Assets > Docker Inventory**: "Sources" block of **Services**, "Harbor reading", "Update now" (end of support), KEV and EPSS catalogues (**Imported scans**), "Read Traefik now" (**Exposure**) | GLPI setup, update |
+| On-click readings | **Assets > Docker Inventory**: "Sources" block of **Services**, "Harbor reading", "Update now" (end of support), KEV and EPSS catalogues and Trivy Operator reports (**Imported scans**), "Read Traefik now" (**Exposure**) | GLPI setup, update |
 | Settings | **Setup > Plugins > Docker Inventory**: **Docker connections**, **Managed registries**, **End-of-support mappings**, **Known exploitation** tabs | GLPI setup, update |
 | Rights | **Administration > Profiles**, **Docker Inventory** tab | GLPI profiles |
 
@@ -255,6 +255,10 @@ rules:
   - apiGroups: ["rbac.authorization.k8s.io"]
     resources: ["clusterroles", "clusterrolebindings", "roles", "rolebindings"]
     verbs: ["get", "list", "watch"]
+  # Trivy Operator reports (Imported scans), read only; harmless if the operator is absent.
+  - apiGroups: ["aquasecurity.github.io"]
+    resources: ["vulnerabilityreports", "configauditreports", "exposedsecretreports", "rbacassessmentreports"]
+    verbs: ["get", "list"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
@@ -316,6 +320,35 @@ failing. Check:
 ```bash
 kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
+```
+
+**Trivy Operator reports** (**Imported scans** sub-page, "Trivy Operator reports" block, "Read
+now"): if [Trivy Operator](https://aquasecurity.github.io/trivy-operator/latest/) already runs in
+the cluster, the plugin reads its reports through the Kubernetes API, read only, without starting or
+changing anything there. No extra access setting: the Kubernetes connection is used as is, with the
+last rule of the ClusterRole above. Resources read (group `aquasecurity.github.io/v1alpha1`,
+[CRD documentation](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/)):
+
+- [VulnerabilityReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/vulnerability-report/):
+  one imported scan per image, tag and digest (the most recent one when several workloads use the
+  same image), in the connection's entity, like an uploaded report: same severities, same CISA KEV
+  and EPSS badges, same link to services. The scan of an image that no longer has a report is
+  removed at the next read (only when the list was read completely). A manually uploaded report is
+  never removed by this read;
+- [ConfigAuditReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/configaudit-report/),
+  [ExposedSecretReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/exposedsecret-report/) and
+  [RbacAssessmentReport](https://aquasecurity.github.io/trivy-operator/latest/docs/crds/rbacassessment-report/):
+  counters by severity (`report.summary` field) and the ten most affected resources, shown under the
+  cluster. The content of the secrets found (`report.secrets[].match`) is never read nor kept.
+
+Connection option **Also read Trivy Operator reports** (off by default): the read follows each
+automatic import (`kubernetesimport`). Cluster without Trivy Operator: the page says so (resource
+missing, 404); refused report (403): the page names the resource to add to the ClusterRole. Check:
+
+```bash
+kubectl get vulnerabilityreports -A                      # reports present
+kubectl auth can-i list vulnerabilityreports.aquasecurity.github.io -A \
+  --as=system:serviceaccount:glpi-inventaire:glpi-lecture                                      # yes
 ```
 
 ## "GLPI agent inventory" source (no connection)
@@ -514,8 +547,11 @@ php bin/console plugins:dockerinventory:backup:rollback [--apply]          # cop
 - The simulation shows, table by table, the number of rows in the backup and the number of current
   rows they would replace. With `--apply`, the replaced state is saved first
   (`pre-restore-<date>-<time>.jsonl.gz`).
-- Data older than the installed plugin (or a copy from before an update) puts the plugin back to
-  **to be updated**: run its update (**Setup > Plugins**) to replay the migration, then enable it.
+- `backup:list` shows the **data version** of each backup and, for a copy from before an update,
+  the version the update was going **to** ("Before update to" column). Data version "Unknown": copy
+  taken before the plugin recorded it (update from a version without backups).
+- Data older than the installed plugin (or a copy from before an update whose data version is
+  unknown) puts the plugin back to **to be updated**: run its update (**Setup > Plugins**) to replay the migration, then enable it.
   Data from a newer version is refused.
 - The files are signed with the GLPI encryption key (`config/glpicrypt.key`): a file that was
   modified, truncated or made by another GLPI instance is refused before anything is written. To
