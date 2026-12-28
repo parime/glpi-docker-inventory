@@ -61,6 +61,7 @@ dockerinventory/
 │   ├── Hardening.php          configuration à risque (#71) : onglet des services, sous-page, synthèse
 │   ├── HardeningException.php exception justifiée et datée sur un écart (droit propre, CREATE et PURGE)
 │   ├── Hardening/
+│   │   ├── EnvironmentSecrets.php secrets en clair des variables (#200) : nom et raison, jamais la valeur
 │   │   └── HardeningMapper.php réglages de sécurité Docker, Swarm et Kubernetes => écarts et gravités
 │   │                          (fonctions pures)
 │   ├── Menu.php               seule entrée de menu d'usage (Parc > Inventaire Docker) et onglets de
@@ -149,7 +150,9 @@ dockerinventory/
 │   │   ├── EolTicketPolicy.php     ticket de fin de support, suivi ou rien (fonctions pures)
 │   │   ├── EolTickets.php          après chaque mise à jour des cycles de vie : tickets et suivis
 │   │   ├── VulnTicketPolicy.php    déclencheur « vulnérabilité » : ticket, suivi ou rien (fonctions pures)
-│   │   └── VulnTickets.php         après chaque lecture de Harbor : tickets et suivis
+│   │   ├── VulnTickets.php         après chaque lecture de Harbor : tickets et suivis
+│   │   ├── EnvTicketPolicy.php     secret en clair (#200) : ticket, suivi ou rien (fonctions pures)
+│   │   └── EnvTickets.php          après chaque import : tickets et suivis, noms des variables seulement
 │   └── Harbor/                projets, dépôts, artefacts, analyses (#9)
 │       ├── HarborClient.php        lecture seule : GET /api/v2.0/projects, .../repositories,
 │       │                           .../artifacts?with_scan_overview=true ; pagination, compte robot
@@ -180,7 +183,7 @@ dockerinventory/
 
 | Table | Contenu |
 | --- | --- |
-| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
+| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
 | `glpi_plugin_dockerinventory_stacks` | Stack Swarm ou Compose de Portainer (`stack_uid`), ou projet Compose hors Portainer (`stack_uid` 0, `compose_project`) ↔ Application GLPI, nature (`kind`), état « retiré » |
 | `glpi_plugin_dockerinventory_services` | Service Swarm, service Compose ou conteneur autonome (`kind`) : stack, Application, image, tag, empreinte, réplicas voulus et en cours (conteneurs et conteneurs en cours hors Swarm), ports, réseaux, volumes et secrets par leur nom, état des conteneurs, politique de redémarrage, identifiants et noms des conteneurs (rattachement WUD), état « retiré » |
 | `glpi_plugin_dockerinventory_nodes` | Nœud Swarm ou hôte autonome (rôle `standalone`) : nom d'hôte, rôle, état, version de Docker, ordinateur GLPI rattaché |
@@ -189,6 +192,7 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_tickets` | Ticket de mise à jour suivi pour chaque service (un seul) et la situation qu'il décrit : écart, version déployée, dernière version (dernier ticket ou suivi) |
 | `glpi_plugin_dockerinventory_lifecycleproducts` | Correspondance image normalisée → produit de la source (`is_default` : fournie à l'installation) |
 | `glpi_plugin_dockerinventory_lifecycles` | Cache des cycles de vie d'un produit : branches (JSON : nom, nom de code, fin de support, dernière version), erreur, dernier essai, dernière lecture réussie ; valable un jour |
+| `glpi_plugin_dockerinventory_envtickets` | Ticket « secret en clair » suivi pour chaque service (un seul) et les noms des variables qu'il décrit, jamais une valeur (#200) |
 | `glpi_plugin_dockerinventory_eoltickets` | Ticket de fin de support suivi pour chaque service (un seul) et la branche qu'il décrit |
 | `glpi_plugin_dockerinventory_harborprojects` | Projet d'une connexion Harbor : nom, public ou non, nombre de dépôts, état « retiré » |
 | `glpi_plugin_dockerinventory_harborartifacts` | Artefact d'un dépôt Harbor (une ligne par connexion, dépôt et empreinte) : projet, tags, empreintes par plateforme, taille, date de publication, état de l'analyse, gravité, analyseur, date d'analyse, nombre de vulnérabilités par gravité et corrigibles, état « retiré » |
@@ -424,7 +428,8 @@ dockerinventory/
     `Resources.Limits`, réseau `host` ;
   - Kubernetes : modèle de pod (`hostNetwork`, `hostPID`, `hostIPC`, `securityContext`, volumes
     `hostPath` montés par le conteneur, `resources.limits`).
-  Jamais `Config.Env`, les commandes ni le contenu des secrets.
+  Jamais les commandes ni le contenu des secrets ; les variables d'environnement seulement avec
+  l'option ci-dessous.
 - Gravités (`HardeningMapper::RULES`) : critique (privilégié, socket d'un moteur), haute (réseau ou PID
   de l'hôte, capacités dangereuses, répertoire sensible), moyenne (IPC de l'hôte, autres capacités,
   root), basse (limites, écriture).
@@ -432,6 +437,13 @@ dockerinventory/
   entité du service, raison, date de fin à 366 jours au plus, auteur, historique). Écrites seulement par
   `front/hardening.form.php` (droit `plugin_dockerinventory_hardeningexception` CREATE ou PURGE, et
   service visible). Supprimées avec le service.
+- Secrets en clair (#200), option `check_env_variables` de la connexion, 0 par défaut :
+  `EnvironmentSecrets` examine `Config.Env`, `ContainerSpec.Env` ou `containers[].env[]` en mémoire et
+  ne rend que `{name, reason}` ; écart `plaintext_secret` avec ces variables. **La valeur ne sort
+  jamais de cette classe** (`EnvironmentSecretsImportTest` cherche une valeur témoin dans toute la base,
+  les journaux, la session et les pages). Désactiver l'option retire les constats
+  (`Hardening::removeSecretFindings()`), et `InventoryStore` les écarte si l'option est coupée pendant
+  un import.
 - Preuve : `Evidence::hardening()` (taux sans écart ouvert, sans écart critique ni haut, répartition).
 
 ## Exposition (#72)

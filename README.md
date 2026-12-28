@@ -172,7 +172,8 @@ lecture, ce que l'auditeur peut vérifier).
    Internet » et, avec GRC Manager, « Sans flux documenté » (bouton **Proposer le flux** vers la
    matrice des flux, jamais de création automatique).
 6. Sous-page **Configuration à risque** : conteneurs privilégiés, en root, avec le socket Docker, le
-   réseau de l'hôte ou sans limites ; exception justifiée et datée pour un écart voulu, jamais de
+   réseau de l'hôte ou sans limites ; secrets en clair dans les variables d'environnement (option
+   désactivée par défaut, le nom seulement, jamais la valeur) ; exception justifiée et datée pour un écart voulu, jamais de
    correction automatique.
 7. Sous-page **Accès et activité** : revue des droits des clusters Kubernetes (liaisons
    `cluster-admin` et à privilèges, comptes de service, jetons longue durée, sujets rapprochés des

@@ -130,7 +130,26 @@ One connection can mix Swarm environments and standalone Docker hosts (Compose s
 containers outside Compose). What the plugin writes outside its own tables: only the creation,
 once, of the **Appliance** of a stack when no appliance of that name exists in the connection's
 entity. An existing appliance, a computer or an environment are never modified or created.
-Environment variable values and secret contents are never read.
+Secret contents are never read, and environment variables are not checked unless the following option
+is enabled.
+
+### Report plaintext secrets in variables (optional)
+
+**Portainer** and **Kubernetes** connections, "**Plaintext secrets**" section of the connection:
+"**Report plaintext secrets in variables**", disabled by default.
+
+- **What is read**: at each import, the variables written in the configuration of the services
+  (Docker) or workloads (Kubernetes), in memory only. **No extra permission**: reading the
+  specifications, already needed by the import, is enough. Do not grant read access to Kubernetes
+  `Secret` objects, the plugin never asks for it.
+- **What is kept**: the variable **name** and the **reason** (telling name, known key format, password
+  in a connection address). Never the value, nor a part of it, its length or a fingerprint.
+- **Result**: a high severity finding in **Risky configuration**
+  ([details and limits](security.md#plaintext-secrets-in-environment-variables)). The names are
+  visible to anyone who can see the services.
+- **Disabling the option** removes the findings of this connection at once.
+- **Ticket**: if vulnerability tickets are enabled with the "critical and high" threshold, a plaintext
+  secret also gives one ticket per service, then followups.
 
 ### Portainer access review (read on click)
 
@@ -469,8 +488,9 @@ services, "Update tickets", "End-of-support tickets" and "Vulnerability tickets"
 | Update | "Create update tickets" and the threshold (major only, minor or major, any gap) | Reading WUD or the registries |
 | End of support | "Create end-of-support tickets" and the delay (90 days by default) | Reading the lifecycles |
 | Vulnerability | "Create vulnerability tickets" and the threshold (critical, or critical and high) | Reading Harbor |
+| Plaintext secret | Same settings, "critical and high" threshold, and the "Report plaintext secrets in variables" option of the connection | Portainer or Kubernetes import |
 
-Category, **group in charge of the ticket** and **ticket template** are shared by all three. A
+Category, **group in charge of the ticket** and **ticket template** are shared by all four. A
 single ticket per service, followups when the situation changes, never a duplicate nor a change of
 status, priority or assignment. Details, from the technician's side, are in the
 [technician guide](technician.md#tickets).

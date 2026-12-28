@@ -171,7 +171,8 @@ API, what the auditor can check).
    filter and, with GRC Manager, "No documented flow" (**Suggest the flow** button towards the flow
    matrix, never an automatic creation).
 6. **Risky configuration** sub-page: privileged containers, running as root, with the Docker socket,
-   the host network or no limits; justified and dated exception for an intended finding, never an
+   the host network or no limits; plaintext secrets in environment variables (option disabled by
+   default, name only, never the value); justified and dated exception for an intended finding, never an
    automatic fix.
 7. **Access and activity** sub-page: rights review of the Kubernetes clusters (`cluster-admin` and
    privileged bindings, service accounts, long-lived tokens, subjects matched with GLPI users), read

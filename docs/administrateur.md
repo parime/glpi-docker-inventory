@@ -133,8 +133,27 @@ Une même connexion peut mêler environnements Swarm et hôtes Docker autonomes 
 conteneurs hors Compose). Ce que le plugin écrit hors de ses propres tables : uniquement la
 création, une fois, de l'**Application** d'une stack quand aucune application de ce nom n'existe
 dans l'entité de la connexion. Une application existante, un ordinateur ou un environnement ne
-sont jamais modifiés ni créés. Les valeurs des variables d'environnement et le contenu des secrets
-ne sont jamais lus.
+sont jamais modifiés ni créés. Le contenu des secrets n'est jamais lu, et les variables
+d'environnement ne sont pas examinées, sauf si l'option suivante est activée.
+
+### Signaler les secrets en clair dans les variables (facultatif)
+
+Connexions **Portainer** et **Kubernetes**, section « **Secrets en clair** » de la connexion :
+« **Signaler les secrets en clair dans les variables** », désactivée par défaut.
+
+- **Ce qui est lu** : à chaque import, les variables écrites dans la configuration des services
+  (Docker) ou des charges (Kubernetes), en mémoire seulement. **Aucun droit de plus** : la lecture
+  des spécifications, déjà nécessaire à l'import, suffit. N'accordez pas la lecture des objets
+  `Secret` de Kubernetes, le plugin ne la demande jamais.
+- **Ce qui est gardé** : le **nom** de la variable et la **raison** (nom évocateur, format connu de
+  clé, mot de passe dans une adresse de connexion). Jamais la valeur, ni une partie, ni sa longueur,
+  ni une empreinte.
+- **Résultat** : écart de gravité haute dans **Configuration à risque**
+  ([détail et limites](securite.md#secrets-en-clair-dans-les-variables-denvironnement)). Les noms sont
+  visibles des personnes qui voient les services.
+- **Désactiver l'option** retire aussitôt les constats de cette connexion.
+- **Ticket** : si les tickets de vulnérabilité sont activés avec le seuil « critiques et hautes », un
+  secret en clair donne aussi un ticket par service, puis des suivis.
 
 ### Revue des accès Portainer (lecture sur clic)
 
@@ -488,8 +507,9 @@ vulnérabilité » :
 | Mise à jour | « Créer des tickets de mise à jour » et le seuil (majeure seulement, mineure ou majeure, tout écart) | Lecture de WUD ou des registres |
 | Fin de support | « Créer des tickets de fin de support » et le délai (90 jours par défaut) | Lecture des cycles de vie |
 | Vulnérabilité | « Créer des tickets de vulnérabilité » et le seuil (critiques, ou critiques et hautes) | Lecture de Harbor |
+| Secret en clair | Mêmes réglages, seuil « critiques et hautes », et l'option « Signaler les secrets en clair dans les variables » de la connexion | Import de Portainer ou de Kubernetes |
 
-Catégorie, **groupe chargé du ticket** et **modèle de ticket** sont communs aux trois. Un seul
+Catégorie, **groupe chargé du ticket** et **modèle de ticket** sont communs aux quatre. Un seul
 ticket par service, des suivis quand la situation change, jamais de doublon ni de changement de
 statut, de priorité ou d'affectation. Le détail, côté technicien, est dans le
 [guide du technicien](technicien.md#tickets).
