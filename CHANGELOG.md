@@ -7,6 +7,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Security
 
+- **Contrôles de sécurité communs v1.18.1** (parime/glpi-plugin-security#62) : images Docker de la
+  CI tirées avec miroir et relances (action `docker-pull`), et seuil du cliquet de couverture
+  (`.github/coverage-baseline.txt`, 92,4 %).
 - **Contrôles de sécurité communs v1.17.0** (depuis v1.16.1, parime/glpi-plugin-security#62) :
   cliquet de couverture des tests (la couverture globale, tests unitaires et d'intégration, ne peut
   plus passer de plus de 0,5 point sous le seuil `.github/coverage-baseline.txt`, qui ne fait que
