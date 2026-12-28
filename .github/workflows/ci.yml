@@ -304,7 +304,7 @@ jobs:
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
-      unit-command: vendor/bin/phpunit --testsuite unit --bootstrap vendor/autoload.php
+      unit-command: vendor/bin/phpunit --testsuite unit --bootstrap tests/bootstrap-unit.php
       coverage-artifacts: coverage-integration-*
       coverage-source-root: /var/www/glpi/plugins/dockerinventory
 

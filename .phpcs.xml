@@ -26,11 +26,14 @@
         <exclude-pattern>setup.php</exclude-pattern>
         <exclude-pattern>front/*</exclude-pattern>
         <exclude-pattern>tests/bootstrap.php</exclude-pattern>
+        <exclude-pattern>tests/Unit/Fixtures/glpi-stubs.php</exclude-pattern>
     </rule>
     <!-- Compat/Base : chaque fichier déclare sa classe deux fois, dans deux branches exclusives
          (propriétés typées en GLPI 12, non typées en GLPI 11). -->
     <rule ref="PSR1.Classes.ClassDeclaration">
         <exclude-pattern>src/Compat/Base/*</exclude-pattern>
+        <!-- Doublures des classes globales du cœur GLPI (tests unitaires sans GLPI). -->
+        <exclude-pattern>tests/Unit/Fixtures/glpi-stubs.php</exclude-pattern>
     </rule>
     <rule ref="Generic.Classes.DuplicateClassName">
         <exclude-pattern>src/Compat/Base/*</exclude-pattern>
