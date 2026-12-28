@@ -25,7 +25,7 @@ jobs:
   # à matrice exigé sous son nom développé (glpi12), passent en vert sans rien lancer. Push, nuit,
   # lancement manuel, tout autre fichier : tout tourne.
   changes:
-    uses: parime/glpi-plugin-security/.github/workflows/changes.yml@v1.17.0
+    uses: parime/glpi-plugin-security/.github/workflows/changes.yml@v1.18.1
 
   generate-ci-matrix:
     name: "Matrice de la CI officielle GLPI"
@@ -73,6 +73,12 @@ jobs:
       GLPI_IMAGE: ${{ matrix.image }}
       HEAVY: ${{ needs.changes.outputs.heavy }}
     steps:
+      # Images tirées avant usage, avec miroir et relances (glpi-plugin-security v1.18.1).
+      - uses: parime/glpi-plugin-security/.github/actions/docker-pull@430103e960a730fc9789a14b657152947f2ce027 # v1.18.1
+        if: env.HEAVY != 'false'
+        with:
+          images: mariadb:11 ${{ matrix.image }}
+
       - name: "Checkout"
         if: env.HEAVY != 'false'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
@@ -175,6 +181,11 @@ jobs:
     # héritant d'une classe Compat/Base sous chaque PHP supporté par chaque version de GLPI.
     runs-on: ubuntu-latest
     steps:
+      # Images tirées avant usage, avec miroir et relances (glpi-plugin-security v1.18.1).
+      - uses: parime/glpi-plugin-security/.github/actions/docker-pull@430103e960a730fc9789a14b657152947f2ce027 # v1.18.1
+        with:
+          images: glpi/glpi:11.0.12 glpi/glpi:12.0.1 php:8.2-cli php:8.3-cli php:8.4-cli php:8.5-cli
+
       - name: "Checkout"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (SHA pinned)
 
@@ -289,11 +300,11 @@ jobs:
     needs: glpi12
     if: ${{ !cancelled() && github.event_name != 'schedule' }}
     # Même version que security.yml.
-    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.17.0
+    uses: parime/glpi-plugin-security/.github/workflows/sonar.yml@v1.18.1
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     with:
-      unit-command: vendor/bin/phpunit --testsuite unit --bootstrap vendor/autoload.php
+      unit-command: vendor/bin/phpunit --testsuite unit --bootstrap tests/bootstrap-unit.php
       coverage-artifacts: coverage-integration-*
       coverage-source-root: /var/www/glpi/plugins/dockerinventory
 

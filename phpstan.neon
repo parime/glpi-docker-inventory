@@ -14,6 +14,8 @@ parameters:
     excludePaths:
         analyseAndScan:
             - vendor/*
+            # Doublures du cœur GLPI pour les tests unitaires sans GLPI : le vrai cœur sert à l'analyse.
+            - tests/Unit/Fixtures/glpi-stubs.php
         # Classes parentes de compatibilité : leur branche GLPI 12 (propriétés typées) n'est jamais
         # déclarée face au cœur GLPI 11 qui sert à l'analyse. Toujours scannées, plus analysées.
         analyse:
