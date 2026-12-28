@@ -28,6 +28,8 @@
         ) ~ ' ' ~ __('Le résultat apparaît dans « Versions des images ».', 'dockerinventory'),
     }) }}
     {{ include('@dockerinventory/_section_nav.html.twig') }}
+    {# Retour vers l'assistant de configuration quand la page est ouverte depuis une étape (#180). #}
+    {{ include('@dockerinventory/_setup_wizard_banner.html.twig') }}
     <div class="card mb-3">
         <div class="card-header d-flex flex-wrap align-items-center gap-2">
             <h2 class="card-title mb-0">

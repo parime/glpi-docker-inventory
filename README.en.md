@@ -125,6 +125,9 @@ Each role has its path below and its detailed guide in [`docs/en/`](docs/en/).
 Full guide: [docs/en/administrator.md](docs/en/administrator.md) (minimal rights, each connection,
 Kubernetes manifest, tickets, automatic actions, private networks under GLPI 12).
 
+After enabling it, the **Setup assistant** of the plugin page opens by itself and shows the
+real state of each step (Done, To do, Optional, In error), with a button to each setting.
+
 1. **Setup > Plugins**: install and enable "Docker Inventory".
 2. In Portainer (or Kubernetes), create a **dedicated read-only account** and its token.
 3. **Setup > Plugins > Docker Inventory**, **Docker connections** tab: "Add a connection",

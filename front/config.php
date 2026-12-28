@@ -30,10 +30,12 @@ use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
 use GlpiPlugin\Dockerinventory\RiskCombination;
+use GlpiPlugin\Dockerinventory\SetupWizard;
 
 // Page de configuration du plugin (Configuration > Plugins > Inventaire Docker) : le seul endroit où
 // le plugin se règle (charte commune, section 9 ; #35). Onglets : connexions (Portainer, Kubernetes,
-// WUD, Harbor), registres maîtrisés, fin de support des images. Droit de configuration de GLPI.
+// WUD, Harbor), registres maîtrisés, fin de support des images, exploitation connue, certificats et
+// assistant de première configuration (#180). Droit de configuration de GLPI.
 Session::checkRight(Connection::RIGHTNAME, UPDATE);
 
 if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
@@ -41,6 +43,19 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     // des catalogues (jusqu'à la version 0.16.0) : la lecture est faite, puis l'utilisateur va à
     // l'écran d'usage qui la propose désormais (#118). La configuration ne garde que les réglages.
     Html::redirect($legacy);
+} elseif (isset($_POST['setup_wizard_action'])) {
+    // Assistant de configuration (#180) : « Passer », « Ne plus passer », « Terminer », « Rouvrir ».
+    // Jeton CSRF vérifié par GLPI (csrf_compliant) ; action et étape validées par handle(), qui ne
+    // touche qu'à l'état de l'assistant, jamais à un réglage.
+    $action = (string) $_POST['setup_wizard_action'];
+    try {
+        SetupWizard::forPlugin()->handle($action, (string) ($_POST['step'] ?? ''));
+    } catch (InvalidArgumentException) {
+        Session::addMessageAfterRedirect(htmlescape(__('Action inconnue.', 'dockerinventory')), false, ERROR);
+    }
+    // « Passer l'assistant » et « Terminer » : retour à la page de configuration, dont l'encadré de
+    // l'assistant permet de le rouvrir.
+    Html::redirect(ConfigPage::url($action === 'finish' ? ConfigPage::TAB_CONNECTIONS : ConfigPage::TAB_SETUP));
 } elseif (isset($_POST['save_version_check'])) {
     // Encadré « Version du plugin » (#121) : vérification sur GitHub activée ou non.
     ConfigPage::saveVersionCheck(!empty($_POST['version_check']));
@@ -119,14 +134,41 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     Html::redirect(LifecycleProduct::getPageURL(true, $keep !== '' ? ['add' => $keep] : []));
 }
 
+// Assistant de configuration (#180) : à la première visite de la page (sans paramètre), il s'ouvre
+// tant qu'une étape reste à faire, une fois par session, jamais après « Passer l'assistant » ou
+// « Terminer ».
+if ($_GET === [] && SetupWizard::forPlugin()->shouldOpenAutomatically($_SESSION)) {
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_SETUP));
+}
+
 $tab = ConfigPage::tab((string) ($_GET['tab'] ?? ''));
 $renderer = TemplateRenderer::getInstance();
 Html::header(Menu::getTypeName(), '', 'config', 'plugin');
 $tabs = ConfigPage::tabs($tab);
 $navTitle = sprintf('%s : %s', Menu::getTypeName(), __('Setup'));
+// Encadré de l'assistant : toujours dans le premier onglet, après l'encadré de version ; dans les
+// autres onglets seulement quand la page est ouverte depuis une étape (bouton de retour).
+$fromWizard = isset($_GET['wizard']);
+$setupWizard = $tab === ConfigPage::TAB_CONNECTIONS || $fromWizard
+    ? ConfigPage::setupWizardSummary($fromWizard)
+    : null;
 
-if ($tab === ConfigPage::TAB_CONNECTIONS) {
+if ($tab === ConfigPage::TAB_SETUP) {
+    $wizard = SetupWizard::forPlugin();
+    // Assistant vu dans cette session : la page de configuration ne l'ouvre plus seule.
+    $_SESSION[SetupWizard::SESSION_OPENED] = true;
+    $steps = $wizard->steps();
+    $renderer->display('@dockerinventory/setup.html.twig', [
+        'tabs'      => $tabs,
+        'nav_title' => $navTitle,
+        'steps'     => $steps,
+        'progress'  => $wizard->progress($steps),
+        'finished'  => $wizard->isFinished(),
+        'page_url'  => ConfigPage::url(ConfigPage::TAB_SETUP),
+    ]);
+} elseif ($tab === ConfigPage::TAB_CONNECTIONS) {
     $renderer->display('@dockerinventory/config_connections.html.twig', [
+        'setup_wizard' => $setupWizard,
         'tabs'      => $tabs,
         'nav_title' => $navTitle,
         'add_url'   => Connection::getFormURL(),
@@ -138,6 +180,7 @@ if ($tab === ConfigPage::TAB_CONNECTIONS) {
     Search::show(Connection::class);
 } elseif ($tab === ConfigPage::TAB_REGISTRIES) {
     $renderer->display('@dockerinventory/managed_registries.html.twig', [
+        'setup_wizard' => $setupWizard,
         'tabs'         => $tabs,
         'nav_title'    => $navTitle,
         'text'         => HarborSettings::text(),
@@ -147,6 +190,7 @@ if ($tab === ConfigPage::TAB_CONNECTIONS) {
     ]);
 } elseif ($tab === ConfigPage::TAB_EXPLOITS) {
     $renderer->display('@dockerinventory/exploits.html.twig', [
+        'setup_wizard' => $setupWizard,
         'tabs'      => $tabs,
         'nav_title' => $navTitle,
         'settings'  => ExploitSignal::settings(),
@@ -157,6 +201,7 @@ if ($tab === ConfigPage::TAB_CONNECTIONS) {
     ] + ExploitSignal::catalogView());
 } elseif ($tab === ConfigPage::TAB_CERTIFICATES) {
     $renderer->display('@dockerinventory/config_certificates.html.twig', [
+        'setup_wizard' => $setupWizard,
         'tabs'      => $tabs,
         'nav_title' => $navTitle,
         'settings'  => ConfigPage::certificateSettings(),
@@ -192,6 +237,7 @@ if ($tab === ConfigPage::TAB_CONNECTIONS) {
         }
     }
     $renderer->display('@dockerinventory/lifecycle.html.twig', [
+        'setup_wizard' => $setupWizard,
         'tabs'         => $tabs,
         'nav_title'    => $navTitle,
         'settings'     => Settings::get(),
