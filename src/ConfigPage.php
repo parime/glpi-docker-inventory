@@ -31,6 +31,12 @@ final class ConfigPage
     public const TAB_LIFECYCLE = 'lifecycle';
     public const TAB_EXPLOITS = 'exploits';
     public const TAB_CERTIFICATES = 'certificates';
+    /**
+     * Assistant de première configuration (#180) : écran de la page de configuration, ouvert par
+     * l'encadré placé sous « Version du plugin » (bandeau), hors de la barre d'onglets (elle doit
+     * tenir sur une ligne à 1280 px de large) ; pas de menu de plus.
+     */
+    public const TAB_SETUP = 'setup';
 
     public const TABS = [
         self::TAB_CONNECTIONS,
@@ -91,6 +97,27 @@ final class ConfigPage
     }
 
     /**
+     * Encadré de l'assistant de configuration (#180), juste après l'encadré « Version du plugin » :
+     * avancement, et retour vers l'assistant quand la page a été ouverte depuis une étape (wizard=1).
+     *
+     * @return array{
+     *     progress: array{done: int, total: int, remaining: int, errors: int}, finished: bool,
+     *     from_wizard: bool, url: string,
+     * }
+     */
+    public static function setupWizardSummary(bool $fromWizard): array
+    {
+        $wizard = SetupWizard::forPlugin();
+
+        return [
+            'progress'    => $wizard->progress(),
+            'finished'    => $wizard->isFinished(),
+            'from_wizard' => $fromWizard,
+            'url'         => self::url(self::TAB_SETUP),
+        ];
+    }
+
+    /**
      * Désinstallation : réglage et état mis en cache retirés.
      */
     public static function uninstallVersionCheck(): void
@@ -122,7 +149,7 @@ final class ConfigPage
      */
     public static function tab(string $requested): string
     {
-        return in_array($requested, self::TABS, true) ? $requested : self::TAB_CONNECTIONS;
+        return in_array($requested, [...self::TABS, self::TAB_SETUP], true) ? $requested : self::TAB_CONNECTIONS;
     }
 
     /**

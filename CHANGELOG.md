@@ -28,6 +28,24 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   automatiques, retirées par le cœur avant l'appel du plugin, sont réenregistrées quand la
   désinstallation est refusée. Procédure SQL documentée pour lancer le retour arrière quand le
   plugin ne s'active plus.
+- **Assistant de première configuration avec l'état de chaque étape** (#180). Nouvel écran
+  « Assistant de configuration » de **Configuration > Plugins > Inventaire Docker** (composant
+  commun de glpi-plugin-template, charte section 9 quater), ouvert par l'encadré placé sous
+  « Version du plugin » ; ni menu ni onglet de plus (la barre d'onglets reste sur une ligne). Huit étapes :
+  moteur de conteneurs (Portainer, Kubernetes ou agent GLPI, avec la clé d'API), registres Harbor et
+  What's Up Docker, tâches planifiées de lecture, droits des profils, fin de support, exploitation
+  connue, certificats TLS, notifications de GLPI. L'état de chaque étape (« Fait », « À faire »,
+  « Facultatif », « En erreur ») est calculé à chaque affichage depuis la configuration réelle,
+  dans les entités actives seulement : une connexion dont la dernière lecture a échoué, ou une
+  tâche horaire qui n'a pas tourné depuis un jour (cron de GLPI arrêté), passe « En erreur ».
+  Chaque étape explique le réglage, donne le chemin complet du menu et un bouton « Ouvrir » ; les
+  onglets ouverts depuis l'assistant affichent « Retour à l'assistant de configuration ».
+  L'assistant s'ouvre seul à la première visite de la page de configuration (une fois par session)
+  tant qu'une étape reste à faire ; « Passer l'assistant » ou « Terminer » l'en empêchent, et
+  l'encadré placé sous « Version du plugin » y ramène. Il ne modifie aucun réglage : seul son état
+  (étapes passées, assistant terminé) est gardé, retiré à la désinstallation. Actions en POST avec
+  jeton CSRF, droit de configuration de GLPI ; l'étape des droits n'apparaît qu'avec le droit de
+  lecture des profils.
 
 ## [0.23.0] - 2026-12-27
 

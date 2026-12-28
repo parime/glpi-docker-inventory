@@ -30,6 +30,15 @@ accès à Internet).
 
 ## Première configuration (8 étapes)
 
+**Assistant de configuration** : à la première visite de **Configuration > Plugins > Inventaire
+Docker**, l'**Assistant de configuration** s'ouvre seul. Il liste ce qui est indispensable
+(moteur de conteneurs, tâches planifiées, droits des profils) et ce qui est facultatif (registres,
+fin de support, exploitation connue, certificats, notifications), avec l'état réel de chaque étape :
+**Fait**, **À faire**, **Facultatif** ou **En erreur** (lecture d'une connexion en échec, cron de
+GLPI arrêté). « **Ouvrir** » mène au réglage, « **Retour à l'assistant de configuration** » y
+ramène. L'assistant ne modifie rien lui-même ; « Passer l'assistant » ou « Terminer » l'empêchent de
+se rouvrir seul, et l'encadré sous « Version du plugin » (onglet Connexions Docker) y ramène.
+
 1. Installer et activer le plugin : **Configuration > Plugins**, « Inventaire Docker »
    ([Installation](#installation)).
 2. Dans Portainer (ou Kubernetes), créer un **compte dédié en lecture seule** et son jeton
