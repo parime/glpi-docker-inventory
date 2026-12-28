@@ -6452,3 +6452,113 @@ msgstr "Plaintext secret in the variables of service %s"
 #, php-format
 msgid "Secret en clair dans les variables du service %1$s de la stack %2$s"
 msgstr "Plaintext secret in the variables of service %1$s in stack %2$s"
+
+msgid "Plateforme de la connexion"
+msgstr "Platform of the connection"
+
+msgid "Plus rien à signaler."
+msgstr "Nothing left to report."
+
+msgid "Distribution : son calendrier peut différer de celui du projet."
+msgstr "Distribution: its schedule may differ from the project's."
+
+msgid "Plus récent que le serveur"
+msgstr "Newer than the server"
+
+msgid "Trop ancien pour le serveur"
+msgstr "Too old for the server"
+
+msgid "API retirées à migrer"
+msgstr "Removed APIs to migrate"
+
+#, php-format
+msgid "depuis la version %s"
+msgstr "since version %s"
+
+msgid "Voir la plateforme dans GLPI"
+msgstr "View the platform in GLPI"
+
+msgid "Kubernetes, containerd et Docker Engine sont aussi lus pour les versions importées."
+msgstr "Kubernetes, containerd and Docker Engine are also read for the imported versions."
+
+msgid "Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs."
+msgstr "Know which images and which platform no longer receive fixes."
+
+msgid "Conforme"
+msgstr "Compliant"
+
+msgid "Aussi un ticket par connexion pour la plateforme (versions, décalage, API retirées)."
+msgstr "Also one ticket per connection for the platform (versions, skew, removed APIs)."
+
+msgid "Plateforme"
+msgstr "Platform"
+
+msgid "Serveur Kubernetes"
+msgstr "Kubernetes server"
+
+msgid "Runtime de conteneurs"
+msgstr "Container runtime"
+
+msgid "Plateforme : Kubernetes, runtime et Docker Engine"
+msgstr "Platform: Kubernetes, runtime and Docker Engine"
+
+msgid "Aucune version de plateforme relevée : elles le sont au prochain import."
+msgstr "No platform version collected yet: they are collected at the next import."
+
+msgid "Dates de fin de support non lues : la source des cycles de vie est désactivée."
+msgstr "End-of-support dates not read: the lifecycle source is disabled."
+
+msgid "Composant"
+msgstr "Component"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Décalage de version"
+msgstr "Version skew"
+
+msgid "Règle officielle : le kubelet n’est jamais plus récent que le serveur."
+msgstr "Official rule: the kubelet is never newer than the server."
+
+msgid "Retard admis : trois versions mineures (deux pour un kubelet antérieur à la 1.25)."
+msgstr "Allowed lag: three minor versions (two for a kubelet older than 1.25)."
+
+msgid "Politique de décalage de version de Kubernetes"
+msgstr "Kubernetes version skew policy"
+
+msgid "Objet"
+msgstr "Object"
+
+msgid "API utilisée"
+msgstr "API used"
+
+msgid "Retirée de Kubernetes"
+msgstr "Removed from Kubernetes"
+
+msgid "Repérée dans"
+msgstr "Found in"
+
+msgid "dernier manifeste appliqué (kubectl)"
+msgstr "last applied manifest (kubectl)"
+
+msgid "champs gérés par un client"
+msgstr "fields managed by a client"
+
+msgid "Aucune API retirée repérée dans les objets lus."
+msgstr "No removed API found in the objects read."
+
+msgid "Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les réappliquer."
+msgstr "Fix the apiVersion of the manifests (or update the tool) before applying them again."
+
+msgid "Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas visible."
+msgstr "Partial detection: a manifest never applied to this cluster is not visible."
+
+msgid "Guide officiel de migration des API dépréciées"
+msgstr "Official deprecated API migration guide"
+
+msgid "Aucun calendrier de fin de support connu pour ce composant."
+msgstr "No known end-of-support schedule for this component."
+
+#, php-format
+msgid "Plateforme à mettre à jour : %s"
+msgstr "Platform to update: %s"

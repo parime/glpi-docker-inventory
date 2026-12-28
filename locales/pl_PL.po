@@ -6570,3 +6570,113 @@ msgstr "Jawny sekret w zmiennych usługi %s"
 #, php-format
 msgid "Secret en clair dans les variables du service %1$s de la stack %2$s"
 msgstr "Jawny sekret w zmiennych usługi %1$s stosu %2$s"
+
+msgid "Plateforme de la connexion"
+msgstr "Platforma połączenia"
+
+msgid "Plus rien à signaler."
+msgstr "Nie ma już nic do zgłoszenia."
+
+msgid "Distribution : son calendrier peut différer de celui du projet."
+msgstr "Dystrybucja: jej harmonogram może różnić się od harmonogramu projektu."
+
+msgid "Plus récent que le serveur"
+msgstr "Nowszy niż serwer"
+
+msgid "Trop ancien pour le serveur"
+msgstr "Zbyt stary dla serwera"
+
+msgid "API retirées à migrer"
+msgstr "Usunięte API do migracji"
+
+#, php-format
+msgid "depuis la version %s"
+msgstr "od wersji %s"
+
+msgid "Voir la plateforme dans GLPI"
+msgstr "Zobacz platformę w GLPI"
+
+msgid "Kubernetes, containerd et Docker Engine sont aussi lus pour les versions importées."
+msgstr "Kubernetes, containerd i Docker Engine są też odczytywane dla zaimportowanych wersji."
+
+msgid "Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs."
+msgstr "Wiedzieć, które obrazy i która platforma nie otrzymują już poprawek."
+
+msgid "Conforme"
+msgstr "Zgodny"
+
+msgid "Aussi un ticket par connexion pour la plateforme (versions, décalage, API retirées)."
+msgstr "Dodatkowo jedno zgłoszenie na połączenie dla platformy (wersje, rozbieżność, usunięte API)."
+
+msgid "Plateforme"
+msgstr "Platforma"
+
+msgid "Serveur Kubernetes"
+msgstr "Serwer Kubernetes"
+
+msgid "Runtime de conteneurs"
+msgstr "Środowisko uruchomieniowe kontenerów"
+
+msgid "Plateforme : Kubernetes, runtime et Docker Engine"
+msgstr "Platforma: Kubernetes, środowisko uruchomieniowe i Docker Engine"
+
+msgid "Aucune version de plateforme relevée : elles le sont au prochain import."
+msgstr "Nie odczytano jeszcze wersji platformy: zostaną odczytane przy następnym imporcie."
+
+msgid "Dates de fin de support non lues : la source des cycles de vie est désactivée."
+msgstr "Nie odczytano dat końca wsparcia: źródło cykli życia jest wyłączone."
+
+msgid "Composant"
+msgstr "Składnik"
+
+msgid "Version"
+msgstr "Wersja"
+
+msgid "Décalage de version"
+msgstr "Rozbieżność wersji"
+
+msgid "Règle officielle : le kubelet n’est jamais plus récent que le serveur."
+msgstr "Oficjalna zasada: kubelet nigdy nie jest nowszy niż serwer."
+
+msgid "Retard admis : trois versions mineures (deux pour un kubelet antérieur à la 1.25)."
+msgstr "Dopuszczalne opóźnienie: trzy wersje podrzędne (dwie dla kubeleta starszego niż 1.25)."
+
+msgid "Politique de décalage de version de Kubernetes"
+msgstr "Zasady rozbieżności wersji Kubernetes"
+
+msgid "Objet"
+msgstr "Obiekt"
+
+msgid "API utilisée"
+msgstr "Używane API"
+
+msgid "Retirée de Kubernetes"
+msgstr "Usunięte z Kubernetes"
+
+msgid "Repérée dans"
+msgstr "Wykryte w"
+
+msgid "dernier manifeste appliqué (kubectl)"
+msgstr "ostatnio zastosowany manifest (kubectl)"
+
+msgid "champs gérés par un client"
+msgstr "pola zarządzane przez klienta"
+
+msgid "Aucune API retirée repérée dans les objets lus."
+msgstr "W odczytanych obiektach nie wykryto usuniętych API."
+
+msgid "Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les réappliquer."
+msgstr "Popraw apiVersion manifestów (lub zaktualizuj narzędzie) przed ich ponownym zastosowaniem."
+
+msgid "Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas visible."
+msgstr "Wykrywanie częściowe: manifest nigdy niezastosowany w tym klastrze nie jest widoczny."
+
+msgid "Guide officiel de migration des API dépréciées"
+msgstr "Oficjalny przewodnik migracji przestarzałych API"
+
+msgid "Aucun calendrier de fin de support connu pour ce composant."
+msgstr "Brak znanego harmonogramu końca wsparcia dla tego składnika."
+
+#, php-format
+msgid "Plateforme à mettre à jour : %s"
+msgstr "Platforma do aktualizacji: %s"

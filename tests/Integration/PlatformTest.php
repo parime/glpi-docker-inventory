@@ -20,6 +20,8 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 
 use Appliance;
+use Computer;
+use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Api\Evidence;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\InventoryStore;
@@ -154,8 +156,9 @@ final class PlatformTest extends TestCase
         global $DB;
 
         $this->import();
-        $DB->update(Connection::getTable(), ['ticket_eol_enabled' => 1], ['id' => $this->connectionId]);
+        // Cycles lus avant d'activer les tickets : la mise à jour les créerait elle-même.
         $checker = $this->refreshed();
+        $DB->update(Connection::getTable(), ['ticket_eol_enabled' => 1], ['id' => $this->connectionId]);
 
         $this->assertSame(1, (new PlatformTickets($checker))->process()['created']);
         $this->assertSame(0, (new PlatformTickets($checker))->process()['created']);
@@ -175,6 +178,42 @@ final class PlatformTest extends TestCase
             'itemtype' => Ticket::class,
             'items_id' => (int) $row['tickets_id'],
         ]));
+    }
+
+    public function testScreensRenderAndEscapeWhatTheClusterSays(): void
+    {
+        global $DB;
+
+        $this->fixture['ingresses'][0]['metadata']['managedFields'][0]['manager'] = '<b>gestionnaire</b>';
+        $computerId = (int) (new Computer())->add(['name' => 'k8s-node-02', 'entities_id' => $this->entityId]);
+        $this->import();
+        $checker = $this->refreshed();
+
+        $components = PlatformInventory::components($checker, true, $this->connectionId);
+        foreach ($components as $i => $component) {
+            $components[$i]['hosts'] = PlatformInventory::hosts($this->connectionId, $component['nodes']);
+        }
+        $html = TemplateRenderer::getInstance()->render('@dockerinventory/_platform.html.twig', [
+            'platform'        => $components,
+            'migrations'      => PlatformInventory::migrations(true, $this->connectionId),
+            'eol_enabled'     => true,
+            'has_kubernetes'  => true,
+            'skew_policy_url' => PlatformRules::SKEW_POLICY,
+            'deprecation_url' => PlatformRules::DEPRECATION_GUIDE,
+        ]);
+        $this->assertStringContainsString('v1.27.3', $html);
+        $this->assertStringContainsString('networking.k8s.io/v1beta1', $html);
+        $this->assertStringContainsString('&lt;b&gt;gestionnaire', $html);
+        $this->assertStringNotContainsString('<b>gestionnaire', $html);
+
+        $computer = new Computer();
+        $this->assertTrue($computer->getFromDB($computerId));
+        ob_start();
+        Node::displayTabContentForItem($computer);
+        $tab = (string) ob_get_clean();
+        $DB->delete(Computer::getTable(), ['id' => $computerId]);
+        $this->assertStringContainsString('v1.27.3', $tab);
+        $this->assertStringContainsString('ti-arrows-diff', $tab);
     }
 
     /**
