@@ -397,7 +397,7 @@ final class InstallerTest extends TestCase
             $this->assertSame($before, array_map($structure, $tables), 'passage ' . $run);
         }
         $this->assertContains(EnvTickets::TABLE, Installer::TABLES);
-        $this->assertStringContainsString("`check_env_variables` tinyint NOT NULL DEFAULT '0'", $before[0]);
+        $this->assertMatchesRegularExpression("/`check_env_variables` tinyint\S* NOT NULL DEFAULT '?0\b/", $before[0]);
     }
 
     /**

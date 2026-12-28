@@ -72,6 +72,49 @@ final class EnvironmentSecretsImportTest extends TestCase
     /** @var array<string, int> Taille de chaque journal avant le test. */
     private array $logs = [];
 
+    /** Session de connexion enregistrée par le test (GLPI 12), supprimée au tearDown. */
+    private ?string $trackedSession = null;
+
+    /**
+     * GLPI 12 n'accepte une session (Session::checkValidSessionId()) que si elle figure dans
+     * glpi_users_sessions, ce qu'il ne fait pas pour la ligne de commande hors environnement de test :
+     * la session du test y est enregistrée comme le ferait une connexion web. Sans effet sur GLPI 11.
+     * Un refus reste un refus : seule l'expiration de session, sans rapport avec les droits, est évitée.
+     */
+    private function trackSession(): void
+    {
+        global $DB;
+
+        $uid = $_SESSION['login_session_uid'] ?? null;
+        if (
+            !is_string($uid) || !$DB->tableExists('glpi_users_sessions')
+            || countElementsInTable('glpi_users_sessions', ['login_session_uid' => $uid]) > 0
+        ) {
+            return;
+        }
+        $DB->insert('glpi_users_sessions', [
+            'users_id'          => (int) \Session::getLoginUserID(),
+            'login_session_uid' => $uid,
+            'session_file'      => 'sess_' . session_id(),
+            'ip_address'        => '::1',
+            'user_agent'        => 'PHPUnit',
+            'auth_type'         => \Auth::DB_GLPI,
+            'created_at'        => \Session::getCurrentTime(),
+            'last_activity_at'  => \Session::getCurrentTime(),
+        ]);
+        $this->trackedSession = $uid;
+    }
+
+    private function untrackSession(): void
+    {
+        global $DB;
+
+        if ($this->trackedSession !== null) {
+            $DB->delete('glpi_users_sessions', ['login_session_uid' => $this->trackedSession]);
+            $this->trackedSession = null;
+        }
+    }
+
     private static function value(): string
     {
         return implode('', self::PIECES);
@@ -79,6 +122,7 @@ final class EnvironmentSecretsImportTest extends TestCase
 
     protected function setUp(): void
     {
+        $this->trackSession();
         $suffix = bin2hex(random_bytes(4));
         foreach (self::logFiles() as $file) {
             $this->logs[$file] = (int) filesize($file);
@@ -131,6 +175,7 @@ final class EnvironmentSecretsImportTest extends TestCase
             (new Connection())->delete(['id' => $id], true);
         }
         (new \Entity())->delete(['id' => $this->entityId], true);
+        $this->untrackSession();
         if ($this->backupDir !== '') {
             array_map(unlink(...), glob($this->backupDir . '/*') ?: []);
             rmdir($this->backupDir);
@@ -144,7 +189,7 @@ final class EnvironmentSecretsImportTest extends TestCase
      */
     private static function logFiles(): array
     {
-        return glob(GLPI_LOG_DIR . '/*.log') ?: [];
+        return glob(constant('GLPI_LOG_DIR') . '/*.log') ?: [];
     }
 
     private function connection(int $id): Connection
@@ -288,7 +333,7 @@ final class EnvironmentSecretsImportTest extends TestCase
         global $DB;
 
         $pattern = implode('|', array_map(
-            static fn(string $forbidden): string => preg_quote($forbidden),
+            static fn (string $forbidden): string => preg_quote($forbidden),
             self::forbidden()
         ));
 
