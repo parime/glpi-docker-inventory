@@ -132,6 +132,23 @@ final class Installer
             }
         }
 
+        self::registerCronTasks();
+        // Rappels avant expiration (#99, #78) : modèle et notification créés une seule fois.
+        ExpiryNotification::install();
+        CertificateNotification::install();
+
+        $migration->executeMigration();
+
+        return true;
+    }
+
+    /**
+     * Tâches automatiques du plugin, enregistrées si absentes (une tâche existante garde ses
+     * réglages). Appelée aussi quand la désinstallation est refusée faute de sauvegarde : le cœur
+     * les a retirées avant d'appeler la désinstallation du plugin.
+     */
+    public static function registerCronTasks(): void
+    {
         $crons = [
             self::CRON_NAME, self::CRON_WUD, self::CRON_REGISTRY, self::CRON_HARBOR, self::CRON_KUBERNETES,
             self::CRON_AGENT,
@@ -155,24 +172,18 @@ final class Installer
         ]);
 
         // Rappel avant l'expiration d'une exception (#99) : une fois par jour, notification à
-        // l'auteur de l'exception (modèle et notification créés une seule fois).
+        // l'auteur de l'exception.
         CronTask::register(HardeningException::class, HardeningException::CRON_NAME, DAY_TIMESTAMP, [
             'state'         => CronTask::STATE_WAITING,
             'logs_lifetime' => 30,
         ]);
-        ExpiryNotification::install();
         // Certificats TLS des routes d'entrée (#78) : lecture quotidienne désactivée tant que
         // l'administrateur ne l'active pas (elle se connecte aux hôtes des routes) ; rappel envoyé
-        // par la même tâche (modèle et notification créés une seule fois).
+        // par la même tâche.
         CronTask::register(Certificate::class, Certificate::CRON_NAME, DAY_TIMESTAMP, [
             'state'         => CronTask::STATE_DISABLE,
             'logs_lifetime' => 30,
         ]);
-        CertificateNotification::install();
-
-        $migration->executeMigration();
-
-        return true;
     }
 
     public function uninstall(): bool

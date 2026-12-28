@@ -7,6 +7,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Added
 
+- **Sauvegarde des données du plugin avant la désinstallation et avant chaque mise à jour, avec
+  restauration** (#179). Composant commun du modèle de plugin (parime/glpi-plugin-template#41),
+  repris tel quel : export complet sous `files/_plugins/dockerinventory/backups/` avant la
+  désinstallation (arrêtée avant toute suppression si l'export échoue), copie
+  `pre-update-<version>` avant chaque migration (jamais écrasée après un échec ; mise à jour non
+  lancée si la copie échoue), commandes console `plugins:dockerinventory:backup:list`, `create`,
+  `restore` et `rollback`, simulées sans `--apply`. Fichiers signés avec la clé de GLPI, hors de la
+  racine web, jamais servis par une page ; clés d'API des connexions copiées chiffrées. Deux
+  adaptations : les colonnes d'inventaire au nom de secret qui n'en contiennent pas (noms des
+  secrets Docker d'un service, nombre de jetons Portainer) sont gardées, et les actions
+  automatiques, retirées par le cœur avant l'appel du plugin, sont réenregistrées quand la
+  désinstallation est refusée. Procédure SQL documentée pour lancer le retour arrière quand le
+  plugin ne s'active plus.
 - **Assistant de première configuration avec l'état de chaque étape** (#180). Nouvel écran
   « Assistant de configuration » de **Configuration > Plugins > Inventaire Docker** (composant
   commun de glpi-plugin-template, charte section 9 quater), ouvert par l'encadré placé sous

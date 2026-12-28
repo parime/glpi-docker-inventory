@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 20:28+0000\n"
+"POT-Creation-Date: 2026-12-27 16:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -891,7 +891,7 @@ msgid "Indiquez les hôtes de vos registres, un par ligne, puis enregistrez."
 msgstr ""
 
 #: templates/managed_registries.html.twig templates/harbor_images.html.twig
-#: src/ConfigPage.php:164
+#: src/ConfigPage.php:137
 msgid "Registres maîtrisés"
 msgstr ""
 
@@ -1678,96 +1678,6 @@ msgstr ""
 msgid "Pour Portainer seulement, ajouter dans config/local_define.php :"
 msgstr ""
 
-#: templates/setup.html.twig
-msgid "Fait"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "À faire"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Facultatif"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "En erreur"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid ""
-"Voir d’un coup d’œil ce qu’il reste à régler pour que le plugin fonctionne."
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "L’assistant ne modifie rien lui-même."
-msgstr ""
-
-#: templates/setup.html.twig
-msgid ""
-"Ouvrez chaque étape « À faire » ou « En erreur », réglez-la, puis revenez "
-"ici."
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Passez ce qui ne vous concerne pas, puis terminez."
-msgstr ""
-
-#: templates/setup.html.twig templates/_setup_wizard_banner.html.twig
-msgid "Assistant de configuration"
-msgstr ""
-
-#: templates/setup.html.twig templates/_setup_wizard_banner.html.twig
-#, php-format
-msgid "%1$d étape(s) faite(s) sur %2$d"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Assistant terminé"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Il ne s’ouvre plus seul ; les états ci-dessous restent à jour."
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Rouvrir l’assistant"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Aucune étape à afficher avec votre profil."
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Passée"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Ouvrir"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Ne plus passer"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Passer"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid ""
-"L’assistant ne s’ouvrira plus seul ; l’encadré de l’onglet Connexions y "
-"ramène."
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Terminer"
-msgstr ""
-
-#: templates/setup.html.twig
-msgid "Passer l’assistant"
-msgstr ""
-
 #: templates/_hardening_rows.html.twig
 #, php-format
 msgid "Exception jusqu’au %s"
@@ -2078,28 +1988,6 @@ msgstr ""
 
 #: templates/_plugin_version.html.twig
 msgid "À désactiver sur un serveur sans accès à Internet."
-msgstr ""
-
-#: templates/_setup_wizard_banner.html.twig
-msgid "Terminé"
-msgstr ""
-
-#: templates/_setup_wizard_banner.html.twig
-#, php-format
-msgid "%d étape(s) en erreur"
-msgstr ""
-
-#: templates/_setup_wizard_banner.html.twig
-#, php-format
-msgid "%d étape(s) à faire"
-msgstr ""
-
-#: templates/_setup_wizard_banner.html.twig
-msgid "Retour à l’assistant de configuration"
-msgstr ""
-
-#: templates/_setup_wizard_banner.html.twig
-msgid "Ouvrir l’assistant de configuration"
 msgstr ""
 
 #: templates/exploits.html.twig
@@ -4003,25 +3891,21 @@ msgstr ""
 msgid "Arrêté"
 msgstr ""
 
-#: front/config.php:54
-msgid "Action inconnue."
-msgstr ""
-
-#: front/config.php:62 front/config.php:77 front/config.php:82
-#: front/config.php:87 front/config.php:96
+#: front/config.php:47 front/config.php:62 front/config.php:67
+#: front/config.php:72 front/config.php:81
 msgid "Réglages enregistrés."
 msgstr ""
 
-#: front/config.php:67
+#: front/config.php:52
 #, php-format
 msgid "Registres maîtrisés enregistrés : %s"
 msgstr ""
 
-#: front/config.php:68
+#: front/config.php:53
 msgid "ceux des connexions Harbor"
 msgstr ""
 
-#: front/config.php:129
+#: front/config.php:114
 msgid "Correspondances enregistrées."
 msgstr ""
 
@@ -4073,6 +3957,23 @@ msgstr ""
 
 #: front/volumebackup.form.php:48
 msgid "Déclaration supprimée."
+msgstr ""
+
+#: hook.php:37
+#, php-format
+msgid ""
+"La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été "
+"lancée : %s"
+msgstr ""
+
+#: hook.php:59
+#, php-format
+msgid "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
+msgstr ""
+
+#: hook.php:70
+#, php-format
+msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
 msgstr ""
 
 #: src/AccessReview.php:48
@@ -4972,6 +4873,99 @@ msgstr ""
 #: src/Connection.php:1930
 #, php-format
 msgid "%1$s : %2$s (%3$d services, %4$d retirés, %5$d nœuds ou hôtes)"
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:50
+msgid "Écrire la restauration (sans cette option : simulation seulement)"
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:66
+msgid ""
+"Simulation seulement, rien n'a été écrit. Relancez avec --apply pour "
+"restaurer."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:74
+#, php-format
+msgid "Restauration refusée : %s"
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:80
+#, php-format
+msgid "Données remplacées par la restauration sauvegardées d'abord dans %s."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:84
+msgid "Restauration terminée."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:111
+#, php-format
+msgid "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:120
+#, php-format
+msgid ""
+"Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
+"actuelle(s)."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:129
+#, php-format
+msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:135
+msgid ""
+"Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour "
+"rejoue la migration."
+msgstr ""
+
+#: src/Console/BackupCreateCommand.php:35
+msgid "Sauvegarder les données du plugin"
+msgstr ""
+
+#: src/Console/BackupCreateCommand.php:43
+#, php-format
+msgid "Échec de la sauvegarde : %s"
+msgstr ""
+
+#: src/Console/BackupCreateCommand.php:48
+#, php-format
+msgid "Sauvegarde écrite : %s"
+msgstr ""
+
+#: src/Console/BackupListCommand.php:34
+msgid "Lister les sauvegardes des données du plugin"
+msgstr ""
+
+#: src/Console/BackupListCommand.php:41
+#, php-format
+msgid "Dossier des sauvegardes : %s"
+msgstr ""
+
+#: src/Console/BackupListCommand.php:45
+msgid "Aucune sauvegarde pour l'instant."
+msgstr ""
+
+#: src/Console/BackupRestoreCommand.php:37
+msgid ""
+"Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+msgstr ""
+
+#: src/Console/BackupRestoreCommand.php:39
+msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
+msgstr ""
+
+#: src/Console/BackupRollbackCommand.php:37
+msgid ""
+"Restaurer la copie prise avant la dernière mise à jour (simulation sans --"
+"apply)"
+msgstr ""
+
+#: src/Console/BackupRollbackCommand.php:47
+msgid "Aucune copie prise avant une mise à jour."
 msgstr ""
 
 #: src/ExploitSignal.php:141
@@ -6169,6 +6163,193 @@ msgstr ""
 msgid "volume anonyme %s"
 msgstr ""
 
+#: src/Ticket/EolTickets.php:224
+#, php-format
+msgid "Fin de support : %1$s %2$s (service %3$s)"
+msgstr ""
+
+#: src/Ticket/EolTickets.php:232
+#, php-format
+msgid "Fin de support : %1$s %2$s (service %3$s de la stack %4$s)"
+msgstr ""
+
+#: src/Ticket/UpdateTickets.php:302
+#, php-format
+msgid "Mettre à jour le service %1$s : %2$s → %3$s"
+msgstr ""
+
+#: src/Ticket/UpdateTickets.php:310
+#, php-format
+msgid "Mettre à jour le service %1$s de la stack %2$s : %3$s → %4$s"
+msgstr ""
+
+#: src/Ticket/VulnTickets.php:230
+#, php-format
+msgid ""
+"Vulnérabilités dans l’image %1$s (service %2$s) : %3$d critique(s), %4$d "
+"haute(s)"
+msgstr ""
+
+#: src/Ticket/VulnTickets.php:244
+#, php-format
+msgid ""
+"Vulnérabilités dans l’image %1$s (service %2$s de la stack %3$s) : %4$d "
+"critique(s), %5$d haute(s)"
+msgstr ""
+
+#: src/VolumeBackup.php:55
+msgid "Sauvegardes des volumes"
+msgstr ""
+
+#: src/VolumeBackup.php:56
+msgid "Sauvegarde de volume"
+msgstr ""
+
+#: src/VolumeBackup.php:95
+msgid "Déclarer une sauvegarde"
+msgstr ""
+
+#: src/VolumeBackup.php:96
+msgid "Supprimer une déclaration de sauvegarde"
+msgstr ""
+
+#: src/VolumeBackup.php:238
+msgid "Vous n’avez pas le droit de déclarer cette sauvegarde."
+msgstr ""
+
+#: src/VolumeBackup.php:241
+msgid "Ce volume n’est pas monté par ce service."
+msgstr ""
+
+#: src/VolumeBackup.php:245
+msgid "Indiquez ce qui sauvegarde ce volume."
+msgstr ""
+
+#: src/VolumeBackup.php:249
+msgid "La date de vérification doit être une date passée ou aujourd’hui."
+msgstr ""
+
+#: src/VolumeBackup.php:268
+msgid "La déclaration n’a pas pu être enregistrée."
+msgstr ""
+
+
+#: templates/setup.html.twig
+msgid "Fait"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "À faire"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Facultatif"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "En erreur"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid ""
+"Voir d’un coup d’œil ce qu’il reste à régler pour que le plugin fonctionne."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "L’assistant ne modifie rien lui-même."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid ""
+"Ouvrez chaque étape « À faire » ou « En erreur », réglez-la, puis revenez "
+"ici."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Passez ce qui ne vous concerne pas, puis terminez."
+msgstr ""
+
+#: templates/setup.html.twig templates/_setup_wizard_banner.html.twig
+msgid "Assistant de configuration"
+msgstr ""
+
+#: templates/setup.html.twig templates/_setup_wizard_banner.html.twig
+#, php-format
+msgid "%1$d étape(s) faite(s) sur %2$d"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Assistant terminé"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Il ne s’ouvre plus seul ; les états ci-dessous restent à jour."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Rouvrir l’assistant"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Aucune étape à afficher avec votre profil."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Passée"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Ouvrir"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Ne plus passer"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Passer"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid ""
+"L’assistant ne s’ouvrira plus seul ; l’encadré de l’onglet Connexions y "
+"ramène."
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Terminer"
+msgstr ""
+
+#: templates/setup.html.twig
+msgid "Passer l’assistant"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+msgid "Terminé"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+#, php-format
+msgid "%d étape(s) en erreur"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+#, php-format
+msgid "%d étape(s) à faire"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+msgid "Retour à l’assistant de configuration"
+msgstr ""
+
+#: templates/_setup_wizard_banner.html.twig
+msgid "Ouvrir l’assistant de configuration"
+msgstr ""
+
+#: front/config.php:54
+msgid "Action inconnue."
+msgstr ""
+
 #: src/SetupWizard.php:122
 msgid "Configuration > Plugins > Inventaire Docker"
 msgstr ""
@@ -6313,74 +6494,4 @@ msgstr ""
 
 #: src/SetupWizard.php:254
 msgid "Configuration > Notifications"
-msgstr ""
-
-#: src/Ticket/EolTickets.php:224
-#, php-format
-msgid "Fin de support : %1$s %2$s (service %3$s)"
-msgstr ""
-
-#: src/Ticket/EolTickets.php:232
-#, php-format
-msgid "Fin de support : %1$s %2$s (service %3$s de la stack %4$s)"
-msgstr ""
-
-#: src/Ticket/UpdateTickets.php:302
-#, php-format
-msgid "Mettre à jour le service %1$s : %2$s → %3$s"
-msgstr ""
-
-#: src/Ticket/UpdateTickets.php:310
-#, php-format
-msgid "Mettre à jour le service %1$s de la stack %2$s : %3$s → %4$s"
-msgstr ""
-
-#: src/Ticket/VulnTickets.php:230
-#, php-format
-msgid ""
-"Vulnérabilités dans l’image %1$s (service %2$s) : %3$d critique(s), %4$d "
-"haute(s)"
-msgstr ""
-
-#: src/Ticket/VulnTickets.php:244
-#, php-format
-msgid ""
-"Vulnérabilités dans l’image %1$s (service %2$s de la stack %3$s) : %4$d "
-"critique(s), %5$d haute(s)"
-msgstr ""
-
-#: src/VolumeBackup.php:55
-msgid "Sauvegardes des volumes"
-msgstr ""
-
-#: src/VolumeBackup.php:56
-msgid "Sauvegarde de volume"
-msgstr ""
-
-#: src/VolumeBackup.php:95
-msgid "Déclarer une sauvegarde"
-msgstr ""
-
-#: src/VolumeBackup.php:96
-msgid "Supprimer une déclaration de sauvegarde"
-msgstr ""
-
-#: src/VolumeBackup.php:238
-msgid "Vous n’avez pas le droit de déclarer cette sauvegarde."
-msgstr ""
-
-#: src/VolumeBackup.php:241
-msgid "Ce volume n’est pas monté par ce service."
-msgstr ""
-
-#: src/VolumeBackup.php:245
-msgid "Indiquez ce qui sauvegarde ce volume."
-msgstr ""
-
-#: src/VolumeBackup.php:249
-msgid "La date de vérification doit être une date passée ou aujourd’hui."
-msgstr ""
-
-#: src/VolumeBackup.php:268
-msgid "La déclaration n’a pas pu être enregistrée."
 msgstr ""
