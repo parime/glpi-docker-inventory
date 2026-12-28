@@ -228,5 +228,144 @@
     {"metadata": {"namespace": "default", "name": "default", "uid": "sa-0007"}},
     {"metadata": {"namespace": "boutique", "name": "default", "uid": "sa-0008"}},
     {"metadata": {"namespace": "ci", "name": "default", "uid": "sa-0009"}}
+  ],
+  "vulnerabilityreports": [
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "VulnerabilityReport",
+      "metadata": {"namespace": "boutique", "name": "replicaset-vitrine-7d9f8c6b5-vitrine", "uid": "vr-0001",
+                   "creationTimestamp": "2026-12-20T09:55:00Z",
+                   "labels": {"trivy-operator.container.name": "vitrine", "trivy-operator.resource.kind": "ReplicaSet",
+                              "trivy-operator.resource.name": "vitrine-7d9f8c6b5",
+                              "trivy-operator.resource.namespace": "boutique"}},
+      "report": {
+        "artifact": {"repository": "boutique/vitrine", "tag": "2.4.1", "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "registry": {"server": "registre.exemple.test"},
+        "os": {"family": "debian", "name": "12.8"},
+        "scanner": {"name": "Trivy", "vendor": "Aqua Security", "version": "0.69.3"},
+        "summary": {"criticalCount": 1, "highCount": 1, "mediumCount": 0, "lowCount": 1, "unknownCount": 0},
+        "updateTimestamp": "2026-12-20T10:00:00Z",
+        "vulnerabilities": [
+          {"vulnerabilityID": "CVE-2099-1001", "resource": "libfictive", "installedVersion": "1.0.0",
+           "fixedVersion": "1.0.4", "severity": "CRITICAL", "score": 9.8, "title": "Faille fictive",
+           "primaryLink": "https://avd.exemple.test/CVE-2099-1001", "links": [], "target": "boutique/vitrine:2.4.1"},
+          {"vulnerabilityID": "CVE-2099-1002", "resource": "outil-fictif", "installedVersion": "3.2",
+           "fixedVersion": "", "severity": "HIGH", "score": 7.5, "title": "", "links": []},
+          {"vulnerabilityID": "CVE-2099-1003", "resource": "libfictive", "installedVersion": "1.0.0",
+           "fixedVersion": "1.0.2", "severity": "LOW", "score": 2.1, "title": "", "links": []}
+        ]
+      }
+    },
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "VulnerabilityReport",
+      "metadata": {"namespace": "boutique", "name": "replicaset-vitrine-5c4b3a291-vitrine", "uid": "vr-0002",
+                   "creationTimestamp": "2026-12-01T08:00:00Z",
+                   "labels": {"trivy-operator.container.name": "vitrine", "trivy-operator.resource.kind": "ReplicaSet",
+                              "trivy-operator.resource.name": "vitrine-5c4b3a291",
+                              "trivy-operator.resource.namespace": "boutique"}},
+      "report": {
+        "artifact": {"repository": "boutique/vitrine", "tag": "2.4.1", "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+        "registry": {"server": "registre.exemple.test"},
+        "scanner": {"name": "Trivy", "vendor": "Aqua Security", "version": "0.69.0"},
+        "summary": {"criticalCount": 0, "highCount": 0, "mediumCount": 1, "lowCount": 0, "unknownCount": 0},
+        "updateTimestamp": "2026-12-01T08:00:00Z",
+        "vulnerabilities": [
+          {"vulnerabilityID": "CVE-2099-0999", "resource": "ancienne-lib", "installedVersion": "0.9",
+           "fixedVersion": "", "severity": "MEDIUM", "links": []}
+        ]
+      }
+    },
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "VulnerabilityReport",
+      "metadata": {"namespace": "intranet", "name": "replicaset-portail-56fb8ffcb6-cache", "uid": "vr-0003",
+                   "creationTimestamp": "2026-12-19T07:00:00Z",
+                   "labels": {"trivy-operator.container.name": "cache", "trivy-operator.resource.kind": "ReplicaSet",
+                              "trivy-operator.resource.name": "portail-56fb8ffcb6",
+                              "trivy-operator.resource.namespace": "intranet"}},
+      "report": {
+        "artifact": {"repository": "library/redis", "tag": "7.4.1"},
+        "registry": {"server": "index.docker.io"},
+        "scanner": {"name": "Trivy", "vendor": "Aqua Security", "version": "0.69.3"},
+        "summary": {"criticalCount": 0, "highCount": 2, "mediumCount": 1, "lowCount": 0, "unknownCount": 3},
+        "vulnerabilities": []
+      }
+    },
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "VulnerabilityReport",
+      "metadata": {"namespace": "bac-a-sable", "name": "pod-essai-essai", "uid": "vr-0004",
+                   "creationTimestamp": "2026-12-18T07:00:00Z"},
+      "report": {
+        "artifact": {"repository": "", "tag": ""},
+        "registry": {"server": ""},
+        "scanner": {"name": "Trivy", "vendor": "Aqua Security", "version": "0.69.3"},
+        "summary": {"criticalCount": 0, "highCount": 0, "mediumCount": 0, "lowCount": 0, "unknownCount": 0},
+        "vulnerabilities": []
+      }
+    }
+  ],
+  "configauditreports": [
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "ConfigAuditReport",
+      "metadata": {"namespace": "supervision", "name": "daemonset-collecteur", "uid": "ca-0001",
+                   "labels": {"trivy-operator.resource.kind": "DaemonSet", "trivy-operator.resource.name": "collecteur",
+                              "trivy-operator.resource.namespace": "supervision"}},
+      "report": {
+        "updateTimestamp": "2026-12-20T10:00:00Z",
+        "scanner": {"name": "Trivy", "vendor": "Aqua Security", "version": "0.69.3"},
+        "summary": {"criticalCount": 1, "highCount": 2, "mediumCount": 3, "lowCount": 4},
+        "checks": [
+          {"checkID": "KSV010", "category": "Kubernetes Security Check", "severity": "HIGH", "success": false,
+           "messages": ["Container 'collecteur' of DaemonSet 'collecteur' should not set 'spec.hostPID' to true"]}
+        ]
+      }
+    },
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "ConfigAuditReport",
+      "metadata": {"namespace": "boutique", "name": "statefulset-cache", "uid": "ca-0002",
+                   "labels": {"trivy-operator.resource.kind": "StatefulSet", "trivy-operator.resource.name": "cache",
+                              "trivy-operator.resource.namespace": "boutique"}},
+      "report": {
+        "updateTimestamp": "2026-12-20T10:00:00Z",
+        "scanner": {"name": "Trivy", "vendor": "Aqua Security", "version": "0.69.3"},
+        "summary": {"criticalCount": 0, "highCount": 0, "mediumCount": 1, "lowCount": 2},
+        "checks": []
+      }
+    }
+  ],
+  "exposedsecretreports": [
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "ExposedSecretReport",
+      "metadata": {"namespace": "boutique", "name": "replicaset-vitrine-7d9f8c6b5-vitrine", "uid": "es-0001",
+                   "labels": {"trivy-operator.container.name": "vitrine", "trivy-operator.resource.kind": "ReplicaSet",
+                              "trivy-operator.resource.name": "vitrine-7d9f8c6b5",
+                              "trivy-operator.resource.namespace": "boutique"}},
+      "report": {
+        "artifact": {"repository": "boutique/vitrine", "tag": "2.4.1"},
+        "registry": {"server": "registre.exemple.test"},
+        "scanner": {"name": "Trivy", "vendor": "Aqua Security", "version": "0.69.3"},
+        "summary": {"criticalCount": 0, "highCount": 1, "mediumCount": 0, "lowCount": 0},
+        "updateTimestamp": "2026-12-20T10:00:00Z",
+        "secrets": [
+          {"ruleID": "fictive-secret-key", "category": "Fictif", "severity": "HIGH", "title": "Clé fictive",
+           "target": "/app/config.yml", "match": "secret_key: VALEUR-FICTIVE-A-NE-JAMAIS-AFFICHER"}
+        ]
+      }
+    }
+  ],
+  "rbacassessmentreports": [
+    {
+      "apiVersion": "aquasecurity.github.io/v1alpha1", "kind": "RbacAssessmentReport",
+      "metadata": {"namespace": "ci", "name": "role-6fbccbcb9d", "uid": "ra-0001",
+                   "annotations": {"trivy-operator.resource.name": "lecture-totale"},
+                   "labels": {"trivy-operator.resource.kind": "Role", "trivy-operator.resource.name-hash": "6fbccbcb9d",
+                              "trivy-operator.resource.namespace": "ci"}},
+      "report": {
+        "scanner": {"name": "Trivy", "vendor": "Aqua Security", "version": "0.69.3"},
+        "summary": {"criticalCount": 1, "highCount": 0, "mediumCount": 0, "lowCount": 0},
+        "checks": [
+          {"checkID": "KSV041", "category": "Kubernetes Security Check", "severity": "CRITICAL", "success": false,
+           "title": "Manage secrets", "description": "Fictif", "messages": [""]}
+        ]
+      }
+    }
   ]
 }

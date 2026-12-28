@@ -1,0 +1,55 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Compteurs des rapports de configuration, de secrets et de droits de Trivy Operator d'un cluster
+   (#89), et ressources les plus touchées. results : compte rendu par ressource, infos :
+   ImageScan::auditInfos(). #}
+<ul class="list-unstyled small mt-2 mb-0">
+    {% for key, info in infos %}
+        {% set audit = results[key] ?? null %}
+        {% if audit and audit.reports > 0 %}
+            {% set worst = audit.critical > 0 ? 'danger' : (audit.high > 0 ? 'orange' : 'success') %}
+            <li class="mb-1" data-dockerinventory-trivy-audit="{{ key }}">
+                <i class="{{ info.icon }} me-1" aria-hidden="true" title="{{ info.help }}"
+                   data-bs-toggle="tooltip"></i>
+                {{ info.label }} :
+                <span class="badge {{ tone.badge(worst) }}">
+                    {{- __('critiques : %1$d, hautes : %2$d', 'dockerinventory')|format(audit.critical, audit.high) -}}
+                </span>
+                <span class="text-muted">({{ __('rapports lus : %d', 'dockerinventory')|format(audit.reports) }})</span>
+                {% if audit.top is not empty %}
+                    <details class="mt-1">
+                        <summary>{{ __('Ressources les plus touchées', 'dockerinventory') }}</summary>
+                        <ul class="mb-0">
+                            {% for item in audit.top %}
+                                <li>
+                                    <code>
+                                        {{- item.namespace ? item.namespace ~ ' / ' : '' -}}
+                                        {{- item.kind ? item.kind ~ ' ' : '' -}}
+                                        {{- item.name -}}
+                                    </code>
+                                    {{ __('critiques : %1$d, hautes : %2$d', 'dockerinventory')
+                                        |format(item.critical, item.high) }}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                {% endif %}
+            </li>
+        {% endif %}
+    {% endfor %}
+</ul>

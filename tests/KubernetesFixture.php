@@ -76,6 +76,13 @@ final class KubernetesFixture
             if ($resource === false) {
                 $resource = array_search($path, KubernetesClient::RBAC_RESOURCES, true);
             }
+            if ($resource === false) {
+                // Rapports de Trivy Operator (#89) : absents du jeu => 404, cluster sans l'opérateur.
+                $resource = array_search($path, KubernetesClient::TRIVY_RESOURCES, true);
+                if ($resource !== false && !array_key_exists($resource, $fixture)) {
+                    throw new \RuntimeException('HTTP 404 returned for "' . $url . '".');
+                }
+            }
             foreach ([$path, (string) $resource] as $key) {
                 if ($key !== '' && isset($fail[$key])) {
                     throw new \RuntimeException('HTTP ' . $fail[$key] . ' returned for "' . $url . '?limit=500".');

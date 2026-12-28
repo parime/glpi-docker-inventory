@@ -1,0 +1,163 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Rapports de Trivy Operator lus dans les clusters Kubernetes (#89) : dernière lecture, « Lire
+   maintenant », compteurs des contrôles de configuration, des secrets exposés et des droits
+   (ImageScan::trivyClusters()). Les vulnérabilités des images rejoignent la liste ci-dessous. #}
+<div class="card mb-3" id="dockerinventory-trivy-operator">
+    <div class="card-header">
+        <h2 class="card-title mb-0">
+            <i class="ti ti-brand-kubernetes me-2" aria-hidden="true"></i>
+            {{- __('Rapports de Trivy Operator', 'dockerinventory') }}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis ms-2">{{ clusters|length }}</span>
+        </h2>
+    </div>
+    <div class="card-body pb-0">
+        <p class="text-muted">
+            {{ __(
+                'Si Trivy Operator analyse déjà vos clusters, ses rapports sont lus ici, sans fichier à déposer.',
+                'dockerinventory'
+            ) }}
+            {{ __(
+                'Lecture seule par l’API Kubernetes : rien n’est lancé ni modifié dans le cluster.',
+                'dockerinventory'
+            ) }}
+            {{ __('Le contenu des secrets trouvés n’est jamais lu.', 'dockerinventory') }}
+        </p>
+    </div>
+    {% if clusters is empty %}
+        <div class="card-body pt-0">
+            <p class="text-muted mb-0">
+                <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+                {{ __(
+                    'Aucune connexion Kubernetes : l’administrateur les ajoute dans la configuration du plugin.',
+                    'dockerinventory'
+                ) }}
+                {% if config_url %}
+                    <a href="{{ config_url }}" class="text-decoration-underline">
+                        {{- __('Connexions Docker', 'dockerinventory') -}}
+                    </a>
+                {% endif %}
+            </p>
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ __('Cluster', 'dockerinventory') }}</th>
+                        <th scope="col">{{ __('Dernière lecture', 'dockerinventory') }}</th>
+                        <th scope="col">{{ __('Résultat', 'dockerinventory') }}</th>
+                        {% if can_run %}
+                            <th scope="col">
+                                <span class="visually-hidden">{{ __('Actions', 'dockerinventory') }}</span>
+                            </th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cluster in clusters %}
+                        <tr data-dockerinventory-trivy-cluster="{{ cluster.id }}">
+                            <td>
+                                {% if form_url %}
+                                    <a href="{{ form_url }}?id={{ cluster.id }}">{{ cluster.name }}</a>
+                                {% else %}
+                                    {{ cluster.name }}
+                                {% endif %}
+                                {% if not cluster.is_active %}
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">
+                                        {{ __('Inactive', 'dockerinventory') }}
+                                    </span>
+                                {% endif %}
+                                <div class="small text-muted">
+                                    {% if cluster.automatic %}
+                                        <i class="ti ti-clock-play me-1" aria-hidden="true"></i>
+                                        {{- __('Lu aussi à chaque import automatique', 'dockerinventory') }}
+                                    {% else %}
+                                        <i class="ti ti-hand-click me-1" aria-hidden="true"></i>
+                                        {{- __('Lu seulement sur demande', 'dockerinventory') }}
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                {% if cluster.date %}
+                                    {{ cluster.date|formatted_datetime }}
+                                {% else %}
+                                    <span class="text-muted">{{ __('Jamais', 'dockerinventory') }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if cluster.date %}
+                                    <span class="badge {{ tone.badge(cluster.status_color) }}">
+                                        {{- cluster.status_label -}}
+                                    </span>
+                                    {% if cluster.message %}
+                                        <div class="small text-muted mt-1">{{ cluster.message }}</div>
+                                    {% endif %}
+                                    {% if cluster.forbidden is not empty %}
+                                        <div class="alert alert-warning small mt-2 mb-0" role="status"
+                                             data-dockerinventory-trivy-forbidden="{{ cluster.id }}">
+                                            <i class="ti ti-lock-access me-1" aria-hidden="true"></i>
+                                            <strong>{{ __(
+                                                'Le compte du plugin n’a pas le droit de lire :',
+                                                'dockerinventory'
+                                            ) }}</strong>
+                                            {% for list in cluster.forbidden %}
+                                                <code>{{ list }}</code>{{ not loop.last ? ', ' }}
+                                            {% endfor %}
+                                            <div class="mt-1">
+                                                {{ __(
+                                                    'Ajoutez get et list sur ces ressources au ClusterRole du compte.',
+                                                    'dockerinventory'
+                                                ) }}
+                                                {{ __(
+                                                    'Voir la documentation administrateur, section Kubernetes.',
+                                                    'dockerinventory'
+                                                ) }}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    {% if cluster.audits is not empty %}
+                                        {{ include('@dockerinventory/_trivy_audits.html.twig', {
+                                            results: cluster.audits,
+                                            infos: audits,
+                                        }, with_context = false) }}
+                                    {% endif %}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            {% if can_run %}
+                                <td class="text-end">
+                                    <form method="post" action="{{ read_url }}" class="d-inline">
+                                        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="id" value="{{ cluster.id }}">
+                                        <button type="submit" name="{{ action }}" value="1"
+                                                class="btn btn-sm btn-outline-primary">
+                                            <i class="ti ti-refresh me-1" aria-hidden="true"></i>
+                                            {{- __('Lire maintenant', 'dockerinventory') }}
+                                        </button>
+                                    </form>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>

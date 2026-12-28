@@ -5982,19 +5982,6 @@ msgstr "Kopia zapasowa %1$s: wersja %2$s, wykonana %3$s (%4$s)."
 
 #: src/Console/AbstractBackupCommand.php
 #, php-format
-msgid "Copie des données prise avant la mise à jour vers la version %s."
-msgstr "Kopia danych wykonana przed aktualizacją do wersji %s."
-
-#: src/Console/BackupListCommand.php
-msgid "Version des données"
-msgstr "Wersja danych"
-
-#: src/Console/BackupListCommand.php
-msgid "Avant la mise à jour vers"
-msgstr "Przed aktualizacją do"
-
-#: src/Console/AbstractBackupCommand.php
-#, php-format
 msgid ""
 "Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
 "actuelle(s)."
@@ -6081,6 +6068,143 @@ msgstr ""
 #, php-format
 msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
 msgstr "Dane wtyczki zapisano w %s przed odinstalowaniem."
+
+#, php-format
+msgid "critiques : %1$d, hautes : %2$d"
+msgstr "krytyczne: %1$d, wysokie: %2$d"
+
+#, php-format
+msgid "rapports lus : %d"
+msgstr "odczytane raporty: %d"
+
+msgid ""
+"Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien "
+"déposer."
+msgstr ""
+"Z Trivy Operator w klastrze Kubernetes odczytuj jego raporty bez przesyłania "
+"plików."
+
+msgid "Cette connexion n’est pas un cluster Kubernetes."
+msgstr "To połączenie nie jest klastrem Kubernetes."
+
+msgid "Configuration des charges"
+msgstr "Konfiguracja obciążeń"
+
+msgid ""
+"Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de "
+"l’hôte)."
+msgstr "Kontrole ConfigAuditReport (uprawnienia, system plików, sieć hosta)."
+
+msgid "Contrôles RbacAssessmentReport des rôles du cluster."
+msgstr "Kontrole RbacAssessmentReport ról klastra."
+
+msgid ""
+"Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou "
+"trop de vulnérabilités."
+msgstr ""
+"Pominięto raporty Trivy Operator: nieczytelny obraz lub zbyt wiele "
+"podatności."
+
+msgid "Droits des rôles"
+msgstr "Uprawnienia ról"
+
+msgid "Le contenu des secrets trouvés n’est jamais lu."
+msgstr "Zawartość znalezionych sekretów nigdy nie jest odczytywana."
+
+msgid ""
+"Lecture seule par l’API Kubernetes : rien n’est lancé ni modifié dans le "
+"cluster."
+msgstr ""
+"Tylko odczyt przez API Kubernetes: nic nie jest uruchamiane ani zmieniane w "
+"klastrze."
+
+msgid "Lire aussi les rapports de Trivy Operator"
+msgstr "Odczytuj także raporty Trivy Operator"
+
+msgid "Lu aussi à chaque import automatique"
+msgstr "Odczytywane także przy każdym automatycznym imporcie"
+
+msgid "Lu seulement sur demande"
+msgstr "Odczytywane tylko na żądanie"
+
+msgid "Rapport lu dans le cluster par l’API Kubernetes."
+msgstr "Raport odczytany w klastrze przez API Kubernetes."
+
+msgid ""
+"Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image."
+msgstr ""
+"Raport zbyt stary: sprawdź, czy Trivy Operator nadal skanuje ten obraz."
+
+msgid ""
+"Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas "
+"installée."
+msgstr ""
+"Brak raportów w klastrze (404): ta część Trivy Operator nie jest "
+"zainstalowana."
+
+msgid "Rapports de Trivy Operator"
+msgstr "Raporty Trivy Operator"
+
+#, php-format
+msgid ""
+"Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d "
+"avec une vulnérabilité critique ; %4$d analyses retirées."
+msgstr ""
+"Odczytano raporty Trivy Operator (%1$s): przeskanowane obrazy: %2$d, z "
+"krytyczną podatnością: %3$d; usunięte skany: %4$d."
+
+msgid "Ressources les plus touchées"
+msgstr "Najbardziej dotknięte zasoby"
+
+msgid "Secrets dans les images"
+msgstr "Sekrety w obrazach"
+
+msgid ""
+"Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est "
+"jamais lu."
+msgstr ""
+"Sekrety znalezione w obrazach (ExposedSecretReport); ich zawartość nigdy nie "
+"jest odczytywana."
+
+msgid ""
+"Si Trivy Operator analyse déjà vos clusters, ses rapports sont lus ici, sans "
+"fichier à déposer."
+msgstr ""
+"Jeśli Trivy Operator już skanuje Twoje klastry, jego raporty są odczytywane "
+"tutaj, bez przesyłania plików."
+
+msgid ""
+"Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses "
+"importées."
+msgstr ""
+"W przeciwnym razie: „Odczytaj teraz” w Zasoby > Inwentarz Docker > "
+"Zaimportowane skany."
+
+msgid "Trivy Operator doit déjà tourner dans le cluster."
+msgstr "Trivy Operator musi już działać w klastrze."
+
+msgid ""
+"Trivy Operator n’est pas installé dans ce cluster (ressource "
+"VulnerabilityReport absente, 404)."
+msgstr ""
+"Trivy Operator nie jest zainstalowany w tym klastrze (brak zasobu "
+"VulnerabilityReport, 404)."
+
+msgid "À chaque import automatique, en lecture seule."
+msgstr "Przy każdym automatycznym imporcie, tylko odczyt."
+
+#: src/Console/AbstractBackupCommand.php
+#, php-format
+msgid "Copie des données prise avant la mise à jour vers la version %s."
+msgstr "Kopia danych wykonana przed aktualizacją do wersji %s."
+
+#: src/Console/BackupListCommand.php
+msgid "Version des données"
+msgstr "Wersja danych"
+
+#: src/Console/BackupListCommand.php
+msgid "Avant la mise à jour vers"
+msgstr "Przed aktualizacją do"
 
 msgid "Fait"
 msgstr "Zrobione"

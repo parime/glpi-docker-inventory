@@ -6508,3 +6508,136 @@ msgstr ""
 #: src/SetupWizard.php:254
 msgid "Configuration > Notifications"
 msgstr ""
+
+
+#: templates/_image_scan_age.html.twig
+msgid "Rapport lu dans le cluster par l’API Kubernetes."
+msgstr ""
+
+#: templates/_image_scan_age.html.twig
+msgid ""
+"Rapport trop ancien : vérifiez que Trivy Operator analyse encore cette image."
+msgstr ""
+
+#: templates/image_scans.html.twig
+msgid ""
+"Avec Trivy Operator dans un cluster Kubernetes, lisez ses rapports sans rien "
+"déposer."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Lire aussi les rapports de Trivy Operator"
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "À chaque import automatique, en lecture seule."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses "
+"importées."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Trivy Operator doit déjà tourner dans le cluster."
+msgstr ""
+
+#: templates/_trivy_operator.html.twig
+msgid "Rapports de Trivy Operator"
+msgstr ""
+
+#: templates/_trivy_operator.html.twig
+msgid ""
+"Si Trivy Operator analyse déjà vos clusters, ses rapports sont lus ici, sans "
+"fichier à déposer."
+msgstr ""
+
+#: templates/_trivy_operator.html.twig
+msgid ""
+"Lecture seule par l’API Kubernetes : rien n’est lancé ni modifié dans le "
+"cluster."
+msgstr ""
+
+#: templates/_trivy_operator.html.twig
+msgid "Le contenu des secrets trouvés n’est jamais lu."
+msgstr ""
+
+#: templates/_trivy_operator.html.twig
+msgid "Lu aussi à chaque import automatique"
+msgstr ""
+
+#: templates/_trivy_operator.html.twig
+msgid "Lu seulement sur demande"
+msgstr ""
+
+#: templates/_trivy_audits.html.twig
+#, php-format
+msgid "critiques : %1$d, hautes : %2$d"
+msgstr ""
+
+#: templates/_trivy_audits.html.twig
+#, php-format
+msgid "rapports lus : %d"
+msgstr ""
+
+#: templates/_trivy_audits.html.twig
+msgid "Ressources les plus touchées"
+msgstr ""
+
+#: src/Connection.php:945
+#, php-format
+msgid ""
+"Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d "
+"avec une vulnérabilité critique ; %4$d analyses retirées."
+msgstr ""
+
+#: src/Connection.php:1128
+msgid ""
+"Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas "
+"installée."
+msgstr ""
+
+#: src/Connection.php:1132
+msgid ""
+"Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou "
+"trop de vulnérabilités."
+msgstr ""
+
+#: src/Connection.php:1687
+msgid ""
+"Trivy Operator n’est pas installé dans ce cluster (ressource "
+"VulnerabilityReport absente, 404)."
+msgstr ""
+
+#: src/ImageScan.php:596
+msgid "Configuration des charges"
+msgstr ""
+
+#: src/ImageScan.php:599
+msgid ""
+"Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de "
+"l’hôte)."
+msgstr ""
+
+#: src/ImageScan.php:604
+msgid "Secrets dans les images"
+msgstr ""
+
+#: src/ImageScan.php:607
+msgid ""
+"Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est "
+"jamais lu."
+msgstr ""
+
+#: src/ImageScan.php:612
+msgid "Droits des rôles"
+msgstr ""
+
+#: src/ImageScan.php:614
+msgid "Contrôles RbacAssessmentReport des rôles du cluster."
+msgstr ""
+
+#: src/ManualRead.php:152
+msgid "Cette connexion n’est pas un cluster Kubernetes."
+msgstr ""
