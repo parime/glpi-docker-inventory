@@ -20,8 +20,10 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Lifecycle;
 
 use GlpiPlugin\Dockerinventory\ImageVersion;
+use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Ticket\EolTickets;
+use GlpiPlugin\Dockerinventory\Ticket\PlatformTickets;
 use GlpiPlugin\Dockerinventory\Ticket\UpdateTickets;
 
 /**
@@ -156,6 +158,10 @@ final class LifecycleChecker
         $this->cache = null;
         self::reset();
         $report['tickets'] = (new EolTickets($this))->process();
+        // Plateforme (#201) : un ticket par connexion, mêmes réglages.
+        foreach ((new PlatformTickets($this))->process() as $key => $count) {
+            $report['tickets'][$key] += $count;
+        }
 
         return $report;
     }
@@ -172,7 +178,16 @@ final class LifecycleChecker
      */
     public function evaluate(string $image, string $tag): array
     {
-        $product = ProductMap::productFor($image, $this->map());
+        return $this->evaluateProduct(ProductMap::productFor($image, $this->map()), $tag);
+    }
+
+    /**
+     * Fin de support d'une version d'un produit de la source (plateforme, #201).
+     *
+     * @return Evaluation
+     */
+    public function evaluateProduct(string $product, string $tag): array
+    {
         if (!Settings::enabled()) {
             return ['reason' => CycleMatcher::REASON_DISABLED]
                 + CycleMatcher::evaluate($product, $tag, null, $this->today(), Settings::warningDays());
@@ -291,7 +306,7 @@ final class LifecycleChecker
     }
 
     /**
-     * Produits des images en service (services actifs et lignes de version), triés.
+     * Produits des images en service (services actifs et lignes de version) et de la plateforme, triés.
      *
      * @return list<string>
      */
@@ -303,6 +318,10 @@ final class LifecycleChecker
             if ($product !== '') {
                 $products[$product] = true;
             }
+        }
+        // Plateforme (#201) : Kubernetes, containerd et Docker Engine des versions relevées.
+        foreach (PlatformInventory::products() as $product) {
+            $products[$product] = true;
         }
         $list = array_keys($products);
         sort($list);

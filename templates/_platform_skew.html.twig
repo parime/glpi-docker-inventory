@@ -1,0 +1,31 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Décalage de version d'un kubelet (#201) : skew (null, 'newer', 'too_old'), server. #}
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+{% if not server %}
+    <span class="text-muted">-</span>
+{% elseif skew %}
+    <span class="badge {{ tone.badge('danger') }}">
+        <i class="ti ti-arrows-diff me-1" aria-hidden="true"></i>
+        {{- skew == 'newer'
+            ? __('Plus récent que le serveur', 'dockerinventory')
+            : __('Trop ancien pour le serveur', 'dockerinventory') -}}
+    </span>
+{% else %}
+    <span class="badge {{ tone.badge('success') }}">
+        <i class="ti ti-check me-1" aria-hidden="true"></i>{{ __('Conforme', 'dockerinventory') }}
+    </span>
+{% endif %}

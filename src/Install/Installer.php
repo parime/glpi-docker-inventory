@@ -62,6 +62,8 @@ final class Installer
         'glpi_plugin_dockerinventory_lifecycleproducts',
         'glpi_plugin_dockerinventory_lifecycles',
         'glpi_plugin_dockerinventory_eoltickets',
+        'glpi_plugin_dockerinventory_apimigrations',
+        'glpi_plugin_dockerinventory_platformtickets',
         'glpi_plugin_dockerinventory_harborprojects',
         'glpi_plugin_dockerinventory_harborartifacts',
         'glpi_plugin_dockerinventory_vulntickets',
@@ -464,6 +466,31 @@ final class Installer
                 PRIMARY KEY (`id`),
                 UNIQUE KEY `unicity` (`plugin_dockerinventory_services_id`),
                 KEY `tickets_id` (`tickets_id`)",
+            // API retirées de Kubernetes utilisées par des objets du cluster (#201).
+            'glpi_plugin_dockerinventory_apimigrations' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `kind` varchar(32) NOT NULL DEFAULT '',
+                `namespace` varchar(255) NOT NULL DEFAULT '',
+                `name` varchar(255) NOT NULL DEFAULT '',
+                `api_version` varchar(64) NOT NULL DEFAULT '',
+                `removed_in` varchar(16) NOT NULL DEFAULT '',
+                `source` varchar(16) NOT NULL DEFAULT '',
+                `manager` varchar(128) NOT NULL DEFAULT '',
+                `date_mod` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `connection_kind` (`plugin_dockerinventory_connections_id`, `kind`)",
+            // Ticket de la plateforme suivi pour chaque connexion (#201), et ce qu'il décrit.
+            'glpi_plugin_dockerinventory_platformtickets' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `tickets_id` int {$sign} NOT NULL DEFAULT '0',
+                `findings` mediumtext,
+                `date_mod` timestamp NULL DEFAULT NULL,
+                `date_creation` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `unicity` (`plugin_dockerinventory_connections_id`),
+                KEY `tickets_id` (`tickets_id`)",
             // Harbor (#9) : projets visibles par le compte robot de chaque connexion Harbor.
             'glpi_plugin_dockerinventory_harborprojects' => "
                 `id` int {$sign} NOT NULL AUTO_INCREMENT,
@@ -832,6 +859,10 @@ final class Installer
         }
         $migration->addField($table, 'k8s_trivy_operator', "tinyint NOT NULL DEFAULT '0'", [
             'after' => 'k8s_excluded_namespaces',
+        ]);
+        // 0.26.0 => version du serveur Kubernetes (#201), remplie au prochain import.
+        $migration->addField($table, 'k8s_server_version', "varchar(64) NOT NULL DEFAULT ''", [
+            'after' => 'k8s_trivy_operator',
         ]);
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);

@@ -1,0 +1,65 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Ticket « plateforme » (#201), description et suivis. Constats seulement, aucune action. #}
+<p>
+    {% if followup %}
+        <strong>{{ __('Nouvelle situation', 'dockerinventory') }}</strong> :
+    {% endif %}
+    {{ __('Plateforme de la connexion', 'dockerinventory') }} <strong>{{ connection }}</strong>
+</p>
+{% if components is empty and migrations is empty %}
+    <p>{{ __('Plus rien à signaler.', 'dockerinventory') }}</p>
+{% endif %}
+{% if components is not empty %}
+    <ul>
+        {% for row in components %}
+            <li>
+                {{ include('@dockerinventory/_platform_component.html.twig', {part: row}) }} {{ row.version }}
+                {% if row.nodes is not empty %}({{ row.nodes|slice(0, 20)|join(', ') }}){% endif %}
+                {% if row.eol_due %}
+                    : {{ row.eol.status.label }}. {{ row.eol.detail }}
+                    {% if row.distribution %}
+                        {{ __('Distribution : son calendrier peut différer de celui du projet.', 'dockerinventory') }}
+                    {% endif %}
+                {% endif %}
+                {% if row.skew %}
+                    : {{ row.skew == 'newer'
+                        ? __('Plus récent que le serveur', 'dockerinventory')
+                        : __('Trop ancien pour le serveur', 'dockerinventory') }} ({{ row.server }}).
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% if migrations is not empty %}
+    <p>{{ __('API retirées à migrer', 'dockerinventory') }} ({{ migrations_total }}) :</p>
+    <ul>
+        {% for row in migrations %}
+            <li>
+                {{ row.kind }} {{ row.namespace }}/{{ row.name }} : {{ row.api_version }},
+                {{ __('depuis la version %s', 'dockerinventory')|format(row.removed_in) }}
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+<p><a href="{{ platform_url }}">{{ __('Voir la plateforme dans GLPI', 'dockerinventory') }}</a></p>
+<p>
+    {{ __('Ticket créé par Inventaire Docker, délai choisi (jours) :', 'dockerinventory') }} {{ threshold }}.
+    {{ __(
+        'Un suivi sera ajouté si la situation change ; jamais de changement de statut, de priorité ni d’affectation.',
+        'dockerinventory'
+    ) }}
+</p>

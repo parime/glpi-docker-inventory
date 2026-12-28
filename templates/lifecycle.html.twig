@@ -68,6 +68,10 @@
                         'Seul le nom du produit est envoyé (postgresql, nodejs...), jamais vos services ni vos hôtes.',
                         'dockerinventory'
                     ) }}
+                    {{ __(
+                        'Kubernetes, containerd et Docker Engine sont aussi lus pour les versions importées.',
+                        'dockerinventory'
+                    ) }}
                     <div class="mt-1">
                         {{ __('Source', 'dockerinventory') }} : <code>{{ source_url }}</code>
                         {% if is_default_source %}

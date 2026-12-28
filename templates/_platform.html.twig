@@ -1,0 +1,182 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Plateforme (#201) : versions du serveur Kubernetes, des kubelets, des runtimes et de Docker Engine,
+   puis objets qui utilisent une API retirée. Lecture seule, entités actives. #}
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="ti ti-stack-2 me-2" aria-hidden="true"></i>
+            {{ __('Plateforme : Kubernetes, runtime et Docker Engine', 'dockerinventory') }}
+        </h2>
+    </div>
+    {% if platform is empty %}
+        <div class="card-body text-muted">
+            {{ __('Aucune version de plateforme relevée : elles le sont au prochain import.', 'dockerinventory') }}
+        </div>
+    {% else %}
+        {% if not eol_enabled %}
+            <div class="card-body pb-0 text-muted small">
+                <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+                {{ __(
+                    'Dates de fin de support non lues : la source des cycles de vie est désactivée.',
+                    'dockerinventory'
+                ) }}
+            </div>
+        {% endif %}
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('Connexion', 'dockerinventory') }}</th>
+                        <th>{{ __('Composant', 'dockerinventory') }}</th>
+                        <th>{{ __('Version', 'dockerinventory') }}</th>
+                        <th>{{ __('Nœuds', 'dockerinventory') }}</th>
+                        <th>{{ __('Fin de support', 'dockerinventory') }}</th>
+                        <th>{{ __('Décalage de version', 'dockerinventory') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in platform %}
+                        <tr>
+                            <td>{{ row.connection }}</td>
+                            <td>{{ include('@dockerinventory/_platform_component.html.twig', {part: row}) }}</td>
+                            <td>
+                                {{ row.version }}
+                                {% if row.distribution %}
+                                    <div class="small text-muted">
+                                        {{ __(
+                                            'Distribution : son calendrier peut différer de celui du projet.',
+                                            'dockerinventory'
+                                        ) }}
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% for host in row.hosts|slice(0, 5) %}
+                                    <div>
+                                        {% if host.url %}
+                                            <a href="{{ host.url }}" class="text-decoration-underline">
+                                                {{- host.hostname }}</a>
+                                        {% else %}
+                                            {{ host.hostname }}
+                                        {% endif %}
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endfor %}
+                                {% if row.hosts|length > 5 %}
+                                    <div class="small text-muted">+ {{ row.hosts|length - 5 }}</div>
+                                {% endif %}
+                            </td>
+                            <td>{{ include('@dockerinventory/_eol_badge.html.twig', {eol: row.eol}) }}</td>
+                            <td>
+                                {% if row.component == 'kubelet' %}
+                                    {{ include('@dockerinventory/_platform_skew.html.twig', {
+                                        skew: row.skew,
+                                        server: row.server,
+                                    }) }}
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body small text-muted">
+            {{ __('Règle officielle : le kubelet n’est jamais plus récent que le serveur.', 'dockerinventory') }}
+            {{ __(
+                'Retard admis : trois versions mineures (deux pour un kubelet antérieur à la 1.25).',
+                'dockerinventory'
+            ) }}
+            <a href="{{ skew_policy_url }}" class="text-decoration-underline" target="_blank" rel="noopener noreferrer">
+                {{- __('Politique de décalage de version de Kubernetes', 'dockerinventory') }}</a>
+        </div>
+    {% endif %}
+</div>
+
+{% if has_kubernetes %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="ti ti-api me-2" aria-hidden="true"></i>
+                {{ __('API retirées à migrer', 'dockerinventory') }}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis ms-2">{{ migrations|length }}</span>
+            </h2>
+        </div>
+        {% if migrations is not empty %}
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>{{ __('Connexion', 'dockerinventory') }}</th>
+                            <th>{{ __('Objet', 'dockerinventory') }}</th>
+                            <th>{{ __('API utilisée', 'dockerinventory') }}</th>
+                            <th>{{ __('Retirée de Kubernetes', 'dockerinventory') }}</th>
+                            <th>{{ __('Repérée dans', 'dockerinventory') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in migrations %}
+                            <tr>
+                                <td>{{ row.connection }}</td>
+                                <td>
+                                    {{ row.kind }} <code>{{ row.namespace }}/{{ row.name }}</code>
+                                </td>
+                                <td><code>{{ row.api_version }}</code></td>
+                                <td>
+                                    <span class="badge {{ tone.badge(row.removed ? 'danger' : 'warning') }}">
+                                        <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
+                                        {{- __('depuis la version %s', 'dockerinventory')|format(row.removed_in) -}}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{ row.source == 'last_applied'
+                                        ? __('dernier manifeste appliqué (kubectl)', 'dockerinventory')
+                                        : __('champs gérés par un client', 'dockerinventory') }}
+                                    {% if row.manager %}<div class="small text-muted">{{ row.manager }}</div>{% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        <div class="card-body small text-muted">
+            {% if migrations is empty %}
+                <p class="mb-1">
+                    {{ __('Aucune API retirée repérée dans les objets lus.', 'dockerinventory') }}
+                </p>
+            {% else %}
+                <p class="mb-1">
+                    {{ __(
+                        'Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les réappliquer.',
+                        'dockerinventory'
+                    ) }}
+                </p>
+            {% endif %}
+            {{ __(
+                'Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas visible.',
+                'dockerinventory'
+            ) }}
+            <a href="{{ deprecation_url }}" class="text-decoration-underline" target="_blank" rel="noopener noreferrer">
+                {{- __('Guide officiel de migration des API dépréciées', 'dockerinventory') }}</a>
+        </div>
+    </div>
+{% endif %}

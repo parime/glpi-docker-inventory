@@ -436,6 +436,30 @@ flag. Local computation, no outgoing request, active even when the lifecycle sou
 the build date is the one the imports already collect (WUD, standalone Docker hosts read through
 Portainer, Harbor artifacts). Without a known date, the age stays unknown, never guessed.
 
+## Platform: versions and removed APIs
+
+The **Image end of support** sub-page also shows the platform itself, with no extra request to your
+servers:
+
+- versions of the Kubernetes server, kubelets and node runtime, and Docker Engine version of Swarm
+  nodes and hosts read through Portainer. End-of-support dates require the lifecycle source
+  (products `kubernetes`, `containerd`, `docker-engine`; no schedule for CRI-O). A distribution
+  version (`+k3s1`, `-eks-...`, `-gke....`) is compared with the upstream schedule, with a warning:
+  the vendor may have its own;
+- **version skew** according to the
+  [official policy](https://kubernetes.io/releases/version-skew-policy/): the kubelet is never newer
+  than the server and is at most three minor versions older (two before 1.25);
+- **removed APIs** according to the
+  [official guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/), for
+  Deployments, StatefulSets, DaemonSets, ReplicaSets, CronJobs and Ingresses: `apiVersion` of the
+  last manifest applied by `kubectl` or of a field manager (`managedFields`). Detection is partial:
+  a manifest never applied to the cluster is not visible.
+
+The server version and the objects to migrate appear at the first import after the update. On a
+computer linked to a node, the "Node services" tab shows the end of support of its versions. With
+the **end-of-support tickets** of the connection (and the source enabled), one ticket per connection
+reports the platform, then follow-ups.
+
 ## Known exploitation (CISA KEV, EPSS)
 
 **Nothing is downloaded at installation.** **Known exploitation** tab of the setup page:

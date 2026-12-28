@@ -1,0 +1,25 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Nom d'un composant de la plateforme (#201). part : {component, runtime}. #}
+{% if part.component == 'server' %}
+    {{ __('Serveur Kubernetes', 'dockerinventory') }}
+{% elseif part.component == 'kubelet' %}
+    kubelet
+{% elseif part.component == 'runtime' %}
+    {{ __('Runtime de conteneurs', 'dockerinventory') }} ({{ part.runtime }})
+{% else %}
+    Docker Engine
+{% endif %}

@@ -1,6 +1,18 @@
 {
   "simulate": "",
   "products": {
+    "kubernetes": [
+      {"cycle": "1.34", "releaseDate": "-60d", "eol": "+300d", "latest": "1.34.3"},
+      {"cycle": "1.31", "releaseDate": "-500d", "eol": "-20d", "latest": "1.31.14"}
+    ],
+    "containerd": [
+      {"cycle": "2.1", "releaseDate": "-60d", "eol": "+400d", "latest": "2.1.5"},
+      {"cycle": "1.7", "releaseDate": "-900d", "eol": "+45d", "latest": "1.7.29"}
+    ],
+    "docker-engine": [
+      {"cycle": "29", "releaseDate": "-40d", "eol": false, "latest": "29.1.2"},
+      {"cycle": "27", "releaseDate": "-500d", "eol": "-100d", "latest": "27.5.1"}
+    ],
     "postgresql": [
       {"cycle": "18", "releaseDate": "-60d", "eol": "+1800d", "latest": "18.1"},
       {"cycle": "17", "releaseDate": "-420d", "eol": "+1400d", "latest": "17.6"},

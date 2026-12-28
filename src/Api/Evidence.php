@@ -32,7 +32,12 @@ use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
+use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
+use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
+use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
+use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Node;
+use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessMapper;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\RiskCombination;
@@ -685,6 +690,56 @@ final class Evidence
     private static function entityCriteria(string $table): array
     {
         return (new DbUtils())->getEntitiesRestrictCriteria($table, '', '', true);
+    }
+
+    /**
+     * Plateforme (#201, A.8.8) : versions du serveur Kubernetes, des kubelets, des runtimes et de
+     * Docker Engine avec leur fin de support et le décalage de version, et objets qui utilisent une
+     * API retirée de Kubernetes. Les dates ne sont connues que si la source des cycles de vie est
+     * activée (eol_enabled).
+     *
+     * @return array{eol_enabled: bool, components: list<array{connection: string, connections_id: int,
+     *     component: string, runtime: string, version: string, product: string, cycle: string,
+     *     status: string, eol: string, skew: string|null, nodes: int}>, counts: array<string, int>,
+     *     skewed: int, deprecated_apis: int, statuses: array<string, array{label: string, color: string,
+     *     icon: string, help: string}>, page_url: string}|null
+     */
+    public static function platform(): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $counts = array_fill_keys(CycleMatcher::STATUSES, 0);
+        $skewed = 0;
+        $components = [];
+        foreach (PlatformInventory::components(LifecycleChecker::current()) as $component) {
+            $status = (string) $component['eol']['status_code'];
+            $counts[$status] = ($counts[$status] ?? 0) + 1;
+            $skewed += $component['skew'] === null ? 0 : 1;
+            $components[] = [
+                'connection'     => $component['connection'],
+                'connections_id' => $component['connections_id'],
+                'component'      => $component['component'],
+                'runtime'        => $component['runtime'],
+                'version'        => $component['version'],
+                'product'        => $component['product'],
+                'cycle'          => (string) $component['eol']['cycle'],
+                'status'         => $status,
+                'eol'            => (string) $component['eol']['eol'],
+                'skew'           => $component['skew'],
+                'nodes'          => count($component['nodes']),
+            ];
+        }
+
+        return [
+            'eol_enabled'     => Settings::enabled(),
+            'components'      => $components,
+            'counts'          => $counts,
+            'skewed'          => $skewed,
+            'deprecated_apis' => count(PlatformInventory::migrations()),
+            'statuses'        => LifecycleProduct::statusInfos(),
+            'page_url'        => ImageVersion::getEolURL(),
+        ];
     }
 
     /**

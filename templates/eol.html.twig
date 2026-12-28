@@ -22,7 +22,7 @@
     {{ include('@dockerinventory/_page_help.html.twig', {
         page: 'eol',
         purpose: __(
-            'Savoir quelles images tournent sur une branche qui ne reçoit plus de correctifs.',
+            'Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs.',
             'dockerinventory'
         ),
         expected: __(
@@ -190,4 +190,5 @@
             {% endif %}
         </p>
     {% endif %}
+    {{ include('@dockerinventory/_platform.html.twig') }}
 </div>
