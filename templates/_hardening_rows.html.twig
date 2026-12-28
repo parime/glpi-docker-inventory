@@ -16,7 +16,7 @@
 {% import '@dockerinventory/_tone.html.twig' as tone %}
 
 {# Écarts de configuration d'un service (#71) : une ligne par écart. service : Hardening::describe(),
-   infos, severities, action_url, can_create, can_purge, today, max_date, default_end :
+   infos, severities, secret_reasons, action_url, can_create, can_purge, today, max_date, default_end :
    Hardening::viewContext(). show_service : colonne du service (sous-page).
    Les formulaires n'enregistrent ou ne suppriment qu'une exception : rien n'est modifié sur la plateforme. #}
 {% for finding in service.findings %}
@@ -41,7 +41,19 @@
         </td>
         <td>
             <strong><i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}</strong>
-            {% if finding.detail %}<div><code>{{ finding.detail }}</code></div>{% endif %}
+            {% if finding.variables is defined %}
+                {# Secrets en clair (#200) : nom de chaque variable et raison, jamais une valeur. #}
+                <ul class="list-unstyled mb-1" data-dockerinventory-secrets="{{ finding.variables|length }}">
+                    {% for variable in finding.variables %}
+                        <li>
+                            <code class="text-break">{{ variable.name }}</code>
+                            <span class="small text-muted">{{ secret_reasons[variable.reason] }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% elseif finding.detail %}
+                <div><code>{{ finding.detail }}</code></div>
+            {% endif %}
             <div class="small text-muted">{{ info.help }}</div>
         </td>
         <td class="small">

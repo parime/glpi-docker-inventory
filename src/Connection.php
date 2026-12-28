@@ -289,6 +289,14 @@ class Connection extends ConnectionBase
             'massiveaction' => false,
         ];
         $options[] = [
+            'id'            => 10,
+            'table'         => static::getTable(),
+            'field'         => 'check_env_variables',
+            'name'          => __('Secrets en clair signalés', 'dockerinventory'),
+            'datatype'      => 'bool',
+            'massiveaction' => false,
+        ];
+        $options[] = [
             'id'         => 80,
             'table'      => 'glpi_entities',
             'field'      => 'completename',
@@ -512,6 +520,13 @@ class Connection extends ConnectionBase
             }
         }
 
+        // Secrets en clair dans les variables d'environnement (#200) : sources de services seulement.
+        if (!in_array($type, self::WORKLOAD_TYPES, true)) {
+            unset($input['check_env_variables']);
+        } elseif (array_key_exists('check_env_variables', $input)) {
+            $input['check_env_variables'] = (int) (bool) $input['check_env_variables'];
+        }
+
         // Clé (ou mot de passe WUD) laissée vide en modification : celle enregistrée est conservée.
         // Case « Effacer le mot de passe » (WUD sans authentification) : vidée explicitement.
         $key = trim((string) ($input['api_key'] ?? ''));
@@ -659,6 +674,28 @@ class Connection extends ConnectionBase
             default => $this->urlErrorLabel($error),
         };
         Session::addMessageAfterRedirect(htmlescape($label), false, ERROR);
+    }
+
+    /**
+     * La connexion examine-t-elle les variables d'environnement (#200) ? Non par défaut.
+     */
+    public function checksEnvironment(): bool
+    {
+        return in_array((string) ($this->fields['type'] ?? ''), self::WORKLOAD_TYPES, true)
+            && (int) ($this->fields['check_env_variables'] ?? 0) === 1;
+    }
+
+    /**
+     * Option des variables d'environnement désactivée (#200) : les constats existants, qui ne
+     * seraient plus mis à jour, sont retirés aussitôt.
+     */
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName -- nom imposé par CommonDBTM
+    public function post_updateItem($history = true)
+    {
+        parent::post_updateItem($history);
+        if (in_array('check_env_variables', $this->updates, true) && !$this->checksEnvironment()) {
+            Hardening::removeSecretFindings((int) $this->getID());
+        }
     }
 
     /**
@@ -883,7 +920,7 @@ class Connection extends ConnectionBase
             (int) ($report['services'] ?? 0),
             (int) ($report['retired'] ?? 0),
             (int) ($report['nodes'] ?? 0)
-        ) . self::warningsMessage($report);
+        ) . self::warningsMessage($report) . self::envTicketsMessage($report);
     }
 
     /**
@@ -922,7 +959,25 @@ class Connection extends ConnectionBase
             (int) ($report['services'] ?? 0),
             (int) ($report['retired'] ?? 0),
             (int) ($report['nodes'] ?? 0)
-        ) . self::warningsMessage($report) . self::errorsMessage($report);
+        ) . self::warningsMessage($report) . self::errorsMessage($report) . self::envTicketsMessage($report);
+    }
+
+    /**
+     * Fin du message d'un import : tickets « secret en clair » (#200), s'il y en a.
+     *
+     * @param array<string, mixed> $report
+     */
+    public static function envTicketsMessage(array $report): string
+    {
+        $tickets = is_array($report['tickets'] ?? null) ? $report['tickets'] : [];
+        $created = (int) ($tickets['created'] ?? 0);
+        $followups = (int) ($tickets['followups'] ?? 0);
+
+        return $created === 0 && $followups === 0 ? '' : ' ' . sprintf(
+            __('Tickets de secrets en clair : %1$d créé(s), %2$d suivi(s) ajouté(s).', 'dockerinventory'),
+            $created,
+            $followups
+        );
     }
 
     /**
@@ -1980,7 +2035,7 @@ class Connection extends ConnectionBase
                 $report['services'],
                 $report['retired'],
                 $report['nodes']
-            ) . self::warningsMessage($report));
+            ) . self::warningsMessage($report) . self::envTicketsMessage($report));
             $done++;
         }
 

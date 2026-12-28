@@ -36,6 +36,29 @@
                 'dockerinventory'
             ) }}
         </p>
+        {# Secrets en clair (#200) : dire si les variables d'environnement sont examinées ou non. #}
+        <p class="small text-muted mt-2 mb-0" data-dockerinventory-env="{{ env_checked ? 1 : 0 }}">
+            <i class="ti {{ env_checked ? 'ti-eye-check' : 'ti-eye-off' }} me-1" aria-hidden="true"></i>
+            {% if env_checked %}
+                {{ __(
+                    'Variables d’environnement examinées à chaque import : noms seulement, jamais les valeurs.',
+                    'dockerinventory'
+                ) }}
+            {% else %}
+                {{ __(
+                    'Variables d’environnement non examinées : l’option de la connexion est désactivée.',
+                    'dockerinventory'
+                ) }}
+            {% endif %}
+        </p>
+        {% if ticket %}
+            <p class="mt-2 mb-0">
+                <i class="ti ti-ticket me-1" aria-hidden="true"></i>
+                {{ __('Ticket « secret en clair »', 'dockerinventory') }} :
+                <a href="{{ ticket.url }}">#{{ ticket.id }} {{ ticket.name }}</a>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">{{ ticket.status }}</span>
+            </p>
+        {% endif %}
     </div>
     {% if not service.analysed %}
         <div class="card-body">

@@ -283,6 +283,31 @@
     {% endif %}
     {{ fields.textareaField('comment', item.fields['comment'], _n('Comment', 'Comments', 1)) }}
     {% if not is_wud and not is_harbor and not is_traefik and not is_agent %}
+        {# Secrets en clair (#200) : option désactivée par défaut, avec un avertissement. #}
+        {{ fields.largeTitle(__('Secrets en clair', 'dockerinventory'), 'ti ti-lock-open') }}
+        {% set env_warning_html %}
+            <div class="alert alert-warning mb-0" role="note">
+                <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
+                {{ __(
+                    'Avec cette option, chaque import lit en mémoire les variables d’environnement des services.',
+                    'dockerinventory'
+                ) }}
+                {{ __(
+                    'Seuls le nom des variables suspectes et la raison sont enregistrés, jamais une valeur.',
+                    'dockerinventory'
+                ) }}
+                {{ __(
+                    'Ces noms sont visibles des personnes qui voient les services. La désactiver retire les constats.',
+                    'dockerinventory'
+                ) }}
+            </div>
+        {% endset %}
+        {{ fields.dropdownYesNo('check_env_variables', item.fields['check_env_variables'] ?? 0,
+            __('Signaler les secrets en clair dans les variables', 'dockerinventory'), {
+            helper: __('Désactivé par défaut. Aucun droit de plus : le contenu des secrets n’est jamais lu.',
+                'dockerinventory'),
+        }) }}
+        {{ fields.htmlField('_env_warning', env_warning_html, __('Avant d’activer', 'dockerinventory')) }}
         {# Tickets de mise à jour des services de cette connexion (désactivés par défaut). #}
         {{ fields.largeTitle(__('Tickets de mise à jour', 'dockerinventory'), 'ti ti-ticket') }}
         {{ fields.dropdownYesNo('ticket_enabled', item.fields['ticket_enabled'] ?? 0,
@@ -346,7 +371,10 @@
         }) }}
         {{ fields.dropdownArrayField('ticket_vuln_severity', item.fields['ticket_vuln_severity'] ?? 'critical',
             vuln_thresholds, __('Seuil', 'dockerinventory'), {
-            helper: __('Gravité minimale des vulnérabilités qui donne un ticket.', 'dockerinventory'),
+            helper: __('Gravité minimale des vulnérabilités qui donne un ticket.', 'dockerinventory') ~ ' ' ~ __(
+                'Avec « haute », un secret en clair signalé donne aussi un ticket par service.',
+                'dockerinventory'
+            ),
         }) }}
         {{ fields.htmlField('_ticket_vuln_common', eol_common_html, __('Réglages communs', 'dockerinventory')) }}
     {% endif %}

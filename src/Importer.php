@@ -23,6 +23,7 @@ use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
+use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 
 /**
  * Import en lecture seule d'un serveur Portainer.
@@ -45,9 +46,10 @@ use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
  *   rien n'est retiré. Un import qui ne trouve plus rien alors que des services étaient actifs ne
  *   retire rien non plus : une perte de droits ne vide jamais l'inventaire.
  *
+ * @phpstan-import-type TicketReport from \GlpiPlugin\Dockerinventory\Ticket\UpdateTickets
  * @phpstan-type Report array{status: int, stacks: int, services: int, retired: int, nodes: int,
  *     linked_nodes: int, appliances_created: int, errors: list<array{endpoint: string, code: string}>,
- *     warnings: list<array{endpoint: string, code: string}>}
+ *     warnings: list<array{endpoint: string, code: string}>, tickets?: TicketReport}
  */
 final class Importer
 {
@@ -190,7 +192,12 @@ final class Importer
             $running = PortainerMapper::runningTasks($tasks);
             $networkNames = PortainerMapper::networkNames($networks);
             foreach ($services as $service) {
-                $mapped = PortainerMapper::mapService($service, $networkNames, $running['services']);
+                $mapped = PortainerMapper::mapService(
+                    $service,
+                    $networkNames,
+                    $running['services'],
+                    $connection->checksEnvironment()
+                );
                 if ($mapped === null) {
                     continue;
                 }
@@ -233,6 +240,9 @@ final class Importer
         } elseif ($report['warnings'] !== []) {
             $report['status'] = Connection::STATUS_WARNING;
         }
+        if ($connection->checksEnvironment()) {
+            $report['tickets'] = (new EnvTickets())->process($connectionId);
+        }
         $this->saveReport($connection, $report);
 
         return $report;
@@ -243,7 +253,8 @@ final class Importer
      * Portainer et chaque projet Compose vu sur les conteneurs comme une stack, chaque service
      * Compose et chaque conteneur hors Compose comme un service. Lecture seule : informations du
      * moteur, liste des conteneurs et des images, détail de chaque conteneur pour sa politique de
-     * redémarrage et ses réglages de sécurité (#71) ; ni variables d'environnement ni secrets.
+     * redémarrage et ses réglages de sécurité (#71) ; jamais le contenu des secrets, et les variables
+     * d'environnement seulement si la connexion le demande (#200 : noms suspects, jamais une valeur).
      *
      * @param array<string, mixed> $endpoint
      * @param list<array<string, mixed>> $stacks
@@ -282,7 +293,11 @@ final class Importer
                 $inspect = $client->container($endpointId, $container['uid']);
                 $policies[$container['uid']] = PortainerMapper::restartPolicy($inspect);
                 // Configuration à risque (#71) : champs de sécurité seulement (HardeningMapper).
-                $hardening[$container['uid']] = HardeningMapper::fromContainerInspect($inspect);
+                // Variables d'environnement seulement si la connexion le demande (#200).
+                $hardening[$container['uid']] = HardeningMapper::fromContainerInspect(
+                    $inspect,
+                    $connection->checksEnvironment()
+                );
             } catch (PortainerException $e) {
                 if ($e->getMessage() !== PortainerException::NOT_FOUND) {
                     throw $e;

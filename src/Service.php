@@ -27,6 +27,7 @@ use GlpiPlugin\Dockerinventory\Agent\AgentMapper;
 use GlpiPlugin\Dockerinventory\Compat\Base\ServiceBase;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
+use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 use Session;
 
 /**
@@ -243,8 +244,12 @@ class Service extends ServiceBase
      */
     public function cleanDBonPurge()
     {
+        global $DB;
+
         (new HardeningException())->deleteByCriteria(['plugin_dockerinventory_services_id' => $this->getID()], true);
         (new VolumeBackup())->deleteByCriteria(['plugin_dockerinventory_services_id' => $this->getID()], true);
+        // Suivi du ticket « secret en clair » (#200) ; le ticket lui-même reste.
+        $DB->delete(EnvTickets::TABLE, ['plugin_dockerinventory_services_id' => $this->getID()]);
     }
 
     public function showForm($ID, array $options = [])

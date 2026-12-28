@@ -138,9 +138,10 @@ final class PortainerClient
     }
 
     /**
-     * Détail d'un conteneur, pour sa politique de redémarrage seulement (absente de la liste). La
-     * réponse de Docker contient aussi les variables d'environnement : PortainerMapper ne lit que
-     * HostConfig.RestartPolicy, rien d'autre n'est gardé.
+     * Détail d'un conteneur : politique de redémarrage (absente de la liste) et réglages de sécurité
+     * (#71). La réponse de Docker contient aussi les variables d'environnement : elle reste en
+     * mémoire le temps de l'import, n'est ni enregistrée ni journalisée, et les variables ne sont
+     * examinées que si la connexion le demande (#200, EnvironmentSecrets).
      *
      * @return array<string, mixed>
      */
