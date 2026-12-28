@@ -298,7 +298,7 @@ final class EnvironmentSecrets
     }
 
     /**
-     * « postgres://compte:motdepasse@hote » ou « Server=...;Password=... », sauf si le mot de passe
+     * Adresse avec compte et mot de passe avant l’arobase, ou « Server=...;Password=... », sauf si le mot de passe
      * est lui-même une référence.
      */
     private static function hasConnectionPassword(#[\SensitiveParameter] string $value): bool

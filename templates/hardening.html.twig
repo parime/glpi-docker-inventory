@@ -170,7 +170,7 @@
                     'dockerinventory'
                 )|format(env_checks.active, env_checks.total) }}
                 {% if env_checks.config_url and env_checks.active < env_checks.total %}
-                    <a href="{{ env_checks.config_url }}">
+                    <a href="{{ env_checks.config_url }}" class="text-decoration-underline">
                         {{- __('Choisir dans les connexions', 'dockerinventory') -}}
                     </a>
                 {% endif %}
