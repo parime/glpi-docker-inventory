@@ -353,6 +353,16 @@
                 'dockerinventory'
             ),
         }) }}
+        {% set eol_platform_html %}
+            <span class="text-muted">
+                <i class="ti ti-stack-2 me-1" aria-hidden="true"></i>
+                {{ __(
+                    'Aussi un ticket par connexion pour la plateforme (versions, décalage, API retirées).',
+                    'dockerinventory'
+                ) }}
+            </span>
+        {% endset %}
+        {{ fields.htmlField('_ticket_eol_platform', eol_platform_html, __('Plateforme', 'dockerinventory')) }}
         {% set eol_common_html %}
             <span class="text-muted">
                 <i class="ti ti-info-circle me-1" aria-hidden="true"></i>

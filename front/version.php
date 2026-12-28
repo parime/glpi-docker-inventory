@@ -37,6 +37,8 @@ use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
+use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
+use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 use GlpiPlugin\Dockerinventory\Service;
@@ -267,6 +269,13 @@ if ($view === Menu::TAB_EOL) {
     $eolEnabled = Settings::enabled();
     $data = $eolEnabled ? ImageVersion::overview('', 0, $eol) : ['services' => [], 'eol_counts' => []];
 
+    // Plateforme (#201) : montrée même source désactivée (décalage de version, API retirées).
+    $platform = PlatformInventory::components(LifecycleChecker::current());
+    foreach ($platform as $i => $component) {
+        $platform[$i]['hosts'] = PlatformInventory::hosts($component['connections_id'], $component['nodes']);
+    }
+    $migrations = PlatformInventory::migrations();
+
     Html::header(__('Fin de support des images', 'dockerinventory'), '', 'assets', Menu::class, Menu::TAB_EOL);
     TemplateRenderer::getInstance()->display('@dockerinventory/eol.html.twig', $tabs + $eolSource + [
         'eol_enabled' => $eolEnabled,
@@ -275,6 +284,11 @@ if ($view === Menu::TAB_EOL) {
         'rows'        => $data['services'],
         'eol_counts'  => $data['eol_counts'],
         'page_url'    => ImageVersion::getEolURL(),
+        'platform'    => $platform,
+        'migrations'  => $migrations,
+        'has_kubernetes' => $migrations !== [] || in_array('server', array_column($platform, 'component'), true),
+        'skew_policy_url' => PlatformRules::SKEW_POLICY,
+        'deprecation_url' => PlatformRules::DEPRECATION_GUIDE,
     ]);
     Html::footer();
 

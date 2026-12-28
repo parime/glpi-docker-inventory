@@ -24,6 +24,8 @@ use CommonGLPI;
 use Computer;
 use DbUtils;
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
+use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
 
 /**
@@ -71,6 +73,17 @@ class Node extends CommonDBTM
         ]);
         foreach ($nodeIterator as $nodeRow) {
             $node = self::present($nodeRow);
+            // Plateforme (#201) : fin de support et décalage de version du nœud.
+            $connection = new Connection();
+            $server = $connection->getFromDB((int) $nodeRow['plugin_dockerinventory_connections_id'])
+                ? (string) ($connection->fields['k8s_server_version'] ?? '') : '';
+            $node['server'] = $server;
+            $node['platform'] = $node['is_retired'] ? [] : PlatformInventory::forNode(
+                LifecycleChecker::current(),
+                $node['role'],
+                $node['engine_version'],
+                $server
+            );
             $node['services'] = [];
             if ($nodeRow['role'] === PortainerMapper::ROLE_STANDALONE) {
                 // Hôte autonome : tous ses services, conteneurs arrêtés compris.

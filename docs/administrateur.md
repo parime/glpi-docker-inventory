@@ -450,6 +450,31 @@ source des cycles de vie est désactivée : la date de construction est celle qu
 relèvent déjà (WUD, hôtes Docker autonomes lus par Portainer, artefacts Harbor). Sans date connue,
 l'âge reste inconnu, jamais deviné.
 
+## Plateforme : versions et API retirées
+
+La sous-page **Fin de support des images** montre aussi la plateforme elle-même, sans aucune
+requête de plus vers vos serveurs :
+
+- version du serveur Kubernetes, des kubelets et du runtime des nœuds, version de Docker Engine des
+  nœuds Swarm et des hôtes lus par Portainer. Les dates de fin de support demandent la source des
+  cycles de vie (produits `kubernetes`, `containerd`, `docker-engine` ; aucun calendrier pour
+  CRI-O). Une version de distribution (`+k3s1`, `-eks-...`, `-gke....`) est comparée au calendrier
+  du projet, avec un avertissement : le fournisseur peut avoir le sien ;
+- **décalage de version** selon la
+  [politique officielle](https://kubernetes.io/releases/version-skew-policy/) : le kubelet n'est
+  jamais plus récent que le serveur et a au plus trois versions mineures de retard (deux avant la
+  1.25) ;
+- **API retirées** selon le
+  [guide officiel](https://kubernetes.io/docs/reference/using-api/deprecation-guide/), pour les
+  Deployments, StatefulSets, DaemonSets, ReplicaSets, CronJobs et Ingress : `apiVersion` du dernier
+  manifeste appliqué par `kubectl` ou d'un gestionnaire de champs (`managedFields`). Repérage
+  partiel : un manifeste jamais appliqué au cluster n'est pas visible.
+
+La version du serveur et les objets à migrer apparaissent au premier import après la mise à jour.
+Sur un ordinateur rattaché à un nœud, l'onglet « Services du nœud » indique la fin de support de
+ses versions. Avec les **tickets de fin de support** de la connexion (et la source activée), un
+ticket par connexion signale la plateforme, puis des suivis.
+
 ## Exploitation connue (CISA KEV, EPSS)
 
 **Rien n'est téléchargé à l'installation.** Onglet **Exploitation connue** de la page de

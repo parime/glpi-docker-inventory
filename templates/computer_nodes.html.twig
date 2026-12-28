@@ -64,6 +64,27 @@
                         : __('Version de Docker', 'dockerinventory') }}
                 </dt>
                 <dd class="col-sm-9">{{ node.engine_version ?: '-' }}</dd>
+                {% if node.platform is not empty %}
+                    <dt class="col-sm-3">{{ __('Fin de support', 'dockerinventory') }}</dt>
+                    <dd class="col-sm-9">
+                        {% for part in node.platform %}
+                            <div class="mb-1">
+                                <span class="me-2">
+                                    {{ include('@dockerinventory/_platform_component.html.twig', {part: part}) }}
+                                    {{ part.version }}
+                                </span>
+                                {{ include('@dockerinventory/_eol_badge.html.twig', {eol: part.eol, compact: true}) }}
+                                {% if part.skew %}
+                                    {{ include('@dockerinventory/_platform_skew.html.twig', {
+                                        skew: part.skew,
+                                        server: node.server,
+                                    }) }}
+                                {% endif %}
+                                <span class="small text-muted ms-1">{{ part.eol.detail }}</span>
+                            </div>
+                        {% endfor %}
+                    </dd>
+                {% endif %}
                 <dt class="col-sm-3">{{ __('Adresse', 'dockerinventory') }}</dt>
                 <dd class="col-sm-9">{{ node.address ?: '-' }}</dd>
                 <dt class="col-sm-3">{{ __('Vu la dernière fois', 'dockerinventory') }}</dt>

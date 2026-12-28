@@ -5,6 +5,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Fin de support de la plateforme et API retirées** (#201). La sous-page **Fin de support des
+  images** montre la version du serveur Kubernetes, des kubelets, du runtime des nœuds et de Docker
+  Engine, avec leur fin de support (module existant, désactivé par défaut), et le **décalage de
+  version** hors de la
+  [politique officielle](https://kubernetes.io/releases/version-skew-policy/). Les Deployments,
+  StatefulSets, DaemonSets, ReplicaSets, CronJobs et Ingress qui utilisent une **API retirée**
+  ([guide officiel](https://kubernetes.io/docs/reference/using-api/deprecation-guide/)) sont
+  listés, sans requête de plus vers le cluster (repérage partiel : `managedFields` et dernier
+  manifeste appliqué). Les nœuds sont aussi détaillés sur l'ordinateur rattaché. Les connexions
+  dont les **tickets de fin de support** sont activés reçoivent en plus un ticket par connexion
+  pour la plateforme. Preuve pour GRC Manager : `Evidence::platform()`.
+
 ## [0.25.0] - 2026-12-28
 
 ### Added

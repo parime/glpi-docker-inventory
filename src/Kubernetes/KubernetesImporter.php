@@ -23,6 +23,8 @@ use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
 use GlpiPlugin\Dockerinventory\InventoryStore;
 use GlpiPlugin\Dockerinventory\Node;
+use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
+use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 
@@ -85,6 +87,8 @@ final class KubernetesImporter
      */
     public function import(Connection $connection): array
     {
+        global $DB;
+
         $this->store = new InventoryStore((string) ($_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s')));
         $this->rateLimited = false;
         $this->incomplete = [];
@@ -122,6 +126,10 @@ final class KubernetesImporter
             $this->store->saveReport($connection, $report, $report['status']);
 
             return $report;
+        }
+        if ($report['version'] !== '') {
+            // Version du serveur (#201), gardée quand un import suivant échoue.
+            $DB->update(Connection::getTable(), ['k8s_server_version' => $report['version']], ['id' => $connectionId]);
         }
         $names = KubernetesMapper::namespaceNames($namespaces['items']);
         $report['namespaces'] = count($names);
@@ -177,6 +185,20 @@ final class KubernetesImporter
                 $connection->checksEnvironment()
             ));
         }
+
+        // API retirées (#201) : lues dans les listes déjà chargées, aucune requête de plus.
+        $migrations = [];
+        $migrationKinds = [];
+        $isExcluded = static fn (string $ns): bool => KubernetesMapper::isExcluded($ns, $excluded);
+        $sources = KubernetesMapper::WORKLOAD_RESOURCES + ['replicaset' => 'replicasets', 'ingress' => 'ingresses'];
+        foreach ($sources as $kind => $resource) {
+            if ($lists[$resource] === null || isset($this->incomplete[$resource])) {
+                continue;
+            }
+            $migrationKinds[] = $kind;
+            $migrations = array_merge($migrations, PlatformRules::migrations($kind, $lists[$resource], $isExcluded));
+        }
+        PlatformInventory::replaceMigrations($connectionId, $migrationKinds, $migrations, $this->store->now());
 
         // Exposition (#72) : routes recalculées seulement si services et ingress sont lus en entier ;
         // sinon les routes du dernier import sont gardées.

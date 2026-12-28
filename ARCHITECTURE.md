@@ -100,6 +100,9 @@ dockerinventory/
 │   │   ├── CycleMatcher.php        branche d'un tag, état et jours restants (fonctions pures)
 │   │   ├── LifecycleChecker.php    cache d'un jour, panne sans blocage, évaluation à l'affichage
 │   │   └── Settings.php            réglages (configuration de GLPI, désactivé par défaut)
+│   ├── Platform/              fin de support de la plateforme et API retirées (#201)
+│   │   ├── PlatformRules.php       versions, décalage kubelet, table des API retirées (fonctions pures)
+│   │   └── PlatformInventory.php   versions relevées par les imports, objets à migrer
 │   ├── Portainer/
 │   │   ├── PortainerClient.php     lecture seule : /api/endpoints, /api/stacks, /docker/{services,
 │   │   │                           nodes,tasks,networks} ; hôtes autonomes : /docker/{info,
@@ -149,6 +152,8 @@ dockerinventory/
 │   │   ├── UpdateTickets.php       après chaque lecture : tickets et suivis, table de suivi
 │   │   ├── EolTicketPolicy.php     ticket de fin de support, suivi ou rien (fonctions pures)
 │   │   ├── EolTickets.php          après chaque mise à jour des cycles de vie : tickets et suivis
+│   │   ├── PlatformTicketPolicy.php ticket de la plateforme, suivi ou rien (#201, fonctions pures)
+│   │   ├── PlatformTickets.php     un ticket par connexion, avec les réglages de fin de support
 │   │   ├── VulnTicketPolicy.php    déclencheur « vulnérabilité » : ticket, suivi ou rien (fonctions pures)
 │   │   ├── VulnTickets.php         après chaque lecture de Harbor : tickets et suivis
 │   │   ├── EnvTicketPolicy.php     secret en clair (#200) : ticket, suivi ou rien (fonctions pures)
@@ -194,6 +199,8 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_lifecycles` | Cache des cycles de vie d'un produit : branches (JSON : nom, nom de code, fin de support, dernière version), erreur, dernier essai, dernière lecture réussie ; valable un jour |
 | `glpi_plugin_dockerinventory_envtickets` | Ticket « secret en clair » suivi pour chaque service (un seul) et les noms des variables qu'il décrit, jamais une valeur (#200) |
 | `glpi_plugin_dockerinventory_eoltickets` | Ticket de fin de support suivi pour chaque service (un seul) et la branche qu'il décrit |
+| `glpi_plugin_dockerinventory_apimigrations` | Objet Kubernetes qui utilise une API retirée (#201) : connexion, type, namespace, nom, apiVersion, version de retrait, source de la preuve et gestionnaire de champs ; remplacée par type à chaque import |
+| `glpi_plugin_dockerinventory_platformtickets` | Ticket « plateforme » suivi pour chaque connexion (un seul) et les constats qu'il décrit (#201) |
 | `glpi_plugin_dockerinventory_harborprojects` | Projet d'une connexion Harbor : nom, public ou non, nombre de dépôts, état « retiré » |
 | `glpi_plugin_dockerinventory_harborartifacts` | Artefact d'un dépôt Harbor (une ligne par connexion, dépôt et empreinte) : projet, tags, empreintes par plateforme, taille, date de publication, état de l'analyse, gravité, analyseur, date d'analyse, nombre de vulnérabilités par gravité et corrigibles, état « retiré » |
 | `glpi_plugin_dockerinventory_vulntickets` | Ticket de vulnérabilité suivi pour chaque service (un seul) et l'image qu'il décrit : empreinte, nombre de vulnérabilités critiques et hautes |
@@ -328,6 +335,18 @@ dockerinventory/
 - Désinstallation : tables et réglages supprimés, tickets gardés.
 - Pas encore de colonne « fin de support » dans la recherche GLPI des versions (valeur calculée à
   l'affichage) ; preuve GRC Manager (A.8.8) avec #10.
+
+## Plateforme (#201)
+
+- Versions lues par les imports : `gitVersion` du serveur (colonne `k8s_server_version` de la
+  connexion), `kubeletVersion` et `containerRuntimeVersion` des nœuds, version de Docker des nœuds
+  Portainer. Évaluation à l'affichage par le cache de la fin de support (produits `kubernetes`,
+  `containerd`, `docker-engine`, correspondance fixe).
+- Décalage : https://kubernetes.io/releases/version-skew-policy/. API retirées :
+  https://kubernetes.io/docs/reference/using-api/deprecation-guide/, cherchées dans
+  `managedFields` et l'annotation `last-applied-configuration` des listes déjà lues (le serveur
+  convertit l'`apiVersion` des objets listés). Seuls l'apiVersion et le nom du gestionnaire sont
+  gardés. RBAC (lu sur clic par la revue des droits) non examiné.
 
 ## Harbor (lot 3, #9)
 

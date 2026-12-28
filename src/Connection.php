@@ -33,6 +33,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesException;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesImporter;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Kubernetes\TrivyOperatorReader;
+use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessReader;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
@@ -44,6 +45,7 @@ use GlpiPlugin\Dockerinventory\Registry\RegistryContext;
 use GlpiPlugin\Dockerinventory\Registry\RegistryException;
 use GlpiPlugin\Dockerinventory\Registry\RegistryImporter;
 use GlpiPlugin\Dockerinventory\Registry\RegistryResolver;
+use GlpiPlugin\Dockerinventory\Ticket\PlatformTickets;
 use GlpiPlugin\Dockerinventory\Ticket\TicketPolicy;
 use GlpiPlugin\Dockerinventory\Ticket\VulnTicketPolicy;
 use GlpiPlugin\Dockerinventory\Traefik\TraefikClient;
@@ -713,6 +715,9 @@ class Connection extends ConnectionBase
         $DB->delete(AccessReview::ACCOUNTS_TABLE, $where);
         // Revue des accès Portainer (#81) : utilisateurs lus sur le serveur.
         $DB->delete(PortainerAccess::TABLE, $where);
+        // Plateforme (#201) : objets à migrer et suivi du ticket (le ticket reste).
+        $DB->delete(PlatformInventory::MIGRATIONS_TABLE, $where);
+        $DB->delete(PlatformTickets::TABLE, $where);
     }
 
     /**
