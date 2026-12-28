@@ -597,6 +597,19 @@ final class EnvironmentSecretsImportTest extends TestCase
         $this->assertSame($this->entityId, (int) $glpiTicket->fields['entities_id']);
         $this->assertStringContainsString('DATABASE_URL', (string) $glpiTicket->fields['content']);
 
+        // Sans le droit de lire ce ticket, l'onglet n'en montre rien, le constat reste affiché.
+        global $DB;
+        $right = $_SESSION['glpiactiveprofile']['ticket'];
+        $DB->update('glpi_tickets', ['users_id_recipient' => 0], ['id' => $ticket['id']]);
+        $_SESSION['glpiactiveprofile']['ticket'] = \Ticket::READMY;
+        try {
+            $html = html_entity_decode($this->tab($service));
+        } finally {
+            $_SESSION['glpiactiveprofile']['ticket'] = $right;
+        }
+        $this->assertStringNotContainsString($ticket['name'], $html);
+        $this->assertStringContainsString('DB_PASSWORD', $html);
+
         // Même situation : ni doublon, ni suivi.
         $same = $this->importPortainer()['tickets'] ?? [];
         $this->assertSame([0, 0], [$same['created'], $same['followups']]);

@@ -95,7 +95,10 @@ class Hardening extends CommonGLPI
             return false;
         }
         // #200 : ticket « secret en clair » du service, et examen des variables activé ou non.
-        $ticket = \Ticket::canView() ? UpdateTickets::ticketFor((int) $item->getID(), EnvTickets::TABLE) : null;
+        $ticket = UpdateTickets::ticketFor((int) $item->getID(), EnvTickets::TABLE);
+        if ($ticket !== null && !(new \Ticket())->can($ticket['id'], READ)) {
+            $ticket = null;
+        }
         $connection = new Connection();
         $known = $connection->getFromDB((int) $item->fields['plugin_dockerinventory_connections_id']);
         TemplateRenderer::getInstance()->display('@dockerinventory/hardening_tab.html.twig', [
