@@ -36,6 +36,7 @@ use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Portainer\ServerAddress;
 use GlpiPlugin\Dockerinventory\RiskCombination;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\SetupWizard;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 use Migration;
 use ProfileRight;
@@ -208,6 +209,8 @@ final class Installer
         ConfigPage::uninstallVersionCheck();
         // Combinaisons à risque (#85) : exposition prise en compte.
         RiskCombination::uninstallSettings();
+        // Assistant de première configuration (#180) : étapes passées, assistant terminé.
+        SetupWizard::uninstall();
 
         foreach (self::TABLES as $table) {
             $DB->dropTable($table, true);

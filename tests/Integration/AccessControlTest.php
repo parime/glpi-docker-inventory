@@ -38,6 +38,7 @@ use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Menu;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\SetupWizard;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -483,7 +484,8 @@ final class AccessControlTest extends TestCase
      */
     public static function requests(): iterable
     {
-        foreach (['', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'inconnu'] as $tab) {
+        $tabs = ['', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'setup', 'inconnu'];
+        foreach ($tabs as $tab) {
             yield 'configuration : onglet ' . $tab => ['front/config.php', ['tab' => $tab], []];
         }
         yield 'configuration : registres maîtrisés' => [
@@ -495,6 +497,12 @@ final class AccessControlTest extends TestCase
         ];
         foreach ($actions as $action) {
             yield 'configuration : ' . $action => ['front/config.php', [], [$action => 1, 'enabled' => 1]];
+        }
+        // Assistant de configuration (#180) : actions de l'onglet, réservées à la configuration.
+        foreach (['skip', 'unskip', 'finish', 'reopen'] as $action) {
+            yield 'configuration : assistant ' . $action => [
+                'front/config.php', [], ['setup_wizard_action' => $action, 'step' => 'engines'],
+            ];
         }
         // Âge des images (#91) : seuil enregistré avec les réglages de la fin de support.
         yield 'configuration : seuil d\'âge des images' => [
@@ -819,6 +827,8 @@ final class AccessControlTest extends TestCase
         $values = \Config::getConfigurationValues(Settings::CONTEXT, [ConfigPage::VERSION_CHECK]);
         try {
             ConfigPage::saveVersionCheck(false);
+            // Assistant de configuration déjà ouvert dans la session : la page ne redirige pas (#180).
+            $_SESSION[SetupWizard::SESSION_OPENED] = true;
             $html = $this->open('front/config.php');
             $this->assertStringContainsString('dockerinventory-plugin-version', $html);
             $this->assertStringContainsString('name="save_version_check"', $html);

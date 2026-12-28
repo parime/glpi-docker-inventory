@@ -28,6 +28,15 @@ and the latest release on GitHub (the check can be turned off on a server withou
 
 ## First setup (8 steps)
 
+**Setup assistant**: on the first visit of **Setup > Plugins > Docker Inventory**, the **Setup
+assistant** opens by itself. It lists what is required (container engine, scheduled tasks,
+profile rights) and what is optional (registries, end of support, known exploitation, certificates,
+notifications), with the real state of each step: **Done**, **To do**, **Optional** or **In error**
+(failed read of a connection, stopped GLPI cron). "**Open**" leads to the setting, "**Back to the
+setup assistant**" comes back. The assistant changes nothing by itself; "Skip the assistant" or
+"Finish" stop it from reopening by itself, and the box under "Plugin version" (Docker connections
+tab) leads back to it.
+
 1. Install and enable the plugin: **Setup > Plugins**, "Docker Inventory"
    ([Installation](#installation)).
 2. In Portainer (or Kubernetes), create a **dedicated read-only account** and its token
@@ -538,8 +547,11 @@ php bin/console plugins:dockerinventory:backup:rollback [--apply]          # cop
 - The simulation shows, table by table, the number of rows in the backup and the number of current
   rows they would replace. With `--apply`, the replaced state is saved first
   (`pre-restore-<date>-<time>.jsonl.gz`).
-- Data older than the installed plugin (or a copy from before an update) puts the plugin back to
-  **to be updated**: run its update (**Setup > Plugins**) to replay the migration, then enable it.
+- `backup:list` shows the **data version** of each backup and, for a copy from before an update,
+  the version the update was going **to** ("Before update to" column). Data version "Unknown": copy
+  taken before the plugin recorded it (update from a version without backups).
+- Data older than the installed plugin (or a copy from before an update whose data version is
+  unknown) puts the plugin back to **to be updated**: run its update (**Setup > Plugins**) to replay the migration, then enable it.
   Data from a newer version is refused.
 - The files are signed with the GLPI encryption key (`config/glpicrypt.key`): a file that was
   modified, truncated or made by another GLPI instance is refused before anything is written. To
