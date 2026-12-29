@@ -227,7 +227,9 @@
             </div>
             <div class="card-body">
                 <details>
-                    <summary>{{ __('Historique des imports (%d)', 'dockerinventory')|format(report.history|length) }}</summary>
+                    <summary>
+                        {{ __('Historique des imports (%d)', 'dockerinventory')|format(report.history|length) }}
+                    </summary>
                     <ul class="list-unstyled mb-0 mt-2">
                         {% for entry in report.history %}
                             <li class="d-flex flex-wrap align-items-center gap-2 mb-1">

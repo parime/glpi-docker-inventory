@@ -33,6 +33,9 @@ use Session;
  */
 class Benchmark extends BenchmarkBase
 {
+    /** Droit des analyses importées. */
+    public const RIGHTNAME = ImageScan::RIGHTNAME;
+
     public const TARGET_NODE = 'node';
     public const TARGET_CLUSTER = 'cluster';
 

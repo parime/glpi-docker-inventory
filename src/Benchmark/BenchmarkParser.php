@@ -17,6 +17,7 @@
 
 namespace GlpiPlugin\Dockerinventory\Benchmark;
 
+use GlpiPlugin\Dockerinventory\Scan\ReportValuesTrait;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportException;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 
@@ -54,6 +55,8 @@ use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
  */
 final class BenchmarkParser
 {
+    use ReportValuesTrait;
+
     public const MAX_BYTES = ScanReportParser::MAX_BYTES;
     public const MAX_DEPTH = ScanReportParser::MAX_DEPTH;
     /** Contrôles d'un rapport : les trois outils en comptent quelques centaines au plus. */
@@ -75,23 +78,7 @@ final class BenchmarkParser
      */
     public static function parse(string $content): array
     {
-        if (strlen($content) > self::MAX_BYTES) {
-            throw new ScanReportException(ScanReportException::TOO_LARGE);
-        }
-        if (str_starts_with($content, "\xEF\xBB\xBF")) {
-            $content = substr($content, 3);
-        }
-        if (trim($content) === '') {
-            throw new ScanReportException(ScanReportException::EMPTY);
-        }
-        try {
-            $data = json_decode($content, true, self::MAX_DEPTH, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
-        } catch (\JsonException $e) {
-            throw new ScanReportException(
-                $e->getCode() === JSON_ERROR_DEPTH ? ScanReportException::TOO_DEEP : ScanReportException::INVALID_JSON
-            );
-        }
-        $data = self::arr($data);
+        $data = self::arr(self::decode($content));
 
         if (isset($data['dockerbenchsecurity'], $data['tests']) && is_array($data['tests'])) {
             $report = self::dockerBench($data);
@@ -355,51 +342,5 @@ final class BenchmarkParser
         $checks[] = [
             'id' => $id, 'title' => $title, 'status' => $status, 'manual' => $manual, 'resources' => $resources,
         ];
-    }
-
-    /**
-     * Date => « AAAA-MM-JJ HH:MM:SS » (fuseau du serveur), null si absente ou invraisemblable.
-     */
-    private static function date(string $value): ?string
-    {
-        if ($value === '') {
-            return null;
-        }
-        try {
-            $date = new \DateTimeImmutable($value);
-        } catch (\Exception) {
-            return null;
-        }
-        $year = (int) $date->format('Y');
-        if ($year < 2000 || $year > 2100) {
-            return null;
-        }
-
-        return $date->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s');
-    }
-
-    /**
-     * @return array<mixed>
-     */
-    private static function arr(mixed $value): array
-    {
-        return is_array($value) ? $value : [];
-    }
-
-    /**
-     * Texte d'une valeur scalaire, sans caractère de contrôle, tronqué ; '' pour le reste.
-     */
-    private static function str(mixed $value, int $max): string
-    {
-        if (!is_string($value) && !is_int($value) && !is_float($value)) {
-            return '';
-        }
-        $value = (string) $value;
-        if (!mb_check_encoding($value, 'UTF-8')) {
-            return '';
-        }
-        $value = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $value));
-
-        return mb_substr($value, 0, $max);
     }
 }

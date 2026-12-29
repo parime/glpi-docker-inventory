@@ -98,6 +98,8 @@ final class BenchmarkTest extends TestCase
 
         $this->suffix = bin2hex(random_bytes(4));
         $this->trackSession();
+        // Profil rechargé ici s'il a changé en base : sinon, la page le ferait et effacerait les droits du test.
+        \Session::checkValidSessionId();
         $this->profile = $_SESSION['glpiactiveprofile'];
         $this->entity = (int) (new \Entity())->add(['name' => 'PHPUnit banc ' . $this->suffix, 'entities_id' => 0]);
         \Session::changeActiveEntities(0, true);
