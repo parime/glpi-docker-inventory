@@ -17,6 +17,8 @@
 
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\AccessReview;
+use GlpiPlugin\Dockerinventory\Benchmark;
+use GlpiPlugin\Dockerinventory\Benchmark\BenchmarkParser;
 use GlpiPlugin\Dockerinventory\Certificate;
 use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
@@ -46,7 +48,8 @@ use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 
 // Sous-pages « Versions des images » (par défaut), « Images Harbor et vulnérabilités »
-// (?view=harbor), « Analyses importées » (?view=scans, #73), « Fin de support des images »
+// (?view=harbor), « Bancs de conformité » (?view=benchmarks, #75, rangé sous Configuration à risque),
+// « Analyses importées » (?view=scans, #73), « Fin de support des images »
 // (?view=eol), « Exposition » (?view=exposure, #72), « Configuration à risque » (?view=hardening,
 // #71), « Accès et activité » (?view=access, #90) et « Utilisateurs Portainer » (?view=access_portainer,
 // #81, rangé sous Accès et activité) de l'entrée Parc > Inventaire Docker : lecture seule, droit de
@@ -59,7 +62,7 @@ $activeView = in_array(
     $view,
     [
         Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING, Menu::TAB_ACCESS,
-        Menu::TAB_ACCESS_PORTAINER,
+        Menu::TAB_ACCESS_PORTAINER, Menu::TAB_BENCHMARKS,
     ],
     true
 ) ? $view : Menu::TAB_VERSIONS;
@@ -163,6 +166,22 @@ if ($view === Menu::TAB_SCANS) {
             'form_url'    => Connection::canView() ? Connection::getFormURL() : '',
             'config_url'  => Connection::canView() ? ConfigPage::url(ConfigPage::TAB_CONNECTIONS) : '',
         ],
+    ]);
+    Html::footer();
+
+    return;
+}
+if ($view === Menu::TAB_BENCHMARKS) {
+    // Bancs de conformité (#75) : rapports déposés par front/benchmark.form.php ; rien n'est lancé.
+    Html::header(Benchmark::getTypeName(2), '', 'assets', Menu::class, Menu::TAB_BENCHMARKS);
+    TemplateRenderer::getInstance()->display('@dockerinventory/benchmarks.html.twig', $tabs + [
+        'series'     => Benchmark::series(),
+        'targets'    => Benchmark::canCreate() ? Benchmark::targets() : ['node' => [], 'cluster' => []],
+        'tools'      => Benchmark::toolInfos(),
+        'max_mb'     => intdiv(BenchmarkParser::MAX_BYTES, 1024 * 1024),
+        'form_url'   => Benchmark::getFormURLForActions(),
+        'can_create' => Benchmark::canCreate(),
+        'can_purge'  => Benchmark::canPurge(),
     ]);
     Html::footer();
 
