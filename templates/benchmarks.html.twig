@@ -100,7 +100,7 @@
                 </p>
                 <ul class="small text-muted mb-0">
                     {% for tool in tools %}
-                        <li>{{ tool.label }}{{ __(' : ', 'dockerinventory') }}<code>{{ tool.command }}</code></li>
+                        <li>{{ tool.label }} - <code>{{ tool.command }}</code></li>
                     {% endfor %}
                 </ul>
             </div>

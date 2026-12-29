@@ -99,6 +99,33 @@ d'ajouter la correspondance. Branche d'un tag : la plus précise qui commence la
 `1.24.0-alpine`, `13` pour `13.4`) ; un tag moins précis (`7`) suit la branche la plus récente
 (`7.4`) ; un nom de code (`bookworm-slim`) donne la branche de ce nom.
 
+## Bancs de conformité
+
+**Parc > Inventaire Docker**, onglet **Configuration à risque**, écran **Bancs de conformité** :
+résultats de Docker Bench for Security, de kube-bench et de Kubescape, que vous lancez vous-même.
+Le plugin ne lance rien.
+
+| Outil | Commande | Se rattache à |
+| --- | --- | --- |
+| Docker Bench for Security | `sh docker-bench-security.sh -l rapport.log` (fichier `rapport.log.json`) | un hôte ou un nœud |
+| kube-bench | `kube-bench run --json --outputfile rapport.json` | un hôte ou un nœud |
+| Kubescape | `kubescape scan --format json --output rapport.json` | un cluster Kubernetes |
+
+1. Choisissez le fichier (JSON, 20 Mo au plus) et l'hôte, le nœud ou le cluster analysé, puis
+   **Importer** (droit « Importer une analyse »). La liste propose les nœuds et les clusters des
+   connexions de vos entités actives.
+2. Lisez le taux et, par section, les contrôles en échec (avec les ressources concernées pour
+   Kubescape, dix au plus par contrôle).
+3. Corrigez, relancez l'outil et importez le nouveau rapport : la carte indique l'écart de taux, les
+   nouveaux échecs et les contrôles corrigés. Les anciens rapports restent dans l'**Historique**.
+
+Le **taux** est la part des contrôles conformes parmi les conformes et les en échec. Un contrôle
+manuel, ignoré ou seulement informatif n'est ni l'un ni l'autre : `INFO`, `NOTE` et les contrôles
+« (Manual) » de Docker Bench ; `WARN` et `INFO` de kube-bench ; `skipped` et « irrelevant » de
+Kubescape. Le `WARN` de Docker Bench, lui, est un échec. Un rapport d'un autre format est refusé
+sans rien enregistrer. Les libellés des contrôles sont ceux du rapport importé. L'onglet **Services du
+nœud** de l'ordinateur rattaché rappelle les derniers résultats de l'hôte.
+
 ## Onglets des applications, ordinateurs et services
 
 | Objet | Onglet | Contenu |
