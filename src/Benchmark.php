@@ -116,7 +116,8 @@ class Benchmark extends BenchmarkBase
     {
         return [
             ScanReportException::UNKNOWN_FORMAT => __(
-                'Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench ou de Kubescape attendue.',
+                'Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench ou de Kubescape '
+                . 'attendue.',
                 'dockerinventory'
             ),
             ScanReportException::TOO_MANY => sprintf(
@@ -206,9 +207,13 @@ class Benchmark extends BenchmarkBase
         $found = self::targets()[$type][$target] ?? null;
         if ($found === null) {
             return self::refusal($type === self::TARGET_CLUSTER
-                ? __('Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en un.', 'dockerinventory')
+                ? __(
+                    'Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en un.',
+                    'dockerinventory'
+                )
                 : __(
-                    'Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un nœud : choisissez-en un.',
+                    'Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un nœud : '
+                    . 'choisissez-en un.',
                     'dockerinventory'
                 ));
         }
@@ -368,7 +373,8 @@ class Benchmark extends BenchmarkBase
     {
         global $DB;
 
-        foreach ($DB->request(['SELECT' => ['sections'], 'FROM' => self::getTable(), 'WHERE' => ['id' => $id]]) as $row) {
+        $query = ['SELECT' => ['sections'], 'FROM' => self::getTable(), 'WHERE' => ['id' => $id]];
+        foreach ($DB->request($query) as $row) {
             $sections = json_decode((string) $row['sections'], true);
 
             return is_array($sections) ? $sections : [];

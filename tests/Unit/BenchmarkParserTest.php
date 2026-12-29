@@ -151,9 +151,12 @@ final class BenchmarkParserTest extends TestCase
             'dockerbenchsecurity' => str_repeat('v', 500),
             'start' => 'http://169.254.169.254/',
             'tests' => [['id' => ['x'], 'desc' => str_repeat('s', 5000), 'results' => [
-                ['id' => str_repeat('1', 500), 'desc' => "<script>\x00\n" . str_repeat('d', 5000), 'result' => ['PASS']],
+                [
+                    'id' => str_repeat('1', 500), 'result' => ['PASS'],
+                    'desc' => "<script>\x00\n" . str_repeat('d', 5000),
+                ],
                 ['id' => ['pas un texte'], 'result' => 'PASS'],
-            ]]]],
+            ]]],
         ]));
 
         $check = $report['sections'][0]['checks'][0];

@@ -277,8 +277,9 @@ final class BenchmarkParser
             foreach (self::arr($result['controls'] ?? null) as $control) {
                 $control = self::arr($control);
                 $id = self::str($control['controlID'] ?? '', 64);
+                $state = self::str(self::arr($control['status'] ?? null)['status'] ?? '', 16);
                 if (
-                    $resource !== '' && self::str(self::arr($control['status'] ?? null)['status'] ?? '', 16) === 'failed'
+                    $resource !== '' && $state === 'failed'
                     && count($failing[$id] ?? []) < self::MAX_RESOURCES
                 ) {
                     $failing[$id][] = $resource;
