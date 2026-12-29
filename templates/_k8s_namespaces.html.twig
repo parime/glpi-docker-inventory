@@ -119,7 +119,8 @@
                                     {on: ns.deny_egress, label: __('Sortie', 'dockerinventory')},
                                 ] %}
                                     <div>
-                                        <i class="ti {{ direction.on ? 'ti-check text-success' : 'ti-x text-danger' }} me-1"
+                                        {% set mark = direction.on ? 'ti-check text-success' : 'ti-x text-danger' %}
+                                        <i class="ti {{ mark }} me-1"
                                            aria-hidden="true"></i>
                                         {{- direction.label }} :
                                         {{ direction.on ? __('oui', 'dockerinventory') : __('non', 'dockerinventory') }}
