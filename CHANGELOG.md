@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-29
+
 ### Added
 
 - **Bancs de conformité** (#75). Import des sorties JSON de
