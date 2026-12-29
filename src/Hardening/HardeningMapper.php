@@ -60,6 +60,17 @@ final class HardeningMapper
     public const NO_CPU_LIMIT = 'no_cpu_limit';
     public const WRITABLE_ROOTFS = 'writable_rootfs';
 
+    /** Protections du namespace Kubernetes (#199), voir Kubernetes\NamespacePosture. */
+    public const NO_NETWORK_POLICY = 'k8s_no_network_policy';
+    public const INGRESS_UNRESTRICTED = 'k8s_ingress_unrestricted';
+    public const EGRESS_UNRESTRICTED = 'k8s_egress_unrestricted';
+    public const POD_SECURITY_OPEN = 'k8s_pod_security_open';
+
+    /** Écarts du namespace, dont la gravité est réglable dans la configuration du plugin. */
+    public const NAMESPACE_RULES = [
+        self::NO_NETWORK_POLICY, self::INGRESS_UNRESTRICTED, self::EGRESS_UNRESTRICTED, self::POD_SECURITY_OPEN,
+    ];
+
     /** Écart => gravité, dans l'ordre d'affichage. */
     public const RULES = [
         self::PRIVILEGED             => self::SEVERITY_CRITICAL,
@@ -70,11 +81,15 @@ final class HardeningMapper
         self::SENSITIVE_MOUNT        => self::SEVERITY_HIGH,
         self::PLAINTEXT_SECRET       => self::SEVERITY_HIGH,
         self::HOST_IPC               => self::SEVERITY_MEDIUM,
+        self::NO_NETWORK_POLICY      => self::SEVERITY_MEDIUM,
+        self::INGRESS_UNRESTRICTED   => self::SEVERITY_MEDIUM,
+        self::POD_SECURITY_OPEN      => self::SEVERITY_MEDIUM,
         self::ADDED_CAPABILITIES     => self::SEVERITY_MEDIUM,
         self::ROOT_USER              => self::SEVERITY_MEDIUM,
         self::NO_MEMORY_LIMIT        => self::SEVERITY_LOW,
         self::NO_CPU_LIMIT           => self::SEVERITY_LOW,
         self::WRITABLE_ROOTFS        => self::SEVERITY_LOW,
+        self::EGRESS_UNRESTRICTED    => self::SEVERITY_LOW,
     ];
 
     /** Capacités qui donnent la main sur l'hôte ou ses autres conteneurs. */
@@ -468,23 +483,46 @@ final class HardeningMapper
     }
 
     /**
-     * Gravité d'un écart (basse pour un code inconnu).
+     * Écarts d'un conteneur complétés par ceux de son namespace (#199).
+     *
+     * @param list<Finding> $findings
+     * @param array<string, string> $namespace Code (NAMESPACE_RULES) => détail.
+     * @return list<Finding>
      */
-    public static function severity(string $code): string
+    public static function withNamespace(array $findings, array $namespace): array
     {
-        return self::RULES[$code] ?? self::SEVERITY_LOW;
+        foreach ($namespace as $code => $detail) {
+            if (in_array($code, self::NAMESPACE_RULES, true)) {
+                $findings[] = self::finding($code, $detail);
+            }
+        }
+
+        return self::sort($findings);
+    }
+
+    /**
+     * Gravité d'un écart (basse pour un code inconnu).
+     *
+     * @param array<string, string> $overrides Gravités choisies (#199) : code => gravité.
+     */
+    public static function severity(string $code, array $overrides = []): string
+    {
+        $chosen = in_array($code, self::NAMESPACE_RULES, true) ? ($overrides[$code] ?? '') : '';
+
+        return in_array($chosen, self::SEVERITIES, true) ? $chosen : (self::RULES[$code] ?? self::SEVERITY_LOW);
     }
 
     /**
      * Gravité la plus haute d'une liste, '' si elle est vide.
      *
      * @param list<string> $codes
+     * @param array<string, string> $overrides
      */
-    public static function worst(array $codes): string
+    public static function worst(array $codes, array $overrides = []): string
     {
         foreach (self::SEVERITIES as $severity) {
             foreach ($codes as $code) {
-                if (self::severity($code) === $severity) {
+                if (self::severity($code, $overrides) === $severity) {
                     return $severity;
                 }
             }
@@ -538,12 +576,17 @@ final class HardeningMapper
      *
      * @param list<Finding> $findings
      * @param array<string, string> $exceptions Code => date de fin (AAAA-MM-JJ).
+     * @param array<string, string> $overrides Gravités choisies (#199).
      * @return list<array{code: string, detail: string, variables?: list<Variable>, severity: string,
      *     exception: string}>
      *     `exception` : « active », « expired » ou ''.
      */
-    public static function evaluate(array $findings, array $exceptions, string $today): array
-    {
+    public static function evaluate(
+        array $findings,
+        array $exceptions,
+        string $today,
+        array $overrides = []
+    ): array {
         $rows = [];
         foreach ($findings as $finding) {
             $end = $exceptions[$finding['code']] ?? null;
@@ -551,7 +594,10 @@ final class HardeningMapper
             if ($end !== null) {
                 $state = substr($end, 0, 10) >= substr($today, 0, 10) ? 'active' : 'expired';
             }
-            $rows[] = $finding + ['severity' => self::severity($finding['code']), 'exception' => $state];
+            $rows[] = $finding + [
+                'severity'  => self::severity($finding['code'], $overrides),
+                'exception' => $state,
+            ];
         }
 
         return $rows;

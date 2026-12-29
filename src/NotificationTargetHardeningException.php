@@ -99,7 +99,7 @@ class NotificationTargetHardeningException extends NotificationTarget
         $hasService = $serviceId > 0 && $service->getFromDB($serviceId);
         $code = (string) ($fields['code'] ?? '');
         $severities = Hardening::severityInfos();
-        $severity = Hardening\HardeningMapper::severity($code);
+        $severity = Hardening\HardeningMapper::severity($code, Hardening::severityOverrides());
         $end = substr((string) ($fields['date_end'] ?? ''), 0, 10);
         $authorId = (int) ($fields['users_id'] ?? 0);
         $days = HardeningException::daysLeft($end, (string) ($_SESSION['glpi_currenttime'] ?? date('Y-m-d')));

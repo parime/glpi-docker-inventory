@@ -32,6 +32,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesException;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesImporter;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
+use GlpiPlugin\Dockerinventory\Kubernetes\NamespaceInventory;
 use GlpiPlugin\Dockerinventory\Kubernetes\TrivyOperatorReader;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessReader;
@@ -718,6 +719,8 @@ class Connection extends ConnectionBase
         // Plateforme (#201) : objets à migrer et suivi du ticket (le ticket reste).
         $DB->delete(PlatformInventory::MIGRATIONS_TABLE, $where);
         $DB->delete(PlatformTickets::TABLE, $where);
+        // Protections des namespaces (#199).
+        $DB->delete(NamespaceInventory::TABLE, $where);
     }
 
     /**

@@ -171,6 +171,18 @@ final class RiskCombination
                     'dockerinventory'
                 ),
             ],
+            CombinationRules::NO_NETWORK_POLICY => [
+                'label' => __('Exposé dans un namespace sans politique réseau', 'dockerinventory'),
+                'icon'  => 'ti ti-network-off',
+                'help'  => __(
+                    'Une intrusion dans ce service joignable pourrait atteindre librement les autres pods.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'Créer des politiques réseau dans le namespace, en commençant par un refus par défaut.',
+                    'dockerinventory'
+                ),
+            ],
             CombinationRules::ROOT => [
                 'label' => __('Exposé et exécuté en root', 'dockerinventory'),
                 'icon'  => 'ti ti-user-exclamation',

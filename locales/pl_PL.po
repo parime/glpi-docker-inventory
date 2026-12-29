@@ -6680,3 +6680,120 @@ msgstr "Brak znanego harmonogramu końca wsparcia dla tego składnika."
 #, php-format
 msgid "Plateforme à mettre à jour : %s"
 msgstr "Platforma do aktualizacji: %s"
+
+msgid "Namespaces Kubernetes : réseau et Pod Security"
+msgstr "Przestrzenie nazw Kubernetes: sieć i Pod Security"
+
+msgid "L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est pas vérifié par ce plugin."
+msgstr "Działanie NetworkPolicy zależy od wtyczki sieciowej klastra, której ta wtyczka nie sprawdza."
+
+msgid "Documentation Kubernetes"
+msgstr "Dokumentacja Kubernetes"
+
+msgid "Refus par défaut : une politique vise tous les pods et ne permet rien, sans autre politique qui ouvre tout."
+msgstr "Domyślna odmowa: polityka obejmuje wszystkie pody i na nic nie pozwala, a żadna inna nie otwiera wszystkiego."
+
+msgid "La couverture est calculée sur les étiquettes du modèle de pod des charges."
+msgstr "Pokrycie jest obliczane na podstawie etykiet szablonu poda obciążeń."
+
+msgid "Pod Security"
+msgstr "Pod Security"
+
+msgid "Politiques réseau"
+msgstr "Polityki sieciowe"
+
+msgid "Refus par défaut"
+msgstr "Domyślna odmowa"
+
+msgid "Charges non couvertes"
+msgstr "Niepokryte obciążenia"
+
+msgid "Aucun niveau imposé par étiquette"
+msgstr "Brak poziomu wymuszonego etykietą"
+
+msgid "Non lu"
+msgstr "Nie odczytano"
+
+msgid "Le compte ne peut pas lire les NetworkPolicy, ou leur lecture a échoué."
+msgstr "Konto nie może odczytać NetworkPolicy lub odczyt się nie powiódł."
+
+msgid "Aucune"
+msgstr "Brak"
+
+msgid "Entrée"
+msgstr "Wejście"
+
+msgid "Sortie"
+msgstr "Wyjście"
+
+msgid "oui"
+msgstr "tak"
+
+msgid "non"
+msgstr "nie"
+
+msgid "Aucune charge"
+msgstr "Brak obciążeń"
+
+msgid "Choisir la gravité des écarts liés au réseau et à Pod Security d’un namespace Kubernetes."
+msgstr "Wybierz wagę ustaleń dotyczących sieci i Pod Security przestrzeni nazw Kubernetes."
+
+msgid "Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à risque."
+msgstr "Te ustalenia pojawiają się w Zasoby > Inwentarz Docker > Ryzykowna konfiguracja."
+
+msgid "Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
+msgstr "Bezpieczeństwo i separacja sieci (ISO 27001, zabezpieczenia A.8.20 i A.8.22)."
+
+msgid "Gravité des écarts de namespace"
+msgstr "Waga ustaleń przestrzeni nazw"
+
+msgid "par défaut"
+msgstr "domyślnie"
+
+msgid "Gravités"
+msgstr "Wagi"
+
+msgid "Namespace sans politique réseau"
+msgstr "Przestrzeń nazw bez polityki sieciowej"
+
+msgid "Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en entrée comme en sortie."
+msgstr "Brak NetworkPolicy w przestrzeni nazw: jej pody komunikują się swobodnie, przychodząco i wychodząco."
+
+msgid "Créer une politique « refus par défaut », puis autoriser seulement les flux utiles."
+msgstr "Utwórz politykę domyślnej odmowy, a następnie zezwól tylko na potrzebny ruch."
+
+msgid "Trafic entrant non restreint"
+msgstr "Nieograniczony ruch przychodzący"
+
+msgid "Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les joindre."
+msgstr "Żadna NetworkPolicy przestrzeni nazw nie obejmuje tych podów dla ruchu przychodzącego: wszystko może się z nimi połączyć."
+
+msgid "Ajouter une politique d’entrée qui vise ces pods."
+msgstr "Dodaj politykę ruchu przychodzącego obejmującą te pody."
+
+msgid "Trafic sortant non restreint"
+msgstr "Nieograniczony ruch wychodzący"
+
+msgid "Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent joindre tout."
+msgstr "Żadna NetworkPolicy przestrzeni nazw nie obejmuje tych podów dla ruchu wychodzącego: mogą łączyć się ze wszystkim."
+
+msgid "Ajouter une politique de sortie qui vise ces pods."
+msgstr "Dodaj politykę ruchu wychodzącego obejmującą te pody."
+
+msgid "Pod Security non imposé sur le namespace"
+msgstr "Pod Security niewymuszone w przestrzeni nazw"
+
+msgid "Aucun niveau baseline ou restricted imposé par étiquette : un réglage du cluster, non lu, peut s’appliquer."
+msgstr "Etykieta nie wymusza poziomu baseline ani restricted: może obowiązywać nieodczytywane ustawienie klastra."
+
+msgid "Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou restricted) sur le namespace."
+msgstr "Ustaw etykietę pod-security.kubernetes.io/enforce (baseline lub restricted) na przestrzeni nazw."
+
+msgid "Exposé dans un namespace sans politique réseau"
+msgstr "Wystawione w przestrzeni nazw bez polityki sieciowej"
+
+msgid "Une intrusion dans ce service joignable pourrait atteindre librement les autres pods."
+msgstr "Włamanie do tej dostępnej usługi mogłoby swobodnie sięgnąć innych podów."
+
+msgid "Créer des politiques réseau dans le namespace, en commençant par un refus par défaut."
+msgstr "Utwórz polityki sieciowe w przestrzeni nazw, zaczynając od domyślnej odmowy."

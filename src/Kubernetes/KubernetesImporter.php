@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Kubernetes;
 
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
+use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\InventoryStore;
 use GlpiPlugin\Dockerinventory\Node;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
@@ -141,7 +142,7 @@ final class KubernetesImporter
         $lists = [];
         $resources = [
             'nodes', 'pods', 'replicasets', 'cronjobs', 'deployments', 'statefulsets', 'daemonsets', 'services',
-            'ingresses',
+            'ingresses', 'networkpolicies',
         ];
         foreach ($resources as $resource) {
             $lists[$resource] = $this->read($client, $resource, $report);
@@ -215,6 +216,46 @@ final class KubernetesImporter
                     $routes[ExposureMapper::workloadKey($workload['service_uid'])] ?? []
                 );
             }
+        }
+
+        // Protections des namespaces (#199). Politiques non lues (droit absent, erreur, liste
+        // coupée) : « non lu », jamais « aucune politique ».
+        $policies = $lists['networkpolicies'] !== null && !isset($this->incomplete['networkpolicies'])
+            ? NamespacePosture::policies($lists['networkpolicies'])
+            : null;
+        $pods = [];
+        foreach ($workloads as $workload) {
+            $pods[$workload['stack_name']][$workload['workload']] = [
+                'namespace' => $workload['stack_name'],
+                'workload'  => $workload['workload'],
+                'labels'    => $workload['pod_labels'],
+            ];
+        }
+        $posture = [];
+        foreach (NamespacePosture::levels($namespaces['items']) as $name => $levels) {
+            if (KubernetesMapper::isExcluded((string) $name, $excluded)) {
+                continue;
+            }
+            $members = array_values($pods[$name] ?? []);
+            $posture[$name] = $levels + [
+                'name'      => (string) $name,
+                'workloads' => count($members),
+                'network'   => $policies === null
+                    ? null : NamespacePosture::network($policies[$name] ?? [], $members),
+            ];
+        }
+        foreach ($workloads as $i => $workload) {
+            $row = $posture[$workload['stack_name']] ?? null;
+            if ($row === null) {
+                continue;
+            }
+            $workloads[$i]['hardening'] = HardeningMapper::encode(HardeningMapper::withNamespace(
+                HardeningMapper::decode($workload['hardening']) ?? [],
+                NamespacePosture::findings($row, $row['network'], $row['name'], $workload['workload'])
+            ));
+        }
+        if ($posture !== []) {
+            NamespaceInventory::replace($connectionId, array_values($posture), $this->store->now());
         }
 
         $stackRows = [];

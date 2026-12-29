@@ -1,0 +1,72 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Écran « Gravités » de la page de configuration du plugin (#199) : gravité des écarts liés au
+   namespace Kubernetes. Réglage seulement ; les écarts se lisent dans Parc > Inventaire Docker. #}
+<div class="container-fluid">
+    {{ include('@dockerinventory/_page_help.html.twig', {
+        page: 'severities',
+        purpose: __(
+            'Choisir la gravité des écarts liés au réseau et à Pod Security d’un namespace Kubernetes.',
+            'dockerinventory'
+        ),
+        expected: __(
+            'Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à risque.',
+            'dockerinventory'
+        ),
+        reference: __(
+            'Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22).',
+            'dockerinventory'
+        ),
+    }) }}
+    {{ include('@dockerinventory/_section_nav.html.twig') }}
+    {# Retour vers l'assistant de configuration quand la page est ouverte depuis une étape (#180). #}
+    {{ include('@dockerinventory/_setup_wizard_banner.html.twig') }}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title mb-0">
+                <i class="ti ti-adjustments me-2" aria-hidden="true"></i>
+                {{ __('Gravité des écarts de namespace', 'dockerinventory') }}
+            </h2>
+        </div>
+        <form method="post" action="{{ page_url }}" class="card-body">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            {% for row in rows %}
+                <div class="row g-2 align-items-center mb-3">
+                    <div class="col-md-8">
+                        <label class="form-label mb-0" for="dockerinventory-severity-{{ row.code }}">
+                            <i class="{{ row.icon }} me-1" aria-hidden="true"></i>{{ row.label }}
+                        </label>
+                        <div class="small text-muted">{{ row.help }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="dockerinventory-severity-{{ row.code }}"
+                                name="severity[{{ row.code }}]">
+                            {% for code, severity in severities %}
+                                <option value="{{ code }}" {{ code == row.current ? 'selected' : '' }}>
+                                    {{- severity.label }}{% if code == row.default %} (
+                                    {{- __('par défaut', 'dockerinventory') }}){% endif -%}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            {% endfor %}
+            <button type="submit" name="save_severities" value="1" class="btn btn-primary">
+                <i class="ti ti-device-floppy me-1" aria-hidden="true"></i>{{ __('Enregistrer', 'dockerinventory') }}
+            </button>
+        </form>
+    </div>
+</div>

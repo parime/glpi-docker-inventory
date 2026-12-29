@@ -40,7 +40,8 @@ use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
  *     image: string, tag: string, digest: string, mode: string, replicas: int|null,
  *     running_replicas: int, ports: string, networks: string, secrets: string, volumes: string,
  *     state: string, restart_policy: string, container_uids: string, container_names: string,
- *     placement: array<string, int>, routes?: string, hardening: string}
+ *     placement: array<string, int>, routes?: string, hardening: string,
+ *     pod_labels: array<string, string>, workload: string}
  * @phpstan-type PodIndex array<string, array{digests: array<string, array<string, int>>,
  *     placement: array<string, int>}>
  * @phpstan-type K8sNode array{node_uid: string, hostname: string, role: string, availability: string,
@@ -371,6 +372,9 @@ final class KubernetesMapper
                     'container_uids'   => '',
                     'container_names'  => $containerName,
                     'placement'        => $index['placement'],
+                    // Étiquettes du modèle de pod : couverture par les politiques réseau (#199).
+                    'pod_labels'       => self::stringMap(self::arr($template['metadata'] ?? null)['labels'] ?? null),
+                    'workload'         => $kind . '/' . $name,
                     // Configuration à risque (#71) : réglages de sécurité du modèle de pod seulement.
                     'hardening'        => HardeningMapper::encode(
                         HardeningMapper::fromPodSpec($podSpec, $container, $environment)
@@ -588,6 +592,16 @@ final class KubernetesMapper
         }
 
         return null;
+    }
+
+    /**
+     * Étiquettes d'un objet : seulement les valeurs scalaires, en texte.
+     *
+     * @return array<string, string>
+     */
+    private static function stringMap(mixed $value): array
+    {
+        return array_map('strval', array_filter(self::arr($value), 'is_scalar'));
     }
 
     /**

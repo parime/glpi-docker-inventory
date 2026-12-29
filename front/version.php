@@ -30,6 +30,7 @@ use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\HardeningException;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
+use GlpiPlugin\Dockerinventory\Kubernetes\NamespaceInventory;
 use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleClient;
@@ -236,6 +237,10 @@ if ($view === Menu::TAB_HARDENING) {
     Html::header(Hardening::getTypeName(1), '', 'assets', Menu::class, Menu::TAB_HARDENING);
     TemplateRenderer::getInstance()->display('@dockerinventory/hardening.html.twig', $tabs + [
         'services'         => $data['services'],
+        // Protections des namespaces Kubernetes (#199).
+        'namespaces'       => NamespaceInventory::visible(),
+        'severities_url'   => (bool) Session::haveRight(Connection::RIGHTNAME, UPDATE)
+            ? ConfigPage::url(ConfigPage::TAB_SEVERITIES) : '',
         'counts'           => $data['counts'],
         'rate'             => $data['rate'],
         'rate_serious'     => $data['rate_serious'],

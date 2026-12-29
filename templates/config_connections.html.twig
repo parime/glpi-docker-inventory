@@ -31,8 +31,12 @@
     {{ include('@dockerinventory/_plugin_version.html.twig') }}
     {# Assistant de première configuration (#180) : juste après l'encadré de version. #}
     {{ include('@dockerinventory/_setup_wizard_banner.html.twig') }}
-    <div class="d-flex mb-3">
-        <a href="{{ add_url }}" class="btn btn-primary ms-auto">
+    <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+        <a href="{{ severities_url }}" class="btn btn-outline-secondary">
+            <i class="ti ti-adjustments me-1" aria-hidden="true"></i>
+            {{- __('Gravité des écarts de namespace', 'dockerinventory') }}
+        </a>
+        <a href="{{ add_url }}" class="btn btn-primary">
             <i class="ti ti-plus me-1" aria-hidden="true"></i>{{ __('Ajouter une connexion', 'dockerinventory') }}
         </a>
     </div>

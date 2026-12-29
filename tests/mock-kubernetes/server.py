@@ -6,7 +6,7 @@ requête (on peut donc ajouter une charge ou changer un état pendant un test) :
   GET /api/v1/{namespaces,nodes,pods}            listes de tout le cluster ;
   GET /apis/apps/v1/{deployments,statefulsets,daemonsets,replicasets} ;
   GET /apis/batch/v1/cronjobs ;
-  GET /api/v1/{services,serviceaccounts}, /apis/networking.k8s.io/v1/ingresses ;
+  GET /api/v1/{services,serviceaccounts}, /apis/networking.k8s.io/v1/{ingresses,networkpolicies} ;
   GET /apis/rbac.authorization.k8s.io/v1/{clusterroles,clusterrolebindings,roles,rolebindings} ;
   GET /apis/aquasecurity.github.io/v1alpha1/{vulnerabilityreports,configauditreports,
       exposedsecretreports,rbacassessmentreports} : rapports de Trivy Operator (#89). Ressource
@@ -58,6 +58,7 @@ RESOURCES = {
     '/apis/batch/v1/cronjobs': 'cronjobs',
     '/api/v1/services': 'services',
     '/apis/networking.k8s.io/v1/ingresses': 'ingresses',
+    '/apis/networking.k8s.io/v1/networkpolicies': 'networkpolicies',
     '/apis/rbac.authorization.k8s.io/v1/clusterroles': 'clusterroles',
     '/apis/rbac.authorization.k8s.io/v1/clusterrolebindings': 'clusterrolebindings',
     '/apis/rbac.authorization.k8s.io/v1/roles': 'roles',

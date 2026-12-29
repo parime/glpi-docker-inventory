@@ -32,6 +32,12 @@ final class ConfigPage
     public const TAB_EXPLOITS = 'exploits';
     public const TAB_CERTIFICATES = 'certificates';
     /**
+     * Gravité des écarts de namespace Kubernetes (#199) : écran hors de la barre d'onglets (elle doit
+     * tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et depuis la
+     * configuration à risque.
+     */
+    public const TAB_SEVERITIES = 'severities';
+    /**
      * Assistant de première configuration (#180) : écran de la page de configuration, ouvert par
      * l'encadré placé sous « Version du plugin » (bandeau), hors de la barre d'onglets (elle doit
      * tenir sur une ligne à 1280 px de large) ; pas de menu de plus.
@@ -97,6 +103,31 @@ final class ConfigPage
     }
 
     /**
+     * Écran « Gravités » : écarts de namespace Kubernetes (#199) et gravité choisie.
+     *
+     * @return list<array{code: string, label: string, help: string, icon: string, current: string,
+     *     default: string}>
+     */
+    public static function severityRows(): array
+    {
+        $infos = Hardening::infos();
+        $overrides = Hardening::severityOverrides();
+        $rows = [];
+        foreach (Hardening\HardeningMapper::NAMESPACE_RULES as $code) {
+            $rows[] = [
+                'code'    => $code,
+                'label'   => $infos[$code]['label'],
+                'help'    => $infos[$code]['help'],
+                'icon'    => $infos[$code]['icon'],
+                'current' => Hardening\HardeningMapper::severity($code, $overrides),
+                'default' => Hardening\HardeningMapper::severity($code),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
      * Encadré de l'assistant de configuration (#180), juste après l'encadré « Version du plugin » :
      * avancement, et retour vers l'assistant quand la page a été ouverte depuis une étape (wizard=1).
      *
@@ -149,7 +180,8 @@ final class ConfigPage
      */
     public static function tab(string $requested): string
     {
-        return in_array($requested, [...self::TABS, self::TAB_SETUP], true) ? $requested : self::TAB_CONNECTIONS;
+        return in_array($requested, [...self::TABS, self::TAB_SETUP, self::TAB_SEVERITIES], true)
+            ? $requested : self::TAB_CONNECTIONS;
     }
 
     /**

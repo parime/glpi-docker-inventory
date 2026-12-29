@@ -1,7 +1,9 @@
 {
   "version": {"major": "1", "minor": "31", "gitVersion": "v1.31.4", "platform": "linux/amd64"},
   "namespaces": [
-    {"metadata": {"name": "boutique", "uid": "ns-0001"}},
+    {"metadata": {"name": "boutique", "uid": "ns-0001",
+                  "labels": {"pod-security.kubernetes.io/enforce": "baseline",
+                             "pod-security.kubernetes.io/warn": "restricted"}}},
     {"metadata": {"name": "intranet", "uid": "ns-0002"}},
     {"metadata": {"name": "supervision", "uid": "ns-0003"}},
     {"metadata": {"name": "bac-a-sable", "uid": "ns-0004"}},
@@ -174,6 +176,16 @@
     {"metadata": {"name": "portail", "namespace": "intranet"},
      "spec": {"type": "NodePort", "selector": {"app": "portail"},
               "ports": [{"port": 80, "nodePort": 30080, "protocol": "TCP"}]}}
+  ],
+  "networkpolicies": [
+    {"metadata": {"name": "refus-entree", "namespace": "boutique"},
+     "spec": {"podSelector": {}, "policyTypes": ["Ingress"]}},
+    {"metadata": {"name": "sortie-vitrine", "namespace": "boutique"},
+     "spec": {"podSelector": {"matchLabels": {"app": "vitrine"}}, "policyTypes": ["Egress"],
+              "egress": [{"ports": [{"protocol": "TCP", "port": 5432}]}]}},
+    {"metadata": {"name": "entree-portail", "namespace": "intranet"},
+     "spec": {"podSelector": {"matchExpressions": [{"key": "app", "operator": "In", "values": ["portail"]}]},
+              "ingress": [{"from": [{"podSelector": {}}]}]}}
   ],
   "ingresses": [
     {"metadata": {"name": "vitrine", "namespace": "boutique"},
