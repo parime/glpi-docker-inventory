@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 
 use Appliance;
+use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Api\Evidence;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Hardening;
@@ -46,6 +47,9 @@ final class NamespaceProtectionTest extends TestCase
 
     private int $connectionId = 0;
 
+    /** Session de connexion enregistrée par le test (GLPI 12), supprimée au tearDown. */
+    private ?string $trackedSession = null;
+
     protected function setUp(): void
     {
         $this->fixture = KubernetesFixture::load();
@@ -60,6 +64,7 @@ final class NamespaceProtectionTest extends TestCase
             'api_key'     => KubernetesFixture::TOKEN,
         ]);
         $this->assertGreaterThan(0, $this->connectionId);
+        $this->trackSession();
     }
 
     protected function tearDown(): void
@@ -67,6 +72,10 @@ final class NamespaceProtectionTest extends TestCase
         global $DB;
 
         Hardening::uninstallSettings();
+        if ($this->trackedSession !== null) {
+            $DB->delete('glpi_users_sessions', ['login_session_uid' => $this->trackedSession]);
+            $this->trackedSession = null;
+        }
         foreach (
             $DB->request(['SELECT' => ['appliances_id'], 'FROM' => InventoryStore::STACKS_TABLE,
             'WHERE' => ['plugin_dockerinventory_connections_id' => $this->connectionId]]) as $stack
@@ -124,18 +133,35 @@ final class NamespaceProtectionTest extends TestCase
         $codes = $this->codes('k8s/daemonset/supervision/collecteur/');
         $this->assertNotContains(HardeningMapper::NO_NETWORK_POLICY, $codes);
         $this->assertContains(HardeningMapper::POD_SECURITY_OPEN, $codes);
-        $this->assertSame(0, Evidence::network()['counts']['without_policy'] ?? null);
+        $evidence = Evidence::network();
+        $this->assertNotNull($evidence);
+        $this->assertGreaterThan(0, $evidence['counts']['netpol_unread']);
 
-        $html = $this->page();
+        // Seulement les namespaces de ce test : la base peut en contenir d'autres.
+        $html = TemplateRenderer::getInstance()->render(
+            '@dockerinventory/_k8s_namespaces.html.twig',
+            ['namespaces' => array_values($namespaces)]
+        );
         $this->assertStringContainsString('data-dockerinventory-netpol="unread"', $html);
         $this->assertStringNotContainsString('data-dockerinventory-netpol="0"', $html);
     }
 
     public function testRenderingAndChosenSeverity(): void
     {
+        // Étiquette de namespace hostile : jamais restituée telle quelle.
+        $this->fixture['namespaces'][1]['metadata']['labels'] = [
+            'pod-security.kubernetes.io/enforce' => '<img src=x onerror=a()>',
+        ];
         $this->import();
         $html = $this->page();
         $this->assertStringContainsString('data-dockerinventory-cni="unverified"', $html);
+        // Gabarit seul : la page entière d'une instance en mode débogage contient les requêtes SQL.
+        $block = TemplateRenderer::getInstance()->render(
+            '@dockerinventory/_k8s_namespaces.html.twig',
+            ['namespaces' => array_values($this->namespaces())]
+        );
+        $this->assertStringNotContainsString('<img src=x onerror', $block);
+        $this->assertStringContainsString('&lt;img src=x onerror', $block);
         $this->assertStringContainsString('data-dockerinventory-namespace="boutique"', $html);
         $this->assertStringContainsString('data-dockerinventory-netpol="0"', $html);
 
@@ -149,6 +175,34 @@ final class NamespaceProtectionTest extends TestCase
             HardeningMapper::SEVERITY_MEDIUM,
             Hardening::severityOverrides()[HardeningMapper::POD_SECURITY_OPEN]
         );
+    }
+
+    /**
+     * GLPI 12 n'accepte une session que si elle figure dans glpi_users_sessions (comme dans
+     * XssTest) ; sans effet sur GLPI 11.
+     */
+    private function trackSession(): void
+    {
+        global $DB;
+
+        $uid = $_SESSION['login_session_uid'] ?? null;
+        if (
+            !is_string($uid) || !$DB->tableExists('glpi_users_sessions')
+            || countElementsInTable('glpi_users_sessions', ['login_session_uid' => $uid]) > 0
+        ) {
+            return;
+        }
+        $DB->insert('glpi_users_sessions', [
+            'users_id'          => (int) \Session::getLoginUserID(),
+            'login_session_uid' => $uid,
+            'session_file'      => 'sess_' . session_id(),
+            'ip_address'        => '::1',
+            'user_agent'        => 'PHPUnit',
+            'auth_type'         => \Auth::DB_GLPI,
+            'created_at'        => \Session::getCurrentTime(),
+            'last_activity_at'  => \Session::getCurrentTime(),
+        ]);
+        $this->trackedSession = $uid;
     }
 
     /**
