@@ -222,7 +222,7 @@ final class BenchmarkTest extends TestCase
             'dockerbenchsecurity' => self::XSS,
             'tests' => [['id' => self::XSS, 'desc' => self::XSS, 'results' => [
                 ['id' => self::XSS, 'desc' => self::XSS, 'result' => 'WARN'],
-            ]]]],
+            ]]],
         ]), self::XSS . '.json', 'node:' . $this->node);
         $this->assertTrue($result['ok'], $result['message']);
 
