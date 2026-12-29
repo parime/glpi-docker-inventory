@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-29
+
 ### Added
 
 - **Politiques réseau et Pod Security par namespace Kubernetes** (#199). Lecture seule des
