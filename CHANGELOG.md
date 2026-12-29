@@ -5,6 +5,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Bancs de conformité** (#75). Import des sorties JSON de
+  [Docker Bench for Security](https://github.com/docker/docker-bench-security),
+  [kube-bench](https://github.com/aquasecurity/kube-bench) et
+  [Kubescape](https://github.com/kubescape/kubescape), rattachées à un hôte, un nœud ou un cluster
+  inventorié (**Configuration à risque > Bancs de conformité**, et onglet du nœud sur l'ordinateur) :
+  taux, contrôles en échec par section, écart avec l'import précédent, historique. Les contrôles
+  manuels, ignorés ou informatifs ne comptent ni comme conformes ni comme en échec. Droits des
+  analyses importées, preuve `Evidence::benchmarks()` (A.8.9). Rien n'est lancé.
+
 ## [0.27.0] - 2026-12-29
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

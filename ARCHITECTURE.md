@@ -49,6 +49,8 @@ dockerinventory/
 │   │   ├── ScanReportParser.php   rapports JSON de Trivy et Grype, SARIF (Docker Scout...) : lecture
 │   │   │                          bornée, gravités, corrigeables (fonctions pures)
 │   │   └── ScanReportException.php codes stables, jamais le contenu du fichier
+│   ├── Benchmark.php          banc de conformité importé (#75) : import, historique, évolution
+│   ├── Benchmark/BenchmarkParser.php sorties JSON de Docker Bench, kube-bench et Kubescape (fonctions pures)
 │   ├── VolumeBackup.php       sauvegarde déclarée d'un volume (#78) : onglet « Volumes et sauvegarde »
 │   │                          des services, droit propre (CREATE, PURGE), compteur volumes_unbacked
 │   ├── AccessReview.php       accès et activité (#90) : revue des droits Kubernetes (sous-page,

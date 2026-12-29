@@ -38,6 +38,8 @@ use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
  */
 final class ScanReportParser
 {
+    use ReportValuesTrait;
+
     public const MAX_BYTES = 20 * 1024 * 1024;
     public const MAX_DEPTH = 64;
     public const MAX_FINDINGS = 100000;
@@ -75,22 +77,7 @@ final class ScanReportParser
      */
     public static function parse(string $content, string $reference = ''): array
     {
-        if (strlen($content) > self::MAX_BYTES) {
-            throw new ScanReportException(ScanReportException::TOO_LARGE);
-        }
-        if (str_starts_with($content, "\xEF\xBB\xBF")) {
-            $content = substr($content, 3);
-        }
-        if (trim($content) === '') {
-            throw new ScanReportException(ScanReportException::EMPTY);
-        }
-        try {
-            $data = json_decode($content, true, self::MAX_DEPTH, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
-        } catch (\JsonException $e) {
-            throw new ScanReportException(
-                $e->getCode() === JSON_ERROR_DEPTH ? ScanReportException::TOO_DEEP : ScanReportException::INVALID_JSON
-            );
-        }
+        $data = self::decode($content);
         if (!is_array($data) || array_is_list($data)) {
             throw new ScanReportException(ScanReportException::UNKNOWN_FORMAT);
         }
@@ -529,52 +516,5 @@ final class ScanReportParser
         $rank = array_search($severity, self::COUNTED, true);
 
         return $rank === false ? count(self::COUNTED) : (int) $rank;
-    }
-
-    /**
-     * Date ISO 8601 => « AAAA-MM-JJ HH:MM:SS » (fuseau du serveur), null si absente ou invraisemblable.
-     */
-    private static function date(mixed $value): ?string
-    {
-        $value = self::str($value, 64);
-        if ($value === '') {
-            return null;
-        }
-        try {
-            $date = new \DateTimeImmutable($value);
-        } catch (\Exception) {
-            return null;
-        }
-        $year = (int) $date->format('Y');
-        if ($year < 2000 || $year > 2100) {
-            return null;
-        }
-
-        return $date->setTimezone(new \DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s');
-    }
-
-    /**
-     * @return array<mixed>
-     */
-    private static function arr(mixed $value): array
-    {
-        return is_array($value) ? $value : [];
-    }
-
-    /**
-     * Texte d'une valeur scalaire, sans caractère de contrôle, tronqué ; '' pour le reste.
-     */
-    private static function str(mixed $value, int $max): string
-    {
-        if (!is_string($value) && !is_int($value) && !is_float($value)) {
-            return '';
-        }
-        $value = (string) $value;
-        if (!mb_check_encoding($value, 'UTF-8')) {
-            return '';
-        }
-        $value = trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $value));
-
-        return mb_substr($value, 0, $max);
     }
 }

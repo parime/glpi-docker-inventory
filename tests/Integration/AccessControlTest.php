@@ -58,6 +58,7 @@ final class AccessControlTest extends TestCase
 {
     /** Pages du plugin, toutes exercées ci-dessous. */
     private const PAGES = [
+        'front/benchmark.form.php',
         'front/config.php',
         'front/connection.form.php',
         'front/connection.php',
@@ -559,6 +560,10 @@ final class AccessControlTest extends TestCase
         yield 'exceptions : page' => ['front/hardening.form.php', [], []];
         yield 'exceptions : ajout' => ['front/hardening.form.php', [], ['add_exception' => 1, 'code' => 'root_user']];
         yield 'exceptions : suppression' => ['front/hardening.form.php', [], ['purge_exception' => 1, 'id' => 1]];
+        yield 'bancs de conformité' => ['front/version.php', ['view' => 'benchmarks'], []];
+        yield 'bancs : page' => ['front/benchmark.form.php', [], []];
+        yield 'bancs : import' => ['front/benchmark.form.php', [], ['import_benchmark' => 1, 'target' => 'node:1']];
+        yield 'bancs : suppression' => ['front/benchmark.form.php', [], ['purge_benchmark' => 1, 'id' => 1]];
         yield 'analyses importées' => ['front/version.php', ['view' => 'scans'], []];
         yield 'analyses importées critiques' => [
             'front/version.php', ['view' => 'scans', 'filter' => 'critical_high'], [],

@@ -94,6 +94,33 @@ mapping. Branch of a tag: the most precise one that starts the version (`1.24` f
 `1.24.0-alpine`, `13` for `13.4`); a less precise tag (`7`) follows the most recent branch
 (`7.4`); a code name (`bookworm-slim`) gives the branch of that name.
 
+## Compliance benchmarks
+
+**Assets > Docker inventory**, tab **Risky configuration**, screen **Compliance benchmarks**:
+results of Docker Bench for Security, kube-bench and Kubescape, which you run yourself. The plugin
+runs nothing.
+
+| Tool | Command | Attached to |
+| --- | --- | --- |
+| Docker Bench for Security | `sh docker-bench-security.sh -l report.log` (file `report.log.json`) | a host or a node |
+| kube-bench | `kube-bench run --json --outputfile report.json` | a host or a node |
+| Kubescape | `kubescape scan --format json --output report.json` | a Kubernetes cluster |
+
+1. Choose the file (JSON, 20 MB at most) and the scanned host, node or cluster, then **Import**
+   (right "Import a scan"). The list offers the nodes and clusters of the connections of your
+   active entities.
+2. Read the rate and, per section, the failed checks (with the resources concerned for Kubescape,
+   ten at most per check).
+3. Fix, run the tool again and import the new report: the card shows the change of rate, the new
+   failures and the fixed checks. Older reports stay in the **Import history**.
+
+The **rate** is the share of compliant checks among compliant and failed ones. A manual, skipped or
+merely informative check is neither: `INFO`, `NOTE` and "(Manual)" checks of Docker Bench; `WARN`
+and `INFO` of kube-bench; `skipped` and "irrelevant" of Kubescape. Docker Bench `WARN`, however, is
+a failure. A report in any other format is refused and nothing is stored. Check titles are those of
+the imported report. The **Node services** tab of the linked computer recalls the latest results of
+the host.
+
 ## Tabs of appliances, computers and services
 
 | Object | Tab | Content |

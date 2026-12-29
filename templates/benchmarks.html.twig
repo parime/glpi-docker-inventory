@@ -1,0 +1,262 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Écran « Bancs de conformité » (#75), rangé sous « Configuration à risque » : rapports de Docker
+   Bench for Security, kube-bench et Kubescape déposés (Benchmark::series()). Les libellés des
+   contrôles viennent du rapport : échappés par Twig. #}
+<div class="container-fluid">
+    {{ include('@dockerinventory/_page_help.html.twig', {
+        page: 'benchmarks',
+        purpose: __(
+            'Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes.',
+            'dockerinventory'
+        ),
+        expected: __(
+            'Lancez l’outil sur l’hôte ou le cluster, puis déposez son rapport ici.',
+            'dockerinventory'
+        ) ~ ' ' ~ __('Corrigez les contrôles en échec, puis importez un nouveau rapport.', 'dockerinventory')
+            ~ ' ' ~ __('Le plugin ne lance aucune analyse.', 'dockerinventory')
+            ~ ' ' ~ __('Le plugin ne modifie rien sur les plateformes.', 'dockerinventory'),
+        reference: __('Durcissement et gestion des configurations (ISO 27001, mesure A.8.9).', 'dockerinventory'),
+    }) }}
+    {{ include('@dockerinventory/_section_nav.html.twig') }}
+    {% if can_create %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h2 class="card-title mb-0">
+                    <i class="ti ti-upload me-2" aria-hidden="true"></i>
+                    {{- __('Importer un rapport', 'dockerinventory') -}}
+                </h2>
+            </div>
+            <div class="card-body">
+                {% if targets.node is empty and targets.cluster is empty %}
+                    <p class="text-warning-emphasis mb-2">
+                        <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
+                        {{ __(
+                            'Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion.',
+                            'dockerinventory'
+                        ) }}
+                    </p>
+                {% endif %}
+                <form method="post" action="{{ form_url }}" enctype="multipart/form-data"
+                      class="row g-2 align-items-end">
+                    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                    <div class="col-md-5">
+                        <label class="form-label" for="dockerinventory-bench-report">
+                            {{ __('Rapport (JSON)', 'dockerinventory') }}
+                        </label>
+                        <input type="file" class="form-control" id="dockerinventory-bench-report" name="report"
+                               accept=".json,application/json" required>
+                        <div class="form-hint">{{ __('%d Mo au plus.', 'dockerinventory')|format(max_mb) }}</div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label" for="dockerinventory-bench-target">
+                            {{ __('Hôte, nœud ou cluster analysé', 'dockerinventory') }}
+                        </label>
+                        <select class="form-select" id="dockerinventory-bench-target" name="target" required>
+                            <option value=""></option>
+                            {% for type, group in targets %}
+                                {% if group is not empty %}
+                                    <optgroup label="{{ type == 'node'
+                                        ? __('Hôtes et nœuds', 'dockerinventory')
+                                        : __('Clusters Kubernetes', 'dockerinventory') }}">
+                                        {% for value, target in group %}
+                                            <option value="{{ value }}">
+                                                {{- target.name -}}
+                                                {% if type == 'node' %} ({{ target.connection }}){% endif -%}
+                                            </option>
+                                        {% endfor %}
+                                    </optgroup>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                        <div class="form-hint">
+                            {{ __('Kubescape : un cluster. Les deux autres : un hôte ou un nœud.', 'dockerinventory') }}
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" name="import_benchmark" value="1" class="btn btn-primary w-100">
+                            <i class="ti ti-upload me-1" aria-hidden="true"></i>{{ __('Importer', 'dockerinventory') }}
+                        </button>
+                    </div>
+                </form>
+                <p class="small text-muted mt-3 mb-1">
+                    <i class="ti ti-terminal-2 me-1" aria-hidden="true"></i>
+                    {{ __('Rapports acceptés, produits par vos outils (en CI par exemple) :', 'dockerinventory') }}
+                </p>
+                <ul class="small text-muted mb-0">
+                    {% for tool in tools %}
+                        <li>{{ tool.label }} - <code>{{ tool.command }}</code></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+    <p class="small text-muted">
+        <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+        {{ __(
+            'Taux : contrôles conformes parmi les conformes et les en échec.',
+            'dockerinventory'
+        ) }}
+        {{ __(
+            'Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en échec.',
+            'dockerinventory'
+        ) }}
+    </p>
+    {% if series is empty %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="empty">
+                    <div class="empty-icon"><i class="ti ti-clipboard-check" aria-hidden="true"></i></div>
+                    <p class="empty-title">{{ __('Aucun rapport importé.', 'dockerinventory') }}</p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% for report in series %}
+        {% set color = report.failed > 0 ? 'danger' : (report.rate is null ? 'secondary' : 'success') %}
+        <div class="card mb-3" data-dockerinventory-benchmark="{{ report.id }}">
+            <div class="card-header d-flex flex-wrap align-items-center gap-2">
+                <h2 class="card-title mb-0">
+                    <i class="{{ report.icon }} me-2" aria-hidden="true"></i>
+                    {{- report.target }} - {{ report.tool_label -}}
+                </h2>
+                <span class="badge {{ tone.badge(color) }}">
+                    {{ report.rate is null ? '-' : report.rate ~ ' %' }}
+                </span>
+                <span class="badge {{ tone.badge(report.failed > 0 ? 'danger' : 'success') }}">
+                    {{ __('En échec : %d', 'dockerinventory')|format(report.failed) }}
+                </span>
+                <span class="badge bg-success-subtle text-success-emphasis">
+                    {{ __('Conformes : %d', 'dockerinventory')|format(report.passed) }}
+                </span>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                    {{ __('Non évalués : %d', 'dockerinventory')|format(report.unchecked) }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="small text-muted">
+                    {{ __('Importé le %s', 'dockerinventory')|format(report.date|formatted_datetime) }}
+                    {%- if report.scan_date %},
+                        {{ __('analyse du %s', 'dockerinventory')|format(report.scan_date|formatted_datetime) }}
+                    {%- endif %}
+                    {%- if report.benchmark %}, {{ report.benchmark }}{% endif %}
+                    {%- if report.tool_version %}, {{ report.tool_label }} {{ report.tool_version }}{% endif %}
+                </div>
+                {% if report.previous %}
+                    <div class="small mt-1">
+                        <i class="ti ti-trending-up me-1" aria-hidden="true"></i>
+                        {{ __('Depuis l’import précédent :', 'dockerinventory') }}
+                        {% if report.previous.delta is not null %}
+                            {{ __('%s point(s) de taux,', 'dockerinventory')|format(
+                                (report.previous.delta > 0 ? '+' : '') ~ report.previous.delta
+                            ) }}
+                        {% endif %}
+                        {{ __('%1$d nouvel(s) échec(s), %2$d corrigé(s).', 'dockerinventory')|format(
+                            report.previous.new_failures|length,
+                            report.previous.fixed|length
+                        ) }}
+                        {% if report.previous.new_failures is not empty %}
+                            <span class="text-danger-emphasis">
+                                {{ __('Nouveaux : %s', 'dockerinventory')|format(
+                                    report.previous.new_failures|slice(0, 30)|join(', ')
+                                ) }}
+                            </span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>{{ __('Section', 'dockerinventory') }}</th>
+                            <th>{{ __('Taux', 'dockerinventory') }}</th>
+                            <th>{{ __('Conformes', 'dockerinventory') }}</th>
+                            <th>{{ __('En échec', 'dockerinventory') }}</th>
+                            <th>{{ __('Non évalués', 'dockerinventory') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for section in report.sections %}
+                            <tr>
+                                <td class="text-break">
+                                    {{ section.id }} {{ section.title ?: __('Sans catégorie', 'dockerinventory') }}
+                                    {% if section.failures is not empty %}
+                                        <details>
+                                            <summary class="small">
+                                                {{ __('Contrôles en échec', 'dockerinventory') }}
+                                            </summary>
+                                            <ul class="small mb-0">
+                                                {% for check in section.failures %}
+                                                    <li>
+                                                        <strong>{{ check.id }}</strong> {{ check.title }}
+                                                        {% for resource in check.resources %}
+                                                            <div class="text-muted text-break">{{ resource }}</div>
+                                                        {% endfor %}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </details>
+                                    {% endif %}
+                                </td>
+                                <td>{{ section.rate is null ? '-' : section.rate ~ ' %' }}</td>
+                                <td>{{ section.passed }}</td>
+                                <td class="{{ section.failed > 0 ? 'text-danger-emphasis fw-bold' : '' }}">
+                                    {{- section.failed -}}
+                                </td>
+                                <td>{{ section.unchecked }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body">
+                <details>
+                    <summary>
+                        {{ __('Historique des imports (%d)', 'dockerinventory')|format(report.history|length) }}
+                    </summary>
+                    <ul class="list-unstyled mb-0 mt-2">
+                        {% for entry in report.history %}
+                            <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span>{{ entry.date|formatted_datetime }}</span>
+                                <span class="badge bg-info-subtle text-info-emphasis">
+                                    {{ entry.rate is null ? '-' : entry.rate ~ ' %' }}
+                                </span>
+                                <span class="small text-muted">
+                                    {{ __('En échec : %d', 'dockerinventory')|format(entry.failed) }}
+                                </span>
+                                <span class="small text-muted text-break">{{ entry.filename }}</span>
+                                {% if can_purge %}
+                                    <form method="post" action="{{ form_url }}" class="d-inline">
+                                        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="id" value="{{ entry.id }}">
+                                        <button type="submit" name="purge_benchmark" value="1"
+                                                class="btn btn-sm btn-outline-danger">
+                                            <i class="ti ti-trash me-1" aria-hidden="true"></i>
+                                            {{- __('Supprimer', 'dockerinventory') -}}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            </div>
+        </div>
+    {% endfor %}
+</div>

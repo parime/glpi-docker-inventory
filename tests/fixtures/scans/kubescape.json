@@ -1,0 +1,24 @@
+{
+  "generationTime": "2026-09-01T10:00:00Z",
+  "clusterName": "cluster-fictif",
+  "summaryDetails": {
+    "controls": {
+      "C-9001": {"controlID": "C-9001", "name": "Contrôle fictif réseau", "status": "failed",
+        "statusInfo": {"status": "failed"}, "category": {"id": "Cat-1", "name": "Catégorie fictive"}},
+      "C-9002": {"controlID": "C-9002", "name": "Contrôle fictif droits", "status": "passed",
+        "statusInfo": {"status": "passed"}, "category": {"id": "Cat-1", "name": "Catégorie fictive"}},
+      "C-9003": {"controlID": "C-9003", "name": "Contrôle fictif revue", "status": "skipped",
+        "statusInfo": {"status": "skipped", "subStatus": "manual review"}},
+      "C-9004": {"controlID": "C-9004", "name": "Contrôle fictif sans objet", "status": "passed",
+        "statusInfo": {"status": "passed", "subStatus": "irrelevant"}}
+    },
+    "frameworks": [{"name": "NSA"}, {"name": "MITRE"}],
+    "complianceScore": 50
+  },
+  "metadata": {"scanMetadata": {"kubescapeVersion": "v4.0.23"}},
+  "results": [
+    {"resourceID": "apps/v1/boutique/Deployment/web",
+      "controls": [{"controlID": "C-9001", "status": {"status": "failed"}},
+        {"controlID": "C-9002", "status": {"status": "passed"}}]}
+  ]
+}
