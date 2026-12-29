@@ -20,7 +20,7 @@
             <i class="ti ti-network me-2" aria-hidden="true"></i>
             {{ __('Namespaces Kubernetes : réseau et Pod Security', 'dockerinventory') }}
         </h2>
-        {% if severities_url %}
+        {% if severities_url|default('') %}
             <div class="card-actions">
                 <a href="{{ severities_url }}" class="btn btn-sm btn-outline-secondary">
                     <i class="ti ti-adjustments me-1" aria-hidden="true"></i>
