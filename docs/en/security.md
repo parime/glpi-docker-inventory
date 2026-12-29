@@ -231,6 +231,15 @@ Fix: move the secret to a [Docker](https://docs.docker.com/engine/swarm/secrets/
 [Kubernetes](https://kubernetes.io/docs/concepts/configuration/secret/) secret, then renew it, since it
 may have been read.
 
+## Compliance benchmarks (A.8.9)
+
+Docker Bench for Security, kube-bench and Kubescape reports uploaded in **Compliance benchmarks** are
+all kept, with their import date and author: they show that hardening is measured and followed from
+one measure to the next. The plugin does not keep the file, only the numbers, titles and states of
+the checks. The report is handled as untrusted: size, depth and number of checks are bounded, text is
+escaped, no address is read. Evidence: `Evidence::benchmarks()` (latest report of each tool per host,
+node or cluster).
+
 ## Risk combinations (A.8.8, A.8.9)
 
 An exposed service that combines a serious flaw and a dangerous configuration is far riskier than

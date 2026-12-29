@@ -6842,3 +6842,125 @@ msgstr "Une intrusion dans ce service joignable pourrait atteindre librement les
 
 msgid "Créer des politiques réseau dans le namespace, en commençant par un refus par défaut."
 msgstr "Créer des politiques réseau dans le namespace, en commençant par un refus par défaut."
+
+msgid "Bancs de conformité"
+msgstr "Bancs de conformité"
+
+msgid "Banc de conformité"
+msgstr "Banc de conformité"
+
+#, php-format
+msgid "En échec : %d"
+msgstr "En échec : %d"
+
+msgid "Voir le détail des contrôles"
+msgstr "Voir le détail des contrôles"
+
+msgid "Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
+msgstr "Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
+
+msgid "Lancez l’outil sur l’hôte ou le cluster, puis déposez son rapport ici."
+msgstr "Lancez l’outil sur l’hôte ou le cluster, puis déposez son rapport ici."
+
+msgid "Corrigez les contrôles en échec, puis importez un nouveau rapport."
+msgstr "Corrigez les contrôles en échec, puis importez un nouveau rapport."
+
+msgid "Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
+msgstr "Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
+
+msgid "Rapport (JSON)"
+msgstr "Rapport (JSON)"
+
+msgid "Hôte, nœud ou cluster analysé"
+msgstr "Hôte, nœud ou cluster analysé"
+
+msgid "Hôtes et nœuds"
+msgstr "Hôtes et nœuds"
+
+msgid "Kubescape : un cluster. Les deux autres : un hôte ou un nœud."
+msgstr "Kubescape : un cluster. Les deux autres : un hôte ou un nœud."
+
+msgid "Taux : contrôles conformes parmi les conformes et les en échec."
+msgstr "Taux : contrôles conformes parmi les conformes et les en échec."
+
+msgid "Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en échec."
+msgstr "Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en échec."
+
+msgid "Aucun rapport importé."
+msgstr "Aucun rapport importé."
+
+#, php-format
+msgid "Conformes : %d"
+msgstr "Conformes : %d"
+
+#, php-format
+msgid "Non évalués : %d"
+msgstr "Non évalués : %d"
+
+#, php-format
+msgid "Importé le %s"
+msgstr "Importé le %s"
+
+#, php-format
+msgid "analyse du %s"
+msgstr "analyse du %s"
+
+msgid "Depuis l’import précédent :"
+msgstr "Depuis l’import précédent :"
+
+#, php-format
+msgid "%s point(s) de taux,"
+msgstr "%s point(s) de taux,"
+
+#, php-format
+msgid "%1$d nouvel(s) échec(s), %2$d corrigé(s)."
+msgstr "%1$d nouvel(s) échec(s), %2$d corrigé(s)."
+
+#, php-format
+msgid "Nouveaux : %s"
+msgstr "Nouveaux : %s"
+
+msgid "Section"
+msgstr "Section"
+
+msgid "Taux"
+msgstr "Taux"
+
+msgid "Conformes"
+msgstr "Conformes"
+
+msgid "En échec"
+msgstr "En échec"
+
+msgid "Non évalués"
+msgstr "Non évalués"
+
+msgid "Sans catégorie"
+msgstr "Sans catégorie"
+
+msgid "Contrôles en échec"
+msgstr "Contrôles en échec"
+
+#, php-format
+msgid "Historique des imports (%d)"
+msgstr "Historique des imports (%d)"
+
+msgid "Rapport supprimé."
+msgstr "Rapport supprimé."
+
+msgid "Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench ou de Kubescape attendue."
+msgstr "Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench ou de Kubescape attendue."
+
+#, php-format
+msgid "Le rapport compte plus de %d contrôles."
+msgstr "Le rapport compte plus de %d contrôles."
+
+msgid "Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en un."
+msgstr "Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en un."
+
+msgid "Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un nœud : choisissez-en un."
+msgstr "Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un nœud : choisissez-en un."
+
+#, php-format
+msgid "Rapport importé : %1$s, %2$d contrôles en échec."
+msgstr "Rapport importé : %1$s, %2$d contrôles en échec."

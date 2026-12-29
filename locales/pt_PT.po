@@ -6810,3 +6810,125 @@ msgstr "Uma intrusão neste serviço acessível poderia chegar livremente aos ou
 
 msgid "Créer des politiques réseau dans le namespace, en commençant par un refus par défaut."
 msgstr "Criar políticas de rede no namespace, começando por uma recusa por predefinição."
+
+msgid "Bancs de conformité"
+msgstr "Benchmarks de conformidade"
+
+msgid "Banc de conformité"
+msgstr "Benchmark de conformidade"
+
+#, php-format
+msgid "En échec : %d"
+msgstr "Com falha: %d"
+
+msgid "Voir le détail des contrôles"
+msgstr "Ver o detalhe das verificações"
+
+msgid "Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
+msgstr "Guardar a evidência do hardening dos hosts Docker e dos clusters Kubernetes."
+
+msgid "Lancez l’outil sur l’hôte ou le cluster, puis déposez son rapport ici."
+msgstr "Execute a ferramenta no host ou no cluster e envie o relatório aqui."
+
+msgid "Corrigez les contrôles en échec, puis importez un nouveau rapport."
+msgstr "Corrija as verificações com falha e importe um novo relatório."
+
+msgid "Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
+msgstr "Nenhum host, nó ou cluster inventariado: importe primeiro uma conexão."
+
+msgid "Rapport (JSON)"
+msgstr "Relatório (JSON)"
+
+msgid "Hôte, nœud ou cluster analysé"
+msgstr "Host, nó ou cluster analisado"
+
+msgid "Hôtes et nœuds"
+msgstr "Hosts e nós"
+
+msgid "Kubescape : un cluster. Les deux autres : un hôte ou un nœud."
+msgstr "Kubescape: um cluster. Os outros dois: um host ou um nó."
+
+msgid "Taux : contrôles conformes parmi les conformes et les en échec."
+msgstr "Taxa: verificações conformes entre as conformes e as com falha."
+
+msgid "Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en échec."
+msgstr "Uma verificação manual, ignorada ou apenas informativa não é conforme nem com falha."
+
+msgid "Aucun rapport importé."
+msgstr "Nenhum relatório importado."
+
+#, php-format
+msgid "Conformes : %d"
+msgstr "Conformes: %d"
+
+#, php-format
+msgid "Non évalués : %d"
+msgstr "Não avaliadas: %d"
+
+#, php-format
+msgid "Importé le %s"
+msgstr "Importado em %s"
+
+#, php-format
+msgid "analyse du %s"
+msgstr "análise de %s"
+
+msgid "Depuis l’import précédent :"
+msgstr "Desde a importação anterior:"
+
+#, php-format
+msgid "%s point(s) de taux,"
+msgstr "%s ponto(s) de taxa,"
+
+#, php-format
+msgid "%1$d nouvel(s) échec(s), %2$d corrigé(s)."
+msgstr "%1$d falha(s) nova(s), %2$d corrigida(s)."
+
+#, php-format
+msgid "Nouveaux : %s"
+msgstr "Novas: %s"
+
+msgid "Section"
+msgstr "Seção"
+
+msgid "Taux"
+msgstr "Taxa"
+
+msgid "Conformes"
+msgstr "Conformes"
+
+msgid "En échec"
+msgstr "Com falha"
+
+msgid "Non évalués"
+msgstr "Não avaliadas"
+
+msgid "Sans catégorie"
+msgstr "Sem categoria"
+
+msgid "Contrôles en échec"
+msgstr "Verificações com falha"
+
+#, php-format
+msgid "Historique des imports (%d)"
+msgstr "Histórico de importações (%d)"
+
+msgid "Rapport supprimé."
+msgstr "Relatório excluído."
+
+msgid "Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench ou de Kubescape attendue."
+msgstr "Formato não reconhecido: esperada a saída JSON do Docker Bench for Security, kube-bench ou Kubescape."
+
+#, php-format
+msgid "Le rapport compte plus de %d contrôles."
+msgstr "O relatório tem mais de %d verificações."
+
+msgid "Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en un."
+msgstr "Um relatório do Kubescape é vinculado a um cluster Kubernetes: escolha um."
+
+msgid "Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un nœud : choisissez-en un."
+msgstr "Um relatório do Docker Bench ou do kube-bench é vinculado a um host ou a um nó: escolha um."
+
+#, php-format
+msgid "Rapport importé : %1$s, %2$d contrôles en échec."
+msgstr "Relatório importado: %1$s, %2$d verificações com falha."

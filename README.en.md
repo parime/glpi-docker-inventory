@@ -19,7 +19,8 @@ GLPI plugin that gives a **read-only** view of containerised applications:
 It also reports the **exposure** of services (published ports, Traefik routes, ingresses) and their
 **risky configuration** (privileged mode, mounted Docker socket, running as root...), and imports the
 Trivy, Grype or Docker Scout **image scans** run in CI for images outside Harbor, or reads Trivy
-Operator's ones in Kubernetes clusters. It matches those
+Operator's ones in Kubernetes clusters. It also keeps Docker Bench for Security, kube-bench
+and Kubescape results (compliance benchmarks). It matches those
 scans with known exploited CVEs (CISA KEV, FIRST EPSS), puts first the exposed services that combine
 a serious vulnerability with a dangerous configuration, watches the expiry of the TLS certificates
 of entry routes, and helps review Portainer and Kubernetes access rights and declared volume

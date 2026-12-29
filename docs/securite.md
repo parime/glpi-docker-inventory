@@ -234,6 +234,15 @@ Correction : déplacer le secret dans un [secret Docker](https://docs.docker.com
 ou [Kubernetes](https://kubernetes.io/docs/concepts/configuration/secret/), puis le renouveler, car il
 a pu être lu.
 
+## Bancs de conformité (A.8.9)
+
+Les rapports de Docker Bench for Security, de kube-bench et de Kubescape déposés dans **Bancs de
+conformité** sont tous conservés, avec leur date d'import et la personne : ils prouvent que le
+durcissement est mesuré et suivi d'une mesure à l'autre. Le plugin ne garde pas le fichier, seulement
+les numéros, libellés et états des contrôles. Le rapport est traité comme non fiable : taille,
+profondeur et nombre de contrôles bornés, texte échappé, aucune adresse lue. Preuve :
+`Evidence::benchmarks()` (dernier rapport de chaque outil par hôte, nœud ou cluster).
+
 ## Combinaisons à risque (A.8.8, A.8.9)
 
 Un service exposé qui cumule une faille grave et une configuration dangereuse est bien plus
