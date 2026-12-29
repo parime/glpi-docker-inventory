@@ -5,8 +5,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
-## [0.26.0] - 2026-12-29
-
 ### Added
 
 - **Politiques réseau et Pod Security par namespace Kubernetes** (#199). Lecture seule des
@@ -19,6 +17,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   (`Evidence::network()`, A.8.20 et A.8.22). **Droit à ajouter** au ClusterRole : `list` sur
   `networkpolicies` ; sans lui l'import continue et l'état est « Non lu ». L'effet des politiques
   dépend du plugin réseau du cluster, qui n'est pas vérifié.
+
+## [0.26.0] - 2026-12-29
+
+### Added
+
 - **Fin de support de la plateforme et API retirées** (#201). La sous-page **Fin de support des
   images** montre la version du serveur Kubernetes, des kubelets, du runtime des nœuds et de Docker
   Engine, avec leur fin de support (module existant, désactivé par défaut), et le **décalage de
