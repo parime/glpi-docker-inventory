@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Api;
 
 use DbUtils;
 use GlpiPlugin\Dockerinventory\AccessReview;
+use GlpiPlugin\Dockerinventory\Benchmark;
 use GlpiPlugin\Dockerinventory\Certificate;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Exposure;
@@ -460,6 +461,44 @@ final class Evidence
             'services'       => array_slice($rows, 0, max(0, $limit)),
             'services_total' => count($rows),
             'page_url'       => Hardening::getPageURL(),
+        ];
+    }
+
+    /**
+     * Bancs de conformité importés (#75, A.8.9) : dernier rapport de chaque outil, hôte, nœud ou
+     * cluster, avec son taux et le nombre de contrôles conformes, en échec et non évalués. Les plus
+     * en échec d'abord.
+     *
+     * @return array{reports: list<array{tool: string, target: string, benchmark: string,
+     *     rate: int|null, passed: int, failed: int, unchecked: int, date: string, scan_date: string,
+     *     entities_id: int}>, reports_total: int, failed_total: int, page_url: string}|null
+     */
+    public static function benchmarks(int $limit = 50): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $rows = [];
+        foreach (Benchmark::series() as $report) {
+            $rows[] = [
+                'tool'        => (string) $report['tool_label'],
+                'target'      => (string) $report['target'],
+                'benchmark'   => (string) $report['benchmark'],
+                'rate'        => $report['rate'],
+                'passed'      => (int) $report['passed'],
+                'failed'      => (int) $report['failed'],
+                'unchecked'   => (int) $report['unchecked'],
+                'date'        => (string) $report['date'],
+                'scan_date'   => (string) $report['scan_date'],
+                'entities_id' => (int) $report['entities_id'],
+            ];
+        }
+
+        return [
+            'reports'       => array_slice($rows, 0, max(0, $limit)),
+            'reports_total' => count($rows),
+            'failed_total'  => (int) array_sum(array_column($rows, 'failed')),
+            'page_url'      => Benchmark::getPageURL(),
         ];
     }
 

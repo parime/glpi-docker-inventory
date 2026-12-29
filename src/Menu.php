@@ -39,6 +39,7 @@ class Menu extends CommonGLPI
     public const TAB_EOL = 'eol';
     public const TAB_EXPOSURE = 'exposure';
     public const TAB_HARDENING = 'hardening';
+    public const TAB_BENCHMARKS = 'benchmarks';
     public const TAB_ACCESS = 'access';
     public const TAB_ACCESS_PORTAINER = 'access_portainer';
 
@@ -157,6 +158,7 @@ class Menu extends CommonGLPI
      * (subtabs()) et présents dans le fil d'Ariane. Depuis #90, « Fin de support des images »
      * (?view=eol) est rangé sous « Versions » pour laisser la place à « Accès et activité » ; depuis
      * #81, « Utilisateurs Portainer » (?view=access_portainer) est rangé sous « Accès et activité ».
+     * Depuis #75, « Bancs de conformité » (?view=benchmarks) est rangé sous « Configuration à risque ».
      *
      * @return array<string, array{label: string, icon: string, url: string, group: string}>
      */
@@ -168,6 +170,12 @@ class Menu extends CommonGLPI
                 'icon'  => 'ti ti-calendar-x',
                 'url'   => ImageVersion::getEolURL(false),
                 'group' => self::TAB_VERSIONS,
+            ],
+            self::TAB_BENCHMARKS => [
+                'label' => Benchmark::getTypeName(2),
+                'icon'  => Benchmark::getIcon(),
+                'url'   => Benchmark::getPageURL(false),
+                'group' => self::TAB_HARDENING,
             ],
             self::TAB_ACCESS_PORTAINER => [
                 'label' => PortainerAccess::getTypeName(1),
