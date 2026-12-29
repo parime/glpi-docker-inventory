@@ -12,8 +12,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   étiquettes [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/) :
   par namespace, nombre de politiques, refus par défaut en entrée et en sortie, niveaux imposé,
   audité et averti, charges non couvertes (bloc de **Configuration à risque**). Quatre écarts avec
-  exceptions datées et **gravité réglable** (onglet **Gravités** de la configuration), combinaison à
-  risque « service exposé dans un namespace sans politique réseau », preuve pour GRC Manager
+  exceptions datées et **gravité réglable** (bouton **Gravité des écarts de namespace** de la
+  configuration), combinaison à risque « service exposé dans un namespace sans politique réseau »,
+  preuve pour GRC Manager
   (`Evidence::network()`, A.8.20 et A.8.22). **Droit à ajouter** au ClusterRole : `list` sur
   `networkpolicies` ; sans lui l'import continue et l'état est « Non lu ». L'effet des politiques
   dépend du plugin réseau du cluster, qui n'est pas vérifié.

@@ -371,7 +371,7 @@ kubectl auth can-i list networkpolicies -A --as=system:serviceaccount:glpi-inven
   Security, charges non couvertes).
 - **Écarts** (par service, avec les exceptions datées) : namespace sans politique réseau, trafic
   entrant non restreint, trafic sortant non restreint, Pod Security non imposé. Leur gravité se
-  règle dans **Configuration > Plugins > Inventaire Docker > Gravités**.
+  règle dans **Configuration > Plugins > Inventaire Docker**, bouton « Gravité des écarts de namespace ».
 - **Combinaison à risque** : service exposé dans un namespace sans politique réseau.
 - **Limites** : l'effet d'une NetworkPolicy dépend du
   [plugin réseau du cluster](https://kubernetes.io/docs/concepts/services-networking/network-policies/#prerequisites),

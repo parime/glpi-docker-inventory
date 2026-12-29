@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 use Appliance;
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Api\Evidence;
+use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
@@ -221,6 +222,17 @@ final class NamespaceProtectionTest extends TestCase
             '',
             $transport
         )))->import($connection);
+    }
+
+    /**
+     * L'écran des gravités s'ouvre par son adresse, hors de la barre d'onglets (une ligne à 1280 px).
+     */
+    public function testSeveritiesScreenIsOutsideTheTabBar(): void
+    {
+        $this->assertSame(ConfigPage::TAB_SEVERITIES, ConfigPage::tab(ConfigPage::TAB_SEVERITIES));
+        $this->assertNotContains(ConfigPage::TAB_SEVERITIES, ConfigPage::TABS);
+        $urls = array_column(ConfigPage::tabs(ConfigPage::TAB_SEVERITIES), 'url');
+        $this->assertNotContains(ConfigPage::url(ConfigPage::TAB_SEVERITIES), $urls);
     }
 
     /**

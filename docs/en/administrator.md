@@ -363,7 +363,7 @@ kubectl auth can-i list networkpolicies -A --as=system:serviceaccount:glpi-inven
   workloads).
 - **Findings** (per service, with dated exceptions): namespace without network policy,
   unrestricted incoming traffic, unrestricted outgoing traffic, Pod Security not enforced. Their
-  severity is set in **Setup > Plugins > Docker inventory > Severities**.
+  severity is set in **Setup > Plugins > Docker inventory**, "Severity of namespace findings" button.
 - **Risk combination**: exposed service in a namespace without network policy.
 - **Limits**: the effect of a NetworkPolicy depends on the
   [cluster network plugin](https://kubernetes.io/docs/concepts/services-networking/network-policies/#prerequisites),

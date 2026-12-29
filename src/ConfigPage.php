@@ -31,6 +31,11 @@ final class ConfigPage
     public const TAB_LIFECYCLE = 'lifecycle';
     public const TAB_EXPLOITS = 'exploits';
     public const TAB_CERTIFICATES = 'certificates';
+    /**
+     * Gravité des écarts de namespace Kubernetes (#199) : écran hors de la barre d'onglets (elle doit
+     * tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et depuis la
+     * configuration à risque.
+     */
     public const TAB_SEVERITIES = 'severities';
     /**
      * Assistant de première configuration (#180) : écran de la page de configuration, ouvert par
@@ -45,7 +50,6 @@ final class ConfigPage
         self::TAB_LIFECYCLE,
         self::TAB_EXPLOITS,
         self::TAB_CERTIFICATES,
-        self::TAB_SEVERITIES,
     ];
 
     /** Réglage du composant « Version du plugin » (#121) : vérification sur GitHub, active par défaut. */
@@ -99,7 +103,7 @@ final class ConfigPage
     }
 
     /**
-     * Onglet « Gravités » : écarts de namespace Kubernetes (#199) et gravité choisie.
+     * Écran « Gravités » : écarts de namespace Kubernetes (#199) et gravité choisie.
      *
      * @return list<array{code: string, label: string, help: string, icon: string, current: string,
      *     default: string}>
@@ -176,7 +180,8 @@ final class ConfigPage
      */
     public static function tab(string $requested): string
     {
-        return in_array($requested, [...self::TABS, self::TAB_SETUP], true) ? $requested : self::TAB_CONNECTIONS;
+        return in_array($requested, [...self::TABS, self::TAB_SETUP, self::TAB_SEVERITIES], true)
+            ? $requested : self::TAB_CONNECTIONS;
     }
 
     /**
@@ -192,7 +197,6 @@ final class ConfigPage
             self::TAB_LIFECYCLE   => [LifecycleProduct::getTypeName(2), LifecycleProduct::getIcon()],
             self::TAB_EXPLOITS    => [ExploitSignal::getTypeName(), ExploitSignal::getIcon()],
             self::TAB_CERTIFICATES => [Certificate::getTypeName(2), Certificate::getIcon()],
-            self::TAB_SEVERITIES   => [__('Gravités', 'dockerinventory'), 'ti ti-adjustments'],
         ];
         $tabs = [];
         foreach ($labels as $tab => [$label, $icon]) {

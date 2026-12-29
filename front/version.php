@@ -239,6 +239,8 @@ if ($view === Menu::TAB_HARDENING) {
         'services'         => $data['services'],
         // Protections des namespaces Kubernetes (#199).
         'namespaces'       => NamespaceInventory::visible(),
+        'severities_url'   => (bool) Session::haveRight(Connection::RIGHTNAME, UPDATE)
+            ? ConfigPage::url(ConfigPage::TAB_SEVERITIES) : '',
         'counts'           => $data['counts'],
         'rate'             => $data['rate'],
         'rate_serious'     => $data['rate_serious'],
