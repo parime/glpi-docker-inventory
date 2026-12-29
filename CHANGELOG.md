@@ -5,10 +5,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
-## [0.27.0] - 2026-12-29
-
-- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
-
 ### Added
 
 - **Bancs de conformité** (#75). Import des sorties JSON de
@@ -19,6 +15,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   taux, contrôles en échec par section, écart avec l'import précédent, historique. Les contrôles
   manuels, ignorés ou informatifs ne comptent ni comme conformes ni comme en échec. Droits des
   analyses importées, preuve `Evidence::benchmarks()` (A.8.9). Rien n'est lancé.
+
+## [0.27.0] - 2026-12-29
+
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
+### Added
+
 - **Politiques réseau et Pod Security par namespace Kubernetes** (#199). Lecture seule des
   [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) et des
   étiquettes [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/) :
