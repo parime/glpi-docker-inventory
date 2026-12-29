@@ -22,6 +22,7 @@ use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
+use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleClient;
 use GlpiPlugin\Dockerinventory\Lifecycle\ProductMap;
@@ -86,6 +87,11 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     Certificate::saveWarningDays((int) ($_POST['warning_days'] ?? Certificate::DEFAULT_WARNING_DAYS));
     Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     Html::redirect(ConfigPage::url(ConfigPage::TAB_CERTIFICATES));
+} elseif (isset($_POST['save_severities'])) {
+    // Écarts de namespace Kubernetes (#199) : gravité de chacun.
+    Hardening::saveSeverities(is_array($_POST['severity'] ?? null) ? $_POST['severity'] : []);
+    Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_SEVERITIES));
 } elseif (isset($_POST['save_settings'])) {
     Settings::save(
         !empty($_POST['enabled']),
@@ -187,6 +193,15 @@ if ($tab === ConfigPage::TAB_SETUP) {
         // Hôtes des connexions Harbor des entités actives seulement (#48).
         'harbor_hosts' => HarborArtifact::visibleHarborHosts(),
         'page_url'     => ConfigPage::url(ConfigPage::TAB_REGISTRIES),
+    ]);
+} elseif ($tab === ConfigPage::TAB_SEVERITIES) {
+    $renderer->display('@dockerinventory/config_severities.html.twig', [
+        'setup_wizard' => $setupWizard,
+        'tabs'         => $tabs,
+        'nav_title'    => $navTitle,
+        'rows'         => ConfigPage::severityRows(),
+        'severities'   => Hardening::severityInfos(),
+        'page_url'     => ConfigPage::url(ConfigPage::TAB_SEVERITIES),
     ]);
 } elseif ($tab === ConfigPage::TAB_EXPLOITS) {
     $renderer->display('@dockerinventory/exploits.html.twig', [

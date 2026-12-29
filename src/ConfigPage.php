@@ -31,6 +31,7 @@ final class ConfigPage
     public const TAB_LIFECYCLE = 'lifecycle';
     public const TAB_EXPLOITS = 'exploits';
     public const TAB_CERTIFICATES = 'certificates';
+    public const TAB_SEVERITIES = 'severities';
     /**
      * Assistant de première configuration (#180) : écran de la page de configuration, ouvert par
      * l'encadré placé sous « Version du plugin » (bandeau), hors de la barre d'onglets (elle doit
@@ -44,6 +45,7 @@ final class ConfigPage
         self::TAB_LIFECYCLE,
         self::TAB_EXPLOITS,
         self::TAB_CERTIFICATES,
+        self::TAB_SEVERITIES,
     ];
 
     /** Réglage du composant « Version du plugin » (#121) : vérification sur GitHub, active par défaut. */
@@ -94,6 +96,31 @@ final class ConfigPage
             'cron_active'  => $found && (int) $cron->fields['state'] !== \CronTask::STATE_DISABLE,
             'cron_url'     => $found ? \CronTask::getFormURLWithID((int) $cron->getID()) : '',
         ];
+    }
+
+    /**
+     * Onglet « Gravités » : écarts de namespace Kubernetes (#199) et gravité choisie.
+     *
+     * @return list<array{code: string, label: string, help: string, icon: string, current: string,
+     *     default: string}>
+     */
+    public static function severityRows(): array
+    {
+        $infos = Hardening::infos();
+        $overrides = Hardening::severityOverrides();
+        $rows = [];
+        foreach (Hardening\HardeningMapper::NAMESPACE_RULES as $code) {
+            $rows[] = [
+                'code'    => $code,
+                'label'   => $infos[$code]['label'],
+                'help'    => $infos[$code]['help'],
+                'icon'    => $infos[$code]['icon'],
+                'current' => Hardening\HardeningMapper::severity($code, $overrides),
+                'default' => Hardening\HardeningMapper::severity($code),
+            ];
+        }
+
+        return $rows;
     }
 
     /**
@@ -165,6 +192,7 @@ final class ConfigPage
             self::TAB_LIFECYCLE   => [LifecycleProduct::getTypeName(2), LifecycleProduct::getIcon()],
             self::TAB_EXPLOITS    => [ExploitSignal::getTypeName(), ExploitSignal::getIcon()],
             self::TAB_CERTIFICATES => [Certificate::getTypeName(2), Certificate::getIcon()],
+            self::TAB_SEVERITIES   => [__('Gravités', 'dockerinventory'), 'ti ti-adjustments'],
         ];
         $tabs = [];
         foreach ($labels as $tab => [$label, $icon]) {

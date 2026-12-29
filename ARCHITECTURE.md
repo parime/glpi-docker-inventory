@@ -100,6 +100,8 @@ dockerinventory/
 │   │   ├── CycleMatcher.php        branche d'un tag, état et jours restants (fonctions pures)
 │   │   ├── LifecycleChecker.php    cache d'un jour, panne sans blocage, évaluation à l'affichage
 │   │   └── Settings.php            réglages (configuration de GLPI, désactivé par défaut)
+│   ├── Kubernetes/NamespacePosture.php   Pod Security et NetworkPolicy par namespace (#199, fonctions pures)
+│   ├── Kubernetes/NamespaceInventory.php protections relevées par l'import
 │   ├── Platform/              fin de support de la plateforme et API retirées (#201)
 │   │   ├── PlatformRules.php       versions, décalage kubelet, table des API retirées (fonctions pures)
 │   │   └── PlatformInventory.php   versions relevées par les imports, objets à migrer
@@ -199,6 +201,7 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_lifecycles` | Cache des cycles de vie d'un produit : branches (JSON : nom, nom de code, fin de support, dernière version), erreur, dernier essai, dernière lecture réussie ; valable un jour |
 | `glpi_plugin_dockerinventory_envtickets` | Ticket « secret en clair » suivi pour chaque service (un seul) et les noms des variables qu'il décrit, jamais une valeur (#200) |
 | `glpi_plugin_dockerinventory_eoltickets` | Ticket de fin de support suivi pour chaque service (un seul) et la branche qu'il décrit |
+| `glpi_plugin_dockerinventory_k8snamespaces` | Namespace Kubernetes (#199) : niveaux Pod Security, politiques réseau lues ou non, refus par défaut, charges non couvertes ; remplacé à chaque import |
 | `glpi_plugin_dockerinventory_apimigrations` | Objet Kubernetes qui utilise une API retirée (#201) : connexion, type, namespace, nom, apiVersion, version de retrait, source de la preuve et gestionnaire de champs ; remplacée par type à chaque import |
 | `glpi_plugin_dockerinventory_platformtickets` | Ticket « plateforme » suivi pour chaque connexion (un seul) et les constats qu'il décrit (#201) |
 | `glpi_plugin_dockerinventory_harborprojects` | Projet d'une connexion Harbor : nom, public ou non, nombre de dépôts, état « retiré » |

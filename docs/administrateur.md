@@ -271,7 +271,7 @@ rules:
     resources: ["cronjobs"]
     verbs: ["get", "list", "watch"]
   - apiGroups: ["networking.k8s.io"]
-    resources: ["ingresses"]
+    resources: ["ingresses", "networkpolicies"]
     verbs: ["get", "list", "watch"]
   # Revue des droits (Accès et activité) : rôles, liaisons et comptes de service, en lecture.
   - apiGroups: [""]
@@ -348,6 +348,38 @@ d'échouer. Vérification :
 kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
+
+### Politiques réseau et Pod Security par namespace
+
+À chaque import, sans réglage à activer : le plugin lit, en lecture seule, les
+[NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
+(`networking.k8s.io/v1`) et les étiquettes
+[`pod-security.kubernetes.io/{enforce,audit,warn}`](https://kubernetes.io/docs/concepts/security/pod-security-admission/)
+des namespaces. Rien n'est créé ni modifié dans le cluster.
+
+**Droit de plus** : `list` sur `networkpolicies` (groupe `networking.k8s.io`), déjà dans le
+ClusterRole ci-dessus. Pour un compte créé avant cette version, ajouter `networkpolicies` à la règle
+`ingresses`. Sans ce droit, l'import continue, avec un avertissement, et l'état du namespace est
+**Non lu** (jamais « aucune politique »). Vérification :
+
+```bash
+kubectl auth can-i list networkpolicies -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
+```
+
+- **Où lire** : **Parc > Inventaire Docker > Configuration à risque**, bloc « Namespaces
+  Kubernetes » (nombre de politiques, refus par défaut en entrée et en sortie, niveaux Pod
+  Security, charges non couvertes).
+- **Écarts** (par service, avec les exceptions datées) : namespace sans politique réseau, trafic
+  entrant non restreint, trafic sortant non restreint, Pod Security non imposé. Leur gravité se
+  règle dans **Configuration > Plugins > Inventaire Docker > Gravités**.
+- **Combinaison à risque** : service exposé dans un namespace sans politique réseau.
+- **Limites** : l'effet d'une NetworkPolicy dépend du
+  [plugin réseau du cluster](https://kubernetes.io/docs/concepts/services-networking/network-policies/#prerequisites),
+  que le plugin ne vérifie pas. La couverture est calculée sur les étiquettes du modèle de pod (pas
+  sur celles que les contrôleurs ajoutent aux pods) ; le comportement des pods `hostNetwork` n'est
+  pas défini par Kubernetes. Un niveau Pod Security par défaut posé dans la configuration du serveur
+  d'API n'est pas lisible : « Aucun niveau imposé par étiquette » ne l'exclut pas. Les politiques
+  propres à un plugin réseau (Cilium, Calico...) ne sont pas lues.
 
 **Rapports de Trivy Operator** (sous-page **Analyses importées**, bloc « Rapports de Trivy
 Operator », « Lire maintenant ») : si [Trivy Operator](https://aquasecurity.github.io/trivy-operator/latest/)

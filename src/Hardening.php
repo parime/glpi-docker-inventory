@@ -45,6 +45,66 @@ class Hardening extends CommonGLPI
     /** Filtre des services dont une exception expire bientôt (#99). */
     public const FILTER_EXPIRING = 'expiring';
 
+    /** Préfixe des réglages de gravité des écarts de namespace (#199). */
+    private const SEVERITY_SETTING = 'severity_';
+
+    /** @var array<string, string>|null */
+    private static ?array $overrides = null;
+
+    /**
+     * Gravités choisies pour les écarts de namespace (#199) ; absentes : gravité par défaut.
+     *
+     * @return array<string, string> Code => gravité.
+     */
+    public static function severityOverrides(): array
+    {
+        if (self::$overrides === null) {
+            $keys = array_map(
+                static fn (string $code): string => self::SEVERITY_SETTING . $code,
+                HardeningMapper::NAMESPACE_RULES
+            );
+            $values = \Config::getConfigurationValues(Lifecycle\Settings::CONTEXT, $keys);
+            self::$overrides = [];
+            foreach (HardeningMapper::NAMESPACE_RULES as $code) {
+                $value = (string) ($values[self::SEVERITY_SETTING . $code] ?? '');
+                if (in_array($value, HardeningMapper::SEVERITIES, true)) {
+                    self::$overrides[$code] = $value;
+                }
+            }
+        }
+
+        return self::$overrides;
+    }
+
+    /**
+     * Enregistre les gravités choisies ; une valeur inconnue rend la gravité par défaut.
+     *
+     * @param array<mixed> $severities Code => gravité.
+     */
+    public static function saveSeverities(array $severities): void
+    {
+        $values = [];
+        foreach (HardeningMapper::NAMESPACE_RULES as $code) {
+            $value = $severities[$code] ?? '';
+            $values[self::SEVERITY_SETTING . $code] = in_array($value, HardeningMapper::SEVERITIES, true)
+                ? $value : HardeningMapper::RULES[$code];
+        }
+        \Config::setConfigurationValues(Lifecycle\Settings::CONTEXT, $values);
+        self::$overrides = null;
+    }
+
+    /**
+     * Désinstallation : gravités choisies retirées.
+     */
+    public static function uninstallSettings(): void
+    {
+        \Config::deleteConfigurationValues(Lifecycle\Settings::CONTEXT, array_map(
+            static fn (string $code): string => self::SEVERITY_SETTING . $code,
+            HardeningMapper::NAMESPACE_RULES
+        ));
+        self::$overrides = null;
+    }
+
     public static function getTypeName($nb = 0)
     {
         return __('Configuration à risque', 'dockerinventory');
@@ -266,6 +326,49 @@ class Hardening extends CommonGLPI
                 ),
                 'fix'   => __('Définir un utilisateur non privilégié (user, runAsNonRoot).', 'dockerinventory'),
             ],
+            HardeningMapper::NO_NETWORK_POLICY => [
+                'label' => __('Namespace sans politique réseau', 'dockerinventory'),
+                'icon'  => 'ti ti-network-off',
+                'help'  => __(
+                    'Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en entrée comme en sortie.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'Créer une politique « refus par défaut », puis autoriser seulement les flux utiles.',
+                    'dockerinventory'
+                ),
+            ],
+            HardeningMapper::INGRESS_UNRESTRICTED => [
+                'label' => __('Trafic entrant non restreint', 'dockerinventory'),
+                'icon'  => 'ti ti-arrow-bar-to-right',
+                'help'  => __(
+                    'Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les joindre.',
+                    'dockerinventory'
+                ),
+                'fix'   => __('Ajouter une politique d’entrée qui vise ces pods.', 'dockerinventory'),
+            ],
+            HardeningMapper::EGRESS_UNRESTRICTED => [
+                'label' => __('Trafic sortant non restreint', 'dockerinventory'),
+                'icon'  => 'ti ti-arrow-bar-right',
+                'help'  => __(
+                    'Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent joindre tout.',
+                    'dockerinventory'
+                ),
+                'fix'   => __('Ajouter une politique de sortie qui vise ces pods.', 'dockerinventory'),
+            ],
+            HardeningMapper::POD_SECURITY_OPEN => [
+                'label' => __('Pod Security non imposé sur le namespace', 'dockerinventory'),
+                'icon'  => 'ti ti-lock-off',
+                'help'  => __(
+                    'Aucun niveau baseline ou restricted imposé par étiquette : un réglage du cluster, non lu, peut '
+                    . 's’appliquer.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou restricted) sur le namespace.',
+                    'dockerinventory'
+                ),
+            ],
             HardeningMapper::NO_MEMORY_LIMIT => [
                 'label' => __('Aucune limite de mémoire', 'dockerinventory'),
                 'icon'  => 'ti ti-database',
@@ -381,7 +484,7 @@ class Hardening extends CommonGLPI
         $expired = 0;
         $expiring = 0;
         $today = (string) $_SESSION['glpi_currenttime'];
-        foreach (HardeningMapper::evaluate($findings ?? [], $ends, $today) as $finding) {
+        foreach (HardeningMapper::evaluate($findings ?? [], $ends, $today, self::severityOverrides()) as $finding) {
             $daysLeft = null;
             $soon = false;
             if ($finding['exception'] === 'active') {
@@ -411,7 +514,7 @@ class Hardening extends CommonGLPI
             'analysed'    => $findings !== null,
             'findings'    => $rows,
             'open'        => count($open),
-            'worst'       => HardeningMapper::worst($open),
+            'worst'       => HardeningMapper::worst($open, self::severityOverrides()),
             'excepted'    => $excepted,
             'expired'     => $expired,
             'expiring'    => $expiring,

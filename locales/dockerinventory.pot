@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:07+0000\n"
+"POT-Creation-Date: 2026-12-28 23:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -216,7 +216,7 @@ msgid "Fin de support"
 msgstr ""
 
 #: templates/computer_nodes.html.twig templates/_exploit_catalogs.html.twig
-#: src/Connection.php:243
+#: src/Connection.php:244
 msgid "Adresse"
 msgstr ""
 
@@ -470,7 +470,7 @@ msgid ""
 msgstr ""
 
 #: templates/kubernetes_actions.html.twig
-#: templates/connection_actions.html.twig src/Connection.php:266
+#: templates/connection_actions.html.twig src/Connection.php:267
 msgid "Dernier import"
 msgstr ""
 
@@ -489,8 +489,8 @@ msgstr ""
 #: templates/kubernetes_actions.html.twig templates/versions.html.twig
 #: templates/image_scans.html.twig templates/connection_actions.html.twig
 #: templates/eol.html.twig templates/_certificates.html.twig
-#: src/ManualRead.php:296 src/Menu.php:112
-#: src/NotificationTargetCertificate.php:114 src/Service.php:282
+#: src/NotificationTargetCertificate.php:114 src/ManualRead.php:296
+#: src/Menu.php:112 src/Service.php:282
 msgid "Services"
 msgstr ""
 
@@ -774,7 +774,7 @@ msgid ""
 msgstr ""
 
 #: templates/versions.html.twig templates/_trivy_operator.html.twig
-#: templates/version_tab.html.twig src/Connection.php:119
+#: templates/version_tab.html.twig src/Connection.php:120
 msgid "Connexions Docker"
 msgstr ""
 
@@ -887,11 +887,11 @@ msgstr ""
 msgid "Aucun utilisateur GLPI de ce nom"
 msgstr ""
 
-#: templates/_access_portainer_row.html.twig src/Api/Evidence.php:797
+#: templates/_access_portainer_row.html.twig src/Api/Evidence.php:841
 msgid "Administrateur"
 msgstr ""
 
-#: templates/_access_portainer_row.html.twig src/Api/Evidence.php:798
+#: templates/_access_portainer_row.html.twig src/Api/Evidence.php:842
 msgid "Utilisateur standard"
 msgstr ""
 
@@ -953,7 +953,7 @@ msgid "Indiquez les hôtes de vos registres, un par ligne, puis enregistrez."
 msgstr ""
 
 #: templates/managed_registries.html.twig templates/harbor_images.html.twig
-#: src/ConfigPage.php:164
+#: src/ConfigPage.php:191
 msgid "Registres maîtrisés"
 msgstr ""
 
@@ -987,7 +987,8 @@ msgstr ""
 
 #: templates/managed_registries.html.twig templates/_hardening_rows.html.twig
 #: templates/_plugin_version.html.twig templates/exploits.html.twig
-#: templates/lifecycle.html.twig templates/config_certificates.html.twig
+#: templates/config_severities.html.twig templates/lifecycle.html.twig
+#: templates/config_certificates.html.twig
 #: templates/volume_backups_tab.html.twig
 msgid "Enregistrer"
 msgstr ""
@@ -1020,6 +1021,88 @@ msgstr ""
 
 #: templates/_status_badge.html.twig
 msgid "Actif"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Namespaces Kubernetes : réseau et Pod Security"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid ""
+"L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est "
+"pas vérifié par ce plugin."
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Documentation Kubernetes"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid ""
+"Refus par défaut : une politique vise tous les pods et ne permet rien, sans "
+"autre politique qui ouvre tout."
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid ""
+"La couverture est calculée sur les étiquettes du modèle de pod des charges."
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig src/HarborArtifact.php:602
+#: src/ImageVersion.php:626 src/Service.php:367
+msgid "Namespace"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Pod Security"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Politiques réseau"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Refus par défaut"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Charges non couvertes"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Aucun niveau imposé par étiquette"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Non lu"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Le compte ne peut pas lire les NetworkPolicy, ou leur lecture a échoué."
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Aucune"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Entrée"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Sortie"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "oui"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "non"
+msgstr ""
+
+#: templates/_k8s_namespaces.html.twig
+msgid "Aucune charge"
 msgstr ""
 
 #: templates/connection_type_choice.html.twig
@@ -1084,7 +1167,7 @@ msgid ""
 "authentification."
 msgstr ""
 
-#: templates/connection_type_choice.html.twig src/Connection.php:133
+#: templates/connection_type_choice.html.twig src/Connection.php:134
 msgid "Inventaire de l'agent GLPI"
 msgstr ""
 
@@ -1973,7 +2056,7 @@ msgstr ""
 msgid "Ticket créé par Inventaire Docker, seuil choisi :"
 msgstr ""
 
-#: templates/hardening_tab.html.twig src/Hardening.php:50
+#: templates/hardening_tab.html.twig src/Hardening.php:110
 msgid "Configuration à risque"
 msgstr ""
 
@@ -2307,6 +2390,31 @@ msgstr ""
 msgid "atteinte (date non publiée)"
 msgstr ""
 
+#: templates/config_severities.html.twig
+msgid ""
+"Choisir la gravité des écarts liés au réseau et à Pod Security d’un "
+"namespace Kubernetes."
+msgstr ""
+
+#: templates/config_severities.html.twig
+msgid ""
+"Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à "
+"risque."
+msgstr ""
+
+#: templates/config_severities.html.twig
+msgid ""
+"Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
+msgstr ""
+
+#: templates/config_severities.html.twig
+msgid "Gravité des écarts de namespace"
+msgstr ""
+
+#: templates/config_severities.html.twig
+msgid "par défaut"
+msgstr ""
+
 #: templates/lifecycle.html.twig
 msgid ""
 "Savoir quelles images tournent sur une branche qui ne reçoit plus de "
@@ -2590,7 +2698,7 @@ msgid ""
 "encore maintenue."
 msgstr ""
 
-#: templates/eol.html.twig front/version.php:279 src/ManualRead.php:306
+#: templates/eol.html.twig front/version.php:282 src/ManualRead.php:306
 #: src/Menu.php:167
 msgid "Fin de support des images"
 msgstr ""
@@ -2670,7 +2778,7 @@ msgid ""
 msgstr ""
 
 #: templates/connection_form.html.twig templates/_sources.html.twig
-#: src/Connection.php:250
+#: src/Connection.php:251
 msgid "Type"
 msgstr ""
 
@@ -2774,7 +2882,7 @@ msgstr ""
 msgid "Trivy Operator doit déjà tourner dans le cluster."
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:274
+#: templates/connection_form.html.twig src/Connection.php:275
 msgid "Environnement des applications créées"
 msgstr ""
 
@@ -2929,7 +3037,7 @@ msgstr ""
 msgid "Avant d’activer"
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:281
+#: templates/connection_form.html.twig src/Connection.php:282
 msgid "Tickets de mise à jour"
 msgstr ""
 
@@ -3013,7 +3121,7 @@ msgstr ""
 msgid "Réglages communs"
 msgstr ""
 
-#: templates/connection_form.html.twig src/Connection.php:289
+#: templates/connection_form.html.twig src/Connection.php:290
 msgid "Tickets de vulnérabilité"
 msgstr ""
 
@@ -3939,7 +4047,7 @@ msgid ""
 "vérifiés."
 msgstr ""
 
-#: templates/harbor_actions.html.twig src/Connection.php:1295
+#: templates/harbor_actions.html.twig src/Connection.php:1298
 msgid "Vérifiez « Hôte dans les images » et l’entité de la connexion Harbor."
 msgstr ""
 
@@ -4347,26 +4455,21 @@ msgstr ""
 msgid "Arrêté"
 msgstr ""
 
-#: front/config.php:54
-msgid "Action inconnue."
-msgstr ""
-
-#: front/config.php:62 front/config.php:77 front/config.php:82
-#: front/config.php:87 front/config.php:96
-msgid "Réglages enregistrés."
-msgstr ""
-
-#: front/config.php:67
+#: hook.php:40
 #, php-format
-msgid "Registres maîtrisés enregistrés : %s"
+msgid ""
+"La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été "
+"lancée : %s"
 msgstr ""
 
-#: front/config.php:68
-msgid "ceux des connexions Harbor"
+#: hook.php:69
+#, php-format
+msgid "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
 msgstr ""
 
-#: front/config.php:129
-msgid "Correspondances enregistrées."
+#: hook.php:80
+#, php-format
+msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
 msgstr ""
 
 #: front/hardening.form.php:37
@@ -4375,14 +4478,6 @@ msgstr ""
 
 #: front/hardening.form.php:48
 msgid "Exception supprimée."
-msgstr ""
-
-#: front/imagescan.form.php:30
-msgid "Choisissez un fichier de rapport."
-msgstr ""
-
-#: front/imagescan.form.php:59
-msgid "Analyse supprimée."
 msgstr ""
 
 #: front/service.php:34
@@ -4419,40 +4514,172 @@ msgstr ""
 msgid "Déclaration supprimée."
 msgstr ""
 
-#: hook.php:40
+#: front/config.php:55
+msgid "Action inconnue."
+msgstr ""
+
+#: front/config.php:63 front/config.php:78 front/config.php:83
+#: front/config.php:88 front/config.php:93 front/config.php:102
+msgid "Réglages enregistrés."
+msgstr ""
+
+#: front/config.php:68
 #, php-format
+msgid "Registres maîtrisés enregistrés : %s"
+msgstr ""
+
+#: front/config.php:69
+msgid "ceux des connexions Harbor"
+msgstr ""
+
+#: front/config.php:135
+msgid "Correspondances enregistrées."
+msgstr ""
+
+#: front/imagescan.form.php:30
+msgid "Choisissez un fichier de rapport."
+msgstr ""
+
+#: front/imagescan.form.php:59
+msgid "Analyse supprimée."
+msgstr ""
+
+#: src/Exposure.php:134
 msgid ""
-"La sauvegarde avant la mise à jour a échoué, la mise à jour n'a donc pas été "
-"lancée : %s"
+"Nom d’hôte public ou adresse publique : sans doute joignable depuis Internet."
 msgstr ""
 
-#: hook.php:69
-#, php-format
-msgid "La sauvegarde des données a échoué, rien n'a donc été supprimé : %s"
+#: src/Exposure.php:139 src/Hardening.php:258
+msgid "Réseau de l’hôte"
 msgstr ""
 
-#: hook.php:80
+#: src/Exposure.php:143
+msgid ""
+"Port publié sur toutes les adresses de l’hôte : joignable par tout réseau "
+"qui atteint l’hôte."
+msgstr ""
+
+#: src/Exposure.php:148 src/Exposure.php:217
+msgid "Réseau interne"
+msgstr ""
+
+#: src/Exposure.php:152
+msgid "Nom ou adresse d’un réseau interne, ou port des nœuds Kubernetes."
+msgstr ""
+
+#: src/Exposure.php:157
+msgid "Hôte seul"
+msgstr ""
+
+#: src/Exposure.php:161
+msgid ""
+"Port publié sur l’adresse de bouclage : joignable depuis l’hôte seulement."
+msgstr ""
+
+#: src/Exposure.php:168
+msgid "Port publié"
+msgstr ""
+
+#: src/Exposure.php:174
+msgid "Service Kubernetes"
+msgstr ""
+
+#: src/Exposure.php:216
+msgid "Internet"
+msgstr ""
+
+#: src/NotificationTargetCertificate.php:42
+msgid "Certificat TLS qui expire bientôt"
+msgstr ""
+
+#: src/NotificationTargetCertificate.php:99
+msgid ""
+"Renouvelez le certificat sur le point d’entrée (Traefik, ingress) : le "
+"plugin ne le fait pas."
+msgstr ""
+
+#: src/NotificationTargetCertificate.php:111
+msgid "Émetteur"
+msgstr ""
+
+#: src/NotificationTargetCertificate.php:112
+msgid "Date d’expiration"
+msgstr ""
+
+#: src/NotificationTargetCertificate.php:113
+#: src/NotificationTargetHardeningException.php:156
+msgid "Jours restants"
+msgstr ""
+
+#: src/NotificationTargetCertificate.php:116
+#: src/NotificationTargetHardeningException.php:160
+msgid "Conduite à tenir"
+msgstr ""
+
+#: src/ExploitSignal.php:141
+msgid "Fichier illisible ou d’un format inattendu."
+msgstr ""
+
+#: src/ExploitSignal.php:142
+msgid "Le fichier ne contient aucune CVE."
+msgstr ""
+
+#: src/ExploitSignal.php:144
+msgid ""
+"Ce fichier n’est ni le catalogue CISA KEV (JSON) ni les scores EPSS (CSV)."
+msgstr ""
+
+#: src/ExploitSignal.php:147
+msgid "Fichier trop volumineux."
+msgstr ""
+
+#: src/ExploitSignal.php:148
+msgid "Source injoignable ou réponse refusée."
+msgstr ""
+
+#: src/ExploitSignal.php:151
+msgid "Le fichier n’a pas pu être gardé dans le dossier des données du plugin."
+msgstr ""
+
+#: src/ExploitSignal.php:163
+msgid "Catalogue CISA KEV"
+msgstr ""
+
+#: src/ExploitSignal.php:164
+msgid "Scores EPSS"
+msgstr ""
+
+#: src/ExploitSignal.php:502
 #, php-format
-msgid "Données du plugin sauvegardées dans %s avant la désinstallation."
+msgid "%d CVE"
+msgstr ""
+
+#: src/ExploitSignal.php:530
+msgid ""
+"Exploitation connue : téléchargement du catalogue CISA KEV et des scores EPSS"
+msgstr ""
+
+#: src/Platform/PlatformInventory.php:181
+msgid "Aucun calendrier de fin de support connu pour ce composant."
 msgstr ""
 
 #: src/AccessReview.php:48
 msgid "Accès et activité"
 msgstr ""
 
-#: src/AccessReview.php:86 src/HarborArtifact.php:107 src/Hardening.php:145
+#: src/AccessReview.php:86 src/HarborArtifact.php:107 src/Hardening.php:205
 msgid "Critique"
 msgstr ""
 
-#: src/AccessReview.php:91 src/HarborArtifact.php:113 src/Hardening.php:151
+#: src/AccessReview.php:91 src/HarborArtifact.php:113 src/Hardening.php:211
 msgid "Haute"
 msgstr ""
 
-#: src/AccessReview.php:96 src/HarborArtifact.php:119 src/Hardening.php:157
+#: src/AccessReview.php:96 src/HarborArtifact.php:119 src/Hardening.php:217
 msgid "Moyenne"
 msgstr ""
 
-#: src/AccessReview.php:101 src/HarborArtifact.php:125 src/Hardening.php:163
+#: src/AccessReview.php:101 src/HarborArtifact.php:125 src/Hardening.php:223
 msgid "Basse"
 msgstr ""
 
@@ -4672,895 +4899,6 @@ msgid ""
 "l’API."
 msgstr ""
 
-#: src/Agent/AgentInventoryImporter.php:372
-#, php-format
-msgid ""
-"%1$d conteneur(s) Docker sur %2$d ordinateur(s) inventorié(s) par l’agent "
-"GLPI."
-msgstr ""
-
-#: src/Api/Evidence.php:658
-msgid "Autre image"
-msgstr ""
-
-#: src/Api/Evidence.php:659
-msgid "Nouveau tag"
-msgstr ""
-
-#: src/Api/Evidence.php:660
-msgid "Image reconstruite (même tag)"
-msgstr ""
-
-#: src/Api/Evidence.php:851
-msgid "Tout le cluster"
-msgstr ""
-
-#: src/Certificate.php:76
-msgid "Certificat TLS"
-msgstr ""
-
-#: src/Certificate.php:254
-msgid "Aucune route HTTPS avec un nom d’hôte : aucun certificat à lire."
-msgstr ""
-
-#: src/Certificate.php:258
-#, php-format
-msgid "Certificats lus : %1$d sur %2$d (%3$d en erreur)."
-msgstr ""
-
-#: src/Certificate.php:350
-msgid "Certificat expiré"
-msgstr ""
-
-#: src/Certificate.php:360
-msgid "Certificat valide"
-msgstr ""
-
-#: src/Certificate.php:365
-msgid "Certificat non lu"
-msgstr ""
-
-#: src/Certificate.php:370
-msgid "Pas encore lu"
-msgstr ""
-
-#: src/Certificate.php:385
-msgid "Nom d’hôte non lisible."
-msgstr ""
-
-#: src/Certificate.php:387
-msgid ""
-"Connexion TLS impossible (hôte injoignable depuis GLPI, port fermé ou délai "
-"dépassé)."
-msgstr ""
-
-#: src/Certificate.php:391
-msgid "Le serveur n’a présenté aucun certificat."
-msgstr ""
-
-#: src/Certificate.php:394
-msgid "Certificat présenté illisible."
-msgstr ""
-
-#: src/Certificate.php:470
-msgid ""
-"Certificats TLS des routes d’entrée : lecture et rappel avant l’expiration"
-msgstr ""
-
-#: src/Certificate.php:486 src/HardeningException.php:260
-#, php-format
-msgid "%d rappel d’expiration envoyé"
-msgid_plural "%d rappels d’expiration envoyés"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/Compat/Http.php:89
-msgid ""
-"Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la "
-"liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
-msgstr ""
-
-#: src/Connection.php:119
-msgid "Connexion Docker"
-msgstr ""
-
-#: src/Connection.php:155
-msgid "Version majeure seulement"
-msgstr ""
-
-#: src/Connection.php:156
-msgid "Version mineure ou majeure"
-msgstr ""
-
-#: src/Connection.php:157
-msgid "Tout écart de version, correctifs compris"
-msgstr ""
-
-#: src/Connection.php:169
-msgid "Vulnérabilités critiques"
-msgstr ""
-
-#: src/Connection.php:170
-msgid "Vulnérabilités critiques ou hautes"
-msgstr ""
-
-#: src/Connection.php:297
-msgid "Secrets en clair signalés"
-msgstr ""
-
-#: src/Connection.php:425
-msgid "La clé d'API Portainer est obligatoire."
-msgstr ""
-
-#: src/Connection.php:434
-msgid "Le jeton du compte de service Kubernetes est obligatoire."
-msgstr ""
-
-#: src/Connection.php:472
-msgid "Hôte du registre invalide (exemple : registry.exemple.test:5000)."
-msgstr ""
-
-#: src/Connection.php:489
-msgid ""
-"Certificat d'autorité invalide : coller le contenu PEM (-----BEGIN "
-"CERTIFICATE-----...)."
-msgstr ""
-
-#: src/Connection.php:668
-#, php-format
-msgid ""
-"Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
-msgstr ""
-
-#: src/Connection.php:671
-msgid "Port invalide : un nombre de 1 à 65535, ou vide."
-msgstr ""
-
-#: src/Connection.php:673
-msgid ""
-"Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement "
-"(exemple : /portainer)."
-msgstr ""
-
-#: src/Connection.php:835 src/Connection.php:896 src/Connection.php:1015
-#, php-format
-msgid "Échec : %s"
-msgstr ""
-
-#: src/Connection.php:843
-#, php-format
-msgid ""
-"Harbor lu (%1$s) : %2$d projets, %3$d dépôts, %4$d artefacts dont %5$d "
-"analysés, %6$d retirés."
-msgstr ""
-
-#: src/Connection.php:853
-#, php-format
-msgid "Tickets de vulnérabilité : %1$d créé(s), %2$d suivi(s) ajouté(s)."
-msgstr ""
-
-#: src/Connection.php:920
-#, php-format
-msgid ""
-"Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds "
-"ou hôtes."
-msgstr ""
-
-#: src/Connection.php:958
-#, php-format
-msgid ""
-"Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, "
-"%5$d retirés, %6$d nœuds."
-msgstr ""
-
-#: src/Connection.php:982
-#, php-format
-msgid "Tickets de secrets en clair : %1$d créé(s), %2$d suivi(s) ajouté(s)."
-msgstr ""
-
-#: src/Connection.php:1034
-#, php-format
-msgid ""
-"Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d "
-"avec une vulnérabilité critique ; %4$d analyses retirées."
-msgstr ""
-
-#: src/Connection.php:1051
-#, php-format
-msgid ""
-"Lecture terminée (%1$s) : %2$d conteneurs sur %3$d ordinateurs, %4$d déjà "
-"connus d’une autre source, %5$d retirés."
-msgstr ""
-
-#: src/Connection.php:1096
-#, php-format
-msgid ""
-"Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de "
-"service à revoir, %5$d écarts."
-msgstr ""
-
-#: src/Connection.php:1114
-#, php-format
-msgid ""
-"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes "
-"locaux, %5$d jetons d’API inutilisés."
-msgstr ""
-
-#: src/Connection.php:1152
-msgid ""
-"Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer "
-"(voir README)."
-msgstr ""
-
-#: src/Connection.php:1156
-msgid ""
-"Portainer annonce des services ou des conteneurs que ce compte ne voit pas."
-msgstr ""
-
-#: src/Connection.php:1159
-msgid ""
-"Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir "
-"README)."
-msgstr ""
-
-#: src/Connection.php:1163
-msgid ""
-"Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été "
-"retiré."
-msgstr ""
-
-#: src/Connection.php:1165
-msgid "Vérifiez les accès du compte dans Portainer (voir README)."
-msgstr ""
-
-#: src/Connection.php:1167
-msgid ""
-"Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README)."
-msgstr ""
-
-#: src/Connection.php:1171
-msgid "Lecture refusée au compte de service (403) : rien n’en a été retiré."
-msgstr ""
-
-#: src/Connection.php:1173
-msgid "Vérifiez son ClusterRole (voir README)."
-msgstr ""
-
-#: src/Connection.php:1175
-msgid ""
-"Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été "
-"retiré."
-msgstr ""
-
-#: src/Connection.php:1177
-msgid "Vérifiez les droits du compte de service (voir README)."
-msgstr ""
-
-#: src/Connection.php:1179
-msgid "Liste trop longue, lue en partie : rien n’en a été retiré."
-msgstr ""
-
-#: src/Connection.php:1183
-msgid ""
-"L’option « Importer les machines virtuelles » de l’inventaire de GLPI est "
-"désactivée : les conteneurs ne sont plus mis à jour, rien n’a été retiré."
-msgstr ""
-
-#: src/Connection.php:1188
-msgid ""
-"Des ordinateurs ont été créés pour des conteneurs : voir le contrôle sous la "
-"connexion."
-msgstr ""
-
-#: src/Connection.php:1192
-msgid ""
-"Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas "
-"installée."
-msgstr ""
-
-#: src/Connection.php:1196
-msgid ""
-"Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou "
-"trop de vulnérabilités."
-msgstr ""
-
-#: src/Connection.php:1200
-msgid "Lecture refusée par Portainer (403) : revue faite sans cette liste."
-msgstr ""
-
-#: src/Connection.php:1204
-msgid ""
-"Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre "
-"qu’une partie des utilisateurs."
-msgstr ""
-
-#: src/Connection.php:1225
-#, php-format
-msgid "Tickets de mise à jour : %1$d créé(s), %2$d suivi(s) ajouté(s)."
-msgstr ""
-
-#: src/Connection.php:1238
-#, php-format
-msgid ""
-"Lecture de WUD terminée (%1$s) : %2$d conteneurs, %3$d services suivis, %4$d "
-"sans service."
-msgstr ""
-
-#: src/Connection.php:1260
-msgid "Rien à vérifier : aucun service de l’inventaire n’a d’image."
-msgstr ""
-
-#: src/Connection.php:1261
-msgid "La vérification lit les tags des images des services inventoriés."
-msgstr ""
-
-#: src/Connection.php:1262
-msgid ""
-"Ajoutez une connexion Portainer, Docker ou Kubernetes et lisez-la d’abord."
-msgstr ""
-
-#: src/Connection.php:1263
-msgid "Images et vulnérabilités de Harbor : « Lire Harbor maintenant »."
-msgstr ""
-
-#: src/Connection.php:1269
-#, php-format
-msgid "Rien à vérifier : les %d services avec une image sont suivis par WUD."
-msgstr ""
-
-#: src/Connection.php:1272
-msgid "Leurs versions viennent de What’s Up Docker, pas du registre."
-msgstr ""
-
-#: src/Connection.php:1277
-#, php-format
-msgid ""
-"Registres lus (%1$s) : %2$d versions trouvées, %3$d non suivables, %4$d non "
-"vérifiées, %5$d requêtes."
-msgstr ""
-
-#: src/Connection.php:1288
-#, php-format
-msgid "%d services suivis par WUD laissés à WUD."
-msgstr ""
-
-#: src/Connection.php:1292
-#, php-format
-msgid "Aucun service n’utilise une image de %s/ (Harbor)."
-msgstr ""
-
-#: src/Connection.php:1347
-msgid "Connexion réussie : le registre Harbor accepte ce compte."
-msgstr ""
-
-#: src/Connection.php:1349
-msgid ""
-"Connexion réussie : registre joignable sans compte (projets publics "
-"seulement)."
-msgstr ""
-
-#: src/Connection.php:1355
-#, php-format
-msgid "API de Harbor : %d projet(s) visible(s) avec ce compte."
-msgstr ""
-
-#: src/Connection.php:1360
-#, php-format
-msgid "API de Harbor non lue (projets, analyses) : %s"
-msgstr ""
-
-#: src/Connection.php:1397
-#, php-format
-msgid ""
-"Connexion réussie : Kubernetes %1$s, %2$d namespace(s) visible(s) avec ce "
-"jeton."
-msgstr ""
-
-#: src/Connection.php:1410
-#, php-format
-msgid "Lecture refusée (403) : %s. Complétez le ClusterRole (voir README)."
-msgstr ""
-
-#: src/Connection.php:1419 src/Connection.php:1562
-#, php-format
-msgid "Connexion établie, mais à vérifier : %s"
-msgstr ""
-
-#: src/Connection.php:1440
-#, php-format
-msgid ""
-"Traefik lu (%1$s) : %2$d route(s), %3$d signalement(s), %4$d déclarée(s) non "
-"appliquée(s)."
-msgstr ""
-
-#: src/Connection.php:1459
-msgid "Conforme aux étiquettes"
-msgstr ""
-
-#: src/Connection.php:1460
-msgid "Différente des étiquettes"
-msgstr ""
-
-#: src/Connection.php:1461
-msgid "Service non inventorié"
-msgstr ""
-
-#: src/Connection.php:1462
-msgid "Hors étiquettes Docker"
-msgstr ""
-
-#: src/Connection.php:1463
-msgid "Interne à Traefik"
-msgstr ""
-
-#: src/Connection.php:1467
-msgid "Tableau de bord ou API de Traefik sans authentification"
-msgstr ""
-
-#: src/Connection.php:1470
-msgid "Route publique sans TLS ni redirection HTTPS"
-msgstr ""
-
-#: src/Connection.php:1471
-msgid "Route d'administration sans authentification"
-msgstr ""
-
-#: src/Connection.php:1472
-msgid "Route publique sans en-têtes de sécurité"
-msgstr ""
-
-#: src/Connection.php:1495
-#, php-format
-msgid "Connexion réussie : Traefik %1$s, %2$d route(s) HTTP."
-msgstr ""
-
-#: src/Connection.php:1520
-#, php-format
-msgid "Connexion réussie : WUD %1$s, %2$d conteneur(s) suivi(s)."
-msgstr ""
-
-#: src/Connection.php:1590
-#, php-format
-msgid ""
-"Connexion réussie : %d environnement(s) Portainer visible(s) avec cette clé."
-msgstr ""
-
-#: src/Connection.php:1601
-#, php-format
-msgid "À vérifier (%1$s) : %2$s"
-msgstr ""
-
-#: src/Connection.php:1687
-msgid "Réussi"
-msgstr ""
-
-#: src/Connection.php:1688
-msgid "Partiel"
-msgstr ""
-
-#: src/Connection.php:1689
-msgid "Échec"
-msgstr ""
-
-#: src/Connection.php:1690
-msgid "Avertissement"
-msgstr ""
-
-#: src/Connection.php:1691
-msgid "Jamais lancé"
-msgstr ""
-
-#: src/Connection.php:1701
-msgid "Clé d'API refusée par Portainer (401)."
-msgstr ""
-
-#: src/Connection.php:1702
-msgid "Accès refusé par Portainer (403) pour cette clé."
-msgstr ""
-
-#: src/Connection.php:1703 src/Connection.php:1726
-msgid "Adresse introuvable (404) : vérifier l'adresse."
-msgstr ""
-
-#: src/Connection.php:1704
-msgid "Cet environnement n'est pas un cluster Swarm."
-msgstr ""
-
-#: src/Connection.php:1705 src/Connection.php:1716 src/Connection.php:1728
-#: src/Connection.php:1772 src/Connection.php:1806
-msgid "Réseau privé refusé par GLPI (voir README)."
-msgstr ""
-
-#: src/Connection.php:1706
-msgid "Réponse inattendue : est-ce bien Portainer ?"
-msgstr ""
-
-#: src/Connection.php:1707
-msgid "Portainer injoignable (réseau, certificat...)."
-msgstr ""
-
-#: src/Connection.php:1708
-msgid "Identifiants refusés par WUD (401)."
-msgstr ""
-
-#: src/Connection.php:1709
-msgid "Identifiants ou jeton refusés par Traefik (401)."
-msgstr ""
-
-#: src/Connection.php:1710
-msgid "Accès refusé par Traefik (403)."
-msgstr ""
-
-#: src/Connection.php:1712
-msgid "API introuvable (404) : l'API de Traefik est-elle activée ?"
-msgstr ""
-
-#: src/Connection.php:1715
-msgid "Traefik a répondu par une erreur interne (5xx)."
-msgstr ""
-
-#: src/Connection.php:1718
-msgid "Réponse inattendue : est-ce bien l'API de Traefik ?"
-msgstr ""
-
-#: src/Connection.php:1722
-msgid "Traefik injoignable (réseau, certificat, délai...)."
-msgstr ""
-
-#: src/Connection.php:1725
-msgid "Accès refusé par WUD (403)."
-msgstr ""
-
-#: src/Connection.php:1727
-msgid "WUD a répondu par une erreur interne (5xx)."
-msgstr ""
-
-#: src/Connection.php:1729
-msgid "Réponse inattendue : est-ce bien What's Up Docker ?"
-msgstr ""
-
-#: src/Connection.php:1730
-msgid "WUD injoignable (réseau, certificat, délai...)."
-msgstr ""
-
-#: src/Connection.php:1744
-msgid ""
-"Trivy Operator n’est pas installé dans ce cluster (ressource "
-"VulnerabilityReport absente, 404)."
-msgstr ""
-
-#: src/Connection.php:1748
-msgid ""
-"Jeton refusé par le cluster (401) : jeton expiré ou compte de service "
-"supprimé ?"
-msgstr ""
-
-#: src/Connection.php:1752
-msgid ""
-"Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir "
-"README)."
-msgstr ""
-
-#: src/Connection.php:1756
-msgid ""
-"Adresse introuvable (404) : indiquer l'adresse de l'API du cluster (port "
-"6443 en général)."
-msgstr ""
-
-#: src/Connection.php:1760
-msgid ""
-"Liste modifiée pendant la lecture (410) : nouvel essai au prochain import."
-msgstr ""
-
-#: src/Connection.php:1764
-msgid ""
-"Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain "
-"import."
-msgstr ""
-
-#: src/Connection.php:1768
-msgid "L'API du cluster a répondu par une erreur interne (5xx)."
-msgstr ""
-
-#: src/Connection.php:1776
-msgid ""
-"Certificat du cluster non reconnu : coller le certificat d'autorité du "
-"cluster (voir README)."
-msgstr ""
-
-#: src/Connection.php:1780
-msgid "Réponse inattendue : est-ce bien l'API d'un cluster Kubernetes ?"
-msgstr ""
-
-#: src/Connection.php:1783
-msgid "Cluster injoignable (réseau, nom, délai...)."
-msgstr ""
-
-#: src/Connection.php:1795
-msgid "Compte refusé par le registre (401)."
-msgstr ""
-
-#: src/Connection.php:1796
-msgid "Accès refusé par le registre (403)."
-msgstr ""
-
-#: src/Connection.php:1797
-msgid "Image introuvable dans le registre, ou privée."
-msgstr ""
-
-#: src/Connection.php:1799
-msgid "Limite de requêtes du registre atteinte (429) : nouvel essai plus tard."
-msgstr ""
-
-#: src/Connection.php:1803
-msgid "Le registre a répondu par une erreur interne (5xx)."
-msgstr ""
-
-#: src/Connection.php:1807
-msgid "Réponse inattendue du registre."
-msgstr ""
-
-#: src/Connection.php:1809
-msgid "Registre injoignable (réseau, certificat, délai...)."
-msgstr ""
-
-#: src/Connection.php:1813
-msgid "Registre non pris en charge : ni Docker Hub, ni un Harbor déclaré."
-msgstr ""
-
-#: src/Connection.php:1817
-msgid "Registre privé : renseigner un compte robot sur la connexion Harbor."
-msgstr ""
-
-#: src/Connection.php:1821
-msgid ""
-"Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus "
-"tard."
-msgstr ""
-
-#: src/Connection.php:1830
-msgid "HTTPS obligatoire (sauf « Utiliser HTTP »)."
-msgstr ""
-
-#: src/Connection.php:1831
-msgid "L'adresse ne doit pas contenir d'identifiants."
-msgstr ""
-
-#: src/Connection.php:1832
-#, php-format
-msgid "Adresse invalide (exemple : %s)."
-msgstr ""
-
-#: src/Connection.php:1860
-msgid ""
-"Dernières versions dans les registres (Docker Hub, Harbor) pour les services "
-"sans WUD"
-msgstr ""
-
-#: src/Connection.php:1866
-msgid "Projets, artefacts et analyses de vulnérabilités depuis Harbor"
-msgstr ""
-
-#: src/Connection.php:1872
-msgid "Import des namespaces, charges de travail et nœuds depuis Kubernetes"
-msgstr ""
-
-#: src/Connection.php:1878
-msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
-msgstr ""
-
-#: src/Connection.php:1883
-msgid "Lecture des versions des images depuis What's Up Docker"
-msgstr ""
-
-#: src/Connection.php:1887
-msgid ""
-"Import des stacks et services Docker (Swarm et Compose) depuis Portainer"
-msgstr ""
-
-#: src/Connection.php:2007
-#, php-format
-msgid "%1$s : %2$s (%3$d conteneurs, %4$d services suivis, %5$d sans service)"
-msgstr ""
-
-#: src/Connection.php:2037
-#, php-format
-msgid "%1$s : %2$s (%3$d services, %4$d retirés, %5$d nœuds ou hôtes)"
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:50
-msgid "Écrire la restauration (sans cette option : simulation seulement)"
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:66
-msgid ""
-"Simulation seulement, rien n'a été écrit. Relancez avec --apply pour "
-"restaurer."
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:74
-#, php-format
-msgid "Restauration refusée : %s"
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:80
-#, php-format
-msgid "Données remplacées par la restauration sauvegardées d'abord dans %s."
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:84
-msgid "Restauration terminée."
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:112
-#, php-format
-msgid "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:120
-#, php-format
-msgid "Copie des données prise avant la mise à jour vers la version %s."
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:127
-#, php-format
-msgid ""
-"Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
-"actuelle(s)."
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:136
-#, php-format
-msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
-msgstr ""
-
-#: src/Console/AbstractBackupCommand.php:142
-msgid ""
-"Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour "
-"rejoue la migration."
-msgstr ""
-
-#: src/Console/BackupCreateCommand.php:35
-msgid "Sauvegarder les données du plugin"
-msgstr ""
-
-#: src/Console/BackupCreateCommand.php:43
-#, php-format
-msgid "Échec de la sauvegarde : %s"
-msgstr ""
-
-#: src/Console/BackupCreateCommand.php:48
-#, php-format
-msgid "Sauvegarde écrite : %s"
-msgstr ""
-
-#: src/Console/BackupListCommand.php:34
-msgid "Lister les sauvegardes des données du plugin"
-msgstr ""
-
-#: src/Console/BackupListCommand.php:41
-#, php-format
-msgid "Dossier des sauvegardes : %s"
-msgstr ""
-
-#: src/Console/BackupListCommand.php:45
-msgid "Aucune sauvegarde pour l'instant."
-msgstr ""
-
-#: src/Console/BackupListCommand.php:53
-msgid "Version des données"
-msgstr ""
-
-#: src/Console/BackupListCommand.php:54
-msgid "Avant la mise à jour vers"
-msgstr ""
-
-#: src/Console/BackupRestoreCommand.php:37
-msgid ""
-"Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
-msgstr ""
-
-#: src/Console/BackupRestoreCommand.php:39
-msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
-msgstr ""
-
-#: src/Console/BackupRollbackCommand.php:37
-msgid ""
-"Restaurer la copie prise avant la dernière mise à jour (simulation sans --"
-"apply)"
-msgstr ""
-
-#: src/Console/BackupRollbackCommand.php:47
-msgid "Aucune copie prise avant une mise à jour."
-msgstr ""
-
-#: src/ExploitSignal.php:141
-msgid "Fichier illisible ou d’un format inattendu."
-msgstr ""
-
-#: src/ExploitSignal.php:142
-msgid "Le fichier ne contient aucune CVE."
-msgstr ""
-
-#: src/ExploitSignal.php:144
-msgid ""
-"Ce fichier n’est ni le catalogue CISA KEV (JSON) ni les scores EPSS (CSV)."
-msgstr ""
-
-#: src/ExploitSignal.php:147
-msgid "Fichier trop volumineux."
-msgstr ""
-
-#: src/ExploitSignal.php:148
-msgid "Source injoignable ou réponse refusée."
-msgstr ""
-
-#: src/ExploitSignal.php:151
-msgid "Le fichier n’a pas pu être gardé dans le dossier des données du plugin."
-msgstr ""
-
-#: src/ExploitSignal.php:163
-msgid "Catalogue CISA KEV"
-msgstr ""
-
-#: src/ExploitSignal.php:164
-msgid "Scores EPSS"
-msgstr ""
-
-#: src/ExploitSignal.php:502
-#, php-format
-msgid "%d CVE"
-msgstr ""
-
-#: src/ExploitSignal.php:530
-msgid ""
-"Exploitation connue : téléchargement du catalogue CISA KEV et des scores EPSS"
-msgstr ""
-
-#: src/Exposure.php:134
-msgid ""
-"Nom d’hôte public ou adresse publique : sans doute joignable depuis Internet."
-msgstr ""
-
-#: src/Exposure.php:139 src/Hardening.php:198
-msgid "Réseau de l’hôte"
-msgstr ""
-
-#: src/Exposure.php:143
-msgid ""
-"Port publié sur toutes les adresses de l’hôte : joignable par tout réseau "
-"qui atteint l’hôte."
-msgstr ""
-
-#: src/Exposure.php:148 src/Exposure.php:217
-msgid "Réseau interne"
-msgstr ""
-
-#: src/Exposure.php:152
-msgid "Nom ou adresse d’un réseau interne, ou port des nœuds Kubernetes."
-msgstr ""
-
-#: src/Exposure.php:157
-msgid "Hôte seul"
-msgstr ""
-
-#: src/Exposure.php:161
-msgid ""
-"Port publié sur l’adresse de bouclage : joignable depuis l’hôte seulement."
-msgstr ""
-
-#: src/Exposure.php:168
-msgid "Port publié"
-msgstr ""
-
-#: src/Exposure.php:174
-msgid "Service Kubernetes"
-msgstr ""
-
-#: src/Exposure.php:216
-msgid "Internet"
-msgstr ""
-
 #: src/HarborArtifact.php:57
 msgid "Images Harbor"
 msgstr ""
@@ -5682,346 +5020,6 @@ msgstr ""
 msgid "Go"
 msgstr ""
 
-#: src/HarborArtifact.php:602 src/ImageVersion.php:626 src/Service.php:367
-msgid "Namespace"
-msgstr ""
-
-#: src/Hardening.php:148
-msgid "Donne la main sur l’hôte : à corriger en priorité."
-msgstr ""
-
-#: src/Hardening.php:154
-msgid "Affaiblit fortement l’isolement du conteneur."
-msgstr ""
-
-#: src/Hardening.php:160
-msgid "Aggrave les conséquences d’une compromission."
-msgstr ""
-
-#: src/Hardening.php:166
-msgid "Bonne pratique de durcissement non appliquée."
-msgstr ""
-
-#: src/Hardening.php:180
-msgid "Mode privilégié"
-msgstr ""
-
-#: src/Hardening.php:182
-msgid "Le conteneur a tous les droits sur l’hôte et ses périphériques."
-msgstr ""
-
-#: src/Hardening.php:183
-msgid "Retirer « privileged » et n’ajouter que les capacités nécessaires."
-msgstr ""
-
-#: src/Hardening.php:186
-msgid "Socket du moteur de conteneurs monté"
-msgstr ""
-
-#: src/Hardening.php:189
-msgid "Qui accède à ce socket pilote le moteur, donc l’hôte entier."
-msgstr ""
-
-#: src/Hardening.php:193
-msgid ""
-"Retirer le montage, ou passer par un proxy du socket en lecture seule limité "
-"aux appels utiles."
-msgstr ""
-
-#: src/Hardening.php:201
-msgid ""
-"Le conteneur partage les interfaces réseau de l’hôte : aucun isolement "
-"réseau."
-msgstr ""
-
-#: src/Hardening.php:204
-msgid "Utiliser un réseau dédié et publier seulement les ports utiles."
-msgstr ""
-
-#: src/Hardening.php:207
-msgid "Processus de l’hôte visibles"
-msgstr ""
-
-#: src/Hardening.php:209
-msgid "Le conteneur voit et peut viser les processus de l’hôte."
-msgstr ""
-
-#: src/Hardening.php:210
-msgid "Retirer le partage de l’espace des processus de l’hôte."
-msgstr ""
-
-#: src/Hardening.php:213
-msgid "Capacités dangereuses ajoutées"
-msgstr ""
-
-#: src/Hardening.php:216
-msgid "Ces capacités permettent de sortir du conteneur ou d’agir sur l’hôte."
-msgstr ""
-
-#: src/Hardening.php:220
-msgid "Retirer ces capacités ou les remplacer par une permission plus étroite."
-msgstr ""
-
-#: src/Hardening.php:225
-msgid "Répertoire sensible de l’hôte monté"
-msgstr ""
-
-#: src/Hardening.php:228
-msgid "Le conteneur lit ou modifie des fichiers système de l’hôte."
-msgstr ""
-
-#: src/Hardening.php:232
-msgid ""
-"Monter un volume ou un sous-répertoire dédié, en lecture seule si possible."
-msgstr ""
-
-#: src/Hardening.php:237
-msgid "Secret en clair dans une variable d’environnement"
-msgstr ""
-
-#: src/Hardening.php:240
-msgid ""
-"Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais "
-"conservée ici."
-msgstr ""
-
-#: src/Hardening.php:244 src/RiskCombination.php:170
-msgid ""
-"Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), "
-"puis changer le secret."
-msgstr ""
-
-#: src/Hardening.php:249
-msgid "Mémoire partagée de l’hôte"
-msgstr ""
-
-#: src/Hardening.php:251
-msgid "Le conteneur partage les communications entre processus de l’hôte."
-msgstr ""
-
-#: src/Hardening.php:252
-msgid "Retirer le partage de l’espace IPC de l’hôte."
-msgstr ""
-
-#: src/Hardening.php:255
-msgid "Capacités ajoutées"
-msgstr ""
-
-#: src/Hardening.php:257
-msgid "Droits du noyau en plus de ceux accordés par défaut."
-msgstr ""
-
-#: src/Hardening.php:258
-msgid "Vérifier que chaque capacité est nécessaire."
-msgstr ""
-
-#: src/Hardening.php:261
-msgid "Exécution en root"
-msgstr ""
-
-#: src/Hardening.php:264
-msgid ""
-"Aucun utilisateur non privilégié n’est défini : le processus tourne sans "
-"doute en root."
-msgstr ""
-
-#: src/Hardening.php:267 src/RiskCombination.php:181
-msgid "Définir un utilisateur non privilégié (user, runAsNonRoot)."
-msgstr ""
-
-#: src/Hardening.php:270
-msgid "Aucune limite de mémoire"
-msgstr ""
-
-#: src/Hardening.php:272
-msgid "Le conteneur peut épuiser la mémoire de l’hôte."
-msgstr ""
-
-#: src/Hardening.php:273
-msgid "Fixer une limite de mémoire adaptée."
-msgstr ""
-
-#: src/Hardening.php:276
-msgid "Aucune limite de processeur"
-msgstr ""
-
-#: src/Hardening.php:278
-msgid "Le conteneur peut accaparer le processeur de l’hôte."
-msgstr ""
-
-#: src/Hardening.php:279
-msgid "Fixer une limite de processeur adaptée."
-msgstr ""
-
-#: src/Hardening.php:282
-msgid "Système de fichiers en écriture"
-msgstr ""
-
-#: src/Hardening.php:285
-msgid "Un attaquant peut modifier les fichiers de l’image dans le conteneur."
-msgstr ""
-
-#: src/Hardening.php:289
-msgid ""
-"Passer le système de fichiers en lecture seule, avec des volumes pour les "
-"données."
-msgstr ""
-
-#: src/Hardening.php:304
-msgid "nom évocateur, valeur écrite en clair"
-msgstr ""
-
-#: src/Hardening.php:305
-msgid "format connu de clé ou de jeton"
-msgstr ""
-
-#: src/Hardening.php:307
-msgid "mot de passe dans une adresse de connexion"
-msgstr ""
-
-#: src/HardeningException.php:59
-msgid "Exceptions de configuration"
-msgstr ""
-
-#: src/HardeningException.php:60
-msgid "Exception de configuration"
-msgstr ""
-
-#: src/HardeningException.php:99
-msgid "Enregistrer une exception"
-msgstr ""
-
-#: src/HardeningException.php:100
-msgid "Supprimer une exception"
-msgstr ""
-
-#: src/HardeningException.php:152
-msgid "Vous n’avez pas le droit d’enregistrer cette exception."
-msgstr ""
-
-#: src/HardeningException.php:155
-msgid "Écart inconnu."
-msgstr ""
-
-#: src/HardeningException.php:159
-msgid "La justification est obligatoire."
-msgstr ""
-
-#: src/HardeningException.php:163
-#, php-format
-msgid "La date de fin doit être comprise entre aujourd’hui et dans %d jours."
-msgstr ""
-
-#: src/HardeningException.php:183
-msgid "L’exception n’a pas pu être enregistrée."
-msgstr ""
-
-#: src/HardeningException.php:247
-#, php-format
-msgid ""
-"Configuration à risque : rappel des exceptions qui expirent dans les %d jours"
-msgstr ""
-
-#: src/ImageScan.php:59
-msgid "Analyses d’images importées"
-msgstr ""
-
-#: src/ImageScan.php:60
-msgid "Analyse d’image importée"
-msgstr ""
-
-#: src/ImageScan.php:99
-msgid "Importer une analyse"
-msgstr ""
-
-#: src/ImageScan.php:122
-msgid "Le fichier est vide."
-msgstr ""
-
-#: src/ImageScan.php:124
-#, php-format
-msgid "Le fichier dépasse %d Mo."
-msgstr ""
-
-#: src/ImageScan.php:127
-msgid "Le fichier n’est pas du JSON valide."
-msgstr ""
-
-#: src/ImageScan.php:128
-msgid "Le fichier est trop imbriqué pour être lu."
-msgstr ""
-
-#: src/ImageScan.php:130
-msgid ""
-"Format non reconnu : rapport JSON de Trivy ou de Grype, ou SARIF, attendu."
-msgstr ""
-
-#: src/ImageScan.php:134
-msgid "Image analysée inconnue : indiquez-la (nom:tag) dans le formulaire."
-msgstr ""
-
-#: src/ImageScan.php:138
-#, php-format
-msgid "Le rapport compte plus de %d vulnérabilités."
-msgstr ""
-
-#: src/ImageScan.php:170
-msgid "Par tag : empreinte déployée différente de celle de l’analyse"
-msgstr ""
-
-#: src/ImageScan.php:188
-msgid "Gravité inconnue"
-msgstr ""
-
-#: src/ImageScan.php:191
-msgid "Gravité inconnue ou négligeable selon l’outil d’analyse."
-msgstr ""
-
-#: src/ImageScan.php:203
-msgid "Vous n’avez pas le droit d’importer une analyse."
-msgstr ""
-
-#: src/ImageScan.php:208
-msgid "Fichier refusé."
-msgstr ""
-
-#: src/ImageScan.php:235
-#, php-format
-msgid "Analyse importée : %1$s, %2$d vulnérabilités."
-msgstr ""
-
-#: src/ImageScan.php:239
-msgid "L’analyse n’a pas pu être enregistrée."
-msgstr ""
-
-#: src/ImageScan.php:589
-msgid "Configuration des charges"
-msgstr ""
-
-#: src/ImageScan.php:592
-msgid ""
-"Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de "
-"l’hôte)."
-msgstr ""
-
-#: src/ImageScan.php:597
-msgid "Secrets dans les images"
-msgstr ""
-
-#: src/ImageScan.php:600
-msgid ""
-"Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est "
-"jamais lu."
-msgstr ""
-
-#: src/ImageScan.php:605
-msgid "Droits des rôles"
-msgstr ""
-
-#: src/ImageScan.php:607
-msgid "Contrôles RbacAssessmentReport des rôles du cluster."
-msgstr ""
-
 #: src/ImageVersion.php:73
 msgid "Version d'image"
 msgstr ""
@@ -6135,18 +5133,8 @@ msgstr ""
 msgid "Hôte Docker (Portainer)"
 msgstr ""
 
-#: src/Importer.php:398
-#, php-format
-msgid ""
-"Créée par le plugin Inventaire Docker pour la stack Portainer « %1$s » "
-"(%2$s)."
-msgstr ""
-
-#: src/Kubernetes/KubernetesImporter.php:234
-#, php-format
-msgid ""
-"Créée par le plugin Inventaire Docker pour le namespace Kubernetes « %1$s » "
-"(%2$s)."
+#: src/ConfigPage.php:195
+msgid "Gravités"
 msgstr ""
 
 #: src/LifecycleProduct.php:127
@@ -6296,109 +5284,404 @@ msgid ""
 "fin de support"
 msgstr ""
 
-#: src/ManualRead.php:85
-msgid "Cette connexion n’est pas un registre Harbor."
+#: src/VolumeBackup.php:55
+msgid "Sauvegardes des volumes"
 msgstr ""
 
-#: src/ManualRead.php:125
-msgid "Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
+#: src/VolumeBackup.php:56
+msgid "Sauvegarde de volume"
 msgstr ""
 
-#: src/ManualRead.php:152
-msgid "Cette connexion n’est pas un cluster Kubernetes."
+#: src/VolumeBackup.php:95
+msgid "Déclarer une sauvegarde"
 msgstr ""
 
-#: src/ManualRead.php:241
+#: src/VolumeBackup.php:96
+msgid "Supprimer une déclaration de sauvegarde"
+msgstr ""
+
+#: src/VolumeBackup.php:238
+msgid "Vous n’avez pas le droit de déclarer cette sauvegarde."
+msgstr ""
+
+#: src/VolumeBackup.php:241
+msgid "Ce volume n’est pas monté par ce service."
+msgstr ""
+
+#: src/VolumeBackup.php:245
+msgid "Indiquez ce qui sauvegarde ce volume."
+msgstr ""
+
+#: src/VolumeBackup.php:249
+msgid "La date de vérification doit être une date passée ou aujourd’hui."
+msgstr ""
+
+#: src/VolumeBackup.php:268
+msgid "La déclaration n’a pas pu être enregistrée."
+msgstr ""
+
+#: src/VolumeBackup.php:425 src/Service.php:356
 #, php-format
-msgid "%1$s importé : %2$d CVE."
+msgid "volume anonyme %s"
 msgstr ""
 
-#: src/ManualRead.php:328
+#: src/Ticket/EnvTickets.php:185
 #, php-format
-msgid "Cette lecture se lance désormais depuis Parc > Inventaire Docker > %s."
+msgid "Secret en clair dans les variables du service %s"
 msgstr ""
 
-#: src/Menu.php:47 src/Profile.php:35
-msgid "Inventaire Docker"
+#: src/Ticket/EnvTickets.php:191
+#, php-format
+msgid "Secret en clair dans les variables du service %1$s de la stack %2$s"
 msgstr ""
 
-#: src/Menu.php:130
-msgid "Analyses"
+#: src/Ticket/EolTickets.php:224
+#, php-format
+msgid "Fin de support : %1$s %2$s (service %3$s)"
 msgstr ""
 
-#: src/Menu.php:146
-msgid "Accès"
+#: src/Ticket/EolTickets.php:232
+#, php-format
+msgid "Fin de support : %1$s %2$s (service %3$s de la stack %4$s)"
 msgstr ""
 
-#: src/Menu.php:148
-msgid "Droits Kubernetes"
+#: src/Ticket/UpdateTickets.php:303
+#, php-format
+msgid "Mettre à jour le service %1$s : %2$s → %3$s"
 msgstr ""
 
-#: src/Node.php:41
-msgid "Nœuds Swarm"
+#: src/Ticket/UpdateTickets.php:311
+#, php-format
+msgid "Mettre à jour le service %1$s de la stack %2$s : %3$s → %4$s"
 msgstr ""
 
-#: src/Node.php:41
-msgid "Nœud Swarm"
-msgstr ""
-
-#: src/Node.php:54
-msgid "Services du nœud"
-msgstr ""
-
-#: src/NotificationTargetCertificate.php:42
-msgid "Certificat TLS qui expire bientôt"
-msgstr ""
-
-#: src/NotificationTargetCertificate.php:99
+#: src/Ticket/VulnTickets.php:230
+#, php-format
 msgid ""
-"Renouvelez le certificat sur le point d’entrée (Traefik, ingress) : le "
-"plugin ne le fait pas."
+"Vulnérabilités dans l’image %1$s (service %2$s) : %3$d critique(s), %4$d "
+"haute(s)"
 msgstr ""
 
-#: src/NotificationTargetCertificate.php:111
-msgid "Émetteur"
-msgstr ""
-
-#: src/NotificationTargetCertificate.php:112
-msgid "Date d’expiration"
-msgstr ""
-
-#: src/NotificationTargetCertificate.php:113
-#: src/NotificationTargetHardeningException.php:156
-msgid "Jours restants"
-msgstr ""
-
-#: src/NotificationTargetCertificate.php:116
-#: src/NotificationTargetHardeningException.php:160
-msgid "Conduite à tenir"
-msgstr ""
-
-#: src/NotificationTargetHardeningException.php:46
-msgid "Exception de configuration qui expire bientôt"
-msgstr ""
-
-#: src/NotificationTargetHardeningException.php:54
-#: src/NotificationTargetHardeningException.php:158
-msgid "Auteur de l’exception"
-msgstr ""
-
-#: src/NotificationTargetHardeningException.php:142
+#: src/Ticket/VulnTickets.php:244
+#, php-format
 msgid ""
-"Renouvelez l’exception avec une justification à jour, ou corrigez l’écart "
-"sur la plateforme."
+"Vulnérabilités dans l’image %1$s (service %2$s de la stack %3$s) : %4$d "
+"critique(s), %5$d haute(s)"
 msgstr ""
 
-#: src/NotificationTargetHardeningException.php:155
-msgid "Date de fin"
+#: src/Ticket/PlatformTickets.php:195
+#, php-format
+msgid "Plateforme à mettre à jour : %s"
 msgstr ""
 
-#: src/NotificationTargetHardeningException.php:157
-msgid "Justification"
+#: src/Hardening.php:208
+msgid "Donne la main sur l’hôte : à corriger en priorité."
 msgstr ""
 
-#: src/Platform/PlatformInventory.php:181
-msgid "Aucun calendrier de fin de support connu pour ce composant."
+#: src/Hardening.php:214
+msgid "Affaiblit fortement l’isolement du conteneur."
+msgstr ""
+
+#: src/Hardening.php:220
+msgid "Aggrave les conséquences d’une compromission."
+msgstr ""
+
+#: src/Hardening.php:226
+msgid "Bonne pratique de durcissement non appliquée."
+msgstr ""
+
+#: src/Hardening.php:240
+msgid "Mode privilégié"
+msgstr ""
+
+#: src/Hardening.php:242
+msgid "Le conteneur a tous les droits sur l’hôte et ses périphériques."
+msgstr ""
+
+#: src/Hardening.php:243
+msgid "Retirer « privileged » et n’ajouter que les capacités nécessaires."
+msgstr ""
+
+#: src/Hardening.php:246
+msgid "Socket du moteur de conteneurs monté"
+msgstr ""
+
+#: src/Hardening.php:249
+msgid "Qui accède à ce socket pilote le moteur, donc l’hôte entier."
+msgstr ""
+
+#: src/Hardening.php:253
+msgid ""
+"Retirer le montage, ou passer par un proxy du socket en lecture seule limité "
+"aux appels utiles."
+msgstr ""
+
+#: src/Hardening.php:261
+msgid ""
+"Le conteneur partage les interfaces réseau de l’hôte : aucun isolement "
+"réseau."
+msgstr ""
+
+#: src/Hardening.php:264
+msgid "Utiliser un réseau dédié et publier seulement les ports utiles."
+msgstr ""
+
+#: src/Hardening.php:267
+msgid "Processus de l’hôte visibles"
+msgstr ""
+
+#: src/Hardening.php:269
+msgid "Le conteneur voit et peut viser les processus de l’hôte."
+msgstr ""
+
+#: src/Hardening.php:270
+msgid "Retirer le partage de l’espace des processus de l’hôte."
+msgstr ""
+
+#: src/Hardening.php:273
+msgid "Capacités dangereuses ajoutées"
+msgstr ""
+
+#: src/Hardening.php:276
+msgid "Ces capacités permettent de sortir du conteneur ou d’agir sur l’hôte."
+msgstr ""
+
+#: src/Hardening.php:280
+msgid "Retirer ces capacités ou les remplacer par une permission plus étroite."
+msgstr ""
+
+#: src/Hardening.php:285
+msgid "Répertoire sensible de l’hôte monté"
+msgstr ""
+
+#: src/Hardening.php:288
+msgid "Le conteneur lit ou modifie des fichiers système de l’hôte."
+msgstr ""
+
+#: src/Hardening.php:292
+msgid ""
+"Monter un volume ou un sous-répertoire dédié, en lecture seule si possible."
+msgstr ""
+
+#: src/Hardening.php:297
+msgid "Secret en clair dans une variable d’environnement"
+msgstr ""
+
+#: src/Hardening.php:300
+msgid ""
+"Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais "
+"conservée ici."
+msgstr ""
+
+#: src/Hardening.php:304 src/RiskCombination.php:170
+msgid ""
+"Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), "
+"puis changer le secret."
+msgstr ""
+
+#: src/Hardening.php:309
+msgid "Mémoire partagée de l’hôte"
+msgstr ""
+
+#: src/Hardening.php:311
+msgid "Le conteneur partage les communications entre processus de l’hôte."
+msgstr ""
+
+#: src/Hardening.php:312
+msgid "Retirer le partage de l’espace IPC de l’hôte."
+msgstr ""
+
+#: src/Hardening.php:315
+msgid "Capacités ajoutées"
+msgstr ""
+
+#: src/Hardening.php:317
+msgid "Droits du noyau en plus de ceux accordés par défaut."
+msgstr ""
+
+#: src/Hardening.php:318
+msgid "Vérifier que chaque capacité est nécessaire."
+msgstr ""
+
+#: src/Hardening.php:321
+msgid "Exécution en root"
+msgstr ""
+
+#: src/Hardening.php:324
+msgid ""
+"Aucun utilisateur non privilégié n’est défini : le processus tourne sans "
+"doute en root."
+msgstr ""
+
+#: src/Hardening.php:327 src/RiskCombination.php:193
+msgid "Définir un utilisateur non privilégié (user, runAsNonRoot)."
+msgstr ""
+
+#: src/Hardening.php:330
+msgid "Namespace sans politique réseau"
+msgstr ""
+
+#: src/Hardening.php:333
+msgid ""
+"Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en "
+"entrée comme en sortie."
+msgstr ""
+
+#: src/Hardening.php:337
+msgid ""
+"Créer une politique « refus par défaut », puis autoriser seulement les flux "
+"utiles."
+msgstr ""
+
+#: src/Hardening.php:342
+msgid "Trafic entrant non restreint"
+msgstr ""
+
+#: src/Hardening.php:345
+msgid ""
+"Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les "
+"joindre."
+msgstr ""
+
+#: src/Hardening.php:348
+msgid "Ajouter une politique d’entrée qui vise ces pods."
+msgstr ""
+
+#: src/Hardening.php:351
+msgid "Trafic sortant non restreint"
+msgstr ""
+
+#: src/Hardening.php:354
+msgid ""
+"Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent "
+"joindre tout."
+msgstr ""
+
+#: src/Hardening.php:357
+msgid "Ajouter une politique de sortie qui vise ces pods."
+msgstr ""
+
+#: src/Hardening.php:360
+msgid "Pod Security non imposé sur le namespace"
+msgstr ""
+
+#: src/Hardening.php:363
+msgid ""
+"Aucun niveau baseline ou restricted imposé par étiquette : un réglage du "
+"cluster, non lu, peut s’appliquer."
+msgstr ""
+
+#: src/Hardening.php:368
+msgid ""
+"Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou "
+"restricted) sur le namespace."
+msgstr ""
+
+#: src/Hardening.php:373
+msgid "Aucune limite de mémoire"
+msgstr ""
+
+#: src/Hardening.php:375
+msgid "Le conteneur peut épuiser la mémoire de l’hôte."
+msgstr ""
+
+#: src/Hardening.php:376
+msgid "Fixer une limite de mémoire adaptée."
+msgstr ""
+
+#: src/Hardening.php:379
+msgid "Aucune limite de processeur"
+msgstr ""
+
+#: src/Hardening.php:381
+msgid "Le conteneur peut accaparer le processeur de l’hôte."
+msgstr ""
+
+#: src/Hardening.php:382
+msgid "Fixer une limite de processeur adaptée."
+msgstr ""
+
+#: src/Hardening.php:385
+msgid "Système de fichiers en écriture"
+msgstr ""
+
+#: src/Hardening.php:388
+msgid "Un attaquant peut modifier les fichiers de l’image dans le conteneur."
+msgstr ""
+
+#: src/Hardening.php:392
+msgid ""
+"Passer le système de fichiers en lecture seule, avec des volumes pour les "
+"données."
+msgstr ""
+
+#: src/Hardening.php:407
+msgid "nom évocateur, valeur écrite en clair"
+msgstr ""
+
+#: src/Hardening.php:408
+msgid "format connu de clé ou de jeton"
+msgstr ""
+
+#: src/Hardening.php:410
+msgid "mot de passe dans une adresse de connexion"
+msgstr ""
+
+#: src/HardeningException.php:59
+msgid "Exceptions de configuration"
+msgstr ""
+
+#: src/HardeningException.php:60
+msgid "Exception de configuration"
+msgstr ""
+
+#: src/HardeningException.php:99
+msgid "Enregistrer une exception"
+msgstr ""
+
+#: src/HardeningException.php:100
+msgid "Supprimer une exception"
+msgstr ""
+
+#: src/HardeningException.php:152
+msgid "Vous n’avez pas le droit d’enregistrer cette exception."
+msgstr ""
+
+#: src/HardeningException.php:155
+msgid "Écart inconnu."
+msgstr ""
+
+#: src/HardeningException.php:159
+msgid "La justification est obligatoire."
+msgstr ""
+
+#: src/HardeningException.php:163
+#, php-format
+msgid "La date de fin doit être comprise entre aujourd’hui et dans %d jours."
+msgstr ""
+
+#: src/HardeningException.php:183
+msgid "L’exception n’a pas pu être enregistrée."
+msgstr ""
+
+#: src/HardeningException.php:247
+#, php-format
+msgid ""
+"Configuration à risque : rappel des exceptions qui expirent dans les %d jours"
+msgstr ""
+
+#: src/HardeningException.php:260 src/Certificate.php:486
+#, php-format
+msgid "%d rappel d’expiration envoyé"
+msgid_plural "%d rappels d’expiration envoyés"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Agent/AgentInventoryImporter.php:372
+#, php-format
+msgid ""
+"%1$d conteneur(s) Docker sur %2$d ordinateur(s) inventorié(s) par l’agent "
+"GLPI."
 msgstr ""
 
 #: src/PortainerAccess.php:82
@@ -6540,207 +5823,56 @@ msgstr ""
 msgid "Utilisateur standard : liste refusée"
 msgstr ""
 
-#: src/RiskCombination.php:89
-msgid "Services exposés sur Internet (probable)"
+#: src/Certificate.php:76
+msgid "Certificat TLS"
 msgstr ""
 
-#: src/RiskCombination.php:91
-msgid "Aussi les ports publiés sur toutes les adresses de l’hôte"
+#: src/Certificate.php:254
+msgid "Aucune route HTTPS avec un nom d’hôte : aucun certificat à lire."
 msgstr ""
 
-#: src/RiskCombination.php:106
-msgid "Exposé, vulnérable et mal configuré"
-msgstr ""
-
-#: src/RiskCombination.php:109
-msgid ""
-"Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé "
-"aggrave l’intrusion."
-msgstr ""
-
-#: src/RiskCombination.php:113
-msgid ""
-"Corriger d’abord l’image ou retirer l’exposition, puis l’écart de "
-"configuration."
-msgstr ""
-
-#: src/RiskCombination.php:118
-msgid "Exposé avec une vulnérabilité exploitée activement"
-msgstr ""
-
-#: src/RiskCombination.php:121
-msgid ""
-"La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent "
-"déjà."
-msgstr ""
-
-#: src/RiskCombination.php:125
-msgid ""
-"Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
-msgstr ""
-
-#: src/RiskCombination.php:130
-msgid "Exposé avec une vulnérabilité critique"
-msgstr ""
-
-#: src/RiskCombination.php:133
-msgid "Le service joignable embarque une faille critique connue."
-msgstr ""
-
-#: src/RiskCombination.php:136
-msgid "Mettre à jour l’image vers une version corrigée."
-msgstr ""
-
-#: src/RiskCombination.php:139
-msgid "Exposé avec la main sur l’hôte"
-msgstr ""
-
-#: src/RiskCombination.php:142
-msgid ""
-"Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou "
-"socket du moteur)."
-msgstr ""
-
-#: src/RiskCombination.php:146
-msgid "Retirer le mode privilégié ou le socket, ou ne plus exposer ce service."
-msgstr ""
-
-#: src/RiskCombination.php:151
-msgid "Exposé avec un isolement affaibli"
-msgstr ""
-
-#: src/RiskCombination.php:154
-msgid ""
-"Le service joignable partage des ressources de l’hôte : une intrusion s’y "
-"étendrait facilement."
-msgstr ""
-
-#: src/RiskCombination.php:158
-msgid ""
-"Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
-msgstr ""
-
-#: src/RiskCombination.php:163
-msgid "Exposé avec un secret en clair"
-msgstr ""
-
-#: src/RiskCombination.php:166
-msgid ""
-"Une intrusion dans ce service joignable donnerait aussitôt les secrets de "
-"ses variables."
-msgstr ""
-
-#: src/RiskCombination.php:175
-msgid "Exposé et exécuté en root"
-msgstr ""
-
-#: src/RiskCombination.php:178
-msgid ""
-"Une intrusion dans ce service joignable donnerait directement les droits "
-"root du conteneur."
-msgstr ""
-
-#: src/RiskCombination.php:195
-msgid "Exposé sur Internet (probable)"
-msgstr ""
-
-#: src/RiskCombination.php:196
-msgid "Port publié sur toutes les adresses de l’hôte"
-msgstr ""
-
-#: src/RiskCombination.php:197
-msgid "Vulnérabilité exploitée activement (CISA KEV)"
-msgstr ""
-
-#: src/RiskCombination.php:198
-msgid "Vulnérabilité critique dans l’image"
-msgstr ""
-
-#: src/Service.php:46
-msgid "Services de conteneurs"
-msgstr ""
-
-#: src/Service.php:47
-msgid "Service de conteneur"
-msgstr ""
-
-#: src/Service.php:106
-msgid "Tag"
-msgstr ""
-
-#: src/Service.php:108
-msgid "Réplicas voulus"
-msgstr ""
-
-#: src/Service.php:109
-msgid "Réplicas en cours"
-msgstr ""
-
-#: src/Service.php:117
-msgid "Retiré le"
-msgstr ""
-
-#: src/Service.php:125
-msgid "Volumes sans sauvegarde déclarée"
-msgstr ""
-
-#: src/Service.php:178
-msgid "Service Swarm"
-msgstr ""
-
-#: src/Service.php:179
-msgid "Service Compose"
-msgstr ""
-
-#: src/Service.php:180
-msgid "Conteneur autonome"
-msgstr ""
-
-#: src/Service.php:196
-msgid "Disponible"
-msgstr ""
-
-#: src/Service.php:197
-msgid "Mise à jour en cours"
-msgstr ""
-
-#: src/Service.php:198
-msgid "Dégradé"
-msgstr ""
-
-#: src/Service.php:199
-msgid "Indisponible"
-msgstr ""
-
-#: src/Service.php:200
-msgid "Arrêté (0 réplica)"
-msgstr ""
-
-#: src/Service.php:201
-msgid "Suspendu"
-msgstr ""
-
-#: src/Service.php:202
-msgid "Tâche en cours"
-msgstr ""
-
-#: src/Service.php:203
-msgid "Planifié"
-msgstr ""
-
-#: src/Service.php:334
+#: src/Certificate.php:258
 #, php-format
-msgid "%d tâche(s) active(s)"
+msgid "Certificats lus : %1$d sur %2$d (%3$d en erreur)."
 msgstr ""
 
-#: src/Service.php:335
-#, php-format
-msgid "%d (global)"
+#: src/Certificate.php:350
+msgid "Certificat expiré"
 msgstr ""
 
-#: src/Service.php:356 src/VolumeBackup.php:425
-#, php-format
-msgid "volume anonyme %s"
+#: src/Certificate.php:360
+msgid "Certificat valide"
+msgstr ""
+
+#: src/Certificate.php:365
+msgid "Certificat non lu"
+msgstr ""
+
+#: src/Certificate.php:370
+msgid "Pas encore lu"
+msgstr ""
+
+#: src/Certificate.php:385
+msgid "Nom d’hôte non lisible."
+msgstr ""
+
+#: src/Certificate.php:387
+msgid ""
+"Connexion TLS impossible (hôte injoignable depuis GLPI, port fermé ou délai "
+"dépassé)."
+msgstr ""
+
+#: src/Certificate.php:391
+msgid "Le serveur n’a présenté aucun certificat."
+msgstr ""
+
+#: src/Certificate.php:394
+msgid "Certificat présenté illisible."
+msgstr ""
+
+#: src/Certificate.php:470
+msgid ""
+"Certificats TLS des routes d’entrée : lecture et rappel avant l’expiration"
 msgstr ""
 
 #: src/SetupWizard.php:122
@@ -6889,87 +6021,1139 @@ msgstr ""
 msgid "Configuration > Notifications"
 msgstr ""
 
-#: src/Ticket/EnvTickets.php:185
-#, php-format
-msgid "Secret en clair dans les variables du service %s"
-msgstr ""
-
-#: src/Ticket/EnvTickets.php:191
-#, php-format
-msgid "Secret en clair dans les variables du service %1$s de la stack %2$s"
-msgstr ""
-
-#: src/Ticket/EolTickets.php:224
-#, php-format
-msgid "Fin de support : %1$s %2$s (service %3$s)"
-msgstr ""
-
-#: src/Ticket/EolTickets.php:232
-#, php-format
-msgid "Fin de support : %1$s %2$s (service %3$s de la stack %4$s)"
-msgstr ""
-
-#: src/Ticket/PlatformTickets.php:195
-#, php-format
-msgid "Plateforme à mettre à jour : %s"
-msgstr ""
-
-#: src/Ticket/UpdateTickets.php:303
-#, php-format
-msgid "Mettre à jour le service %1$s : %2$s → %3$s"
-msgstr ""
-
-#: src/Ticket/UpdateTickets.php:311
-#, php-format
-msgid "Mettre à jour le service %1$s de la stack %2$s : %3$s → %4$s"
-msgstr ""
-
-#: src/Ticket/VulnTickets.php:230
+#: src/Importer.php:398
 #, php-format
 msgid ""
-"Vulnérabilités dans l’image %1$s (service %2$s) : %3$d critique(s), %4$d "
-"haute(s)"
+"Créée par le plugin Inventaire Docker pour la stack Portainer « %1$s » "
+"(%2$s)."
 msgstr ""
 
-#: src/Ticket/VulnTickets.php:244
+#: src/ImageScan.php:59
+msgid "Analyses d’images importées"
+msgstr ""
+
+#: src/ImageScan.php:60
+msgid "Analyse d’image importée"
+msgstr ""
+
+#: src/ImageScan.php:99
+msgid "Importer une analyse"
+msgstr ""
+
+#: src/ImageScan.php:122
+msgid "Le fichier est vide."
+msgstr ""
+
+#: src/ImageScan.php:124
+#, php-format
+msgid "Le fichier dépasse %d Mo."
+msgstr ""
+
+#: src/ImageScan.php:127
+msgid "Le fichier n’est pas du JSON valide."
+msgstr ""
+
+#: src/ImageScan.php:128
+msgid "Le fichier est trop imbriqué pour être lu."
+msgstr ""
+
+#: src/ImageScan.php:130
+msgid ""
+"Format non reconnu : rapport JSON de Trivy ou de Grype, ou SARIF, attendu."
+msgstr ""
+
+#: src/ImageScan.php:134
+msgid "Image analysée inconnue : indiquez-la (nom:tag) dans le formulaire."
+msgstr ""
+
+#: src/ImageScan.php:138
+#, php-format
+msgid "Le rapport compte plus de %d vulnérabilités."
+msgstr ""
+
+#: src/ImageScan.php:170
+msgid "Par tag : empreinte déployée différente de celle de l’analyse"
+msgstr ""
+
+#: src/ImageScan.php:188
+msgid "Gravité inconnue"
+msgstr ""
+
+#: src/ImageScan.php:191
+msgid "Gravité inconnue ou négligeable selon l’outil d’analyse."
+msgstr ""
+
+#: src/ImageScan.php:203
+msgid "Vous n’avez pas le droit d’importer une analyse."
+msgstr ""
+
+#: src/ImageScan.php:208
+msgid "Fichier refusé."
+msgstr ""
+
+#: src/ImageScan.php:235
+#, php-format
+msgid "Analyse importée : %1$s, %2$d vulnérabilités."
+msgstr ""
+
+#: src/ImageScan.php:239
+msgid "L’analyse n’a pas pu être enregistrée."
+msgstr ""
+
+#: src/ImageScan.php:589
+msgid "Configuration des charges"
+msgstr ""
+
+#: src/ImageScan.php:592
+msgid ""
+"Contrôles ConfigAuditReport (privilèges, système de fichiers, réseau de "
+"l’hôte)."
+msgstr ""
+
+#: src/ImageScan.php:597
+msgid "Secrets dans les images"
+msgstr ""
+
+#: src/ImageScan.php:600
+msgid ""
+"Secrets trouvés dans les images (ExposedSecretReport) ; leur contenu n’est "
+"jamais lu."
+msgstr ""
+
+#: src/ImageScan.php:605
+msgid "Droits des rôles"
+msgstr ""
+
+#: src/ImageScan.php:607
+msgid "Contrôles RbacAssessmentReport des rôles du cluster."
+msgstr ""
+
+#: src/NotificationTargetHardeningException.php:46
+msgid "Exception de configuration qui expire bientôt"
+msgstr ""
+
+#: src/NotificationTargetHardeningException.php:54
+#: src/NotificationTargetHardeningException.php:158
+msgid "Auteur de l’exception"
+msgstr ""
+
+#: src/NotificationTargetHardeningException.php:142
+msgid ""
+"Renouvelez l’exception avec une justification à jour, ou corrigez l’écart "
+"sur la plateforme."
+msgstr ""
+
+#: src/NotificationTargetHardeningException.php:155
+msgid "Date de fin"
+msgstr ""
+
+#: src/NotificationTargetHardeningException.php:157
+msgid "Justification"
+msgstr ""
+
+#: src/ManualRead.php:85
+msgid "Cette connexion n’est pas un registre Harbor."
+msgstr ""
+
+#: src/ManualRead.php:125
+msgid "Cette connexion n’est ni un cluster Kubernetes ni un serveur Portainer."
+msgstr ""
+
+#: src/ManualRead.php:152
+msgid "Cette connexion n’est pas un cluster Kubernetes."
+msgstr ""
+
+#: src/ManualRead.php:241
+#, php-format
+msgid "%1$s importé : %2$d CVE."
+msgstr ""
+
+#: src/ManualRead.php:328
+#, php-format
+msgid "Cette lecture se lance désormais depuis Parc > Inventaire Docker > %s."
+msgstr ""
+
+#: src/Profile.php:35 src/Menu.php:47
+msgid "Inventaire Docker"
+msgstr ""
+
+#: src/Menu.php:130
+msgid "Analyses"
+msgstr ""
+
+#: src/Menu.php:146
+msgid "Accès"
+msgstr ""
+
+#: src/Menu.php:148
+msgid "Droits Kubernetes"
+msgstr ""
+
+#: src/Compat/Http.php:89
+msgid ""
+"Adresse refusée par GLPI : son protocole ou son hôte ne figure pas dans la "
+"liste GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
+msgstr ""
+
+#: src/Api/Evidence.php:659
+msgid "Autre image"
+msgstr ""
+
+#: src/Api/Evidence.php:660
+msgid "Nouveau tag"
+msgstr ""
+
+#: src/Api/Evidence.php:661
+msgid "Image reconstruite (même tag)"
+msgstr ""
+
+#: src/Api/Evidence.php:895
+msgid "Tout le cluster"
+msgstr ""
+
+#: src/Console/BackupRollbackCommand.php:37
+msgid ""
+"Restaurer la copie prise avant la dernière mise à jour (simulation sans --"
+"apply)"
+msgstr ""
+
+#: src/Console/BackupRollbackCommand.php:47
+msgid "Aucune copie prise avant une mise à jour."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:50
+msgid "Écrire la restauration (sans cette option : simulation seulement)"
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:66
+msgid ""
+"Simulation seulement, rien n'a été écrit. Relancez avec --apply pour "
+"restaurer."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:74
+#, php-format
+msgid "Restauration refusée : %s"
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:80
+#, php-format
+msgid "Données remplacées par la restauration sauvegardées d'abord dans %s."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:84
+msgid "Restauration terminée."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:112
+#, php-format
+msgid "Sauvegarde %1$s : version %2$s, faite le %3$s (%4$s)."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:120
+#, php-format
+msgid "Copie des données prise avant la mise à jour vers la version %s."
+msgstr ""
+
+#: src/Console/AbstractBackupCommand.php:127
 #, php-format
 msgid ""
-"Vulnérabilités dans l’image %1$s (service %2$s de la stack %3$s) : %4$d "
-"critique(s), %5$d haute(s)"
+"Table %1$s : %2$d ligne(s) de la sauvegarde remplacent les %3$d ligne(s) "
+"actuelle(s)."
 msgstr ""
 
-#: src/VolumeBackup.php:55
-msgid "Sauvegardes des volumes"
+#: src/Console/AbstractBackupCommand.php:136
+#, php-format
+msgid "Réglages : %1$d valeur(s). Droits : %2$d droit(s) de profil."
 msgstr ""
 
-#: src/VolumeBackup.php:56
-msgid "Sauvegarde de volume"
+#: src/Console/AbstractBackupCommand.php:142
+msgid ""
+"Données plus anciennes : le plugin passe « à mettre à jour », sa mise à jour "
+"rejoue la migration."
 msgstr ""
 
-#: src/VolumeBackup.php:95
-msgid "Déclarer une sauvegarde"
+#: src/Console/BackupCreateCommand.php:35
+msgid "Sauvegarder les données du plugin"
 msgstr ""
 
-#: src/VolumeBackup.php:96
-msgid "Supprimer une déclaration de sauvegarde"
+#: src/Console/BackupCreateCommand.php:43
+#, php-format
+msgid "Échec de la sauvegarde : %s"
 msgstr ""
 
-#: src/VolumeBackup.php:238
-msgid "Vous n’avez pas le droit de déclarer cette sauvegarde."
+#: src/Console/BackupCreateCommand.php:48
+#, php-format
+msgid "Sauvegarde écrite : %s"
 msgstr ""
 
-#: src/VolumeBackup.php:241
-msgid "Ce volume n’est pas monté par ce service."
+#: src/Console/BackupListCommand.php:34
+msgid "Lister les sauvegardes des données du plugin"
 msgstr ""
 
-#: src/VolumeBackup.php:245
-msgid "Indiquez ce qui sauvegarde ce volume."
+#: src/Console/BackupListCommand.php:41
+#, php-format
+msgid "Dossier des sauvegardes : %s"
 msgstr ""
 
-#: src/VolumeBackup.php:249
-msgid "La date de vérification doit être une date passée ou aujourd’hui."
+#: src/Console/BackupListCommand.php:45
+msgid "Aucune sauvegarde pour l'instant."
 msgstr ""
 
-#: src/VolumeBackup.php:268
-msgid "La déclaration n’a pas pu être enregistrée."
+#: src/Console/BackupListCommand.php:53
+msgid "Version des données"
+msgstr ""
+
+#: src/Console/BackupListCommand.php:54
+msgid "Avant la mise à jour vers"
+msgstr ""
+
+#: src/Console/BackupRestoreCommand.php:37
+msgid ""
+"Restaurer une sauvegarde des données du plugin (simulation sans --apply)"
+msgstr ""
+
+#: src/Console/BackupRestoreCommand.php:39
+msgid "Nom du fichier de sauvegarde, tel qu'affiché par la commande de liste"
+msgstr ""
+
+#: src/Kubernetes/KubernetesImporter.php:275
+#, php-format
+msgid ""
+"Créée par le plugin Inventaire Docker pour le namespace Kubernetes « %1$s » "
+"(%2$s)."
+msgstr ""
+
+#: src/Node.php:41
+msgid "Nœuds Swarm"
+msgstr ""
+
+#: src/Node.php:41
+msgid "Nœud Swarm"
+msgstr ""
+
+#: src/Node.php:54
+msgid "Services du nœud"
+msgstr ""
+
+#: src/RiskCombination.php:89
+msgid "Services exposés sur Internet (probable)"
+msgstr ""
+
+#: src/RiskCombination.php:91
+msgid "Aussi les ports publiés sur toutes les adresses de l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:106
+msgid "Exposé, vulnérable et mal configuré"
+msgstr ""
+
+#: src/RiskCombination.php:109
+msgid ""
+"Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé "
+"aggrave l’intrusion."
+msgstr ""
+
+#: src/RiskCombination.php:113
+msgid ""
+"Corriger d’abord l’image ou retirer l’exposition, puis l’écart de "
+"configuration."
+msgstr ""
+
+#: src/RiskCombination.php:118
+msgid "Exposé avec une vulnérabilité exploitée activement"
+msgstr ""
+
+#: src/RiskCombination.php:121
+msgid ""
+"La faille figure au catalogue CISA KEV : des attaques réelles l’utilisent "
+"déjà."
+msgstr ""
+
+#: src/RiskCombination.php:125
+msgid ""
+"Mettre à jour l’image en priorité, ou retirer l’exposition en attendant."
+msgstr ""
+
+#: src/RiskCombination.php:130
+msgid "Exposé avec une vulnérabilité critique"
+msgstr ""
+
+#: src/RiskCombination.php:133
+msgid "Le service joignable embarque une faille critique connue."
+msgstr ""
+
+#: src/RiskCombination.php:136
+msgid "Mettre à jour l’image vers une version corrigée."
+msgstr ""
+
+#: src/RiskCombination.php:139
+msgid "Exposé avec la main sur l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:142
+msgid ""
+"Qui compromet ce service joignable contrôle aussi l’hôte (mode privilégié ou "
+"socket du moteur)."
+msgstr ""
+
+#: src/RiskCombination.php:146
+msgid "Retirer le mode privilégié ou le socket, ou ne plus exposer ce service."
+msgstr ""
+
+#: src/RiskCombination.php:151
+msgid "Exposé avec un isolement affaibli"
+msgstr ""
+
+#: src/RiskCombination.php:154
+msgid ""
+"Le service joignable partage des ressources de l’hôte : une intrusion s’y "
+"étendrait facilement."
+msgstr ""
+
+#: src/RiskCombination.php:158
+msgid ""
+"Corriger l’écart de configuration indiqué, ou ne plus exposer ce service."
+msgstr ""
+
+#: src/RiskCombination.php:163
+msgid "Exposé avec un secret en clair"
+msgstr ""
+
+#: src/RiskCombination.php:166
+msgid ""
+"Une intrusion dans ce service joignable donnerait aussitôt les secrets de "
+"ses variables."
+msgstr ""
+
+#: src/RiskCombination.php:175
+msgid "Exposé dans un namespace sans politique réseau"
+msgstr ""
+
+#: src/RiskCombination.php:178
+msgid ""
+"Une intrusion dans ce service joignable pourrait atteindre librement les "
+"autres pods."
+msgstr ""
+
+#: src/RiskCombination.php:182
+msgid ""
+"Créer des politiques réseau dans le namespace, en commençant par un refus "
+"par défaut."
+msgstr ""
+
+#: src/RiskCombination.php:187
+msgid "Exposé et exécuté en root"
+msgstr ""
+
+#: src/RiskCombination.php:190
+msgid ""
+"Une intrusion dans ce service joignable donnerait directement les droits "
+"root du conteneur."
+msgstr ""
+
+#: src/RiskCombination.php:207
+msgid "Exposé sur Internet (probable)"
+msgstr ""
+
+#: src/RiskCombination.php:208
+msgid "Port publié sur toutes les adresses de l’hôte"
+msgstr ""
+
+#: src/RiskCombination.php:209
+msgid "Vulnérabilité exploitée activement (CISA KEV)"
+msgstr ""
+
+#: src/RiskCombination.php:210
+msgid "Vulnérabilité critique dans l’image"
+msgstr ""
+
+#: src/Connection.php:120
+msgid "Connexion Docker"
+msgstr ""
+
+#: src/Connection.php:156
+msgid "Version majeure seulement"
+msgstr ""
+
+#: src/Connection.php:157
+msgid "Version mineure ou majeure"
+msgstr ""
+
+#: src/Connection.php:158
+msgid "Tout écart de version, correctifs compris"
+msgstr ""
+
+#: src/Connection.php:170
+msgid "Vulnérabilités critiques"
+msgstr ""
+
+#: src/Connection.php:171
+msgid "Vulnérabilités critiques ou hautes"
+msgstr ""
+
+#: src/Connection.php:298
+msgid "Secrets en clair signalés"
+msgstr ""
+
+#: src/Connection.php:426
+msgid "La clé d'API Portainer est obligatoire."
+msgstr ""
+
+#: src/Connection.php:435
+msgid "Le jeton du compte de service Kubernetes est obligatoire."
+msgstr ""
+
+#: src/Connection.php:473
+msgid "Hôte du registre invalide (exemple : registry.exemple.test:5000)."
+msgstr ""
+
+#: src/Connection.php:490
+msgid ""
+"Certificat d'autorité invalide : coller le contenu PEM (-----BEGIN "
+"CERTIFICATE-----...)."
+msgstr ""
+
+#: src/Connection.php:669
+#, php-format
+msgid ""
+"Hôte invalide : un nom ou une adresse IP, sans protocole (exemple : %s)."
+msgstr ""
+
+#: src/Connection.php:672
+msgid "Port invalide : un nombre de 1 à 65535, ou vide."
+msgstr ""
+
+#: src/Connection.php:674
+msgid ""
+"Chemin invalide : lettres, chiffres, « - », « _ », « . » et « / » seulement "
+"(exemple : /portainer)."
+msgstr ""
+
+#: src/Connection.php:838 src/Connection.php:899 src/Connection.php:1018
+#, php-format
+msgid "Échec : %s"
+msgstr ""
+
+#: src/Connection.php:846
+#, php-format
+msgid ""
+"Harbor lu (%1$s) : %2$d projets, %3$d dépôts, %4$d artefacts dont %5$d "
+"analysés, %6$d retirés."
+msgstr ""
+
+#: src/Connection.php:856
+#, php-format
+msgid "Tickets de vulnérabilité : %1$d créé(s), %2$d suivi(s) ajouté(s)."
+msgstr ""
+
+#: src/Connection.php:923
+#, php-format
+msgid ""
+"Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds "
+"ou hôtes."
+msgstr ""
+
+#: src/Connection.php:961
+#, php-format
+msgid ""
+"Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, "
+"%5$d retirés, %6$d nœuds."
+msgstr ""
+
+#: src/Connection.php:985
+#, php-format
+msgid "Tickets de secrets en clair : %1$d créé(s), %2$d suivi(s) ajouté(s)."
+msgstr ""
+
+#: src/Connection.php:1037
+#, php-format
+msgid ""
+"Rapports de Trivy Operator lus (%1$s) : %2$d images analysées, dont %3$d "
+"avec une vulnérabilité critique ; %4$d analyses retirées."
+msgstr ""
+
+#: src/Connection.php:1054
+#, php-format
+msgid ""
+"Lecture terminée (%1$s) : %2$d conteneurs sur %3$d ordinateurs, %4$d déjà "
+"connus d’une autre source, %5$d retirés."
+msgstr ""
+
+#: src/Connection.php:1099
+#, php-format
+msgid ""
+"Droits lus (%1$s) : %2$d liaisons dont %3$d à privilèges, %4$d comptes de "
+"service à revoir, %5$d écarts."
+msgstr ""
+
+#: src/Connection.php:1117
+#, php-format
+msgid ""
+"Accès lus (%1$s) : %2$d utilisateurs dont %3$d administrateurs, %4$d comptes "
+"locaux, %5$d jetons d’API inutilisés."
+msgstr ""
+
+#: src/Connection.php:1155
+msgid ""
+"Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer "
+"(voir README)."
+msgstr ""
+
+#: src/Connection.php:1159
+msgid ""
+"Portainer annonce des services ou des conteneurs que ce compte ne voit pas."
+msgstr ""
+
+#: src/Connection.php:1162
+msgid ""
+"Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir "
+"README)."
+msgstr ""
+
+#: src/Connection.php:1166
+msgid ""
+"Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été "
+"retiré."
+msgstr ""
+
+#: src/Connection.php:1168
+msgid "Vérifiez les accès du compte dans Portainer (voir README)."
+msgstr ""
+
+#: src/Connection.php:1170
+msgid ""
+"Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README)."
+msgstr ""
+
+#: src/Connection.php:1174
+msgid "Lecture refusée au compte de service (403) : rien n’en a été retiré."
+msgstr ""
+
+#: src/Connection.php:1176
+msgid "Vérifiez son ClusterRole (voir README)."
+msgstr ""
+
+#: src/Connection.php:1178
+msgid ""
+"Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été "
+"retiré."
+msgstr ""
+
+#: src/Connection.php:1180
+msgid "Vérifiez les droits du compte de service (voir README)."
+msgstr ""
+
+#: src/Connection.php:1182
+msgid "Liste trop longue, lue en partie : rien n’en a été retiré."
+msgstr ""
+
+#: src/Connection.php:1186
+msgid ""
+"L’option « Importer les machines virtuelles » de l’inventaire de GLPI est "
+"désactivée : les conteneurs ne sont plus mis à jour, rien n’a été retiré."
+msgstr ""
+
+#: src/Connection.php:1191
+msgid ""
+"Des ordinateurs ont été créés pour des conteneurs : voir le contrôle sous la "
+"connexion."
+msgstr ""
+
+#: src/Connection.php:1195
+msgid ""
+"Rapports absents du cluster (404) : cette partie de Trivy Operator n’est pas "
+"installée."
+msgstr ""
+
+#: src/Connection.php:1199
+msgid ""
+"Des rapports de Trivy Operator ont été ignorés : image analysée illisible ou "
+"trop de vulnérabilités."
+msgstr ""
+
+#: src/Connection.php:1203
+msgid "Lecture refusée par Portainer (403) : revue faite sans cette liste."
+msgstr ""
+
+#: src/Connection.php:1207
+msgid ""
+"Le jeton n’est pas celui d’un administrateur : Portainer ne lui montre "
+"qu’une partie des utilisateurs."
+msgstr ""
+
+#: src/Connection.php:1228
+#, php-format
+msgid "Tickets de mise à jour : %1$d créé(s), %2$d suivi(s) ajouté(s)."
+msgstr ""
+
+#: src/Connection.php:1241
+#, php-format
+msgid ""
+"Lecture de WUD terminée (%1$s) : %2$d conteneurs, %3$d services suivis, %4$d "
+"sans service."
+msgstr ""
+
+#: src/Connection.php:1263
+msgid "Rien à vérifier : aucun service de l’inventaire n’a d’image."
+msgstr ""
+
+#: src/Connection.php:1264
+msgid "La vérification lit les tags des images des services inventoriés."
+msgstr ""
+
+#: src/Connection.php:1265
+msgid ""
+"Ajoutez une connexion Portainer, Docker ou Kubernetes et lisez-la d’abord."
+msgstr ""
+
+#: src/Connection.php:1266
+msgid "Images et vulnérabilités de Harbor : « Lire Harbor maintenant »."
+msgstr ""
+
+#: src/Connection.php:1272
+#, php-format
+msgid "Rien à vérifier : les %d services avec une image sont suivis par WUD."
+msgstr ""
+
+#: src/Connection.php:1275
+msgid "Leurs versions viennent de What’s Up Docker, pas du registre."
+msgstr ""
+
+#: src/Connection.php:1280
+#, php-format
+msgid ""
+"Registres lus (%1$s) : %2$d versions trouvées, %3$d non suivables, %4$d non "
+"vérifiées, %5$d requêtes."
+msgstr ""
+
+#: src/Connection.php:1291
+#, php-format
+msgid "%d services suivis par WUD laissés à WUD."
+msgstr ""
+
+#: src/Connection.php:1295
+#, php-format
+msgid "Aucun service n’utilise une image de %s/ (Harbor)."
+msgstr ""
+
+#: src/Connection.php:1350
+msgid "Connexion réussie : le registre Harbor accepte ce compte."
+msgstr ""
+
+#: src/Connection.php:1352
+msgid ""
+"Connexion réussie : registre joignable sans compte (projets publics "
+"seulement)."
+msgstr ""
+
+#: src/Connection.php:1358
+#, php-format
+msgid "API de Harbor : %d projet(s) visible(s) avec ce compte."
+msgstr ""
+
+#: src/Connection.php:1363
+#, php-format
+msgid "API de Harbor non lue (projets, analyses) : %s"
+msgstr ""
+
+#: src/Connection.php:1400
+#, php-format
+msgid ""
+"Connexion réussie : Kubernetes %1$s, %2$d namespace(s) visible(s) avec ce "
+"jeton."
+msgstr ""
+
+#: src/Connection.php:1413
+#, php-format
+msgid "Lecture refusée (403) : %s. Complétez le ClusterRole (voir README)."
+msgstr ""
+
+#: src/Connection.php:1422 src/Connection.php:1565
+#, php-format
+msgid "Connexion établie, mais à vérifier : %s"
+msgstr ""
+
+#: src/Connection.php:1443
+#, php-format
+msgid ""
+"Traefik lu (%1$s) : %2$d route(s), %3$d signalement(s), %4$d déclarée(s) non "
+"appliquée(s)."
+msgstr ""
+
+#: src/Connection.php:1462
+msgid "Conforme aux étiquettes"
+msgstr ""
+
+#: src/Connection.php:1463
+msgid "Différente des étiquettes"
+msgstr ""
+
+#: src/Connection.php:1464
+msgid "Service non inventorié"
+msgstr ""
+
+#: src/Connection.php:1465
+msgid "Hors étiquettes Docker"
+msgstr ""
+
+#: src/Connection.php:1466
+msgid "Interne à Traefik"
+msgstr ""
+
+#: src/Connection.php:1470
+msgid "Tableau de bord ou API de Traefik sans authentification"
+msgstr ""
+
+#: src/Connection.php:1473
+msgid "Route publique sans TLS ni redirection HTTPS"
+msgstr ""
+
+#: src/Connection.php:1474
+msgid "Route d'administration sans authentification"
+msgstr ""
+
+#: src/Connection.php:1475
+msgid "Route publique sans en-têtes de sécurité"
+msgstr ""
+
+#: src/Connection.php:1498
+#, php-format
+msgid "Connexion réussie : Traefik %1$s, %2$d route(s) HTTP."
+msgstr ""
+
+#: src/Connection.php:1523
+#, php-format
+msgid "Connexion réussie : WUD %1$s, %2$d conteneur(s) suivi(s)."
+msgstr ""
+
+#: src/Connection.php:1593
+#, php-format
+msgid ""
+"Connexion réussie : %d environnement(s) Portainer visible(s) avec cette clé."
+msgstr ""
+
+#: src/Connection.php:1604
+#, php-format
+msgid "À vérifier (%1$s) : %2$s"
+msgstr ""
+
+#: src/Connection.php:1690
+msgid "Réussi"
+msgstr ""
+
+#: src/Connection.php:1691
+msgid "Partiel"
+msgstr ""
+
+#: src/Connection.php:1692
+msgid "Échec"
+msgstr ""
+
+#: src/Connection.php:1693
+msgid "Avertissement"
+msgstr ""
+
+#: src/Connection.php:1694
+msgid "Jamais lancé"
+msgstr ""
+
+#: src/Connection.php:1704
+msgid "Clé d'API refusée par Portainer (401)."
+msgstr ""
+
+#: src/Connection.php:1705
+msgid "Accès refusé par Portainer (403) pour cette clé."
+msgstr ""
+
+#: src/Connection.php:1706 src/Connection.php:1729
+msgid "Adresse introuvable (404) : vérifier l'adresse."
+msgstr ""
+
+#: src/Connection.php:1707
+msgid "Cet environnement n'est pas un cluster Swarm."
+msgstr ""
+
+#: src/Connection.php:1708 src/Connection.php:1719 src/Connection.php:1731
+#: src/Connection.php:1775 src/Connection.php:1809
+msgid "Réseau privé refusé par GLPI (voir README)."
+msgstr ""
+
+#: src/Connection.php:1709
+msgid "Réponse inattendue : est-ce bien Portainer ?"
+msgstr ""
+
+#: src/Connection.php:1710
+msgid "Portainer injoignable (réseau, certificat...)."
+msgstr ""
+
+#: src/Connection.php:1711
+msgid "Identifiants refusés par WUD (401)."
+msgstr ""
+
+#: src/Connection.php:1712
+msgid "Identifiants ou jeton refusés par Traefik (401)."
+msgstr ""
+
+#: src/Connection.php:1713
+msgid "Accès refusé par Traefik (403)."
+msgstr ""
+
+#: src/Connection.php:1715
+msgid "API introuvable (404) : l'API de Traefik est-elle activée ?"
+msgstr ""
+
+#: src/Connection.php:1718
+msgid "Traefik a répondu par une erreur interne (5xx)."
+msgstr ""
+
+#: src/Connection.php:1721
+msgid "Réponse inattendue : est-ce bien l'API de Traefik ?"
+msgstr ""
+
+#: src/Connection.php:1725
+msgid "Traefik injoignable (réseau, certificat, délai...)."
+msgstr ""
+
+#: src/Connection.php:1728
+msgid "Accès refusé par WUD (403)."
+msgstr ""
+
+#: src/Connection.php:1730
+msgid "WUD a répondu par une erreur interne (5xx)."
+msgstr ""
+
+#: src/Connection.php:1732
+msgid "Réponse inattendue : est-ce bien What's Up Docker ?"
+msgstr ""
+
+#: src/Connection.php:1733
+msgid "WUD injoignable (réseau, certificat, délai...)."
+msgstr ""
+
+#: src/Connection.php:1747
+msgid ""
+"Trivy Operator n’est pas installé dans ce cluster (ressource "
+"VulnerabilityReport absente, 404)."
+msgstr ""
+
+#: src/Connection.php:1751
+msgid ""
+"Jeton refusé par le cluster (401) : jeton expiré ou compte de service "
+"supprimé ?"
+msgstr ""
+
+#: src/Connection.php:1755
+msgid ""
+"Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir "
+"README)."
+msgstr ""
+
+#: src/Connection.php:1759
+msgid ""
+"Adresse introuvable (404) : indiquer l'adresse de l'API du cluster (port "
+"6443 en général)."
+msgstr ""
+
+#: src/Connection.php:1763
+msgid ""
+"Liste modifiée pendant la lecture (410) : nouvel essai au prochain import."
+msgstr ""
+
+#: src/Connection.php:1767
+msgid ""
+"Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain "
+"import."
+msgstr ""
+
+#: src/Connection.php:1771
+msgid "L'API du cluster a répondu par une erreur interne (5xx)."
+msgstr ""
+
+#: src/Connection.php:1779
+msgid ""
+"Certificat du cluster non reconnu : coller le certificat d'autorité du "
+"cluster (voir README)."
+msgstr ""
+
+#: src/Connection.php:1783
+msgid "Réponse inattendue : est-ce bien l'API d'un cluster Kubernetes ?"
+msgstr ""
+
+#: src/Connection.php:1786
+msgid "Cluster injoignable (réseau, nom, délai...)."
+msgstr ""
+
+#: src/Connection.php:1798
+msgid "Compte refusé par le registre (401)."
+msgstr ""
+
+#: src/Connection.php:1799
+msgid "Accès refusé par le registre (403)."
+msgstr ""
+
+#: src/Connection.php:1800
+msgid "Image introuvable dans le registre, ou privée."
+msgstr ""
+
+#: src/Connection.php:1802
+msgid "Limite de requêtes du registre atteinte (429) : nouvel essai plus tard."
+msgstr ""
+
+#: src/Connection.php:1806
+msgid "Le registre a répondu par une erreur interne (5xx)."
+msgstr ""
+
+#: src/Connection.php:1810
+msgid "Réponse inattendue du registre."
+msgstr ""
+
+#: src/Connection.php:1812
+msgid "Registre injoignable (réseau, certificat, délai...)."
+msgstr ""
+
+#: src/Connection.php:1816
+msgid "Registre non pris en charge : ni Docker Hub, ni un Harbor déclaré."
+msgstr ""
+
+#: src/Connection.php:1820
+msgid "Registre privé : renseigner un compte robot sur la connexion Harbor."
+msgstr ""
+
+#: src/Connection.php:1824
+msgid ""
+"Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus "
+"tard."
+msgstr ""
+
+#: src/Connection.php:1833
+msgid "HTTPS obligatoire (sauf « Utiliser HTTP »)."
+msgstr ""
+
+#: src/Connection.php:1834
+msgid "L'adresse ne doit pas contenir d'identifiants."
+msgstr ""
+
+#: src/Connection.php:1835
+#, php-format
+msgid "Adresse invalide (exemple : %s)."
+msgstr ""
+
+#: src/Connection.php:1863
+msgid ""
+"Dernières versions dans les registres (Docker Hub, Harbor) pour les services "
+"sans WUD"
+msgstr ""
+
+#: src/Connection.php:1869
+msgid "Projets, artefacts et analyses de vulnérabilités depuis Harbor"
+msgstr ""
+
+#: src/Connection.php:1875
+msgid "Import des namespaces, charges de travail et nœuds depuis Kubernetes"
+msgstr ""
+
+#: src/Connection.php:1881
+msgid "Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI"
+msgstr ""
+
+#: src/Connection.php:1886
+msgid "Lecture des versions des images depuis What's Up Docker"
+msgstr ""
+
+#: src/Connection.php:1890
+msgid ""
+"Import des stacks et services Docker (Swarm et Compose) depuis Portainer"
+msgstr ""
+
+#: src/Connection.php:2010
+#, php-format
+msgid "%1$s : %2$s (%3$d conteneurs, %4$d services suivis, %5$d sans service)"
+msgstr ""
+
+#: src/Connection.php:2040
+#, php-format
+msgid "%1$s : %2$s (%3$d services, %4$d retirés, %5$d nœuds ou hôtes)"
+msgstr ""
+
+#: src/Service.php:46
+msgid "Services de conteneurs"
+msgstr ""
+
+#: src/Service.php:47
+msgid "Service de conteneur"
+msgstr ""
+
+#: src/Service.php:106
+msgid "Tag"
+msgstr ""
+
+#: src/Service.php:108
+msgid "Réplicas voulus"
+msgstr ""
+
+#: src/Service.php:109
+msgid "Réplicas en cours"
+msgstr ""
+
+#: src/Service.php:117
+msgid "Retiré le"
+msgstr ""
+
+#: src/Service.php:125
+msgid "Volumes sans sauvegarde déclarée"
+msgstr ""
+
+#: src/Service.php:178
+msgid "Service Swarm"
+msgstr ""
+
+#: src/Service.php:179
+msgid "Service Compose"
+msgstr ""
+
+#: src/Service.php:180
+msgid "Conteneur autonome"
+msgstr ""
+
+#: src/Service.php:196
+msgid "Disponible"
+msgstr ""
+
+#: src/Service.php:197
+msgid "Mise à jour en cours"
+msgstr ""
+
+#: src/Service.php:198
+msgid "Dégradé"
+msgstr ""
+
+#: src/Service.php:199
+msgid "Indisponible"
+msgstr ""
+
+#: src/Service.php:200
+msgid "Arrêté (0 réplica)"
+msgstr ""
+
+#: src/Service.php:201
+msgid "Suspendu"
+msgstr ""
+
+#: src/Service.php:202
+msgid "Tâche en cours"
+msgstr ""
+
+#: src/Service.php:203
+msgid "Planifié"
+msgstr ""
+
+#: src/Service.php:334
+#, php-format
+msgid "%d tâche(s) active(s)"
+msgstr ""
+
+#: src/Service.php:335
+#, php-format
+msgid "%d (global)"
 msgstr ""

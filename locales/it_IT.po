@@ -6733,3 +6733,120 @@ msgstr "Nessun calendario di fine supporto noto per questo componente."
 #, php-format
 msgid "Plateforme à mettre à jour : %s"
 msgstr "Piattaforma da aggiornare: %s"
+
+msgid "Namespaces Kubernetes : réseau et Pod Security"
+msgstr "Namespace Kubernetes: rete e Pod Security"
+
+msgid "L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est pas vérifié par ce plugin."
+msgstr "L’effetto di una NetworkPolicy dipende dal plugin di rete del cluster, che questo plugin non verifica."
+
+msgid "Documentation Kubernetes"
+msgstr "Documentazione di Kubernetes"
+
+msgid "Refus par défaut : une politique vise tous les pods et ne permet rien, sans autre politique qui ouvre tout."
+msgstr "Rifiuto predefinito: una politica seleziona tutti i pod e non consente nulla, senza un’altra politica che apra tutto."
+
+msgid "La couverture est calculée sur les étiquettes du modèle de pod des charges."
+msgstr "La copertura è calcolata sulle etichette del modello di pod dei carichi."
+
+msgid "Pod Security"
+msgstr "Pod Security"
+
+msgid "Politiques réseau"
+msgstr "Politiche di rete"
+
+msgid "Refus par défaut"
+msgstr "Rifiuto predefinito"
+
+msgid "Charges non couvertes"
+msgstr "Carichi non coperti"
+
+msgid "Aucun niveau imposé par étiquette"
+msgstr "Nessun livello imposto tramite etichetta"
+
+msgid "Non lu"
+msgstr "Non letto"
+
+msgid "Le compte ne peut pas lire les NetworkPolicy, ou leur lecture a échoué."
+msgstr "L’account non può leggere le NetworkPolicy, oppure la lettura non è riuscita."
+
+msgid "Aucune"
+msgstr "Nessuna"
+
+msgid "Entrée"
+msgstr "Ingresso"
+
+msgid "Sortie"
+msgstr "Uscita"
+
+msgid "oui"
+msgstr "sì"
+
+msgid "non"
+msgstr "no"
+
+msgid "Aucune charge"
+msgstr "Nessun carico"
+
+msgid "Choisir la gravité des écarts liés au réseau et à Pod Security d’un namespace Kubernetes."
+msgstr "Scegliere la gravità dei rilievi legati alla rete e a Pod Security di un namespace Kubernetes."
+
+msgid "Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à risque."
+msgstr "Questi rilievi compaiono in Risorse > Inventario Docker > Configurazione a rischio."
+
+msgid "Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
+msgstr "Sicurezza e segregazione delle reti (ISO 27001, controlli A.8.20 e A.8.22)."
+
+msgid "Gravité des écarts de namespace"
+msgstr "Gravità dei rilievi di namespace"
+
+msgid "par défaut"
+msgstr "predefinito"
+
+msgid "Gravités"
+msgstr "Gravità"
+
+msgid "Namespace sans politique réseau"
+msgstr "Namespace senza politica di rete"
+
+msgid "Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en entrée comme en sortie."
+msgstr "Nessuna NetworkPolicy nel namespace: i suoi pod comunicano liberamente, in ingresso e in uscita."
+
+msgid "Créer une politique « refus par défaut », puis autoriser seulement les flux utiles."
+msgstr "Creare una politica di rifiuto predefinito, poi consentire solo i flussi utili."
+
+msgid "Trafic entrant non restreint"
+msgstr "Traffico in entrata non limitato"
+
+msgid "Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les joindre."
+msgstr "Nessuna NetworkPolicy del namespace seleziona questi pod in ingresso: chiunque può raggiungerli."
+
+msgid "Ajouter une politique d’entrée qui vise ces pods."
+msgstr "Aggiungere una politica di ingresso che selezioni questi pod."
+
+msgid "Trafic sortant non restreint"
+msgstr "Traffico in uscita non limitato"
+
+msgid "Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent joindre tout."
+msgstr "Nessuna NetworkPolicy del namespace seleziona questi pod in uscita: possono raggiungere qualsiasi destinazione."
+
+msgid "Ajouter une politique de sortie qui vise ces pods."
+msgstr "Aggiungere una politica di uscita che selezioni questi pod."
+
+msgid "Pod Security non imposé sur le namespace"
+msgstr "Pod Security non imposto sul namespace"
+
+msgid "Aucun niveau baseline ou restricted imposé par étiquette : un réglage du cluster, non lu, peut s’appliquer."
+msgstr "Nessun livello baseline o restricted imposto tramite etichetta: può applicarsi un’impostazione del cluster non letta."
+
+msgid "Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou restricted) sur le namespace."
+msgstr "Impostare l’etichetta pod-security.kubernetes.io/enforce (baseline o restricted) sul namespace."
+
+msgid "Exposé dans un namespace sans politique réseau"
+msgstr "Esposto in un namespace senza politica di rete"
+
+msgid "Une intrusion dans ce service joignable pourrait atteindre librement les autres pods."
+msgstr "Un’intrusione in questo servizio raggiungibile potrebbe arrivare liberamente agli altri pod."
+
+msgid "Créer des politiques réseau dans le namespace, en commençant par un refus par défaut."
+msgstr "Creare politiche di rete nel namespace, iniziando da un rifiuto predefinito."

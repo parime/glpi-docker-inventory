@@ -28,6 +28,7 @@ use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
+use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\HardeningException;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
@@ -63,6 +64,7 @@ final class Installer
         'glpi_plugin_dockerinventory_lifecycles',
         'glpi_plugin_dockerinventory_eoltickets',
         'glpi_plugin_dockerinventory_apimigrations',
+        'glpi_plugin_dockerinventory_k8snamespaces',
         'glpi_plugin_dockerinventory_platformtickets',
         'glpi_plugin_dockerinventory_harborprojects',
         'glpi_plugin_dockerinventory_harborartifacts',
@@ -212,6 +214,8 @@ final class Installer
         ConfigPage::uninstallVersionCheck();
         // Combinaisons à risque (#85) : exposition prise en compte.
         RiskCombination::uninstallSettings();
+        // Protections des namespaces (#199) : gravités choisies.
+        Hardening::uninstallSettings();
         // Assistant de première configuration (#180) : étapes passées, assistant terminé.
         SetupWizard::uninstall();
 
@@ -480,6 +484,24 @@ final class Installer
                 `date_mod` timestamp NULL DEFAULT NULL,
                 PRIMARY KEY (`id`),
                 KEY `connection_kind` (`plugin_dockerinventory_connections_id`, `kind`)",
+            // Protections des namespaces Kubernetes (#199) : Pod Security et politiques réseau.
+            'glpi_plugin_dockerinventory_k8snamespaces' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `name` varchar(255) NOT NULL DEFAULT '',
+                `pss_enforce` varchar(32) NOT NULL DEFAULT '',
+                `pss_audit` varchar(32) NOT NULL DEFAULT '',
+                `pss_warn` varchar(32) NOT NULL DEFAULT '',
+                `netpol_read` tinyint NOT NULL DEFAULT '0',
+                `netpol_count` int NOT NULL DEFAULT '0',
+                `deny_ingress` tinyint NOT NULL DEFAULT '0',
+                `deny_egress` tinyint NOT NULL DEFAULT '0',
+                `workloads` int NOT NULL DEFAULT '0',
+                `uncovered_ingress` mediumtext,
+                `uncovered_egress` mediumtext,
+                `date_mod` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`)",
             // Ticket de la plateforme suivi pour chaque connexion (#201), et ce qu'il décrit.
             'glpi_plugin_dockerinventory_platformtickets' => "
                 `id` int {$sign} NOT NULL AUTO_INCREMENT,

@@ -34,10 +34,13 @@ use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
  * - exposé + écart haut (réseau ou processus de l'hôte, capacités dangereuses, montage sensible) :
  *   haute / moyenne ;
  * - exposé + secret en clair dans une variable d'environnement (#200) : haute / moyenne ;
+ * - exposé + namespace Kubernetes sans aucune politique réseau (#199) : haute / moyenne ;
  * - exposé + exécution en root : moyenne / basse.
  * La combinaison triple remplace les autres ; sinon une combinaison « vulnérabilité », une
- * combinaison « configuration » (la plus grave de chaque famille) et la combinaison « secret en
- * clair » au plus.
+ * combinaison « configuration » (la plus grave de chaque famille), la combinaison « secret en
+ * clair » et la combinaison « sans politique réseau » au plus. Les écarts du namespace (#199)
+ * n'entrent pas dans les familles « configuration » et « vulnérabilité mal configurée », quelle que
+ * soit la gravité choisie pour eux.
  *
  * Les variables d'environnement ne sont examinées que si la connexion le demande (#200) : sinon, un
  * secret en clair n'entre pas dans le calcul. Seul le code de l'écart arrive ici.
@@ -53,12 +56,13 @@ final class CombinationRules
     public const HOST_CONTROL = 'exposed_host_control';
     public const WEAK_ISOLATION = 'exposed_weak_isolation';
     public const PLAINTEXT_SECRET = 'exposed_plaintext_secret';
+    public const NO_NETWORK_POLICY = 'exposed_no_network_policy';
     public const ROOT = 'exposed_root';
 
     /** Combinaisons, dans l'ordre d'affichage. */
     public const CODES = [
         self::VULNERABLE_MISCONFIGURED, self::KEV, self::CRITICAL_VULNERABILITY,
-        self::HOST_CONTROL, self::WEAK_ISOLATION, self::PLAINTEXT_SECRET, self::ROOT,
+        self::HOST_CONTROL, self::WEAK_ISOLATION, self::PLAINTEXT_SECRET, self::NO_NETWORK_POLICY, self::ROOT,
     ];
 
     /** Raisons qui ne sont pas des écarts de configuration (les écarts gardent leur code #71). */
@@ -80,6 +84,7 @@ final class CombinationRules
         self::HOST_CONTROL             => [HardeningMapper::SEVERITY_CRITICAL, HardeningMapper::SEVERITY_HIGH],
         self::WEAK_ISOLATION           => [HardeningMapper::SEVERITY_HIGH, HardeningMapper::SEVERITY_MEDIUM],
         self::PLAINTEXT_SECRET         => [HardeningMapper::SEVERITY_HIGH, HardeningMapper::SEVERITY_MEDIUM],
+        self::NO_NETWORK_POLICY        => [HardeningMapper::SEVERITY_HIGH, HardeningMapper::SEVERITY_MEDIUM],
         self::ROOT                     => [HardeningMapper::SEVERITY_MEDIUM, HardeningMapper::SEVERITY_LOW],
     ];
 
@@ -111,7 +116,7 @@ final class CombinationRules
         }
         $bySeverity = [];
         foreach (array_unique($signals['hardening']) as $code) {
-            if (isset(HardeningMapper::RULES[$code])) {
+            if (isset(HardeningMapper::RULES[$code]) && !in_array($code, HardeningMapper::NAMESPACE_RULES, true)) {
                 $bySeverity[HardeningMapper::severity($code)][] = $code;
             }
         }
@@ -119,16 +124,16 @@ final class CombinationRules
         $high = $bySeverity[HardeningMapper::SEVERITY_HIGH] ?? [];
         $root = in_array(HardeningMapper::ROOT_USER, $signals['hardening'], true);
 
-        if ($vulnerabilities !== [] && ($critical !== [] || $high !== [])) {
-            return [self::combination(
+        $combinations = [];
+        $triple = $vulnerabilities !== [] && ($critical !== [] || $high !== []);
+        if ($triple) {
+            // La combinaison triple remplace les autres (sauf l'absence de politique réseau).
+            $combinations[] = self::combination(
                 self::VULNERABLE_MISCONFIGURED,
                 $internet,
                 [$exposure, ...$vulnerabilities, ...$critical, ...$high]
-            )];
-        }
-
-        $combinations = [];
-        if ($signals['kev'] > 0) {
+            );
+        } elseif ($signals['kev'] > 0) {
             $combinations[] = self::combination(self::KEV, $internet, [$exposure, ...$vulnerabilities]);
         } elseif ($signals['critical'] > 0) {
             $combinations[] = self::combination(
@@ -137,20 +142,29 @@ final class CombinationRules
                 [$exposure, self::REASON_CRITICAL]
             );
         }
-        // Le secret en clair n'affaiblit pas l'isolement : sa propre combinaison (#200).
-        $isolation = array_values(array_diff($high, [HardeningMapper::PLAINTEXT_SECRET]));
-        if ($critical !== []) {
-            $combinations[] = self::combination(self::HOST_CONTROL, $internet, [$exposure, ...$critical]);
-        } elseif ($isolation !== []) {
-            $combinations[] = self::combination(self::WEAK_ISOLATION, $internet, [$exposure, ...$isolation]);
-        } elseif ($root) {
-            $combinations[] = self::combination(self::ROOT, $internet, [$exposure, HardeningMapper::ROOT_USER]);
+        if (!$triple) {
+            // Le secret en clair n'affaiblit pas l'isolement : sa propre combinaison (#200).
+            $isolation = array_values(array_diff($high, [HardeningMapper::PLAINTEXT_SECRET]));
+            if ($critical !== []) {
+                $combinations[] = self::combination(self::HOST_CONTROL, $internet, [$exposure, ...$critical]);
+            } elseif ($isolation !== []) {
+                $combinations[] = self::combination(self::WEAK_ISOLATION, $internet, [$exposure, ...$isolation]);
+            } elseif ($root) {
+                $combinations[] = self::combination(self::ROOT, $internet, [$exposure, HardeningMapper::ROOT_USER]);
+            }
+            if ($isolation !== $high) {
+                $combinations[] = self::combination(
+                    self::PLAINTEXT_SECRET,
+                    $internet,
+                    [$exposure, HardeningMapper::PLAINTEXT_SECRET]
+                );
+            }
         }
-        if ($isolation !== $high) {
+        if (in_array(HardeningMapper::NO_NETWORK_POLICY, $signals['hardening'], true)) {
             $combinations[] = self::combination(
-                self::PLAINTEXT_SECRET,
+                self::NO_NETWORK_POLICY,
                 $internet,
-                [$exposure, HardeningMapper::PLAINTEXT_SECRET]
+                [$exposure, HardeningMapper::NO_NETWORK_POLICY]
             );
         }
         $rank = array_flip(HardeningMapper::SEVERITIES);

@@ -1,0 +1,153 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Protections des namespaces Kubernetes (#199) : NamespaceInventory::visible(), lus par l'import. #}
+<div class="card mb-3" data-dockerinventory-namespaces="{{ namespaces|length }}">
+    <div class="card-header">
+        <h2 class="card-title mb-0">
+            <i class="ti ti-network me-2" aria-hidden="true"></i>
+            {{ __('Namespaces Kubernetes : réseau et Pod Security', 'dockerinventory') }}
+        </h2>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning mb-2" data-dockerinventory-cni="unverified">
+            <i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>
+            <div>
+                {{ __(
+'L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est pas vérifié par ce plugin.',
+                    'dockerinventory'
+                ) }}
+                <a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/#prerequisites"
+                   class="text-decoration-underline" target="_blank" rel="noopener noreferrer">
+                    {{- __('Documentation Kubernetes', 'dockerinventory') -}}
+                </a>
+            </div>
+        </div>
+        <p class="small text-muted mb-0">
+            {{ __(
+'Refus par défaut : une politique vise tous les pods et ne permet rien, sans autre politique qui ouvre tout.',
+                'dockerinventory'
+            ) }}
+            {{ __('La couverture est calculée sur les étiquettes du modèle de pod des charges.', 'dockerinventory') }}
+        </p>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>{{ __('Namespace', 'dockerinventory') }}</th>
+                    <th>{{ __('Pod Security', 'dockerinventory') }}</th>
+                    <th>{{ __('Politiques réseau', 'dockerinventory') }}</th>
+                    <th>{{ __('Refus par défaut', 'dockerinventory') }}</th>
+                    <th>{{ __('Charges non couvertes', 'dockerinventory') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ns in namespaces %}
+                    <tr data-dockerinventory-namespace="{{ ns.name }}">
+                        <td>
+                            <strong>{{ ns.name }}</strong>
+                            <div class="small text-muted">
+                                {% if ns.connection_url %}
+                                    <a href="{{ ns.connection_url }}" class="text-decoration-underline">
+                                        {{- ns.connection -}}
+                                    </a>
+                                {% else %}
+                                    {{ ns.connection }}
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td>
+                            {% if ns.enforced %}
+                                <span class="badge bg-success-subtle text-success-emphasis text-nowrap">
+                                    <i class="ti ti-lock me-1" aria-hidden="true"></i>enforce={{ ns.enforce }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis text-nowrap">
+                                    <i class="ti ti-lock-off me-1" aria-hidden="true"></i>
+                                    {{- ns.enforce
+                                        ? 'enforce=' ~ ns.enforce
+                                        : __('Aucun niveau imposé par étiquette', 'dockerinventory') -}}
+                                </span>
+                            {% endif %}
+                            {% if ns.audit or ns.warn %}
+                                <div class="small text-muted">
+                                    {% if ns.audit %}audit={{ ns.audit }} {% endif %}
+                                    {% if ns.warn %}warn={{ ns.warn }}{% endif %}
+                                </div>
+                            {% endif %}
+                        </td>
+                        {% if not ns.netpol_read %}
+                            <td colspan="3" data-dockerinventory-netpol="unread">
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                    <i class="ti ti-eye-off me-1" aria-hidden="true"></i>
+                                    {{- __('Non lu', 'dockerinventory') -}}
+                                </span>
+                                <div class="small text-muted">
+                                    {{ __(
+                                        'Le compte ne peut pas lire les NetworkPolicy, ou leur lecture a échoué.',
+                                        'dockerinventory'
+                                    ) }}
+                                </div>
+                            </td>
+                        {% else %}
+                            <td data-dockerinventory-netpol="{{ ns.netpol_count }}">
+                                {% if ns.netpol_count == 0 %}
+                                    <span class="badge bg-danger-subtle text-danger-emphasis">
+                                        <i class="ti ti-network-off me-1" aria-hidden="true"></i>
+                                        {{- __('Aucune', 'dockerinventory') -}}
+                                    </span>
+                                {% else %}
+                                    {{ ns.netpol_count }}
+                                {% endif %}
+                            </td>
+                            <td class="small text-nowrap">
+                                {% for direction in [
+                                    {on: ns.deny_ingress, label: __('Entrée', 'dockerinventory')},
+                                    {on: ns.deny_egress, label: __('Sortie', 'dockerinventory')},
+                                ] %}
+                                    <div>
+                                        <i class="ti {{ direction.on ? 'ti-check text-success' : 'ti-x text-danger' }} me-1"
+                                           aria-hidden="true"></i>
+                                        {{- direction.label }} :
+                                        {{ direction.on ? __('oui', 'dockerinventory') : __('non', 'dockerinventory') }}
+                                    </div>
+                                {% endfor %}
+                            </td>
+                            <td class="small">
+                                {% if ns.workloads == 0 %}
+                                    <span class="text-muted">{{ __('Aucune charge', 'dockerinventory') }}</span>
+                                {% elseif ns.uncovered_ingress is empty and ns.uncovered_egress is empty %}
+                                    <span class="text-muted">{{ __('Aucune', 'dockerinventory') }}</span>
+                                {% else %}
+                                    {% if ns.uncovered_ingress is not empty %}
+                                        <div>{{ __('Entrée', 'dockerinventory') }} :
+                                            <code class="text-break">{{ ns.uncovered_ingress|join(', ') }}</code>
+                                        </div>
+                                    {% endif %}
+                                    {% if ns.uncovered_egress is not empty %}
+                                        <div>{{ __('Sortie', 'dockerinventory') }} :
+                                            <code class="text-break">{{ ns.uncovered_egress|join(', ') }}</code>
+                                        </div>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>

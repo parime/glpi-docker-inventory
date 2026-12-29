@@ -31,6 +31,7 @@ use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\ImageVersion;
+use GlpiPlugin\Dockerinventory\Kubernetes\NamespaceInventory;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
 use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
@@ -50,7 +51,7 @@ use GlpiPlugin\Dockerinventory\VolumeBackup;
 /**
  * API de lecture publique et stable (#10), pour les autres plugins (preuves de GRC Manager :
  * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2 ;
- * combinaisons à risque, #85).
+ * combinaisons à risque, #85 ; réseaux et cloisonnement Kubernetes, A.8.20 et A.8.22, #199).
  * Lecture seule : aucune méthode n'écrit.
  *
  * Contrat :
@@ -739,6 +740,49 @@ final class Evidence
             'deprecated_apis' => count(PlatformInventory::migrations()),
             'statuses'        => LifecycleProduct::statusInfos(),
             'page_url'        => ImageVersion::getEolURL(),
+        ];
+    }
+
+    /**
+     * Réseaux et cloisonnement (#199, A.8.20 et A.8.22) : par namespace Kubernetes, politiques
+     * réseau, refus par défaut, charges non couvertes et niveaux Pod Security. `netpol_read` faux :
+     * politiques non lues, à ne pas compter comme absentes. `cni_verified` est toujours faux :
+     * l'effet des politiques dépend du plugin réseau du cluster, que le plugin ne vérifie pas.
+     *
+     * @return array{cni_verified: bool, counts: array{namespaces: int, netpol_unread: int,
+     *     without_policy: int, deny_ingress: int, deny_egress: int, uncovered_ingress: int,
+     *     uncovered_egress: int, pss_enforced: int}, namespaces: list<array<string, mixed>>,
+     *     namespaces_total: int, page_url: string}|null
+     */
+    public static function network(int $limit = 200): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $rows = NamespaceInventory::visible();
+        $counts = [
+            'namespaces' => count($rows), 'netpol_unread' => 0, 'without_policy' => 0, 'deny_ingress' => 0,
+            'deny_egress' => 0, 'uncovered_ingress' => 0, 'uncovered_egress' => 0, 'pss_enforced' => 0,
+        ];
+        foreach ($rows as $row) {
+            $counts['pss_enforced'] += (int) $row['enforced'];
+            if (!$row['netpol_read']) {
+                $counts['netpol_unread']++;
+                continue;
+            }
+            $counts['without_policy'] += (int) ($row['netpol_count'] === 0);
+            $counts['deny_ingress'] += (int) $row['deny_ingress'];
+            $counts['deny_egress'] += (int) $row['deny_egress'];
+            $counts['uncovered_ingress'] += count($row['uncovered_ingress']);
+            $counts['uncovered_egress'] += count($row['uncovered_egress']);
+        }
+
+        return [
+            'cni_verified'     => false,
+            'counts'           => $counts,
+            'namespaces'       => array_slice($rows, 0, max(0, $limit)),
+            'namespaces_total' => count($rows),
+            'page_url'         => Hardening::getPageURL(),
         ];
     }
 
