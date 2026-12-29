@@ -91,6 +91,31 @@
                 <dd class="col-sm-9">{{ node.last_seen|formatted_datetime }}</dd>
             </dl>
         </div>
+        {% if node.benchmarks is not empty %}
+            <div class="card-body pt-0">
+                <h3 class="h4">
+                    <i class="ti ti-clipboard-check me-1" aria-hidden="true"></i>
+                    {{- __('Bancs de conformité', 'dockerinventory') -}}
+                </h3>
+                <ul class="list-unstyled mb-1">
+                    {% for report in node.benchmarks %}
+                        <li class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <span>{{ report.tool_label }}</span>
+                            <span class="badge {{ tone.badge(report.failed > 0 ? 'danger' : 'success') }}">
+                                {{ report.rate is null ? '-' : report.rate ~ ' %' }}
+                            </span>
+                            <span class="small text-muted">
+                                {{ __('En échec : %d', 'dockerinventory')|format(report.failed) }}
+                            </span>
+                            <span class="small text-muted">{{ report.date|formatted_datetime }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <a href="{{ benchmarks_url }}" class="text-decoration-underline">
+                    {{- __('Voir le détail des contrôles', 'dockerinventory') -}}
+                </a>
+            </div>
+        {% endif %}
         {% if node.services is empty %}
             <div class="card-body pt-0 text-muted">
                 {% if node.role == 'standalone' %}

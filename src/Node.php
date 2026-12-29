@@ -84,6 +84,8 @@ class Node extends CommonDBTM
                 $node['engine_version'],
                 $server
             );
+            // Bancs de conformité (#75) : derniers rapports rattachés à ce nœud.
+            $node['benchmarks'] = Benchmark::series(['plugin_dockerinventory_nodes_id' => (int) $nodeRow['id']]);
             $node['services'] = [];
             if ($nodeRow['role'] === PortainerMapper::ROLE_STANDALONE) {
                 // Hôte autonome : tous ses services, conteneurs arrêtés compris.
@@ -119,6 +121,7 @@ class Node extends CommonDBTM
         }
         TemplateRenderer::getInstance()->display('@dockerinventory/computer_nodes.html.twig', [
             'nodes' => $nodes,
+            'benchmarks_url' => Benchmark::getPageURL(),
         ]);
 
         return true;
