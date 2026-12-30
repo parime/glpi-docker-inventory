@@ -532,6 +532,7 @@ class Connection extends ConnectionBase
 
         // Clé (ou mot de passe WUD) laissée vide en modification : celle enregistrée est conservée.
         // Case « Effacer le mot de passe » (WUD sans authentification) : vidée explicitement.
+        // Elle reste liée à son serveur : autre adresse, clé à saisir de nouveau (ou à effacer).
         $key = trim((string) ($input['api_key'] ?? ''));
         if (!empty($input['_clear_api_key']) && ($this->isWud() || $this->isHarbor() || $this->isTraefik())) {
             $input['api_key'] = '';
@@ -539,6 +540,19 @@ class Connection extends ConnectionBase
             unset($input['api_key']);
         } elseif ($key === '') {
             unset($input['api_key']);
+            if (!$isNew && !$this->keepsSecret($input)) {
+                Session::addMessageAfterRedirect(
+                    htmlescape(__(
+                        "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, "
+                        . "le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel "
+                        . 'il a été saisi.',
+                        'dockerinventory'
+                    )),
+                    false,
+                    ERROR
+                );
+                return false;
+            }
         } else {
             $input['api_key'] = (new GLPIKey())->encrypt($key);
         }
@@ -575,6 +589,18 @@ class Connection extends ConnectionBase
         unset($input['last_trivy_date'], $input['last_trivy_status'], $input['last_trivy_report']);
 
         return $input;
+    }
+
+    /**
+     * Le secret enregistré (s'il y en a un) peut-il rester avec l'adresse à enregistrer ?
+     *
+     * @param array<string, mixed> $input
+     */
+    private function keepsSecret(array $input): bool
+    {
+        return !array_key_exists('url', $input)
+            || (string) ($this->fields['api_key'] ?? '') === ''
+            || SecretBinding::sameServer((string) ($this->fields['url'] ?? ''), (string) $input['url']);
     }
 
     /**

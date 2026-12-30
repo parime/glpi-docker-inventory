@@ -5,6 +5,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- Connexions : le secret enregistré reste lié à son serveur ; le saisir de nouveau quand l'hôte, le port ou
+  le protocole change. Les connexions existantes continuent sans nouvelle saisie.
+
 ## [0.28.1] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
