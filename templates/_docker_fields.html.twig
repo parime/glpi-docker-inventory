@@ -17,18 +17,25 @@
    navigateur : zone de texte (une clé PEM tient sur plusieurs lignes) toujours vide. Variables : item,
    has_api_key, key_helper, environment_helper. #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
+{% set advice = __(
+    'Recommandé : un proxy HTTPS placé devant le moteur, limité aux lectures utiles (voir la documentation).',
+    'dockerinventory'
+) %}
 <div class="col-12 mb-3">
     <div class="alert alert-warning d-flex mb-0" role="note">
         <i class="ti ti-alert-triangle fs-2 me-2" aria-hidden="true"></i>
         <div>
             <strong>
-                {{ __('L’accès à l’API de Docker ou de Podman vaut un accès administrateur à l’hôte.', 'dockerinventory') }}
+                {{ __(
+                    'L’accès à l’API de Docker ou de Podman vaut un accès administrateur à l’hôte.',
+                    'dockerinventory'
+                ) }}
             </strong>
-            {{ __('Un certificat client accepté par le moteur permet tout, pas seulement de lire.', 'dockerinventory') }}
             {{ __(
-                'Recommandé : un proxy HTTPS placé devant le moteur, limité aux lectures utiles (voir la documentation).',
+                'Un certificat client accepté par le moteur permet tout, pas seulement de lire.',
                 'dockerinventory'
             ) }}
+            {{ advice }}
             {{ __('Le plugin n’envoie que des requêtes GET.', 'dockerinventory') }}
         </div>
     </div>

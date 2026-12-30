@@ -16,6 +16,10 @@
 {# Champs d'une connexion à un registre lu pour ses tags (#79) : GitLab Container Registry ou GHCR.
    Variables : item, has_api_key, key_helper. #}
 {% import 'components/form/fields_macros.html.twig' as fields %}
+{% set host_helper = __(
+    'Hôte du registre, tel qu’il commence les images ; avec son port s’il en a un (gitlab.exemple.test:5050).',
+    'dockerinventory'
+) %}
 {% set is_gitlab = item.fields['type'] == 'gitlab' %}
 {% if is_gitlab %}
     {{ include('@dockerinventory/_address_fields.html.twig', {
@@ -35,10 +39,7 @@
         {
             required: true,
             placeholder: 'registry.exemple.test',
-            helper: __(
-                'Hôte du registre, tel qu’il commence les images ; avec son port s’il en a un (gitlab.exemple.test:5050).',
-                'dockerinventory'
-            ),
+            helper: host_helper,
         }
     ) }}
 {% else %}
