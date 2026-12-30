@@ -26,8 +26,9 @@ que ce soit.
    et **A.8.32** (changements de version des 90 derniers jours).
 3. **Parc > Inventaire Docker**, sous-page **Fin de support des images** : relever les images dont
    la branche n'est plus maintenue.
-4. Sous-page **Images Harbor et vulnérabilités**, filtre « **Seulement hors registre maîtrisé** » :
-   relever les images qui ne viennent d'aucun registre autorisé.
+4. Sous-page **Images Harbor et vulnérabilités**, filtre « **Hors registre maîtrisé** » :
+   relever les images qui ne viennent d'aucun registre autorisé ; de même pour « **Tag mobile** » et
+   « **Sans signature** ».
 5. Exporter si besoin par « **Recherche avancée et export** » (sous-page **Versions des images**),
    et suivre les écarts par les tickets du plugin ou par des non-conformités dans GRC Manager.
 
@@ -41,6 +42,7 @@ Avec GRC Manager installé, la fiche de quatre mesures de l'Annexe A d'ISO 27001
 | --- | --- |
 | A.5.9 Inventaire des informations et autres actifs associés | Services, stacks, nœuds ; date du dernier import réussi de chaque connexion (fraîcheur de l'inventaire) |
 | A.8.8 Gestion des vulnérabilités techniques | Écarts de version (majeure, mineure, correctif) ; vulnérabilités Harbor des images déployées ; analyses importées de Trivy, Grype ou Docker Scout, ou lues dans le cluster (Trivy Operator) |
+| A.5.21 Chaîne d'approvisionnement TIC, A.8.30 Développement externalisé | `Evidence::imageProvenance()` : images par registre, à tag mobile, signées, sans signature ou non vérifiées (à reprendre dans GRC Manager) |
 | A.8.9 Gestion de la configuration | Configuration des services et provenance des images (registre maîtrisé ou non) |
 | A.8.32 Gestion des changements | Changements de version des 90 derniers jours (autre image, autre tag, image reconstruite sous le même tag) |
 
@@ -79,6 +81,23 @@ déployée venant d'ailleurs est signalée « **Hors registre maîtrisé** » :
 - compteur et filtre de la sous-page **Images Harbor et vulnérabilités** ;
 - alerte sur la fiche du service ;
 - provenance dans la preuve A.8.9 de GRC Manager.
+
+### Tag mobile et signature
+
+Un registre maîtrisé ne suffit pas à dire d'où vient une image. Le plugin signale aussi, au même
+endroit :
+
+- le **tag mobile** (« latest » ou sans numéro de version) : il peut désigner une autre image demain ;
+- l'absence de **signature** cosign ou Notation, lue dans Harbor (accessoires de l'artefact).
+
+Lecture prudente du résultat :
+
+- « **Signée** » veut dire qu'une signature est présente dans Harbor pour l'empreinte qui tourne. Le
+  plugin ne contrôle ni la clé ni l'identité du signataire : pour l'imposer, activer dans le projet Harbor
+  la règle de déploiement cosign ou Notation ;
+- « **Non vérifié** » n'est ni bon ni mauvais : image absente de Harbor, empreinte déployée inconnue ou
+  différente, image d'un index multi-plateforme non signé, ou signature que Harbor n'a pas reconnue ;
+- les rapports importés (Trivy, Grype, Docker Scout) ne disent pas si une image est signée.
 
 ## Vulnérabilités
 

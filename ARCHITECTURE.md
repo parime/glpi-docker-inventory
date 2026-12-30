@@ -106,6 +106,7 @@ dockerinventory/
 │   ├── Profile.php            onglet « Inventaire Docker » des profils (droit plugin_dockerinventory_service)
 │   ├── HarborArtifact.php     artefact Harbor (lecture seule) : rattachement d'un service, provenance,
 │   │                          carte de l'onglet « Versions », sous-page « Images Harbor » de l'entrée de menu
+│   ├── ImageProvenance.php    registre, tag mobile et signature de l'image d'un service : libellés, constats (#76)
 │   ├── LifecycleProduct.php   correspondance image → produit (table modifiable), états du support,
 │   │                          onglet de la configuration du plugin, tâche quotidienne `lifecyclecheck`
 │   ├── Lifecycle/             fin de support des images (#26)
@@ -182,6 +183,7 @@ dockerinventory/
 │       │                           .../artifacts?with_scan_overview=true ; pagination, compte robot
 │       ├── HarborMapper.php        réponses => valeurs (projet, artefact, résumé d'analyse ; fonctions pures)
 │       ├── HarborLinker.php        empreinte, tag ou empreinte différente ; provenance (fonctions pures)
+│       ├── ImageSignature.php      signature d'après les accessoires ; image déployée (fonctions pures, #76)
 │       ├── HarborImporter.php      lecture d'une connexion Harbor, retraits, compte rendu
 │       └── HarborSettings.php      registres maîtrisés (configuration de GLPI)
 │   └── Agent/                 source « Inventaire de l'agent GLPI » (#184)
@@ -222,7 +224,7 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_apimigrations` | Objet Kubernetes qui utilise une API retirée (#201) : connexion, type, namespace, nom, apiVersion, version de retrait, source de la preuve et gestionnaire de champs ; remplacée par type à chaque import |
 | `glpi_plugin_dockerinventory_platformtickets` | Ticket « plateforme » suivi pour chaque connexion (un seul) et les constats qu'il décrit (#201) |
 | `glpi_plugin_dockerinventory_harborprojects` | Projet d'une connexion Harbor : nom, public ou non, nombre de dépôts, état « retiré » |
-| `glpi_plugin_dockerinventory_harborartifacts` | Artefact d'un dépôt Harbor (une ligne par connexion, dépôt et empreinte) : projet, tags, empreintes par plateforme, taille, date de publication, état de l'analyse, gravité, analyseur, date d'analyse, nombre de vulnérabilités par gravité et corrigibles, état « retiré » |
+| `glpi_plugin_dockerinventory_harborartifacts` | Artefact d'un dépôt Harbor (une ligne par connexion, dépôt et empreinte) : projet, tags, empreintes par plateforme, taille, date de publication, signature (vide : non vérifiée), état de l'analyse, gravité, analyseur, date d'analyse, nombre de vulnérabilités par gravité et corrigibles, état « retiré » |
 | `glpi_plugin_dockerinventory_vulntickets` | Ticket de vulnérabilité suivi pour chaque service (un seul) et l'image qu'il décrit : empreinte, nombre de vulnérabilités critiques et hautes |
 | `glpi_plugin_dockerinventory_imagescans` | Analyse d'image importée (#73) : entité, image et clé normalisée, tag, empreinte, outil, date d'analyse, compteurs par gravité, corrigeables, vulnérabilités détaillées (JSON, 500 au plus), nom du fichier, auteur |
 | `glpi_plugin_dockerinventory_nucleiscans` | Import Nuclei (#74) : entité, nom du fichier, auteur, date du scan, compteurs, lignes ignorées, modèles relancés sans résultat, cibles déclarées |
@@ -375,7 +377,7 @@ dockerinventory/
 - Lecture seule de l'API REST de Harbor 2.x avec le compte robot de la connexion Harbor
   (authentification basique, champ sécurisé) : `GET /api/v2.0/projects`,
   `GET /api/v2.0/projects/<projet>/repositories`,
-  `GET /api/v2.0/projects/<projet>/repositories/<dépôt>/artifacts?with_tag=true&with_scan_overview=true`
+  `GET /api/v2.0/projects/<projet>/repositories/<dépôt>/artifacts?with_tag=true&with_scan_overview=true&with_accessory=true`
   (nom de dépôt encodé deux fois, en-tête `X-Accept-Vulnerabilities`). Aucune analyse lancée.
 - Pagination : `page` et `page_size=100` ; une page incomplète est la dernière ; 20 pages au plus
   par liste (au-delà, la liste est « incomplète » et rien n'en est retiré).
@@ -397,6 +399,11 @@ dockerinventory/
 - Provenance : hôte de l'image comparé aux registres maîtrisés (réglage `harbor_managed_registries`
   du contexte `plugin:dockerinventory`, saisi sur la page de configuration du plugin ; vide : hôtes
   des connexions Harbor actives ; aucun : « non évaluée »).
+- Signature (#76, `ImageSignature`) : type des `accessories` de l'artefact (`signature.cosign`,
+  `signature.notation`), un état par artefact en base (`signature`). Champ absent, accessoire de nature
+  inconnue (`subject.accessory`) ou champ `signed` des tags (Harbor jusqu'à la 2.8) : non vérifiée. Pour un
+  service, seulement par l'empreinte ; la signature d'un index couvre ses images, l'inverse non. Preuve :
+  `Evidence::imageProvenance()`.
 - Affichage sans nouvelle entrée de menu : sous-page de Parc > Inventaire Docker (`?view=harbor`) et carte
   de l'onglet « Versions » des services, droit de lecture des services ; entités actives.
 - Tickets (`VulnTickets`, désactivés par défaut : `ticket_vuln_enabled`, `ticket_vuln_severity` sur

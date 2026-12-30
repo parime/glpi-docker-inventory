@@ -482,11 +482,11 @@ msgstr "Host nelle immagini"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 msgstr ""
-"Solo se diverso dall’indirizzo: inizio delle immagini "
-"(registry.exemple.test:5000/...)."
+"Solo se diverso dall’indirizzo: inizio delle immagini (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2200,11 +2200,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 msgstr ""
-"Nome immagine non valido (esempi: postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nome immagine non valido (esempi: postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -7765,8 +7765,7 @@ msgstr ""
 "Impostazioni non salvate: una regola per riga, nella forma «*-prod = "
 "Produzione»."
 
-#: src/Service.php:130 src/ServiceDrift.php:63
-#: templates/service_form.html.twig
+#: src/Service.php:130 src/ServiceDrift.php:63 templates/service_form.html.twig
 msgid "Dérive"
 msgstr "Deriva"
 
@@ -7808,8 +7807,7 @@ msgstr ""
 
 #: src/ServiceDrift.php:121
 msgid "Portainer n’a pas donné le fichier de la stack au dernier import."
-msgstr ""
-"Portainer non ha fornito il file dello stack nell'ultima importazione."
+msgstr "Portainer non ha fornito il file dello stack nell'ultima importazione."
 
 #: src/ServiceDrift.php:125
 msgid "Stack en plusieurs fichiers : Portainer n’en donne qu’un."
@@ -7972,8 +7970,8 @@ msgstr "Nessun servizio importato per ora."
 
 #: templates/config_environments.html.twig
 msgid ""
-"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
-" versions."
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
 msgstr ""
 "Indicare quali stack sono in produzione, collaudo, ecc. per confrontarne le "
 "versioni."
@@ -8038,3 +8036,73 @@ msgstr "Stack dichiarato e servizio in esecuzione"
 #: templates/versions.html.twig
 msgid "Versions différentes selon l’environnement"
 msgstr "Versioni diverse secondo l'ambiente"
+
+msgid "Sans signature"
+msgstr "Senza firma"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr "Harbor non conosce alcuna firma cosign o Notation per questa immagine."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Firmata (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Firma presente in Harbor. Il plugin non controlla chi ha firmato."
+
+msgid "Signature : non vérifié"
+msgstr "Firma: non verificato"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Immagine assente da Harbor: la sua firma non è stata letta."
+
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+"Digest distribuito sconosciuto: nulla prova che l’immagine in esecuzione sia "
+"quella di Harbor."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "L’immagine in esecuzione non ha lo stesso digest di quella di Harbor."
+
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+"Harbor non ha fornito informazioni certe: lettura in attesa, versione "
+"vecchia o formato sconosciuto."
+
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+"Questo tag può indicare un’altra immagine domani: distribuire un numero di "
+"versione preciso."
+
+msgid "Tag mobile"
+msgstr "Tag mobile"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr ""
+"Immagini distribuite con «latest» o con un tag senza numero di versione."
+
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr "Immagini la cui firma non è stata letta: non è un difetto accertato."
+
+msgid "Provenance de l’image"
+msgstr "Provenienza dell’immagine"
+
+msgid "Signature"
+msgstr "Firma"
+
+msgid "inconnue"
+msgstr "sconosciuto"
+
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+"Individuare le immagini fuori dal registro gestito, con tag mobile o senza "
+"firma."

@@ -1100,7 +1100,7 @@ final class AccessControlTest extends TestCase
         $this->assertContains($this->harborHost('a'), HarborArtifact::visibleHarborHosts());
         $this->assertNotContains($this->harborHost('b'), HarborArtifact::visibleHarborHosts());
         $this->assertNotContains($this->harborHost('b'), HarborArtifact::visibleManagedHosts());
-        $overview = HarborArtifact::overview('', false, '', false);
+        $overview = HarborArtifact::overview('', '', '', false);
         $this->assertNotContains($this->harborHost('b'), $overview['managed_hosts']);
         if (HarborSettings::configuredHosts() === []) {
             $this->assertContains($this->harborHost('b'), HarborArtifact::managedHosts());

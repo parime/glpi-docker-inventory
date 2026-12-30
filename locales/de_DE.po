@@ -481,11 +481,11 @@ msgstr "Host in den Images"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 msgstr ""
-"Nur wenn er von der Adresse abweicht: Anfang der Images "
-"(registry.exemple.test:5000/...)."
+"Nur wenn er von der Adresse abweicht: Anfang der Images (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2209,11 +2209,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 msgstr ""
-"Ungültiger Image-Name (Beispiele: postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Ungültiger Image-Name (Beispiele: postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -7806,11 +7806,10 @@ msgid ""
 "Réglages non enregistrés : une règle par ligne, sous la forme « *-prod = "
 "Production »."
 msgstr ""
-"Einstellungen nicht gespeichert: eine Regel pro Zeile, in der Form „*-prod ="
-" Produktion“."
+"Einstellungen nicht gespeichert: eine Regel pro Zeile, in der Form „*-prod = "
+"Produktion“."
 
-#: src/Service.php:130 src/ServiceDrift.php:63
-#: templates/service_form.html.twig
+#: src/Service.php:130 src/ServiceDrift.php:63 templates/service_form.html.twig
 msgid "Dérive"
 msgstr "Abweichung"
 
@@ -7990,8 +7989,8 @@ msgid ""
 "Compare le même service de la même application entre production, recette, "
 "etc."
 msgstr ""
-"Vergleicht denselben Dienst derselben Anwendung zwischen Produktion, Abnahme"
-" usw."
+"Vergleicht denselben Dienst derselben Anwendung zwischen Produktion, Abnahme "
+"usw."
 
 #: templates/_environment_card.html.twig templates/service_form.html.twig
 msgid "Même application selon l’environnement"
@@ -8019,11 +8018,11 @@ msgstr "Noch kein Dienst importiert."
 
 #: templates/config_environments.html.twig
 msgid ""
-"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
-" versions."
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
 msgstr ""
-"Angeben, welche Stacks in Produktion, Abnahme usw. laufen, um ihre Versionen"
-" zu vergleichen."
+"Angeben, welche Stacks in Produktion, Abnahme usw. laufen, um ihre Versionen "
+"zu vergleichen."
 
 #: templates/config_environments.html.twig
 msgid "Environnement reconnu pour chaque stack"
@@ -8085,3 +8084,77 @@ msgstr "Deklarierter Stack und vorhandener Dienst"
 #: templates/versions.html.twig
 msgid "Versions différentes selon l’environnement"
 msgstr "Unterschiedliche Versionen je Umgebung"
+
+msgid "Sans signature"
+msgstr "Ohne Signatur"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr "Harbor kennt keine cosign- oder Notation-Signatur für dieses Image."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Signiert (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr ""
+"Signatur in Harbor vorhanden. Das Plugin prüft nicht, wer signiert hat."
+
+msgid "Signature : non vérifié"
+msgstr "Signatur: nicht geprüft"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Image nicht in Harbor: Seine Signatur wurde nicht gelesen."
+
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+"Bereitgestellter Digest unbekannt: Nichts belegt, dass das laufende Image "
+"das aus Harbor ist."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "Das laufende Image hat nicht denselben Digest wie das in Harbor."
+
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+"Harbor hat keine sichere Angabe geliefert: Lesen steht noch aus, alte "
+"Version oder unbekanntes Format."
+
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+"Dieses Tag kann morgen auf ein anderes Image zeigen: eine genaue "
+"Versionsnummer bereitstellen."
+
+msgid "Tag mobile"
+msgstr "Bewegliches Tag"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr ""
+"Images, die über „latest“ oder ein Tag ohne Versionsnummer bereitgestellt "
+"werden."
+
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr ""
+"Images, deren Signatur nicht gelesen werden konnte: Das ist kein "
+"festgestellter Mangel."
+
+msgid "Provenance de l’image"
+msgstr "Herkunft des Images"
+
+msgid "Signature"
+msgstr "Signatur"
+
+msgid "inconnue"
+msgstr "unbekannt"
+
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+"Images außerhalb verwalteter Registry, mit beweglichem Tag oder ohne "
+"Signatur erkennen."

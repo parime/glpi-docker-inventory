@@ -230,6 +230,16 @@ list); an artifact, repository or project missing from a fully read list is "ret
 deleted, and a list in error retires nothing. An error on one repository does not prevent reading
 the others; a rate limit (429) stops the calls until the next read.
 
+**Signatures**: read with the artifacts, without any extra right for the robot account. Depending on the
+Harbor version:
+
+| Harbor | Recognised signatures |
+| --- | --- |
+| before 2.5 | none: every image is "not checked" |
+| 2.5 to 2.8 | cosign; without a cosign signature, a tagged image stays "not checked" (Notary v1 is not read) |
+| 2.9 to 2.14 | cosign and Notation; the new cosign format (Sigstore bundle) stays "not checked" |
+| 2.15 and later | cosign (both formats) and Notation |
+
 > Written from the public Harbor 2.x API documentation and a fake Harbor (`tests/mock-harbor`);
 > to be validated on a real Harbor 2.x.
 
@@ -448,7 +458,8 @@ direct Docker API, #79): its containers replace the agent's on the same host.
 **Setup > Plugins > Docker Inventory**, **Managed registries** tab: list of the hosts images must
 come from (`registry.example.org:5000`, `docker.io` for Docker Hub). Empty list: the hosts of the
 Harbor connections. A deployed image coming from elsewhere is flagged **"Outside managed
-registry"** to technicians and security officers.
+registry"** to technicians and security officers. This is the list of allowed registries: it blocks no
+deployment.
 
 ## Image end of support
 

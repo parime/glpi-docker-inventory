@@ -56,7 +56,7 @@ conteneurs isolés, sans stack, sans service, sans réplicas ni version.
 | WUD | Conteneurs suivis : tag et empreinte locaux, dernière version, type d'écart | Version déployée, dernière version, écart (correctif, mineure, majeure, empreinte seule, non suivable) par service ; conteneurs sans service listés à part |
 | Registres (sans WUD) | Docker Hub et API v2 de Harbor | Même tableau des versions, calculé par le plugin |
 | Cycles de vie (endoflife.date, désactivé par défaut) | Dates de fin de support des produits des images (correspondance explicite) | Fin de support, bientôt, maintenue ou inconnue par service ; aussi pour la plateforme (Kubernetes, kubelets, runtime, Docker Engine), avec le décalage de version et les API retirées ; tickets de fin de support facultatifs |
-| Harbor | Projets, dépôts, artefacts, résumé d'analyse de vulnérabilités | Vulnérabilités par image, images hors registre maîtrisé signalées |
+| Harbor | Projets, dépôts, artefacts, résumé d'analyse de vulnérabilités, signatures cosign et Notation | Vulnérabilités par image, images hors registre maîtrisé, à tag mobile ou sans signature signalées |
 | Kubernetes | Namespaces, Deployments, StatefulSets, DaemonSets et CronJobs (image, tag, empreinte, réplicas prêts et voulus, état), nœuds, services NodePort et LoadBalancer, ingress, politiques réseau et niveaux Pod Security | Namespace = Application native ; fiche Service par conteneur ; nœuds rattachés aux ordinateurs (nom ou adresse IP) ; mêmes versions et vulnérabilités Harbor |
 | Traefik (lecture sur clic) | API de Traefik : routes HTTP et TCP appliquées, points d'entrée, services, middlewares | Routes comparées aux étiquettes (conformes, différentes, hors étiquettes, déclarées non appliquées) ; signalements : tableau de bord exposé, route publique sans TLS ou sans en-têtes de sécurité, administration sans authentification |
 | Inventaire de l'agent GLPI (sans connexion) | Conteneurs Docker que l'agent GLPI a déjà remontés comme machines virtuelles de type « docker » (nom, identifiant, état) | Hôte rattaché à l'ordinateur, fiche Service par conteneur, conteneurs déjà connus d'une autre source non dupliqués ; ordinateurs créés pour des conteneurs signalés avec la règle d'import native qui l'évite ; ni image ni version (non gardées par GLPI) |
@@ -168,7 +168,7 @@ lecture, ce que l'auditeur peut vérifier).
    des vulnérabilités critiques ou hautes.
 3. **Parc > Inventaire Docker**, sous-page **Fin de support des images** : images dont la branche
    n'est plus maintenue.
-4. Sous-page **Images Harbor et vulnérabilités**, filtre « **Seulement hors registre maîtrisé** » :
+4. Sous-page **Images Harbor et vulnérabilités**, filtre « **Hors registre maîtrisé** » :
    images venues d'un registre non autorisé.
 5. Sous-page **Exposition** : ports publiés, routes Traefik et ingress ; filtres « Exposés sur
    Internet » et, avec GRC Manager, « Sans flux documenté » (bouton **Proposer le flux** vers la

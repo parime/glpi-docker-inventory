@@ -413,8 +413,8 @@ msgstr "Por padrão, o GLPI 12 recusa chamadas para uma rede privada."
 #: templates/connection_actions.html.twig
 msgid "Pour Portainer seulement, ajouter dans config/local_define.php :"
 msgstr ""
-"Para permiti-las apenas para o Portainer, adicionar em config/"
-"local_define.php:"
+"Para permiti-las apenas para o Portainer, adicionar em config/local_define."
+"php:"
 
 #: templates/connection_form.html.twig
 msgid ""
@@ -477,11 +477,11 @@ msgstr "Host nas imagens"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 msgstr ""
-"Somente se for diferente do endereço: início das imagens "
-"(registry.exemple.test:5000/...)."
+"Somente se for diferente do endereço: início das imagens (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2195,11 +2195,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 msgstr ""
-"Nome de imagem inválido (exemplos: postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nome de imagem inválido (exemplos: postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -7668,8 +7668,8 @@ msgstr "Importação do Nuclei"
 msgid ""
 "Format non reconnu : fichier JSONL de Nuclei attendu (options -jsonl -o)."
 msgstr ""
-"Formato não reconhecido: é esperado um arquivo JSONL do Nuclei (opções "
-"-jsonl -o)."
+"Formato não reconhecido: é esperado um arquivo JSONL do Nuclei (opções -"
+"jsonl -o)."
 
 #: src/NucleiScan.php:105
 msgid ""
@@ -7723,8 +7723,7 @@ msgstr ""
 "Configurações não salvas: uma regra por linha, no formato \"*-prod = "
 "Produção\"."
 
-#: src/Service.php:130 src/ServiceDrift.php:63
-#: templates/service_form.html.twig
+#: src/Service.php:130 src/ServiceDrift.php:63 templates/service_form.html.twig
 msgid "Dérive"
 msgstr "Desvio"
 
@@ -7760,8 +7759,7 @@ msgstr "Stack implantada fora do Portainer, que não tem o arquivo."
 msgid ""
 "Le compte de la connexion n’a pas accès au fichier de cette stack dans "
 "Portainer."
-msgstr ""
-"A conta da conexão não tem acesso ao arquivo desta stack no Portainer."
+msgstr "A conta da conexão não tem acesso ao arquivo desta stack no Portainer."
 
 #: src/ServiceDrift.php:121
 msgid "Portainer n’a pas donné le fichier de la stack au dernier import."
@@ -7923,8 +7921,8 @@ msgstr "Nenhum serviço importado por enquanto."
 
 #: templates/config_environments.html.twig
 msgid ""
-"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
-" versions."
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
 msgstr ""
 "Dizer quais stacks estão em produção, homologação, etc. para comparar suas "
 "versões."
@@ -7987,3 +7985,74 @@ msgstr "Stack declarada e serviço em execução"
 #: templates/versions.html.twig
 msgid "Versions différentes selon l’environnement"
 msgstr "Versões diferentes conforme o ambiente"
+
+msgid "Sans signature"
+msgstr "Sem assinatura"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr ""
+"O Harbor não conhece nenhuma assinatura cosign ou Notation para esta imagem."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Assinada (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Assinatura presente no Harbor. O plugin não verifica quem assinou."
+
+msgid "Signature : non vérifié"
+msgstr "Assinatura: não verificado"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Imagem ausente do Harbor: sua assinatura não foi lida."
+
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+"Digest implantado desconhecido: nada prova que a imagem em execução seja a "
+"do Harbor."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "A imagem em execução não tem o mesmo digest que a do Harbor."
+
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+"O Harbor não deu informação segura: leitura pendente, versão antiga ou "
+"formato desconhecido."
+
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+"Este tag pode designar outra imagem amanhã: implantar um número de versão "
+"preciso."
+
+msgid "Tag mobile"
+msgstr "Tag móvel"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr "Imagens implantadas por “latest” ou por um tag sem número de versão."
+
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr ""
+"Imagens cuja assinatura não pôde ser lida: não é um defeito constatado."
+
+msgid "Provenance de l’image"
+msgstr "Procedência da imagem"
+
+msgid "Signature"
+msgstr "Assinatura"
+
+msgid "inconnue"
+msgstr "desconhecido"
+
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+"Identificar as imagens fora do registro gerenciado, com tag móvel ou sem "
+"assinatura."

@@ -477,11 +477,11 @@ msgstr "Hôte dans les images"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 msgstr ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2198,11 +2198,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 msgstr ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -7756,8 +7756,7 @@ msgstr ""
 "Réglages non enregistrés : une règle par ligne, sous la forme « *-prod = "
 "Production »."
 
-#: src/Service.php:130 src/ServiceDrift.php:63
-#: templates/service_form.html.twig
+#: src/Service.php:130 src/ServiceDrift.php:63 templates/service_form.html.twig
 msgid "Dérive"
 msgstr "Dérive"
 
@@ -7909,8 +7908,7 @@ msgstr "Valeur"
 
 #: templates/_drift_summary.html.twig
 msgid "Déclarés dans le fichier de la stack, mais absents au dernier import :"
-msgstr ""
-"Déclarés dans le fichier de la stack, mais absents au dernier import :"
+msgstr "Déclarés dans le fichier de la stack, mais absents au dernier import :"
 
 #: templates/_drift_summary.html.twig
 msgid "Stack déclarée et services en place :"
@@ -7961,11 +7959,11 @@ msgstr "Aucun service importé pour le moment."
 
 #: templates/config_environments.html.twig
 msgid ""
-"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
-" versions."
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
 msgstr ""
-"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
-" versions."
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
 
 #: templates/config_environments.html.twig
 msgid "Environnement reconnu pour chaque stack"
@@ -8027,3 +8025,74 @@ msgstr "Stack déclarée et service en place"
 #: templates/versions.html.twig
 msgid "Versions différentes selon l’environnement"
 msgstr "Versions différentes selon l’environnement"
+
+msgid "Sans signature"
+msgstr "Sans signature"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr ""
+"Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Signée (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+
+msgid "Signature : non vérifié"
+msgstr "Signature : non vérifié"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Image absente de Harbor : sa signature n’a pas été lue."
+
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+
+msgid "Tag mobile"
+msgstr "Tag mobile"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr "Images déployées par « latest » ou un tag sans numéro de version."
+
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+
+msgid "Provenance de l’image"
+msgstr "Provenance de l’image"
+
+msgid "Signature"
+msgstr "Signature"
+
+msgid "inconnue"
+msgstr "inconnue"
+
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."

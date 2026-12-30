@@ -478,11 +478,11 @@ msgstr "Host en las imágenes"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 msgstr ""
-"Solo si difiere de la dirección: inicio de las imágenes "
-"(registry.exemple.test:5000/...)."
+"Solo si difiere de la dirección: inicio de las imágenes (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2202,11 +2202,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 msgstr ""
-"Nombre de imagen no válido (ejemplos: postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nombre de imagen no válido (ejemplos: postgres, bitnami/redis, registry."
+"exemple.test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -7792,8 +7792,7 @@ msgstr ""
 "Ajustes no guardados: una regla por línea, con la forma «*-prod = "
 "Producción»."
 
-#: src/Service.php:130 src/ServiceDrift.php:63
-#: templates/service_form.html.twig
+#: src/Service.php:130 src/ServiceDrift.php:63 templates/service_form.html.twig
 msgid "Dérive"
 msgstr "Desviación"
 
@@ -7997,8 +7996,8 @@ msgstr "Ningún servicio importado por el momento."
 
 #: templates/config_environments.html.twig
 msgid ""
-"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
-" versions."
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
 msgstr ""
 "Indicar qué stacks están en producción, preproducción, etc. para comparar "
 "sus versiones."
@@ -8062,3 +8061,73 @@ msgstr "Stack declarado y servicio en ejecución"
 #: templates/versions.html.twig
 msgid "Versions différentes selon l’environnement"
 msgstr "Versiones diferentes según el entorno"
+
+msgid "Sans signature"
+msgstr "Sin firma"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr "Harbor no conoce ninguna firma cosign o Notation para esta imagen."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Firmada (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Firma presente en Harbor. El plugin no comprueba quién ha firmado."
+
+msgid "Signature : non vérifié"
+msgstr "Firma: no verificado"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Imagen ausente de Harbor: no se ha leído su firma."
+
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+"Huella desplegada desconocida: nada prueba que la imagen en ejecución sea la "
+"de Harbor."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "La imagen en ejecución no tiene la misma huella que la de Harbor."
+
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+"Harbor no ha dado información segura: lectura pendiente, versión antigua o "
+"formato desconocido."
+
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+"Esta etiqueta puede designar otra imagen mañana: desplegar un número de "
+"versión preciso."
+
+msgid "Tag mobile"
+msgstr "Etiqueta móvil"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr ""
+"Imágenes desplegadas con «latest» o una etiqueta sin número de versión."
+
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr "Imágenes cuya firma no se ha podido leer: no es un defecto comprobado."
+
+msgid "Provenance de l’image"
+msgstr "Procedencia de la imagen"
+
+msgid "Signature"
+msgstr "Firma"
+
+msgid "inconnue"
+msgstr "desconocida"
+
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+"Detectar las imágenes fuera del registro gestionado, con etiqueta móvil o "
+"sin firma."

@@ -478,11 +478,11 @@ msgstr "Host w obrazach"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 msgstr ""
-"Tylko jeśli różni się od adresu: początek obrazów "
-"(registry.exemple.test:5000/...)."
+"Tylko jeśli różni się od adresu: początek obrazów (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2182,11 +2182,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 msgstr ""
-"Nieprawidłowa nazwa obrazu (przykłady: postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nieprawidłowa nazwa obrazu (przykłady: postgres, bitnami/redis, registry."
+"exemple.test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -7689,8 +7689,7 @@ msgstr ""
 "Ustawień nie zapisano: jedna reguła w wierszu, w postaci „*-prod = "
 "Produkcja”."
 
-#: src/Service.php:130 src/ServiceDrift.php:63
-#: templates/service_form.html.twig
+#: src/Service.php:130 src/ServiceDrift.php:63 templates/service_form.html.twig
 msgid "Dérive"
 msgstr "Rozbieżność"
 
@@ -7897,8 +7896,8 @@ msgstr "Nie zaimportowano jeszcze żadnej usługi."
 
 #: templates/config_environments.html.twig
 msgid ""
-"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
-" versions."
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
 msgstr ""
 "Wskazać, które stacki są w produkcji, testach itd., aby porównać ich wersje."
 
@@ -7960,3 +7959,73 @@ msgstr "Zadeklarowany stack i działająca usługa"
 #: templates/versions.html.twig
 msgid "Versions différentes selon l’environnement"
 msgstr "Różne wersje w zależności od środowiska"
+
+msgid "Sans signature"
+msgstr "Bez podpisu"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr "Harbor nie zna żadnego podpisu cosign ani Notation dla tego obrazu."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Podpisany (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Podpis obecny w Harborze. Wtyczka nie sprawdza, kto podpisał."
+
+msgid "Signature : non vérifié"
+msgstr "Podpis: nie sprawdzono"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Obrazu nie ma w Harborze: jego podpis nie został odczytany."
+
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+"Nieznany skrót wdrożonego obrazu: nic nie dowodzi, że działający obraz to "
+"ten z Harbora."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "Działający obraz nie ma tego samego skrótu co obraz w Harborze."
+
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+"Harbor nie podał pewnej informacji: odczyt dopiero nastąpi, stara wersja lub "
+"nieznany format."
+
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+"Ten tag może jutro wskazywać inny obraz: wdrażaj konkretny numer wersji."
+
+msgid "Tag mobile"
+msgstr "Ruchomy tag"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr "Obrazy wdrożone przez „latest” lub tag bez numeru wersji."
+
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr ""
+"Obrazy, których podpisu nie udało się odczytać: to nie jest stwierdzona "
+"usterka."
+
+msgid "Provenance de l’image"
+msgstr "Pochodzenie obrazu"
+
+msgid "Signature"
+msgstr "Podpis"
+
+msgid "inconnue"
+msgstr "nieznany"
+
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+"Wskazanie obrazów spoza zarządzanego rejestru, z ruchomym tagiem lub bez "
+"podpisu."

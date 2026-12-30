@@ -235,6 +235,16 @@ est « retiré », jamais supprimé, et une liste en erreur ne retire rien. Une 
 n'empêche pas la lecture des autres ; une limite de requêtes (429) arrête les appels jusqu'à la
 lecture suivante.
 
+**Signatures** : lues avec les artefacts, sans droit de plus pour le compte robot. Selon la version de
+Harbor :
+
+| Harbor | Signatures reconnues |
+| --- | --- |
+| avant 2.5 | aucune : toutes les images sont « non vérifié » |
+| 2.5 à 2.8 | cosign ; sans signature cosign, une image qui a un tag reste « non vérifié » (Notary v1 n'est pas lu) |
+| 2.9 à 2.14 | cosign et Notation ; le nouveau format de cosign (bundle Sigstore) reste « non vérifié » |
+| 2.15 et plus | cosign (les deux formats) et Notation |
+
 > Écrit d'après la documentation publique de l'API de Harbor 2.x et un faux Harbor
 > (`tests/mock-harbor`) ; à valider sur un vrai Harbor 2.x.
 
@@ -461,7 +471,8 @@ même hôte.
 **Configuration > Plugins > Inventaire Docker**, onglet **Registres maîtrisés** : liste des hôtes
 d'où les images doivent venir (`registry.example.org:5000`, `docker.io` pour Docker Hub). Liste
 vide : les hôtes des connexions Harbor. Une image déployée venant d'ailleurs est signalée **« Hors
-registre maîtrisé »** aux techniciens et aux responsables sécurité.
+registre maîtrisé »** aux techniciens et aux responsables sécurité. C'est la liste des registres
+autorisés : elle ne bloque aucun déploiement.
 
 ## Fin de support des images
 

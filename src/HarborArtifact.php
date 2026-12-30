@@ -24,6 +24,7 @@ use DbUtils;
 use GlpiPlugin\Dockerinventory\Harbor\HarborLinker;
 use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
+use GlpiPlugin\Dockerinventory\Harbor\ImageSignature;
 use GlpiPlugin\Dockerinventory\Registry\RegistryClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryResolver;
 use GlpiPlugin\Dockerinventory\Ticket\VulnTickets;
@@ -38,7 +39,7 @@ use GlpiPlugin\Dockerinventory\Version\VersionLinker;
  * « Versions » des services.
  *
  * @phpstan-type Link array{connection_id: int, host: string, repository: string,
- *     artifact: array<string, mixed>|null, method: string}
+ *     artifact: array<string, mixed>|null, method: string, signature: array{status: string, reason: string}}
  */
 class HarborArtifact extends CommonDBTM
 {
@@ -383,6 +384,7 @@ class HarborArtifact extends CommonDBTM
             'repository'    => $resolved['repository'],
             'artifact'      => null,
             'method'        => '',
+            'signature'     => ImageSignature::ofDeployed('', '', []),
         ];
         if ($resolved['kind'] !== RegistryClient::KIND_HARBOR || $resolved['connection_id'] === 0) {
             return $link;
@@ -394,6 +396,7 @@ class HarborArtifact extends CommonDBTM
             'digest'        => (string) $row['digest'],
             'child_digests' => array_values(array_filter(explode(' ', (string) $row['child_digests']))),
             'tags'          => self::tagList((string) $row['tags']),
+            'signature'     => (string) $row['signature'],
         ], $rows);
         $match = HarborLinker::match($service['digest'], $service['tag'], $candidates);
         if ($match !== null) {
@@ -403,6 +406,7 @@ class HarborArtifact extends CommonDBTM
                     $link['method'] = $match['method'];
                 }
             }
+            $link['signature'] = ImageSignature::ofDeployed($service['digest'], $match['method'], $candidates);
         }
 
         return $link;
@@ -510,6 +514,7 @@ class HarborArtifact extends CommonDBTM
             'short_digest' => VersionLinker::shortDigest($digest),
             'size'         => self::formatSize((int) ($row['size'] ?? 0)),
             'push_time'    => (string) ($row['push_time'] ?? ''),
+            'signature'    => ImageProvenance::signatureInfo((string) ($row['signature'] ?? '')),
             'status'       => $status,
             'status_label' => self::statusLabels()[$status] ?? $status,
             'severity'     => self::badgeInfo((string) ($row['severity'] ?? ''), $status),
@@ -561,8 +566,6 @@ class HarborArtifact extends CommonDBTM
             'entities_id' => (int) $service->fields['entities_id'],
         ];
         $link = self::linkService($values);
-        $managed = self::managedHosts();
-        $provenance = HarborLinker::provenance($values['image'], $managed);
         $artifact = $link['artifact'] !== null ? self::present($link['artifact']) : null;
         $ticket = VulnTickets::ticketFor((int) $service->getID());
         if ($ticket !== null) {
@@ -580,14 +583,12 @@ class HarborArtifact extends CommonDBTM
             'artifact'      => $artifact,
             'method'        => $link['method'],
             'method_label'  => self::methodLabels()[$link['method']] ?? '',
-            'provenance'    => self::provenanceInfos()[$provenance],
-            'provenance_code' => $provenance,
             'managed_hosts' => self::visibleManagedHosts(),
             'has_harbor'    => self::harborTargets() !== [],
             'ticket'        => $ticket,
             'page_url'      => self::getPageURL(),
             'severities'    => self::severityInfos(),
-        ];
+        ] + ImageProvenance::present($values, $link, self::managedHosts());
     }
 
     private static function targetName(int $connectionId): string
@@ -603,31 +604,33 @@ class HarborArtifact extends CommonDBTM
 
     /**
      * Onglet « Images Harbor » : images déployées (provenance, artefact, gravité) et artefacts lus,
-     * filtrés par gravité, provenance et projet.
+     * filtrés par gravité, constat de provenance et projet.
      *
      * @param string $severity Gravité, FILTER_CRITICAL_HIGH, FILTER_UNKNOWN ou chaîne vide (toutes).
-     * @param bool $unmanagedOnly Seulement les images déployées hors registre maîtrisé.
+     * @param string $finding Constat de provenance (ImageProvenance::findingInfos()), chaîne vide : toutes.
      * @param string $project Projet Harbor, chaîne vide : tous.
      * @param bool $deployedOnly Seulement les artefacts déployés.
      * @return array{deployed: list<array<string, mixed>>, artifacts: list<array<string, mixed>>,
      *     counts: array<string, int>, deployed_counts: array<string, int>, projects: list<string>,
-     *     unmanaged: int, managed_hosts: list<string>, managed_hidden: int}
+     *     findings: array<string, int>, managed_hosts: list<string>, managed_hidden: int}
      */
-    public static function overview(string $severity, bool $unmanagedOnly, string $project, bool $deployedOnly): array
+    public static function overview(string $severity, string $finding, string $project, bool $deployedOnly): array
     {
         $managed = self::managedHosts();
         $deployed = [];
         $deployedCounts = array_fill_keys(array_keys(self::severityInfos()), 0);
-        $unmanaged = 0;
+        $findings = array_fill_keys(array_keys(ImageProvenance::findingInfos()), 0);
         $byArtifact = [];
-        foreach (self::services() as $row) {
-            $link = self::linkService([
+        $rows = self::services();
+        self::preload($rows);
+        foreach ($rows as $row) {
+            $values = [
                 'image'       => (string) $row['image'],
                 'tag'         => (string) $row['tag'],
                 'digest'      => (string) $row['digest'],
                 'entities_id' => (int) $row['entities_id'],
-            ]);
-            $provenance = HarborLinker::provenance((string) $row['image'], $managed);
+            ];
+            $link = self::linkService($values);
             $artifact = $link['artifact'] !== null ? self::present($link['artifact']) : null;
             // Gravité de l'artefact rattaché, quelle que soit la façon (empreinte différente : analyse
             // du tag actuel, signalée à côté).
@@ -645,22 +648,23 @@ class HarborArtifact extends CommonDBTM
                     : __('Stack', 'dockerinventory'),
                 'image'       => (string) $row['image'],
                 'tag'         => (string) $row['tag'],
-                'provenance'  => self::provenanceInfos()[$provenance],
-                'provenance_code' => $provenance,
+                'entities_id' => (int) $row['entities_id'],
                 'artifact'    => $artifact,
                 'method'      => $link['method'],
                 'method_label' => self::methodLabels()[$link['method']] ?? '',
                 'severity'    => $artifact !== null ? $artifact['severity'] : self::severityInfo($code),
                 'severity_code' => $code,
-            ];
+            ] + ImageProvenance::present($values, $link, $managed);
             if ($artifact !== null) {
                 $byArtifact[$artifact['id']][] = ['name' => $service['name'], 'url' => $service['url']];
             }
             $deployedCounts[$code] = ($deployedCounts[$code] ?? 0) + 1;
-            $unmanaged += $provenance === HarborLinker::PROVENANCE_UNMANAGED ? 1 : 0;
+            foreach ($service['findings'] as $found) {
+                $findings[$found]++;
+            }
             if (
                 self::matchesSeverity($code, $severity)
-                && (!$unmanagedOnly || $provenance === HarborLinker::PROVENANCE_UNMANAGED)
+                && ($finding === '' || in_array($finding, $service['findings'], true))
                 && ($project === '' || ($artifact !== null && $artifact['project'] === $project))
             ) {
                 $deployed[] = $service;
@@ -704,7 +708,7 @@ class HarborArtifact extends CommonDBTM
             'counts'          => $counts,
             'deployed_counts' => $deployedCounts,
             'projects'        => $projectNames,
-            'unmanaged'       => $unmanaged,
+            'findings'        => $findings,
             'managed_hosts'   => self::visibleManagedHosts(),
             'managed_hidden'  => count($managed) - count(self::visibleManagedHosts()),
         ];

@@ -3481,10 +3481,6 @@ msgid "Voir les vulnérabilités des images déployées, lues dans Harbor."
 msgstr ""
 
 #: templates/harbor_images.html.twig
-msgid "Repérer les images qui ne viennent pas d’un registre maîtrisé."
-msgstr ""
-
-#: templates/harbor_images.html.twig
 msgid ""
 "Filtrez par gravité ou par projet ; traitez d’abord les vulnérabilités "
 "critiques et hautes."
@@ -3552,10 +3548,6 @@ msgstr ""
 
 #: templates/harbor_images.html.twig
 msgid "Seulement ceux déployés"
-msgstr ""
-
-#: templates/harbor_images.html.twig
-msgid "Seulement hors registre maîtrisé"
 msgstr ""
 
 #: templates/harbor_images.html.twig
@@ -7567,6 +7559,85 @@ msgid ""
 "vulnérabilités est 0)."
 msgstr ""
 
+#: src/ImageProvenance.php:94
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+
+#: src/ImageProvenance.php:107
+msgid "Sans signature"
+msgstr ""
+
+#: src/ImageProvenance.php:111
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr ""
+
+#: src/ImageProvenance.php:123
+#, php-format
+msgid "Signée (%s)"
+msgstr ""
+
+#: src/ImageProvenance.php:127
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr ""
+
+#: src/ImageProvenance.php:134
+msgid "Signature : non vérifié"
+msgstr ""
+
+#: src/ImageProvenance.php:139
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr ""
+
+#: src/ImageProvenance.php:143
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+
+#: src/ImageProvenance.php:147
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr ""
+
+#: src/ImageProvenance.php:151
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+
+#: src/ImageProvenance.php:170
+msgid "Tag mobile"
+msgstr ""
+
+#: src/ImageProvenance.php:173
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr ""
+
+#: src/ImageProvenance.php:178
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr ""
+
+#: templates/_harbor_service.html.twig
+msgid "Signature"
+msgstr ""
+
+#: templates/harbor_images.html.twig
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+
+#: templates/harbor_images.html.twig
+msgid "inconnue"
+msgstr ""
+
+#: templates/service_form.html.twig
+msgid "Provenance de l’image"
+msgstr ""
+
+
 #: templates/_nuclei_service.html.twig src/NucleiFinding.php:75
 msgid "Constats Nuclei"
 msgstr ""
@@ -8180,3 +8251,4 @@ msgstr ""
 #: templates/versions.html.twig
 msgid "Versions différentes selon l’environnement"
 msgstr ""
+

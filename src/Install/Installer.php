@@ -560,6 +560,7 @@ final class Installer
                 `size` bigint NOT NULL DEFAULT '0',
                 `push_time` timestamp NULL DEFAULT NULL,
                 `image_created` timestamp NULL DEFAULT NULL,
+                `signature` varchar(32) NOT NULL DEFAULT '',
                 `scan_status` varchar(16) NOT NULL DEFAULT 'not_scanned',
                 `severity` varchar(16) NOT NULL DEFAULT '',
                 `scanner` varchar(255) NOT NULL DEFAULT '',
@@ -1063,6 +1064,11 @@ final class Installer
             $migration->addField($ageTable, 'image_created', 'timestamp NULL DEFAULT NULL', ['after' => $ageAfter]);
             $migration->migrationOneTable($ageTable);
         }
+
+        // 0.30.0 => signature des images dans Harbor (#76) : vide (non vérifiée) jusqu'à la prochaine lecture.
+        $artifacts = HarborArtifact::getTable();
+        $migration->addField($artifacts, 'signature', "varchar(32) NOT NULL DEFAULT ''", ['after' => 'image_created']);
+        $migration->migrationOneTable($artifacts);
     }
 
     /**

@@ -473,11 +473,11 @@ msgstr "Host in the images"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 msgstr ""
-"Only if it differs from the address: start of the images "
-"(registry.exemple.test:5000/...)."
+"Only if it differs from the address: start of the images (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2164,8 +2164,8 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 msgstr ""
 "Invalid image name (examples: postgres, bitnami/redis, registry.exemple.test/"
 "outils/api)."
@@ -7557,8 +7557,7 @@ msgid ""
 msgstr ""
 "Settings not saved: one rule per line, written as \"*-prod = Production\"."
 
-#: src/Service.php:130 src/ServiceDrift.php:63
-#: templates/service_form.html.twig
+#: src/Service.php:130 src/ServiceDrift.php:63 templates/service_form.html.twig
 msgid "Dérive"
 msgstr "Drift"
 
@@ -7614,8 +7613,7 @@ msgstr "Unreadable stack file."
 
 #: src/ServiceDrift.php:134
 msgid "Valeur absente du fichier, ou variable sans valeur dans Portainer."
-msgstr ""
-"Value missing from the file, or variable without a value in Portainer."
+msgstr "Value missing from the file, or variable without a value in Portainer."
 
 #: src/ServiceDrift.php:138
 msgid "Image construite depuis un Dockerfile, sans nom dans le fichier."
@@ -7759,8 +7757,8 @@ msgstr "No service imported yet."
 
 #: templates/config_environments.html.twig
 msgid ""
-"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
-" versions."
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
 msgstr ""
 "Say which stacks are in production, staging, etc. to compare their versions."
 
@@ -7823,3 +7821,73 @@ msgstr "Declared stack and service in place"
 #: templates/versions.html.twig
 msgid "Versions différentes selon l’environnement"
 msgstr "Different versions by environment"
+
+msgid "Sans signature"
+msgstr "No signature"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr "Harbor knows no cosign or Notation signature for this image."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Signed (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Signature present in Harbor. The plugin does not check who signed."
+
+msgid "Signature : non vérifié"
+msgstr "Signature: not checked"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Image missing from Harbor: its signature was not read."
+
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+"Deployed digest unknown: nothing proves that the running image is the one in "
+"Harbor."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "The running image does not have the same digest as the one in Harbor."
+
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+"Harbor gave no reliable information: not read yet, old version or unknown "
+"format."
+
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+"This tag may point to another image tomorrow: deploy a specific version "
+"number."
+
+msgid "Tag mobile"
+msgstr "Moving tag"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr "Images deployed by \"latest\" or a tag without a version number."
+
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr ""
+"Images whose signature could not be read: this is not an established defect."
+
+msgid "Provenance de l’image"
+msgstr "Image provenance"
+
+msgid "Signature"
+msgstr "Signature"
+
+msgid "inconnue"
+msgstr "unknown"
+
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+"Spot the images outside the managed registry, with a moving tag or without a "
+"signature."

@@ -5,33 +5,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
-## [0.30.0] - 2026-12-30
-
 ### Added
 
-- **Dérive entre la stack déclarée et ce qui tourne** (#87). À chaque import, le fichier de chaque stack
-  gérée par Portainer est comparé aux services en place : image, tag, empreinte si elle est déclarée,
-  réplicas. Badge et détail sur la fiche du service, colonne et filtres dans **Parc > Inventaire Docker >
-  Services**, services déclarés mais absents signalés. Ce qui ne peut pas être lu (accès refusé, variable
-  inconnue, stack hors Portainer) est « Non vérifié » avec la raison, jamais conforme.
-- **Même application selon l'environnement** (#87). La page **Versions des images** et la fiche du service
-  signalent une application à des versions différentes en production et en recette. Environnement lu sur
-  l'étiquette Docker du service, sinon par une règle (**Configuration > Plugins > Inventaire Docker >
-  Connexions Docker**, bouton **Environnements**), sinon sur l'application GLPI.
-  Lecture seule ; du fichier de stack, seuls image, tag, empreinte, réplicas et nom des services absents
-  sont gardés. Nouvelle dépendance : `symfony/yaml` (MIT), fournie avec le plugin.
-- **Constats Nuclei** (#74). Import du fichier JSONL d'un scan
-  [Nuclei](https://github.com/projectdiscovery/nuclei) lancé par vos soins (**Exposition > Constats
-  Nuclei**, rappel dans l'onglet **Exposition** du service) : gravité, modèle, CVE, adresse et dates,
-  rattachés au service par la route, le port publié ou le nom d'hôte. Un constat sans service reste
-  visible. Un constat disparu n'est clos que si le même modèle a été relancé sur la même cible
-  (`-matcher-status`) ou si vous déclarez ce que le scan a couvert. Requêtes, réponses et valeurs
-  extraites ne sont pas enregistrées. Ajout à GRC Manager sur clic, preuve
-  `Evidence::nucleiFindings()` (A.8.8). Rien n'est lancé.
+- **Provenance et signature des images** (#76). Fiche du service et sous-page **Images Harbor et
+  vulnérabilités** : image hors registre maîtrisé, tag mobile (« latest » ou sans numéro de version),
+  empreinte déployée, et signature cosign ou Notation lue dans Harbor (accessoires des artefacts, mêmes
+  droits du compte robot). Compteurs et filtre par constat. Une signature qui n'a pas pu être lue, ou une
+  image dont l'empreinte n'est pas celle de Harbor, est « non vérifiée », jamais « sans signature ». Preuve
+  `Evidence::imageProvenance()` (A.5.21, A.8.30).
 
 ## [0.29.0] - 2026-12-30
-
-- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
 
 ### Added
 
