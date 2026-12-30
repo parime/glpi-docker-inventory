@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
+use GlpiPlugin\Dockerinventory\Harbor\ImageSignature;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
@@ -381,11 +382,7 @@ final class InstallerTest extends TestCase
     {
         global $DB;
 
-        $structure = static function (string $table) use ($DB): string {
-            $row = $DB->doQuery('SHOW CREATE TABLE ' . $DB->quoteName($table))->fetch_row();
-
-            return (string) preg_replace('/ AUTO_INCREMENT=\d+/', '', (string) $row[1]);
-        };
+        $structure = self::structure(...);
         $tables = [Connection::getTable(), EnvTickets::TABLE];
         $before = array_map($structure, $tables);
         $DB->dropTable(EnvTickets::TABLE, true);
@@ -425,6 +422,46 @@ final class InstallerTest extends TestCase
             $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
             $this->assertSame($before, array_map($structure, $tables), 'passage ' . $run);
         }
+    }
+
+    /**
+     * #76 : mise à jour depuis la 0.29.0, sans la signature des images ; elle revient vide (« non
+     * vérifiée ») pour les artefacts déjà lus, et le schéma est celui d'une installation neuve. Deux
+     * passages : migration idempotente.
+     */
+    public function testUpgradeFrom029AddsImageSignature(): void
+    {
+        global $DB;
+
+        $table = HarborArtifact::getTable();
+        $before = self::structure($table);
+        $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
+        $migration->dropField($table, 'signature');
+        $migration->migrationOneTable($table);
+        $this->assertFalse($DB->fieldExists($table, 'signature', false));
+        $DB->insert($table, [
+            'plugin_dockerinventory_connections_id' => self::CONNECTION,
+            'repository'                            => 'outils/wiki',
+            'digest'                                => 'sha256:' . str_repeat('d', 64),
+        ]);
+
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            $this->assertSame($before, self::structure($table), 'passage ' . $run);
+        }
+        $row = $DB->request(['FROM' => $table, 'WHERE' => [
+            'plugin_dockerinventory_connections_id' => self::CONNECTION,
+        ]])->current();
+        $this->assertSame(ImageSignature::UNVERIFIED, $row['signature']);
+    }
+
+    private static function structure(string $table): string
+    {
+        global $DB;
+
+        $row = $DB->doQuery('SHOW CREATE TABLE ' . $DB->quoteName($table))->fetch_row();
+
+        return (string) preg_replace('/ AUTO_INCREMENT=\d+/', '', (string) $row[1]);
     }
 
     /**

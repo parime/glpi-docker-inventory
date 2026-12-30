@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory;
 
+use GlpiPlugin\Dockerinventory\Drift\EnvironmentRules;
+use GlpiPlugin\Dockerinventory\Drift\StackDrift;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
@@ -44,7 +46,9 @@ use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
  * - compte sans droits (Portainer CE n'a pas de rôle en lecture seule) : aucun environnement visible,
  *   ou environnement que Portainer annonce peuplé mais dont le compte ne voit rien => avertissement,
  *   rien n'est retiré. Un import qui ne trouve plus rien alors que des services étaient actifs ne
- *   retire rien non plus : une perte de droits ne vide jamais l'inventaire.
+ *   retire rien non plus : une perte de droits ne vide jamais l'inventaire ;
+ * - fichier de chaque stack gérée par Portainer comparé à ses services (#87, Drift\StackDrift) : image,
+ *   étiquette et réplicas seulement ; un fichier illisible n'est pas une erreur d'import.
  *
  * @phpstan-import-type TicketReport from \GlpiPlugin\Dockerinventory\Ticket\UpdateTickets
  * @phpstan-type Report array{status: int, stacks: int, services: int, retired: int, nodes: int,
@@ -154,6 +158,7 @@ final class Importer
             }
             $read[] = $endpointId;
 
+            $drift = new StackDrift($client, true);
             $stackRows = [];
             foreach ($stacks as $stack) {
                 if (
@@ -173,6 +178,7 @@ final class Importer
                     PortainerMapper::KIND_SWARM,
                     $report
                 );
+                $drift->read($stack);
                 $stackRows[(string) $stack['Name']] = $row;
                 $seen['stacks'][] = $row['id'];
                 $report['stacks']++;
@@ -190,6 +196,7 @@ final class Importer
             }
 
             $running = PortainerMapper::runningTasks($tasks);
+            $images = StackDrift::runningImages($tasks);
             $networkNames = PortainerMapper::networkNames($networks);
             foreach ($services as $service) {
                 $mapped = PortainerMapper::mapService(
@@ -217,11 +224,22 @@ final class Importer
                     $report['stacks']++;
                 }
                 $stackRow = $stackRows[$mapped['stack_name']] ?? ['id' => 0, 'appliances_id' => 0];
+                $mapped += $drift->assess(
+                    $mapped['stack_name'],
+                    StackDrift::shortName($mapped['stack_name'], $mapped['name']),
+                    StackDrift::swarmActual($service, $mapped, $images[$mapped['service_uid']] ?? [])
+                );
+                $mapped['environment_label'] = EnvironmentRules::fromLabels(
+                    EnvironmentRules::get()['labels'],
+                    (array) ($service['Spec']['Labels'] ?? []),
+                    (array) ($service['Spec']['TaskTemplate']['ContainerSpec']['Labels'] ?? [])
+                );
                 $serviceId = $this->upsertService($connection, $endpointId, $endpointName, $mapped, $stackRow);
                 $this->replacePlacement($serviceId, $running['placement'][$mapped['service_uid']] ?? [], $nodeRows);
                 $seen['services'][] = $serviceId;
                 $report['services']++;
             }
+            $this->store->saveMissingServices($stackRows, $drift);
         }
 
         $connectionId = (int) $connection->getID();
@@ -281,6 +299,7 @@ final class Importer
         }
         $images = PortainerMapper::imageIndex($client->images($endpointId));
         $containers = [];
+        $labels = [];
         $policies = [];
         $hardening = [];
         foreach ($rawContainers as $raw) {
@@ -288,7 +307,8 @@ final class Importer
             if ($container === null) {
                 continue;
             }
-            $containers[] = $container;
+            $containers[$container['uid']] = $container;
+            $labels[$container['uid']] = (array) ($raw['Labels'] ?? []);
             try {
                 $inspect = $client->container($endpointId, $container['uid']);
                 $policies[$container['uid']] = PortainerMapper::restartPolicy($inspect);
@@ -318,6 +338,7 @@ final class Importer
         $report['nodes']++;
 
         // Stacks Compose de Portainer, puis projets Compose déployés hors Portainer.
+        $drift = new StackDrift($client, false);
         $stackRows = [];
         foreach ($stacks as $stack) {
             if (
@@ -338,6 +359,7 @@ final class Importer
                 PortainerMapper::KIND_COMPOSE,
                 $report
             );
+            $drift->read($stack);
             // Portainer donne au projet Compose le nom de la stack, en minuscules.
             $stackRows[strtolower((string) $stack['Name'])] = $row;
             $seen['stacks'][] = $row['id'];
@@ -362,8 +384,19 @@ final class Importer
             $report['stacks']++;
         }
 
-        foreach (PortainerMapper::groupContainers($endpointId, $containers, $policies, $hardening) as $service) {
+        $services = PortainerMapper::groupContainers($endpointId, array_values($containers), $policies, $hardening);
+        foreach ($services as $service) {
             $stackRow = $stackRows[strtolower($service['stack_name'])] ?? ['id' => 0, 'appliances_id' => 0];
+            $uids = array_flip(explode(', ', $service['container_uids']));
+            $service += $drift->assess(
+                $service['stack_name'],
+                $service['name'],
+                StackDrift::composeActual($service, array_values(array_intersect_key($containers, $uids)))
+            );
+            $service['environment_label'] = EnvironmentRules::fromLabels(
+                EnvironmentRules::get()['labels'],
+                ...array_values(array_intersect_key($labels, $uids))
+            );
             $serviceId = $this->upsertService($connection, $endpointId, $endpointName, $service, $stackRow);
             $running = $service['running_replicas'];
             $this->replacePlacement(
@@ -374,6 +407,7 @@ final class Importer
             $seen['services'][] = $serviceId;
             $report['services']++;
         }
+        $this->store->saveMissingServices($stackRows, $drift);
 
         return true;
     }

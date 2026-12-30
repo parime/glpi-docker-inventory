@@ -80,6 +80,15 @@ final class PortainerFixture
         if ($path === '/api/stacks') {
             return (string) json_encode($fixture['stacks']);
         }
+        // Fichier d'une stack (#87) : refusé (403) pour une stack sans fichier dans le jeu de données.
+        if (preg_match('#^/api/stacks/(\d+)/file$#', $path, $m) === 1) {
+            $content = $fixture['stack_files'][$m[1]] ?? null;
+            if ($content === null) {
+                throw new \RuntimeException('HTTP 403 returned for "' . $path . '".');
+            }
+
+            return (string) json_encode(['StackFileContent' => $content]);
+        }
         if (preg_match('#^/api/endpoints/(\d+)/docker/(services|nodes|tasks|networks)$#', $path, $m) === 1) {
             $endpoint = $fixture['docker'][$m[1]] ?? null;
             if (!is_array($endpoint)) {

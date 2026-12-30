@@ -1,0 +1,54 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Versions d'une même application selon l'environnement (#87). groups : ServiceDrift::environments(). #}
+<div class="table-responsive">
+    <table class="table table-sm card-table">
+        <thead>
+            <tr>
+                <th>{{ __('Application', 'dockerinventory') }}</th>
+                <th>{{ __('Service', 'dockerinventory') }}</th>
+                <th>{{ __('Version par environnement', 'dockerinventory') }}</th>
+                <th>{{ __('Résultat', 'dockerinventory') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for group in groups %}
+                <tr>
+                    <td>{{ group.application }}</td>
+                    <td>{{ group.service ?: '-' }}</td>
+                    <td>
+                        {% for environment in group.environments %}
+                            <div>
+                                <strong>{{ environment.name }}</strong> :
+                                {% for service in environment.services %}
+                                    <a href="{{ service.url }}" title="{{ service.image }} {{ service.digest }}"
+                                       {% if service.is_current %}aria-current="true"{% endif %}>
+                                        {{- service.version ?: '-' -}}
+                                    </a>
+                                    {%- if service.is_current %}
+                                        <span class="text-muted">({{ __('ce service', 'dockerinventory') }})</span>
+                                    {%- endif %}
+                                    {{- loop.last ? '' : ', ' }}
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </td>
+                    <td>{{ include('@dockerinventory/_drift_badge.html.twig', {info: group.info}) }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

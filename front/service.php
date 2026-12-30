@@ -21,6 +21,7 @@ use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\ServiceScore;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 
@@ -48,6 +49,10 @@ TemplateRenderer::getInstance()->display('@dockerinventory/_section_nav.html.twi
 TemplateRenderer::getInstance()->display('@dockerinventory/_backup_filter.html.twig', [
     'backups'  => VolumeBackup::overview(),
     'list_url' => VolumeBackup::unbackedSearchURL(),
+]);
+// Dérive (#87) : services qui ne correspondent plus au fichier de leur stack, services déclarés absents.
+TemplateRenderer::getInstance()->display('@dockerinventory/_drift_summary.html.twig', [
+    'drift' => ServiceDrift::overview(),
 ]);
 // Score de santé (#83) : nombre de services par note, et les moins bien notés.
 TemplateRenderer::getInstance()->display('@dockerinventory/_score_summary.html.twig', [

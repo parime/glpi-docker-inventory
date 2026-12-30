@@ -1,0 +1,43 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Résumé de la dérive au-dessus de la liste des services (#87). drift : ServiceDrift::overview(). #}
+{% if drift.counts.drift + drift.counts.ok + drift.counts.unverified > 0 %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="text-muted">
+            <i class="ti ti-arrows-diff me-1" aria-hidden="true"></i>
+            {{ __('Stack déclarée et services en place :', 'dockerinventory') }}
+        </span>
+        {% for code, info in drift.infos %}
+            <a href="{{ drift.urls[code] }}" class="btn btn-sm btn-outline-secondary" title="{{ info.help }}">
+                <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
+                <span class="badge {{ tone.badge(info.color) }} ms-1">{{ drift.counts[code] }}</span>
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}
+{% if drift.missing is not empty %}
+    <div class="alert alert-warning mb-3">
+        <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
+        {{ __('Déclarés dans le fichier de la stack, mais absents au dernier import :', 'dockerinventory') }}
+        <ul class="mb-0">
+            {% for row in drift.missing %}
+                <li>{{ __('Stack', 'dockerinventory') }} {{ row.stack }} : {{ row.services }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}

@@ -5,6 +5,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Provenance et signature des images** (#76). Fiche du service et sous-page **Images Harbor et
+  vulnérabilités** : image hors registre maîtrisé, tag mobile (« latest » ou sans numéro de version),
+  empreinte déployée, et signature cosign ou Notation lue dans Harbor (accessoires des artefacts, mêmes
+  droits du compte robot). Compteurs et filtre par constat. Une signature qui n'a pas pu être lue, ou une
+  image dont l'empreinte n'est pas celle de Harbor, est « non vérifiée », jamais « sans signature ». Preuve
+  `Evidence::imageProvenance()` (A.5.21, A.8.30).
+- **Dérive entre la stack déclarée et ce qui tourne** (#87). À chaque import, le fichier de chaque stack
+  gérée par Portainer est comparé aux services en place : image, tag, empreinte si elle est déclarée,
+  réplicas. Badge et détail sur la fiche du service, colonne et filtres dans **Parc > Inventaire Docker >
+  Services**, services déclarés mais absents signalés. Ce qui ne peut pas être lu (accès refusé, variable
+  inconnue, stack hors Portainer) est « Non vérifié » avec la raison, jamais conforme.
+
 ## [0.30.0] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

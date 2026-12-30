@@ -421,7 +421,7 @@ final class XssTest extends TestCase
             Settings::save($saved['enabled'], $saved['warning_days'], $saved['image_max_age']);
         }
         // Page de configuration du plugin, chaque onglet (#35).
-        foreach (['connections', 'registries', 'lifecycle', 'exploits', 'score'] as $tab) {
+        foreach (['connections', 'registries', 'lifecycle', 'exploits', 'score', 'environments'] as $tab) {
             $this->assertEscaped($this->open('front/config.php', ['tab' => $tab]), 'configuration : ' . $tab, false);
         }
 

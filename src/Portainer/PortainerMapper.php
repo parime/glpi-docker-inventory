@@ -606,7 +606,7 @@ final class PortainerMapper
         return '';
     }
 
-    private static function normalizeRepository(string $repository): string
+    public static function normalizeRepository(string $repository): string
     {
         $repository = strtolower($repository);
         foreach (['docker.io/', 'index.docker.io/', 'registry-1.docker.io/'] as $prefix) {

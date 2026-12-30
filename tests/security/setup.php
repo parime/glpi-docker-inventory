@@ -65,6 +65,9 @@ $report = (new Importer(static fn (Connection $c): PortainerClient => new Portai
         if ($path === '/api/endpoints' || $path === '/api/stacks') {
             return (string) json_encode($fixture[$path === '/api/stacks' ? 'stacks' : 'endpoints']);
         }
+        if (preg_match('#^/api/stacks/(\d+)/file$#', $path, $m) === 1 && isset($fixture['stack_files'][$m[1]])) {
+            return (string) json_encode(['StackFileContent' => $fixture['stack_files'][$m[1]]]);
+        }
         preg_match('#^/api/endpoints/(\d+)/docker/(\w+)$#', $path, $m);
         $endpoint = $fixture['docker'][$m[1] ?? ''] ?? ['swarm' => false];
         if (!$endpoint['swarm']) {

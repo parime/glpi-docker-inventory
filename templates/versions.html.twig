@@ -109,6 +109,19 @@
                 {% endfor %}
             </div>
 
+            {# Environnements (#87) : la carte est sous le tableau des services. #}
+            {% if comparison.counts.drift > 0 %}
+                <p class="mb-3">
+                    <a href="#dockerinventory-environments" class="btn btn-sm btn-outline-warning">
+                        <i class="ti ti-versions me-1" aria-hidden="true"></i>
+                        {{- __('Versions différentes selon l’environnement', 'dockerinventory') }}
+                        <span class="badge bg-warning-subtle text-warning-emphasis ms-1">
+                            {{- comparison.counts.drift -}}
+                        </span>
+                    </a>
+                </p>
+            {% endif %}
+
             {# Âge des images (#91) : un clic garde seulement les images anciennes (un second clic l'enlève). #}
             {% if image_max_age > 0 %}
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -268,6 +281,8 @@
             </div>
         {% endif %}
     </div>
+
+    {{ include('@dockerinventory/_environment_card.html.twig') }}
 
     {% if unmatched is not empty %}
         <div class="card mb-3">

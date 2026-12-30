@@ -334,18 +334,25 @@ final class ServiceScore
      */
     private static function tag(string $tag, string $digest): array
     {
-        if ($tag === '') {
-            // Image désignée par sa seule empreinte : version figée, comme un numéro de version.
-            return $digest !== ''
-                ? [HealthScore::LEVEL_VERSIONED, VersionLinker::shortDigest($digest), '']
-                : ['', '', self::REASON_NO_TAG];
-        }
+        $level = self::tagLevel($tag, $digest);
 
-        return [match (true) {
-            strtolower($tag) === 'latest'       => HealthScore::LEVEL_LATEST,
+        return $level === ''
+            ? ['', '', self::REASON_NO_TAG]
+            : [$level, $tag !== '' ? $tag : VersionLinker::shortDigest($digest), ''];
+    }
+
+    /**
+     * Tag précis ou mobile (HealthScore::LEVEL_*) ; chaîne vide : ni tag ni empreinte connus.
+     */
+    public static function tagLevel(string $tag, string $digest): string
+    {
+        return match (true) {
+            // Image désignée par sa seule empreinte : version figée, comme un numéro de version.
+            $tag === ''                          => $digest !== '' ? HealthScore::LEVEL_VERSIONED : '',
+            strtolower($tag) === 'latest'        => HealthScore::LEVEL_LATEST,
             VersionComparator::isTrackable($tag) => HealthScore::LEVEL_VERSIONED,
-            default                             => HealthScore::LEVEL_UNVERSIONED,
-        }, $tag, ''];
+            default                              => HealthScore::LEVEL_UNVERSIONED,
+        };
     }
 
     /**

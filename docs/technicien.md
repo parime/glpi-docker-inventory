@@ -45,7 +45,16 @@ veut dire qu'il manque des données : ce n'est ni bon ni mauvais. Sans analyse d
 récente, la note est au mieux **B** : importer une analyse ou lire Harbor lève cette limite. Règle de calcul et réglages :
 [guide de l'administrateur](administrateur.md#score-de-santé).
 
+**Dérive** : ce qui tourne est comparé au fichier de la stack dans Portainer (image, tag, réplicas).
+« **Dérive** » : une valeur diffère, le tableau de la fiche dit laquelle. « **Non vérifié** » : une valeur
+n'a pas pu être lue, la raison est indiquée. Les boutons au-dessus de la liste filtrent les services ; les
+services déclarés mais absents y sont aussi cités. Le plugin ne corrige rien lui-même :
+[guide de l'administrateur](administrateur.md#dérive-et-environnements).
+
 ## Versions des images
+
+Sous le tableau, **Même application selon l'environnement** montre les applications dont la version
+diffère entre production et recette (aussi sur la fiche du service).
 
 **Parc > Inventaire Docker**, sous-page **Versions des images** : pour chaque service, version
 déployée, dernière version et **écart**, avec un badge coloré :
@@ -86,8 +95,17 @@ différente de celle de Harbor » signale une image reconstruite, ou un index mu
 Harbor n'a reçu qu'une plateforme. Une analyse « en cours » ou « en attente » est affichée comme
 telle.
 
-Le compteur et le filtre « **Seulement hors registre maîtrisé** » montrent les images qui ne
-viennent d'aucun registre autorisé par l'administrateur.
+Les compteurs et le filtre « **Provenance** » montrent les images à reprendre, aussi signalées sur la
+fiche du service (ligne « Provenance de l'image ») :
+
+| Constat | Ce que cela veut dire | Que faire |
+| --- | --- | --- |
+| Hors registre maîtrisé | l'image ne vient d'aucun registre autorisé par l'administrateur | la copier dans un registre maîtrisé et la déployer de là |
+| Tag « latest » ou sans numéro de version | le même tag peut désigner une autre image demain | déployer un numéro de version précis |
+| Sans signature | Harbor ne connaît aucune signature cosign ou Notation pour cette image | la faire signer par l'équipe qui la publie |
+| Signature : non vérifié | la signature n'a pas pu être lue ; ce n'est pas un défaut constaté | voir l'explication affichée à côté |
+
+L'**empreinte** affichée sous l'image est celle de l'image qui tourne, quand la source la donne.
 
 ## Fin de support des images
 

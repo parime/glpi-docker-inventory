@@ -33,12 +33,14 @@ use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\HardeningException;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
+use GlpiPlugin\Dockerinventory\InventoryStore;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Portainer\ServerAddress;
 use GlpiPlugin\Dockerinventory\RiskCombination;
 use GlpiPlugin\Dockerinventory\Score\ScoreSettings;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\ServiceScore;
 use GlpiPlugin\Dockerinventory\SetupWizard;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
@@ -95,7 +97,7 @@ final class Installer
     public const CRON_AGENT = 'agentimport';
 
     /** Colonnes affichées par défaut dans la liste des services (options de recherche de Service). */
-    private const DEFAULT_COLUMNS = [8, ServiceScore::SEARCH_OPTION, 3, 4, 6, 7, 10, 11];
+    private const DEFAULT_COLUMNS = [8, ServiceScore::SEARCH_OPTION, ServiceDrift::SEARCH_OPTION, 3, 4, 6, 7, 10, 11];
 
     /** Colonnes affichées par défaut dans la recherche des versions (options de ImageVersion). */
     private const VERSION_COLUMNS = [1, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -136,7 +138,8 @@ final class Installer
             ProfileRight::addProfileRights([VolumeBackup::RIGHTNAME]);
             $this->grantToAdministrators([VolumeBackup::RIGHTNAME => CREATE | PURGE]);
         }
-        $this->addScoreColumn();
+        $this->addServiceColumn(ScoreSettings::COLUMN_ADDED, ServiceScore::SEARCH_OPTION);
+        $this->addServiceColumn(ServiceDrift::COLUMN_ADDED, ServiceDrift::SEARCH_OPTION);
         $defaults = [ImageVersion::class => self::VERSION_COLUMNS, Connection::class => self::CONNECTION_COLUMNS];
         foreach ($defaults as $itemtype => $columns) {
             if (countElementsInTable(DisplayPreference::getTable(), ['itemtype' => $itemtype]) === 0) {
@@ -223,6 +226,8 @@ final class Installer
         RiskCombination::uninstallSettings();
         // Score de santé (#83) : poids et seuils.
         ScoreSettings::uninstall();
+        // Dérive (#87) : correspondance des environnements, colonne ajoutée.
+        ServiceDrift::uninstallSettings();
         // Protections des namespaces (#199) : gravités choisies.
         Hardening::uninstallSettings();
         // Assistant de première configuration (#180) : étapes passées, assistant terminé.
@@ -301,6 +306,7 @@ final class Installer
                 `compose_project` varchar(255) NOT NULL DEFAULT '',
                 `name` varchar(255) NOT NULL DEFAULT '',
                 `appliances_id` int {$sign} NOT NULL DEFAULT '0',
+                `missing_services` text,
                 `is_retired` tinyint NOT NULL DEFAULT '0',
                 `last_seen` timestamp NULL DEFAULT NULL,
                 `date_mod` timestamp NULL DEFAULT NULL,
@@ -340,6 +346,9 @@ final class Installer
                 `routes` text,
                 `hardening` text,
                 `volumes_unbacked` int NOT NULL DEFAULT '0',
+                `drift_status` varchar(16) NOT NULL DEFAULT 'unverified',
+                `drift` text,
+                `environment_label` varchar(64) NOT NULL DEFAULT '',
                 `is_retired` tinyint NOT NULL DEFAULT '0',
                 `date_retired` timestamp NULL DEFAULT NULL,
                 `last_seen` timestamp NULL DEFAULT NULL,
@@ -551,6 +560,7 @@ final class Installer
                 `size` bigint NOT NULL DEFAULT '0',
                 `push_time` timestamp NULL DEFAULT NULL,
                 `image_created` timestamp NULL DEFAULT NULL,
+                `signature` varchar(32) NOT NULL DEFAULT '',
                 `scan_status` varchar(16) NOT NULL DEFAULT 'not_scanned',
                 `severity` varchar(16) NOT NULL DEFAULT '',
                 `scanner` varchar(255) NOT NULL DEFAULT '',
@@ -1017,6 +1027,22 @@ final class Installer
             }
         }
 
+        // 0.31.0 => dérive entre la stack déclarée et ce qui tourne, environnement lu sur les étiquettes
+        // (#87) : « non vérifié » jusqu'au prochain import.
+        $driftFields = [
+            'drift_status'      => "varchar(16) NOT NULL DEFAULT 'unverified'",
+            'drift'             => 'text',
+            'environment_label' => "varchar(64) NOT NULL DEFAULT ''",
+        ];
+        $after = 'volumes_unbacked';
+        foreach ($driftFields as $field => $definition) {
+            $migration->addField($services, $field, $definition, ['after' => $after]);
+            $after = $field;
+        }
+        $migration->migrationOneTable($services);
+        $migration->addField(InventoryStore::STACKS_TABLE, 'missing_services', 'text', ['after' => 'appliances_id']);
+        $migration->migrationOneTable(InventoryStore::STACKS_TABLE);
+
         // 0.24.0 => analyses lues dans un cluster par Trivy Operator (#89) : connexion d'origine,
         // 0 pour un rapport déposé.
         $scans = ImageScan::getTable();
@@ -1038,6 +1064,11 @@ final class Installer
             $migration->addField($ageTable, 'image_created', 'timestamp NULL DEFAULT NULL', ['after' => $ageAfter]);
             $migration->migrationOneTable($ageTable);
         }
+
+        // 0.31.0 => signature des images dans Harbor (#76) : vide (non vérifiée) jusqu'à la prochaine lecture.
+        $artifacts = HarborArtifact::getTable();
+        $migration->addField($artifacts, 'signature', "varchar(32) NOT NULL DEFAULT ''", ['after' => 'image_created']);
+        $migration->migrationOneTable($artifacts);
     }
 
     /**
@@ -1192,14 +1223,14 @@ final class Installer
     }
 
     /**
-     * 0.29.0 => colonne « Score de santé » (#83) ajoutée une seule fois à l'affichage par défaut de la
-     * liste des services : retirée ensuite par l'administrateur, elle ne revient pas.
+     * 0.29.0 => colonne « Score de santé » (#83), 0.31.0 => colonne « Dérive » (#87), ajoutées une seule
+     * fois à l'affichage par défaut de la liste des services : retirées ensuite par l'administrateur,
+     * elles ne reviennent pas.
      */
-    private function addScoreColumn(): void
+    private function addServiceColumn(string $flag, int $option): void
     {
         global $DB;
 
-        $flag = ScoreSettings::COLUMN_ADDED;
         if ((Config::getConfigurationValues(Settings::CONTEXT, [$flag])[$flag] ?? '') !== '') {
             return;
         }
@@ -1208,13 +1239,13 @@ final class Installer
         $criteria = ['itemtype' => Service::class, 'users_id' => 0];
         $ranks = [];
         foreach ($DB->request(['FROM' => $table, 'WHERE' => $criteria]) as $row) {
-            if ((int) $row['num'] === ServiceScore::SEARCH_OPTION) {
+            if ((int) $row['num'] === $option) {
                 return;
             }
             $ranks[] = (int) $row['rank'];
         }
         if ($ranks !== []) {
-            $DB->insert($table, $criteria + ['num' => ServiceScore::SEARCH_OPTION, 'rank' => max($ranks) + 1]
+            $DB->insert($table, $criteria + ['num' => $option, 'rank' => max($ranks) + 1]
                 + ($DB->fieldExists($table, 'interface') ? ['interface' => 'central'] : []));
         }
     }

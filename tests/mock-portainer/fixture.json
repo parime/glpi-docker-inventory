@@ -8,10 +8,15 @@
      "UserAccessPolicies": {"4": {"RoleId": 0}}, "TeamAccessPolicies": {}}
   ],
   "stacks": [
-    {"Id": 11, "Name": "boutique", "Type": 1, "EndpointId": 1, "SwarmId": "swarm-exemple-0001", "Status": 1},
+    {"Id": 11, "Name": "boutique", "Type": 1, "EndpointId": 1, "SwarmId": "swarm-exemple-0001", "Status": 1,
+     "Env": [{"name": "WEB_TAG", "value": "2.4.1"}, {"name": "JETON", "value": "secret-de-la-stack"}]},
     {"Id": 12, "Name": "supervision", "Type": 1, "EndpointId": 1, "SwarmId": "swarm-exemple-0001", "Status": 1},
     {"Id": 13, "Name": "outils-recette", "Type": 2, "EndpointId": 2, "Status": 1}
   ],
+  "stack_files": {
+    "11": "x-commun: &commun\n  environment:\n    BOUTIQUE_API_TOKEN: secret-du-fichier-compose\nservices:\n  web:\n    <<: *commun\n    image: boutique/web:${WEB_TAG}\n    deploy:\n      replicas: 3\n  api:\n    <<: *commun\n    image: registry.exemple.test:5000/boutique/api:1.8.0\n    deploy:\n      replicas: ${API_REPLICAS:-2}\n  db:\n    image: docker.io/library/postgres:16.4\n    environment:\n      POSTGRES_PASSWORD: secret-du-fichier-compose\n  cache:\n    image: redis:${CACHE_TAG}\n  facturation:\n    image: boutique/facturation:1.0.0\n",
+    "13": "services:\n  adminer:\n    image: adminer:4.8.1\n    restart: unless-stopped\n  courrier:\n    image: registry.exemple.test:5000/outils/courrier-test:1.2.0\n  depannage:\n    image: alpine:3.20\n    profiles: [depannage]\n"
+  },
   "docker": {
     "1": {
       "swarm": true,

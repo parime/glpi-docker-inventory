@@ -101,6 +101,15 @@
             _n('Combinaison à risque', 'Combinaisons à risque', combinations|length, 'dockerinventory')
         ) }}
     {% endif %}
+    {% if service.drift %}
+        {# #87 : écart avec le fichier de la stack ; le détail est plus bas dans la fiche. #}
+        {% set drift_html %}
+            {{ include('@dockerinventory/_drift_badge.html.twig', {
+                info: service.drift.info, reason: service.drift.reason
+            }) }}
+        {% endset %}
+        {{ fields.field('drift', drift_html, __('Dérive', 'dockerinventory')) }}
+    {% endif %}
     {{ fields.field('kind', kind_html, __('Nature', 'dockerinventory')) }}
     {% if service.is_kubernetes %}
         {{ fields.field('appliance', appliance_html, __('Application (namespace)', 'dockerinventory')) }}
@@ -127,6 +136,12 @@
     {% endif %}
     {{ fields.readOnlyField('tag', service.tag, __('Tag (version déployée)', 'dockerinventory')) }}
     {{ fields.readOnlyField('digest', service.digest ?: '-', __('Empreinte (digest)', 'dockerinventory')) }}
+    {% if provenance %}
+        {% set provenance_html %}
+            {{ include('@dockerinventory/_provenance_badges.html.twig', {image: provenance, show_help: true}) }}
+        {% endset %}
+        {{ fields.field('provenance', provenance_html, __('Provenance de l’image', 'dockerinventory')) }}
+    {% endif %}
     {{ fields.field(
         'replicas',
         replicas_html,
@@ -167,6 +182,19 @@
         {{ fields.smallTitle(__('Score de santé', 'dockerinventory'), 'ti ti-heartbeat') }}
         <div class="col-12 mb-3">
             {{ include('@dockerinventory/_score_detail.html.twig') }}
+        </div>
+    {% endif %}
+
+    {% if service.drift %}
+        {{ fields.smallTitle(__('Stack déclarée et service en place', 'dockerinventory'), 'ti ti-arrows-diff') }}
+        <div class="col-12 mb-3">
+            {{ include('@dockerinventory/_drift_detail.html.twig', {drift: service.drift}) }}
+        </div>
+    {% endif %}
+    {% if environments is not empty %}
+        {{ fields.smallTitle(__('Même application selon l’environnement', 'dockerinventory'), 'ti ti-versions') }}
+        <div class="col-12 mb-3">
+            {{ include('@dockerinventory/_environment_versions.html.twig', {groups: environments}) }}
         </div>
     {% endif %}
 

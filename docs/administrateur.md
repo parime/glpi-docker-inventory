@@ -22,6 +22,7 @@ accès à Internet).
 - [Registres maîtrisés](#registres-maîtrisés)
 - [Fin de support des images](#fin-de-support-des-images)
 - [Score de santé](#score-de-santé)
+- [Dérive et environnements](#dérive-et-environnements)
 - [Tickets de mise à jour, de fin de support et de vulnérabilité](#tickets-de-mise-à-jour-de-fin-de-support-et-de-vulnérabilité)
 - [Droits des utilisateurs de GLPI](#droits-des-utilisateurs-de-glpi)
 - [Actions automatiques](#actions-automatiques)
@@ -233,6 +234,16 @@ Le plugin ne lance aucune analyse et ne modifie rien dans Harbor. Pagination par
 est « retiré », jamais supprimé, et une liste en erreur ne retire rien. Une erreur sur un dépôt
 n'empêche pas la lecture des autres ; une limite de requêtes (429) arrête les appels jusqu'à la
 lecture suivante.
+
+**Signatures** : lues avec les artefacts, sans droit de plus pour le compte robot. Selon la version de
+Harbor :
+
+| Harbor | Signatures reconnues |
+| --- | --- |
+| avant 2.5 | aucune : toutes les images sont « non vérifié » |
+| 2.5 à 2.8 | cosign ; sans signature cosign, une image qui a un tag reste « non vérifié » (Notary v1 n'est pas lu) |
+| 2.9 à 2.14 | cosign et Notation ; le nouveau format de cosign (bundle Sigstore) reste « non vérifié » |
+| 2.15 et plus | cosign (les deux formats) et Notation |
 
 > Écrit d'après la documentation publique de l'API de Harbor 2.x et un faux Harbor
 > (`tests/mock-harbor`) ; à valider sur un vrai Harbor 2.x.
@@ -460,7 +471,8 @@ même hôte.
 **Configuration > Plugins > Inventaire Docker**, onglet **Registres maîtrisés** : liste des hôtes
 d'où les images doivent venir (`registry.example.org:5000`, `docker.io` pour Docker Hub). Liste
 vide : les hôtes des connexions Harbor. Une image déployée venant d'ailleurs est signalée **« Hors
-registre maîtrisé »** aux techniciens et aux responsables sécurité.
+registre maîtrisé »** aux techniciens et aux responsables sécurité. C'est la liste des registres
+autorisés : elle ne bloque aucun déploiement.
 
 ## Fin de support des images
 
@@ -605,6 +617,37 @@ La colonne **Score de santé** est ajoutée une fois à l'affichage par défaut 
 qui a sa propre vue l'ajoute par la clé à molette de la liste. La note étant calculée pour chaque
 personne, elle ne peut ni trier ni filtrer la liste : le bloc au-dessus donne le nombre de services par
 note et les cinq moins bien notés.
+
+## Dérive et environnements
+
+**Stack déclarée et services en place.** Rien à activer : à chaque import, le plugin lit dans Portainer
+le fichier de chaque stack Swarm ou Compose (`GET /api/stacks/{id}/file`) et le compare à ce qui tourne.
+Le compte de la connexion doit avoir accès à la stack ; sinon ses services sont « Non vérifié ».
+
+- Comparés : image, tag, empreinte si le fichier en donne une, réplicas voulus et en cours.
+- Variables (`${TAG:-1.2}`) : remplacées par celles de la stack dans Portainer. Une variable sans valeur
+  connue donne « Non vérifié ».
+- Non vérifiables : stack déployée hors de Portainer, stack en plusieurs fichiers, image construite sur
+  place, valeur héritée (`extends`), conteneur arrêté sans redémarrage automatique (tâche terminée ou
+  arrêt), Kubernetes, inventaire de l'agent GLPI.
+- Avec un tag mobile (`latest`), le même tag ne prouve pas la même image : déclarez une empreinte.
+
+Le fichier peut contenir des secrets : il reste en mémoire le temps de la lecture. Seuls image, tag,
+empreinte, réplicas et nom des services absents sont enregistrés ; rien d'autre n'est affiché ni journalisé.
+
+**Environnements.** Pour comparer une application entre production et recette, le plugin cherche
+l'environnement de chaque service, dans cet ordre :
+
+1. une étiquette Docker du service (`environment`, `env`, `deployment.environment.name`,
+   `deployment.environment` ; liste réglable, prise en compte au prochain import) ;
+2. la première règle qui convient, par exemple `*-recette = Recette`, comparée au nom de la stack, de
+   l'environnement Portainer et de la connexion ; une règle renomme aussi une étiquette (`prod = Production`) ;
+3. l'environnement de l'application GLPI.
+
+Les règles se saisissent dans **Configuration > Plugins > Inventaire Docker > Connexions Docker**, bouton
+**Environnements** ; le tableau du bas montre l'environnement reconnu pour chaque stack. Deux stacks sont
+la même application si elles sont dans la même entité et portent le même nom une fois l'environnement
+retiré (`boutique-prod` et `boutique-recette`).
 
 ## Tickets de mise à jour, de fin de support et de vulnérabilité
 

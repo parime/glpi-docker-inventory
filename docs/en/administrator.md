@@ -20,6 +20,7 @@ and the latest release on GitHub (the check can be turned off on a server withou
 - [Managed registries](#managed-registries)
 - [Image end of support](#image-end-of-support)
 - [Health score](#health-score)
+- [Drift and environments](#drift-and-environments)
 - [Update, end-of-support and vulnerability tickets](#update-end-of-support-and-vulnerability-tickets)
 - [Rights of GLPI users](#rights-of-glpi-users)
 - [Automatic actions](#automatic-actions)
@@ -228,6 +229,16 @@ The plugin never starts a scan and changes nothing in Harbor. Pages of 100 (at m
 list); an artifact, repository or project missing from a fully read list is "retired", never
 deleted, and a list in error retires nothing. An error on one repository does not prevent reading
 the others; a rate limit (429) stops the calls until the next read.
+
+**Signatures**: read with the artifacts, without any extra right for the robot account. Depending on the
+Harbor version:
+
+| Harbor | Recognised signatures |
+| --- | --- |
+| before 2.5 | none: every image is "not checked" |
+| 2.5 to 2.8 | cosign; without a cosign signature, a tagged image stays "not checked" (Notary v1 is not read) |
+| 2.9 to 2.14 | cosign and Notation; the new cosign format (Sigstore bundle) stays "not checked" |
+| 2.15 and later | cosign (both formats) and Notation |
 
 > Written from the public Harbor 2.x API documentation and a fake Harbor (`tests/mock-harbor`);
 > to be validated on a real Harbor 2.x.
@@ -447,7 +458,8 @@ direct Docker API, #79): its containers replace the agent's on the same host.
 **Setup > Plugins > Docker Inventory**, **Managed registries** tab: list of the hosts images must
 come from (`registry.example.org:5000`, `docker.io` for Docker Hub). Empty list: the hosts of the
 Harbor connections. A deployed image coming from elsewhere is flagged **"Outside managed
-registry"** to technicians and security officers.
+registry"** to technicians and security officers. This is the list of allowed registries: it blocks no
+deployment.
 
 ## Image end of support
 
@@ -586,6 +598,37 @@ The **Health score** column is added once to the default display of the list; so
 view adds it with the wrench of the list. As the grade is calculated for each person, it can neither
 sort nor filter the list: the block above gives the number of services per grade and the five
 lowest-rated ones.
+
+## Drift and environments
+
+**Declared stack and services in place.** Nothing to enable: at each import, the plugin reads the file of
+each Swarm or Compose stack from Portainer (`GET /api/stacks/{id}/file`) and compares it with what is
+running. The connection account must have access to the stack; otherwise its services are "Not checked".
+
+- Compared: image, tag, digest if the file gives one, wanted and running replicas.
+- Variables (`${TAG:-1.2}`): replaced with those of the stack in Portainer. A variable without a known
+  value gives "Not checked".
+- Cannot be checked: stack deployed outside Portainer, stack made of several files, locally built image,
+  inherited value (`extends`), stopped container without automatic restart (finished job or stop),
+  Kubernetes, GLPI agent inventory.
+- With a moving tag (`latest`), the same tag does not prove the same image: declare a digest.
+
+The file may contain secrets: it stays in memory while it is read. Only image, tag, digest, replicas and
+the names of missing services are stored; nothing else is displayed or logged.
+
+**Environments.** To compare an application between production and staging, the plugin looks for the
+environment of each service, in this order:
+
+1. a Docker label of the service (`environment`, `env`, `deployment.environment.name`,
+   `deployment.environment`; adjustable list, applied at the next import);
+2. the first matching rule, for example `*-staging = Staging`, compared with the name of the stack, of the
+   Portainer environment and of the connection; a rule also renames a label (`prod = Production`);
+3. the environment of the GLPI appliance.
+
+Rules are entered in **Setup > Plugins > Docker Inventory > Docker connections**, **Environments** button;
+the table at the bottom shows the environment found for each stack. Two stacks are the same application if
+they are in the same entity and have the same name once the environment is removed (`shop-prod` and
+`shop-staging`).
 
 ## Update, end-of-support and vulnerability tickets
 

@@ -478,11 +478,11 @@ msgstr "Host w obrazach"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images "
-"(registry.exemple.test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
+"test:5000/...)."
 msgstr ""
-"Tylko jeśli różni się od adresu: początek obrazów "
-"(registry.exemple.test:5000/...)."
+"Tylko jeśli różni się od adresu: początek obrazów (registry.exemple."
+"test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2182,11 +2182,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
+"test/outils/api)."
 msgstr ""
-"Nieprawidłowa nazwa obrazu (przykłady: postgres, bitnami/redis, "
-"registry.exemple.test/outils/api)."
+"Nieprawidłowa nazwa obrazu (przykłady: postgres, bitnami/redis, registry."
+"exemple.test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -7680,3 +7680,352 @@ msgid ""
 "Import Nuclei : %1$d constats, dont %2$d nouveaux ; %3$d ne sont plus "
 "constatés."
 msgstr "Import Nuclei: %1$d ustaleń, w tym nowych: %2$d; %3$d już nie wykryto."
+
+#: front/config.php:120
+msgid ""
+"Réglages non enregistrés : une règle par ligne, sous la forme « *-prod = "
+"Production »."
+msgstr ""
+"Ustawień nie zapisano: jedna reguła w wierszu, w postaci „*-prod = "
+"Produkcja”."
+
+#: src/Service.php:130 src/ServiceDrift.php:63 templates/service_form.html.twig
+msgid "Dérive"
+msgstr "Rozbieżność"
+
+#: src/ServiceDrift.php:66
+msgid "Ce qui tourne ne correspond pas au fichier de la stack."
+msgstr "To, co działa, nie zgadza się z plikiem stacka."
+
+#: src/ServiceDrift.php:73
+msgid "Une valeur au moins n’a pas pu être lue : rien n’est affirmé."
+msgstr ""
+"Co najmniej jednej wartości nie udało się odczytać: niczego nie stwierdzono."
+
+#: src/ServiceDrift.php:77
+msgid "Conforme à la stack"
+msgstr "Zgodne ze stackiem"
+
+#: src/ServiceDrift.php:81
+msgid "Image, tag et réplicas identiques au fichier de la stack."
+msgstr "Obraz, tag i repliki identyczne jak w pliku stacka."
+
+#: src/ServiceDrift.php:107
+msgid "Service absent du fichier de la stack."
+msgstr "Usługi nie ma w pliku stacka."
+
+#: src/ServiceDrift.php:109
+msgid "Hors de toute stack : aucun fichier à comparer."
+msgstr "Poza stackami: brak pliku do porównania."
+
+#: src/ServiceDrift.php:113
+msgid "Stack déployée hors de Portainer, qui n’en a pas le fichier."
+msgstr "Stack wdrożony poza Portainerem, który nie ma jego pliku."
+
+#: src/ServiceDrift.php:117
+msgid ""
+"Le compte de la connexion n’a pas accès au fichier de cette stack dans "
+"Portainer."
+msgstr "Konto połączenia nie ma dostępu do pliku tego stacka w Portainerze."
+
+#: src/ServiceDrift.php:121
+msgid "Portainer n’a pas donné le fichier de la stack au dernier import."
+msgstr "Portainer nie podał pliku stacka podczas ostatniego importu."
+
+#: src/ServiceDrift.php:125
+msgid "Stack en plusieurs fichiers : Portainer n’en donne qu’un."
+msgstr "Stack z kilku plików: Portainer podaje tylko jeden."
+
+#: src/ServiceDrift.php:129
+msgid "Stack en cours de déploiement pendant l’import."
+msgstr "Stack był wdrażany podczas importu."
+
+#: src/ServiceDrift.php:132
+msgid "Fichier de la stack illisible."
+msgstr "Nieczytelny plik stacka."
+
+#: src/ServiceDrift.php:134
+msgid "Valeur absente du fichier, ou variable sans valeur dans Portainer."
+msgstr "Brak wartości w pliku albo zmienna bez wartości w Portainerze."
+
+#: src/ServiceDrift.php:138
+msgid "Image construite depuis un Dockerfile, sans nom dans le fichier."
+msgstr "Obraz zbudowany z Dockerfile, bez nazwy w pliku."
+
+#: src/ServiceDrift.php:142
+msgid "Valeur héritée d’un autre service ou fichier (extends)."
+msgstr "Wartość odziedziczona z innej usługi lub pliku (extends)."
+
+#: src/ServiceDrift.php:146
+msgid "Docker ne donne pas cette valeur pour ce qui tourne."
+msgstr "Docker nie podaje tej wartości dla tego, co działa."
+
+#: src/ServiceDrift.php:150
+msgid "Service global sans tâche en cours : arrêt ou aucun nœud admissible."
+msgstr ""
+"Usługa globalna bez działającego zadania: zatrzymana lub brak odpowiedniego "
+"węzła."
+
+#: src/ServiceDrift.php:154
+msgid ""
+"Sans redémarrage automatique : tâche terminée ou arrêt, impossible à "
+"distinguer."
+msgstr ""
+"Bez automatycznego restartu: zadanie zakończone lub zatrzymanie, nie da się "
+"rozróżnić."
+
+#: src/ServiceDrift.php:158
+msgid "Comparaison réservée aux stacks gérées par Portainer."
+msgstr "Porównanie dostępne tylko dla stacków zarządzanych przez Portainer."
+
+#: src/ServiceDrift.php:161
+msgid "Comparaison faite au prochain import."
+msgstr "Porównanie przy następnym imporcie."
+
+#: src/ServiceDrift.php:303
+msgid "Étiquette Docker"
+msgstr "Etykieta Dockera"
+
+#: src/ServiceDrift.php:304
+msgid "Règle ci-dessus"
+msgstr "Reguła powyżej"
+
+#: src/ServiceDrift.php:305
+msgid "Application GLPI"
+msgstr "Aplikacja GLPI"
+
+#: src/ServiceDrift.php:346
+msgid "Versions différentes"
+msgstr "Różne wersje"
+
+#: src/ServiceDrift.php:347
+msgid "La même application n’a pas la même version partout."
+msgstr "Ta sama aplikacja nie wszędzie ma tę samą wersję."
+
+#: src/ServiceDrift.php:352
+msgid ""
+"Même tag mobile (latest...) ou image inconnue : rien ne prouve que la "
+"version est la même."
+msgstr ""
+"Ten sam ruchomy tag (latest...) lub nieznany obraz: nic nie dowodzi, że "
+"wersja jest ta sama."
+
+#: src/ServiceDrift.php:357
+msgid "Même version"
+msgstr "Ta sama wersja"
+
+#: src/ServiceDrift.php:358
+msgid "Même version dans tous les environnements connus."
+msgstr "Ta sama wersja we wszystkich znanych środowiskach."
+
+#: templates/_drift_detail.html.twig
+msgid ""
+"Avec un tag mobile (latest...), le même tag ne prouve pas la même image."
+msgstr ""
+"Przy ruchomym tagu (latest...) ten sam tag nie dowodzi, że to ten sam obraz."
+
+#: templates/_drift_detail.html.twig
+msgid "Déclaré dans la stack"
+msgstr "Zadeklarowane w stacku"
+
+#: templates/_drift_detail.html.twig
+msgid "En place"
+msgstr "Stan faktyczny"
+
+#: templates/_drift_detail.html.twig
+msgid "Relevé au dernier import de Portainer, sans rien y modifier."
+msgstr ""
+"Odczytano podczas ostatniego importu z Portainera, niczego tam nie "
+"zmieniając."
+
+#: templates/_drift_detail.html.twig
+msgid "Valeur"
+msgstr "Wartość"
+
+#: templates/_drift_summary.html.twig
+msgid "Déclarés dans le fichier de la stack, mais absents au dernier import :"
+msgstr ""
+"Zadeklarowane w pliku stacka, ale nieobecne podczas ostatniego importu:"
+
+#: templates/_drift_summary.html.twig
+msgid "Stack déclarée et services en place :"
+msgstr "Zadeklarowany stack i działające usługi:"
+
+#: templates/_environment_card.html.twig
+#, php-format
+msgid "%d service sans environnement connu : non vérifié."
+msgid_plural "%d services sans environnement connu : non vérifiés."
+msgstr[0] "%d usługa bez znanego środowiska: niesprawdzona."
+msgstr[1] "%d usługi bez znanego środowiska: niesprawdzone."
+msgstr[2] "%d usług bez znanego środowiska: niesprawdzone."
+
+#: templates/_environment_card.html.twig
+msgid "Aucune application reconnue dans deux environnements."
+msgstr "Nie rozpoznano żadnej aplikacji w dwóch środowiskach."
+
+#: templates/_environment_card.html.twig
+msgid ""
+"Compare le même service de la même application entre production, recette, "
+"etc."
+msgstr ""
+"Porównuje tę samą usługę tej samej aplikacji między produkcją, testami itd."
+
+#: templates/_environment_card.html.twig templates/service_form.html.twig
+msgid "Même application selon l’environnement"
+msgstr "Ta sama aplikacja według środowiska"
+
+#: templates/_environment_card.html.twig
+msgid "Régler les environnements"
+msgstr "Ustaw środowiska"
+
+#: templates/_environment_versions.html.twig
+msgid "Version par environnement"
+msgstr "Wersja według środowiska"
+
+#: templates/_environment_versions.html.twig
+msgid "ce service"
+msgstr "ta usługa"
+
+#: templates/config_environments.html.twig
+msgid "* remplace n’importe quel texte : *-prod couvre boutique-prod."
+msgstr "* zastępuje dowolny tekst: *-prod obejmuje boutique-prod."
+
+#: templates/config_environments.html.twig
+msgid "Aucun service importé pour le moment."
+msgstr "Nie zaimportowano jeszcze żadnej usługi."
+
+#: templates/config_environments.html.twig
+msgid ""
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs "
+"versions."
+msgstr ""
+"Wskazać, które stacki są w produkcji, testach itd., aby porównać ich wersje."
+
+#: templates/config_environments.html.twig
+msgid "Environnement reconnu pour chaque stack"
+msgstr "Środowisko rozpoznane dla każdego stacka"
+
+#: templates/config_environments.html.twig
+msgid ""
+"Le motif est comparé au nom de la stack, de l’environnement Portainer et de "
+"la connexion."
+msgstr ""
+"Wzorzec jest porównywany z nazwą stacka, środowiska Portainer i połączenia."
+
+#: templates/config_environments.html.twig
+msgid ""
+"Ordre : étiquette Docker du service, puis première règle qui convient, puis "
+"application GLPI."
+msgstr ""
+"Kolejność: etykieta Dockera usługi, potem pierwsza pasująca reguła, potem "
+"aplikacja GLPI."
+
+#: templates/config_environments.html.twig
+msgid "Pris en compte au prochain import."
+msgstr "Uwzględnione przy następnym imporcie."
+
+#: templates/config_environments.html.twig
+msgid "Reconnu par"
+msgstr "Rozpoznane przez"
+
+#: templates/config_environments.html.twig
+msgid "Règles, une par ligne : motif = environnement"
+msgstr "Reguły, jedna w wierszu: wzorzec = środowisko"
+
+#: templates/config_environments.html.twig
+msgid "Résultat : Parc > Inventaire Docker > Versions des images."
+msgstr "Wynik: Zasoby > Inwentarz Docker > Wersje obrazów."
+
+#: templates/config_environments.html.twig
+#, php-format
+msgid "Vide : valeurs par défaut (%s)."
+msgstr "Puste: wartości domyślne (%s)."
+
+#: templates/config_environments.html.twig
+msgid ""
+"Vérifiez le tableau du bas ; ajoutez une règle pour chaque stack sans "
+"environnement."
+msgstr ""
+"Sprawdź tabelę na dole; dodaj regułę dla każdego stacka bez środowiska."
+
+#: templates/config_environments.html.twig
+msgid "Étiquettes Docker lues, une par ligne"
+msgstr "Odczytywane etykiety Dockera, jedna w wierszu"
+
+#: templates/service_form.html.twig
+msgid "Stack déclarée et service en place"
+msgstr "Zadeklarowany stack i działająca usługa"
+
+#: templates/versions.html.twig
+msgid "Versions différentes selon l’environnement"
+msgstr "Różne wersje w zależności od środowiska"
+
+msgid "Sans signature"
+msgstr "Bez podpisu"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr "Harbor nie zna żadnego podpisu cosign ani Notation dla tego obrazu."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Podpisany (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Podpis obecny w Harborze. Wtyczka nie sprawdza, kto podpisał."
+
+msgid "Signature : non vérifié"
+msgstr "Podpis: nie sprawdzono"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Obrazu nie ma w Harborze: jego podpis nie został odczytany."
+
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+"Nieznany skrót wdrożonego obrazu: nic nie dowodzi, że działający obraz to "
+"ten z Harbora."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "Działający obraz nie ma tego samego skrótu co obraz w Harborze."
+
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+"Harbor nie podał pewnej informacji: odczyt dopiero nastąpi, stara wersja lub "
+"nieznany format."
+
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+"Ten tag może jutro wskazywać inny obraz: wdrażaj konkretny numer wersji."
+
+msgid "Tag mobile"
+msgstr "Ruchomy tag"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr "Obrazy wdrożone przez „latest” lub tag bez numeru wersji."
+
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr ""
+"Obrazy, których podpisu nie udało się odczytać: to nie jest stwierdzona "
+"usterka."
+
+msgid "Provenance de l’image"
+msgstr "Pochodzenie obrazu"
+
+msgid "Signature"
+msgstr "Podpis"
+
+msgid "inconnue"
+msgstr "nieznany"
+
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+"Wskazanie obrazów spoza zarządzanego rejestru, z ruchomym tagiem lub bez "
+"podpisu."

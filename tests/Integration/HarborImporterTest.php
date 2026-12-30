@@ -20,12 +20,15 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 
 use Appliance;
+use GlpiPlugin\Dockerinventory\Api\Evidence;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Harbor\HarborLinker;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
+use GlpiPlugin\Dockerinventory\Harbor\ImageSignature;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
+use GlpiPlugin\Dockerinventory\ImageProvenance;
 use GlpiPlugin\Dockerinventory\Importer;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryException;
@@ -263,7 +266,7 @@ final class HarborImporterTest extends TestCase
         $index = HarborArtifact::forService($service);
         $this->assertSame(HarborLinker::METHOD_TAG_DIGEST_DIFFERS, $index['method']);
         $this->assertSame('critical', $index['artifact']['severity_code']);
-        $overview = HarborArtifact::overview('', false, '', true);
+        $overview = HarborArtifact::overview('', '', '', true);
         $rows = array_values(array_filter(
             $overview['deployed'],
             fn (array $row): bool => $row['id'] === $this->services['wiki']
@@ -285,6 +288,73 @@ final class HarborImporterTest extends TestCase
         } finally {
             HarborSettings::save($text);
             HarborArtifact::resetCache();
+        }
+    }
+
+    /**
+     * Signature et tag des images déployées (#76), dans la fiche, la page et la preuve pour GRC Manager.
+     */
+    public function testImageProvenance(): void
+    {
+        global $DB;
+
+        $service = new Service();
+        $of = function (string $name) use ($service): array {
+            $service->getFromDB($this->services[$name]);
+
+            return HarborArtifact::forService($service);
+        };
+        // Avant toute lecture de Harbor : non vérifiée, jamais « sans signature ».
+        $this->assertSame(ImageSignature::UNVERIFIED, $of('wiki')['signature_code']);
+
+        $this->import();
+        $wiki = $of('wiki');
+        $this->assertSame(ImageSignature::COSIGN, $wiki['signature_code']);
+        $this->assertSame([], $wiki['findings']);
+        $this->assertNull($wiki['moving_tag']);
+        $this->assertSame([ImageProvenance::UNSIGNED], $of('indexeur')['findings']);
+        // Rattachée par le tag, image hors de Harbor : la signature n'est pas prouvée.
+        $this->assertSame(ImageSignature::UNVERIFIED, $of('boutique_api')['signature_code']);
+        $this->assertSame(
+            [ImageProvenance::UNMANAGED, ImageProvenance::SIGNATURE_UNVERIFIED],
+            $of('boutique_db')['findings']
+        );
+        $DB->update(Service::getTable(), ['tag' => 'latest'], ['id' => $this->services['boutique_db']]);
+        $this->assertContains(ImageProvenance::MOVING_TAG, $of('boutique_db')['findings']);
+
+        // Une signature ajoutée ou retirée dans Harbor est relue.
+        unset($this->fixture['projects'][0]['repositories']['wiki'][0]['accessories']);
+        $this->import();
+        $this->assertSame(ImageSignature::NONE, $of('wiki')['signature_code']);
+
+        \Session::changeActiveEntities($this->entityId, false);
+        try {
+            $unsigned = HarborArtifact::overview('', ImageProvenance::UNSIGNED, '', false);
+            $names = array_column($unsigned['deployed'], 'name');
+            $this->assertContains('wiki', $names);
+            $this->assertNotContains('boutique_db', $names);
+            $this->assertCount($unsigned['findings'][ImageProvenance::UNSIGNED], $names);
+
+            $evidence = Evidence::imageProvenance(1000);
+            $this->assertIsArray($evidence);
+            $this->assertSame($evidence['images'], array_sum($evidence['signature_counts']));
+            $this->assertSame($evidence['images'], array_sum($evidence['provenance_counts']));
+            $this->assertSame(count($names), $evidence['signature_counts']['unsigned']);
+            $rows = array_column($evidence['services'], null, 'service');
+            $this->assertCount($evidence['moving_tags'], array_filter(
+                $rows,
+                static fn (array $row): bool => in_array(ImageProvenance::MOVING_TAG, $row['findings'], true)
+            ));
+            $this->assertSame([ImageProvenance::UNSIGNED], $rows['wiki']['findings']);
+            $this->assertSame($this->entityId, $rows['wiki']['entities_id']);
+            $this->assertSame(
+                [ImageProvenance::UNMANAGED, ImageProvenance::MOVING_TAG],
+                $rows['boutique_db']['findings'],
+                'une signature non lue n’est pas un constat'
+            );
+            $this->assertArrayNotHasKey('boutique_api', $rows);
+        } finally {
+            \Session::changeActiveEntities(0, true);
         }
     }
 

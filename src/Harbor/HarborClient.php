@@ -31,8 +31,9 @@ use GlpiPlugin\Dockerinventory\Registry\RegistryException;
  * - GET /api/v2.0/projects/<projet>/repositories/<dépôt>/artifacts?with_scan_overview=true :
  *   artefacts (empreinte, tags, date de publication, taille, date de construction de l'image
  *   « extra_attrs.created » déjà renvoyée par Harbor, #91) et résumé de leur analyse de
- *   vulnérabilités. Le nom du dépôt est encodé deux fois (« a/b » => « a%252Fb »), comme Harbor
- *   l'exige.
+ *   vulnérabilités ; accessoires (signatures cosign et Notation, #76) par « with_accessory=true »,
+ *   avec le même droit de lecture des artefacts. Le nom du dépôt est encodé deux fois
+ *   (« a/b » => « a%252Fb »), comme Harbor l'exige.
  *
  * Pagination de Harbor (page, page_size de 100) : une page incomplète est la dernière ; au plus
  * MAX_PAGES pages par liste (au-delà, la liste est marquée incomplète et rien n'en est retiré).
@@ -113,7 +114,7 @@ final class HarborClient
     }
 
     /**
-     * Artefacts d'un dépôt, avec leurs tags et le résumé de leur analyse.
+     * Artefacts d'un dépôt, avec leurs tags, leurs accessoires et le résumé de leur analyse.
      *
      * @param string $repository Nom du dépôt dans le projet (« api », « anciens/portail »).
      * @return Page
@@ -128,6 +129,7 @@ final class HarborClient
             'with_tag'           => 'true',
             'with_scan_overview' => 'true',
             'with_label'         => 'false',
+            'with_accessory'     => 'true',
         ], ['X-Accept-Vulnerabilities' => self::REPORT_MIME_TYPES]);
     }
 

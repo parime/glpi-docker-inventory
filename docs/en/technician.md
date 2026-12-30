@@ -42,7 +42,16 @@ version gap, registry, tag) and what to do. "**Not rated**" means data is missin
 nor bad. Without a recent vulnerability scan, the grade is **B** at best: importing a scan or reading
 Harbor lifts this limit. Calculation rule and settings: [administrator guide](administrator.md#health-score).
 
+**Drift**: what is running is compared with the stack file in Portainer (image, tag, replicas).
+"**Drift**": a value differs, the table on the service form says which one. "**Not checked**": a value
+could not be read, the reason is given. The buttons above the list filter the services; services declared
+but missing are listed there too. The plugin fixes nothing itself:
+[administrator guide](administrator.md#drift-and-environments).
+
 ## Image versions
+
+Below the table, **Same application by environment** shows the applications whose version differs between
+production and staging (also on the service form).
 
 **Assets > Docker Inventory**, **Image versions** sub-page: for each service, deployed version,
 latest version and **gap**, with a coloured badge:
@@ -80,8 +89,17 @@ scan covers the deployed image, otherwise by the **tag**. "Digest different from
 rebuilt image, or a multi-platform index of which Harbor only received one platform. A scan
 "running" or "pending" is shown as such.
 
-The "**Only outside managed registry**" counter and filter show images that come from no registry
-allowed by the administrator.
+The counters and the "**Provenance**" filter show the images to fix, also flagged on the service form
+("Image provenance" line):
+
+| Finding | Meaning | What to do |
+| --- | --- | --- |
+| Outside managed registry | the image comes from no registry allowed by the administrator | copy it to a managed registry and deploy it from there |
+| "latest" tag or tag without a version number | the same tag may point to another image tomorrow | deploy a specific version number |
+| No signature | Harbor knows no cosign or Notation signature for this image | have it signed by the team that publishes it |
+| Signature: not checked | the signature could not be read; this is not an established defect | see the explanation shown next to it |
+
+The **digest** shown under the image is that of the running image, when the source gives it.
 
 ## Image end of support
 

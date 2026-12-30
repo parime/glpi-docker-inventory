@@ -107,6 +107,7 @@ final class HarborClientTest extends TestCase
         );
         $this->assertSame('true', $calls[0][1]['with_scan_overview']);
         $this->assertSame('true', $calls[0][1]['with_tag']);
+        $this->assertSame('true', $calls[0][1]['with_accessory']);
         $this->assertStringContainsString('vulnerability.report', $calls[0][2]['X-Accept-Vulnerabilities']);
         $this->assertArrayNotHasKey('Authorization', $calls[0][2], 'sans compte : projets publics seulement');
     }
