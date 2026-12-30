@@ -12,8 +12,8 @@ GLPI plugin that gives a **read-only** view of containerised applications:
 
 - **Portainer**: Docker Swarm stacks and services, cluster nodes; standalone Docker hosts, their
   Compose stacks and their containers;
-- **Docker Engine**, without Portainer: single host or Swarm manager, over TLS with a client certificate or behind a
-  read-only proxy;
+- **Docker Engine** and **Podman**, without Portainer: single host or Swarm manager, over TLS with a client
+  certificate or behind a read-only proxy;
 - **What's Up Docker (WUD)**: deployed version and latest available version of each image;
 - **Harbor**: projects, repositories, artifacts and vulnerability scan overview of the images;
 - **Kubernetes**: namespaces, workloads, nodes, exposed services and ingresses.
@@ -55,7 +55,7 @@ replicas or version.
 | Source | Import | In GLPI |
 | --- | --- | --- |
 | Portainer | Swarm and Compose stacks, Swarm services, Compose services and standalone containers (image, tag, digest, replicas or containers, state, restart policy, published ports, networks, named volumes, secret names), Swarm nodes and standalone hosts | Stack = native Appliance (impact analysis); Service form; nodes and hosts linked to inventoried computers |
-| Docker Engine | Engine API, without Portainer (TLS with a client certificate, or read-only proxy): Compose and Swarm services, containers, images, nodes | Same as Portainer, except stack drift and the access review |
+| Docker Engine, Podman | Engine API, without Portainer (TLS with a client certificate, or read-only proxy): Compose and Swarm services, containers, images, nodes | Same as Portainer, except stack drift and the access review |
 | WUD | Watched containers: local tag and digest, latest version, kind of gap | Deployed version, latest version, gap (patch, minor, major, digest only, not trackable) per service; containers without a service listed separately |
 | Usage (optional) | Kubernetes metrics.k8s.io API, container statistics of a standalone Docker host | Services oversized, above their reservation or without a limit, with the period and the number of measurements; report only |
 | Registries (without WUD) | Docker Hub and Harbor v2 API | Same version table, computed by the plugin |

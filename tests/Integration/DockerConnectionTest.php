@@ -27,6 +27,8 @@ use GlpiPlugin\Dockerinventory\Importer;
 use GlpiPlugin\Dockerinventory\Install\Installer;
 use GlpiPlugin\Dockerinventory\InventoryStore;
 use GlpiPlugin\Dockerinventory\Node;
+use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
+use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Tests\DockerFixture;
 use PHPUnit\Framework\TestCase;
@@ -219,6 +221,28 @@ final class DockerConnectionTest extends TestCase
         $this->assertSame(Connection::STATUS_OK, $report['status']);
         $this->assertSame(['swarm'], array_keys($this->rows(Service::getTable(), $id, 'kind')));
         $this->assertGreaterThan(1, count($this->rows(Node::getTable(), $id, 'node_uid')));
+    }
+
+    public function testPodmanIsNotTakenForADockerEngine(): void
+    {
+        $id = $this->add();
+        $podman = static fn (): EngineClient => DockerFixture::client(
+            DockerFixture::HOST,
+            ['ID' => uniqid(), 'ServerVersion' => '6.2.1'],
+            replies: ['/version' => DockerFixture::PODMAN_VERSION]
+        );
+        $importer = new Importer($podman);
+        $this->assertSame(Connection::STATUS_OK, $importer->import($this->connection($id))['status']);
+        $importer->import($this->connection($id));
+        $nodes = $this->rows(Node::getTable(), $id, 'node_uid');
+        $this->assertSame(['endpoint:1'], array_keys($nodes));
+        $version = (string) $nodes['endpoint:1']['engine_version'];
+        $this->assertSame('Podman 6.2.1', $version);
+        $this->assertSame(
+            [['component' => PlatformRules::COMPONENT_RUNTIME, 'runtime' => 'podman', 'version' => '6.2.1']],
+            PlatformInventory::nodeComponents((string) $nodes['endpoint:1']['role'], $version)
+        );
+        $this->assertStringContainsString('Podman 6.2.1', EngineConnection::test($podman())['message']);
     }
 
     public function testRefusedPathKeepsTheInventory(): void

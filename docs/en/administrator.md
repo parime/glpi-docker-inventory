@@ -220,7 +220,7 @@ only, on an isolated network, or behind an HTTPS proxy.
 and create a certificate dedicated to GLPI. Protect its key like an administrator password of the host.
 
 **3. In GLPI**: **Setup > Plugins > Docker Inventory**, **Docker connections** tab, "Add a connection", choose
-**Docker Engine**.
+**Docker Engine / Podman**.
 
 - **Address**: name or IP address and port; for a Swarm cluster, a manager.
 - **Certificate authority** (`ca.pem`), **client certificate** (`cert.pem`) and **private key** (`key.pem`, without a
@@ -236,6 +236,24 @@ Under GLPI 12, a private address must be allowed with `DockerContext`
 - **One host, one source.** Do not declare here a host already read through Portainer: its services would appear twice.
 - **Swarm.** One connection to a manager is enough for the whole cluster; its containers outside Swarm are not read,
   as with Portainer. A node that is not a manager only gives its own containers.
+
+### Podman
+
+[Podman](https://docs.podman.io/en/latest/markdown/podman-system-service.1.html) serves an API compatible with Docker's:
+same connection type, same settings, same precautions (access to this API allows everything the account running it can
+do). The same proxy works, with the Podman socket (`/run/podman/podman.sock`, or
+`$XDG_RUNTIME_DIR/podman/podman.sock` for an unprivileged account). Podman can also listen over TLS itself with a client
+certificate; check that `podman system service --help` offers these options:
+
+```sh
+podman system service --time=0 --tls-cert=cert.pem --tls-key=key.pem --tls-client-ca=ca-glpi.pem tcp://192.0.2.10:8443
+```
+
+- Podman only shows the containers of the account running the service: one connection per account to inventory.
+- No Swarm. Compose projects are recognised by the same labels. The containers of a pod are read one by one, without the
+  technical "infra" container; the pod itself is not shown.
+- The version is shown as "Podman x.y.z", without an end-of-support date. A container started without a cgroup has no
+  measured usage.
 
 ## What's Up Docker connection
 

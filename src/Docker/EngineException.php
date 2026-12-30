@@ -48,6 +48,8 @@ class EngineException extends \RuntimeException
         401 => self::UNAUTHORIZED,
         403 => self::FORBIDDEN,
         404 => self::NOT_FOUND,
+        // Podman : consommation d'un conteneur sans cgroup, rien à mesurer.
+        409 => self::NOT_FOUND,
         503 => self::NOT_SWARM,
     ];
 

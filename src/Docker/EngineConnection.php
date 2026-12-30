@@ -23,7 +23,7 @@ use GlpiPlugin\Dockerinventory\Compat\ClientIdentity;
 use GlpiPlugin\Dockerinventory\Connection;
 
 /**
- * Réglages et test d'une connexion directe à un moteur Docker (#79).
+ * Réglages et test d'une connexion directe à un moteur Docker ou Podman (#79).
  */
 final class EngineConnection
 {
@@ -131,7 +131,7 @@ final class EngineConnection
             $manager
                 ? __('Connexion réussie : %1$s (API %2$s), gestionnaire Swarm, %3$d service(s).', 'dockerinventory')
                 : __('Connexion réussie : %1$s (API %2$s), %3$d conteneur(s).', 'dockerinventory'),
-            'Docker ' . $version['version'],
+            $version['product'] . ' ' . $version['version'],
             $version['api'],
             (int) reset($counts)
         );

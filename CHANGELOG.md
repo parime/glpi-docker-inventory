@@ -29,6 +29,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   privée est chiffrée, jamais réaffichée ni écrite sur disque en clair, et liée à l'adresse de la connexion. HTTP
   refusé sauf choix explicite. L'accès à cette API vaut un accès administrateur à l'hôte : le guide donne un exemple
   de proxy limité aux lectures utiles.
+- **Podman** (#79), par la même connexion : son service d'API est compatible avec celui de Docker. Il est nommé dans
+  l'inventaire (« Podman 6.2.1 ») et n'est pas comparé au calendrier de fin de support de Docker Engine ; le
+  conteneur technique de chaque pod n'est pas compté comme un service.
 
 ## [0.33.0] - 2026-12-30
 

@@ -162,7 +162,7 @@ class Connection extends ConnectionBase
     {
         return [
             self::TYPE_PORTAINER => 'Portainer',
-            self::TYPE_DOCKER    => 'Docker Engine',
+            self::TYPE_DOCKER    => 'Docker Engine / Podman',
             self::TYPE_WUD       => "What's Up Docker (WUD)",
             self::TYPE_HARBOR    => 'Harbor',
             self::TYPE_KUBERNETES => 'Kubernetes',

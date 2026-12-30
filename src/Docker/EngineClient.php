@@ -23,9 +23,9 @@ use GlpiPlugin\Dockerinventory\Compat\ClientIdentity;
 use GlpiPlugin\Dockerinventory\Compat\Http;
 
 /**
- * Lecture seule d'un moteur Docker joint directement (#79), en TLS avec certificat client ou derrière un
+ * Lecture seule d'un moteur Docker ou Podman joint directement (#79), en TLS avec certificat client ou derrière un
  * proxy en lecture. Uniquement des GET :
- * - /version (test de connexion) et /info ;
+ * - /version et /info ;
  * - hôte seul : /containers/json, /containers/{id}/json, /images/json, et /containers/{id}/stats si la
  *   connexion mesure la consommation ;
  * - gestionnaire Swarm : /services, /nodes, /tasks, /networks.
@@ -33,6 +33,15 @@ use GlpiPlugin\Dockerinventory\Compat\Http;
  * courante (https://docs.docker.com/reference/api/engine/#versioned-api-and-sdk).
  *
  * Le moteur est présenté à l'import comme l'unique environnement d'un Portainer (ENDPOINT_ID).
+ *
+ * Podman sert la même API (https://docs.podman.io/en/latest/markdown/podman-system-service.1.html). Ce qui
+ * diffère :
+ * - /version le nomme dans Components[] ; sa version n'est pas celle d'un Docker Engine
+ *   (https://github.com/containers/podman/blob/v5.7.0/pkg/api/handlers/compat/version.go) ;
+ * - l'identifiant donné par /info change à chaque appel
+ *   (https://github.com/containers/podman/blob/v5.7.0/pkg/api/handlers/compat/info.go) ;
+ * - pas de Swarm ;
+ * - chaque pod a un conteneur technique sans image (EngineCalls::containers()).
  */
 final class EngineClient implements EngineReader
 {
@@ -44,6 +53,11 @@ final class EngineClient implements EngineReader
     /** Identifiant fixe de l'unique environnement. */
     public const ENDPOINT_ID = 1;
 
+    /** Nom placé devant la version d'un Podman, « Podman 5.7.0 ». */
+    public const PODMAN = 'Podman';
+
+    private const PODMAN_COMPONENT = 'Podman Engine';
+
     /** Type « Docker local » de Portainer (PortainerMapper::DOCKER_ENDPOINT_TYPES). */
     private const ENDPOINT_TYPE = 1;
 
@@ -52,6 +66,9 @@ final class EngineClient implements EngineReader
 
     /** @var array<string, mixed>|null */
     private ?array $info = null;
+
+    /** @var array{product: string, version: string, api: string}|null */
+    private ?array $version = null;
 
     /**
      * @param string $name Nom donné à l'environnement (celui de la connexion).
@@ -108,7 +125,7 @@ final class EngineClient implements EngineReader
 
     /**
      * Informations du moteur, lues une fois. Son identifiant n'est pas gardé : une connexion ne décrit
-     * qu'un hôte, reconnu par son environnement.
+     * qu'un hôte, reconnu par son environnement. La version d'un Podman est précédée de son nom.
      */
     public function info(int $endpointId): array
     {
@@ -118,6 +135,9 @@ final class EngineClient implements EngineReader
                 throw $this->unexpected();
             }
             unset($info['ID']);
+            if ($this->isPodman()) {
+                $info['ServerVersion'] = self::PODMAN . ' ' . self::str($info['ServerVersion']);
+            }
             $this->info = $info;
         }
 
@@ -125,16 +145,41 @@ final class EngineClient implements EngineReader
     }
 
     /**
-     * Version du moteur et de son API.
+     * Nom et version du moteur, version de son API ; lus une fois.
      *
-     * @return array{version: string, api: string}
+     * @return array{product: string, version: string, api: string}
      * @throws EngineException
      */
     public function version(): array
     {
-        $data = $this->getObject('/version');
+        if ($this->version === null) {
+            $data = $this->getObject('/version');
+            $components = is_array($data['Components'] ?? null) ? $data['Components'] : [];
+            $this->version = [
+                'product' => in_array(self::PODMAN_COMPONENT, array_column($components, 'Name'), true)
+                    ? self::PODMAN
+                    : 'Docker',
+                'version' => self::str($data['Version'] ?? null),
+                'api'     => self::str($data['ApiVersion'] ?? null),
+            ];
+        }
 
-        return ['version' => self::str($data['Version'] ?? null), 'api' => self::str($data['ApiVersion'] ?? null)];
+        return $this->version;
+    }
+
+    /**
+     * Un proxy qui refuse /version n'empêche pas la lecture : le moteur est alors tenu pour un Docker.
+     */
+    private function isPodman(): bool
+    {
+        try {
+            return $this->version()['product'] === self::PODMAN;
+        } catch (EngineException $e) {
+            if (in_array($e->getMessage(), [EngineException::FORBIDDEN, EngineException::NOT_FOUND], true)) {
+                return false;
+            }
+            throw $e;
+        }
     }
 
     /**

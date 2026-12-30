@@ -40,6 +40,25 @@ final class DockerFixture
     ];
 
     /**
+     * Réponse de Podman, d'après
+     * https://github.com/containers/podman/blob/v5.7.0/pkg/api/handlers/compat/version.go (relevée sur Podman 6.2.1).
+     */
+    public const PODMAN_VERSION = [
+        'Version'    => '6.2.1',
+        'ApiVersion' => '1.44',
+        'Components' => [
+            ['Name' => 'Podman Engine', 'Version' => '6.2.1'],
+            ['Name' => 'Conmon', 'Version' => 'conmon version 2.1.13'],
+        ],
+    ];
+
+    /** Conteneur technique (« infra ») d'un pod, tel que Podman le liste. */
+    public const PODMAN_INFRA = [
+        'Id' => '17700677b9c0', 'Names' => ['/ecc030ca0c69-infra'], 'Image' => '', 'ImageID' => 'sha256:',
+        'State' => 'created', 'Labels' => [],
+    ];
+
+    /**
      * @param array<string, mixed> $info Valeurs de /info ajoutées ou remplacées.
      * @param list<string> $calls Chemins demandés.
      * @param list<string> $refused Chemins refusés (403), comme par un proxy en lecture.

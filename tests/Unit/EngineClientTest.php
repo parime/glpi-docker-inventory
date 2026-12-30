@@ -49,7 +49,7 @@ final class EngineClientTest extends TestCase
         } catch (EngineException $e) {
             $this->assertSame(EngineException::NOT_SWARM, $e->getMessage());
         }
-        $this->assertSame(['/info', '/containers/json', '/images/json'], $calls);
+        $this->assertSame(['/info', '/version', '/containers/json', '/images/json'], $calls);
         $this->assertFalse($client->isSwarmWorker());
         $this->expectExceptionMessage(EngineException::NOT_FOUND);
         $client->stackFile(1);
@@ -64,7 +64,28 @@ final class EngineClientTest extends TestCase
 
         $worker = DockerFixture::client(DockerFixture::HOST, ['Swarm' => ['LocalNodeState' => 'active']]);
         $this->assertTrue($worker->isSwarmWorker());
-        $this->assertSame(['version' => '27.3.1', 'api' => '1.47'], $worker->version());
+        $this->assertSame(['product' => 'Docker', 'version' => '27.3.1', 'api' => '1.47'], $worker->version());
+    }
+
+    public function testPodmanIsNamedAndItsPodContainersAreIgnored(): void
+    {
+        $app = ['Id' => '18b839ff3991', 'Names' => ['/pod1-app'], 'Image' => 'docker.io/library/busybox:1.36'];
+        $podman = DockerFixture::client(DockerFixture::HOST, ['ID' => uniqid(), 'ServerVersion' => '6.2.1'], replies: [
+            '/version'         => DockerFixture::PODMAN_VERSION,
+            '/containers/json' => [DockerFixture::PODMAN_INFRA, $app],
+        ]);
+        $this->assertSame('Podman 6.2.1', $podman->info(1)['ServerVersion']);
+        $this->assertArrayNotHasKey('ID', $podman->info(1));
+        $this->assertSame('Podman', $podman->version()['product']);
+        $this->assertSame([$app], $podman->containers(1));
+    }
+
+    public function testRefusedVersionDoesNotStopTheRead(): void
+    {
+        $this->assertSame(
+            '27.3.1',
+            DockerFixture::client(info: ['ServerVersion' => '27.3.1'], refused: ['/version'])->info(1)['ServerVersion']
+        );
     }
 
     #[DataProvider('failures')]
@@ -91,6 +112,7 @@ final class EngineClientTest extends TestCase
         yield 'certificat client absent' => [$curl, EngineException::CERTIFICATE];
         yield '403' => ['HTTP 403 returned for "https://x/info".', EngineException::FORBIDDEN];
         yield '401' => ['HTTP 401 returned for "https://x/info".', EngineException::UNAUTHORIZED];
+        yield 'conteneur sans cgroup' => ['HTTP 409 returned for "https://x/containers/a/stats".', EngineException::NOT_FOUND];
         yield 'réseau' => ['Connection refused', EngineException::UNREACHABLE];
         yield 'réseau privé' => ['IP "192.0.2.1" is blocked for "https://x".', EngineException::PRIVATE_NETWORK];
     }

@@ -94,13 +94,18 @@ trait EngineCalls
 
     /**
      * Conteneurs d'un hôte Docker autonome, arrêtés compris. La liste de l'API Docker ne contient
-     * pas les variables d'environnement.
+     * pas les variables d'environnement. Le conteneur technique d'un pod de Podman, sans image, n'est pas
+     * un service : il est écarté.
      *
      * @return list<array<string, mixed>>
      */
     public function containers(int $endpointId): array
     {
-        return $this->getList($this->enginePath($endpointId) . '/containers/json', ['all' => 1]);
+        $containers = $this->getList($this->enginePath($endpointId) . '/containers/json', ['all' => 1]);
+
+        return array_values(array_filter($containers, static fn (array $container): bool
+            => ($container['Image'] ?? null) !== ''
+                || !in_array($container['ImageID'] ?? '', ['', 'sha256:'], true)));
     }
 
     /**

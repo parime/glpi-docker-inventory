@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Platform;
 use Computer;
 use DbUtils;
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Docker\EngineClient;
 use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
@@ -150,6 +151,10 @@ final class PlatformInventory
     {
         if ($engineVersion === '') {
             return [];
+        }
+        if (str_starts_with($engineVersion, EngineClient::PODMAN . ' ')) {
+            return [['component' => PlatformRules::COMPONENT_RUNTIME, 'runtime' => 'podman',
+                'version' => substr($engineVersion, strlen(EngineClient::PODMAN) + 1)]];
         }
         if (!str_starts_with($role, 'k8s_')) {
             return [['component' => PlatformRules::COMPONENT_DOCKER, 'runtime' => '', 'version' => $engineVersion]];

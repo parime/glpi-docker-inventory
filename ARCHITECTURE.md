@@ -663,6 +663,8 @@ dockerinventory/
 - `/info` d'abord : `/services` n'est appelé que sur un gestionnaire Swarm (un proxy d'hôte seul le refuserait).
 - Certificat client et clé passés à cURL en mémoire (`CURLOPT_SSLCERT_BLOB`, `CURLOPT_SSLKEY_BLOB`) : la clé n'est
   jamais écrite sur disque. Elle est dans `api_key`, chiffrée ; `client_certificate` (0.35.0) est en clair.
+- Podman : reconnu par `/version` (`Components[].Name`), version enregistrée « Podman x.y.z » (composant « runtime » de
+  la plateforme, sans calendrier) ; l'identifiant de `/info`, tiré au hasard à chaque appel, n'est pas utilisé.
 
 ## Règles communes
 

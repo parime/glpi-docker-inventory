@@ -224,7 +224,7 @@ conteneurs : ne l'exposer qu'à GLPI, sur un réseau isolé, ou derrière un pro
 et créer un certificat propre à GLPI. Sa clé est à protéger comme un mot de passe administrateur de l'hôte.
 
 **3. Dans GLPI** : **Configuration > Plugins > Inventaire Docker**, onglet **Connexions Docker**, « Ajouter une
-connexion », choisir **Docker Engine**.
+connexion », choisir **Docker Engine / Podman**.
 
 - **Adresse** : nom ou adresse IP et port ; pour un cluster Swarm, un gestionnaire.
 - **Certificat d'autorité** (`ca.pem`), **certificat client** (`cert.pem`) et **clé privée** (`key.pem`, sans phrase
@@ -240,6 +240,24 @@ Sous GLPI 12, une adresse privée est à autoriser avec `DockerContext`
 - **Un hôte, une source.** Ne pas déclarer ici un hôte déjà lu par Portainer : ses services apparaîtraient deux fois.
 - **Swarm.** Une connexion à un gestionnaire suffit pour tout le cluster ; ses conteneurs hors Swarm ne sont pas lus,
   comme avec Portainer. Un nœud qui n'est pas gestionnaire ne donne que ses propres conteneurs.
+
+### Podman
+
+[Podman](https://docs.podman.io/en/latest/markdown/podman-system-service.1.html) sert une API compatible avec celle de
+Docker : même type de connexion, mêmes réglages, mêmes précautions (l'accès à cette API permet de tout faire avec les
+droits du compte qui la lance). Le même proxy convient, avec le socket de Podman (`/run/podman/podman.sock`, ou
+`$XDG_RUNTIME_DIR/podman/podman.sock` pour un compte sans privilège). Podman peut aussi écouter lui-même en TLS
+avec certificat client ; vérifier que `podman system service --help` propose ces options :
+
+```sh
+podman system service --time=0 --tls-cert=cert.pem --tls-key=key.pem --tls-client-ca=ca-glpi.pem tcp://192.0.2.10:8443
+```
+
+- Podman ne montre que les conteneurs du compte qui lance le service : une connexion par compte à inventorier.
+- Pas de Swarm. Les projets Compose sont reconnus par les mêmes étiquettes. Les conteneurs d'un pod sont lus un par
+  un, sans le conteneur technique « infra » ; le pod lui-même n'est pas affiché.
+- La version est affichée « Podman x.y.z », sans date de fin de support. Un conteneur lancé sans cgroup n'a pas de
+  consommation mesurée.
 
 ## Connexion What's Up Docker
 
