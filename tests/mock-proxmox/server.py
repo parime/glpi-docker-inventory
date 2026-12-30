@@ -57,6 +57,8 @@ if __name__ == '__main__':
     server = ThreadingHTTPServer(('0.0.0.0', PORT), Handler)
     if len(sys.argv) > 4:
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        # TLS 1.2 au moins, comme un vrai serveur Proxmox VE (CodeQL py/insecure-protocol).
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(sys.argv[3], sys.argv[4])
         server.socket = context.wrap_socket(server.socket, server_side=True)
     server.serve_forever()
