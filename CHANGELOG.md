@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-30
+
 ### Added
 
 - **Docker Engine sans Portainer** (#79). Nouveau type de connexion **Docker Engine** : hôte seul ou gestionnaire
