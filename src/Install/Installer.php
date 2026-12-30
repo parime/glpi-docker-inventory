@@ -1173,7 +1173,7 @@ final class Installer
         $migration->addField($table, 'helm_repositories', 'text', ['after' => 'pve_templates']);
         // 0.33.0 => détail des vulnérabilités de Harbor (#92), désactivé par défaut.
         $migration->addField($table, 'harbor_details', "tinyint NOT NULL DEFAULT '0'", ['after' => 'registry_host']);
-        // 0.33.0 => SBOM produits par Harbor (#77), désactivé par défaut.
+        // 0.34.0 => SBOM produits par Harbor (#77), désactivé par défaut.
         $migration->addField($table, 'harbor_sbom', "tinyint NOT NULL DEFAULT '0'", ['after' => 'harbor_details']);
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
@@ -1181,7 +1181,7 @@ final class Installer
         $migration->addField($table, 'measure_usage', "tinyint NOT NULL DEFAULT '0'", [
             'after' => 'check_env_variables',
         ]);
-        // 0.33.0 => alertes d'exécution de Falco (#202) : priorité la moins grave lue, durée de conservation,
+        // 0.34.0 => alertes d'exécution de Falco (#202) : priorité la moins grave lue, durée de conservation,
         // priorité à partir de laquelle un ticket est proposé (-1 : jamais), point de reprise.
         $after = 'measure_usage';
         foreach (
