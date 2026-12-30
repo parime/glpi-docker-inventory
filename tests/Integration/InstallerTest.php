@@ -398,11 +398,11 @@ final class InstallerTest extends TestCase
     }
 
     /**
-     * #76 : mise à jour depuis la 0.28.0, sans la signature des images ; elle revient vide (« non
+     * #76 : mise à jour depuis la 0.29.0, sans la signature des images ; elle revient vide (« non
      * vérifiée ») pour les artefacts déjà lus, et le schéma est celui d'une installation neuve. Deux
      * passages : migration idempotente.
      */
-    public function testUpgradeFrom028AddsImageSignature(): void
+    public function testUpgradeFrom029AddsImageSignature(): void
     {
         global $DB;
 

@@ -13,6 +13,8 @@
  # -------------------------------------------------------------------------
  #}
 
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
 {# Provenance d'une image (ImageProvenance::present(), #76) : registre, tag mobile, signature. « show_help » :
    explication écrite sous chaque badge (fiche du service), sinon en info-bulle (listes). #}
 {% set infos = [image.provenance, image.moving_tag, image.signature]|filter(info => info is not null) %}

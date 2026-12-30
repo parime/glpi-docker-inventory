@@ -340,8 +340,11 @@ final class HarborImporterTest extends TestCase
             $this->assertSame($evidence['images'], array_sum($evidence['signature_counts']));
             $this->assertSame($evidence['images'], array_sum($evidence['provenance_counts']));
             $this->assertSame(count($names), $evidence['signature_counts']['unsigned']);
-            $this->assertSame(1, $evidence['moving_tags']);
             $rows = array_column($evidence['services'], null, 'service');
+            $this->assertCount($evidence['moving_tags'], array_filter(
+                $rows,
+                static fn (array $row): bool => in_array(ImageProvenance::MOVING_TAG, $row['findings'], true)
+            ));
             $this->assertSame([ImageProvenance::UNSIGNED], $rows['wiki']['findings']);
             $this->assertSame($this->entityId, $rows['wiki']['entities_id']);
             $this->assertSame(

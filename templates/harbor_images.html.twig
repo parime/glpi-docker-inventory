@@ -204,7 +204,7 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <code>{{ row.image }}{% if row.tag %}:{{ row.tag }}{% endif %}</code>
+                                        <code class="text-break">{{ row.image }}{% if row.tag %}:{{ row.tag }}{% endif %}</code>
                                         <div class="text-muted small">
                                             {{ __('Empreinte', 'dockerinventory') }} :
                                             {% if row.digest %}

@@ -973,7 +973,7 @@ final class Installer
             $migration->migrationOneTable($ageTable);
         }
 
-        // 0.29.0 => signature des images dans Harbor (#76) : vide (non vérifiée) jusqu'à la prochaine lecture.
+        // 0.30.0 => signature des images dans Harbor (#76) : vide (non vérifiée) jusqu'à la prochaine lecture.
         $artifacts = HarborArtifact::getTable();
         $migration->addField($artifacts, 'signature', "varchar(32) NOT NULL DEFAULT ''", ['after' => 'image_created']);
         $migration->migrationOneTable($artifacts);
