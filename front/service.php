@@ -16,10 +16,12 @@
  */
 
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\ServiceScore;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 
 // Liste des services, première sous-page de l'entrée Parc > Inventaire Docker : droit de lecture du
@@ -46,6 +48,11 @@ TemplateRenderer::getInstance()->display('@dockerinventory/_section_nav.html.twi
 TemplateRenderer::getInstance()->display('@dockerinventory/_backup_filter.html.twig', [
     'backups'  => VolumeBackup::overview(),
     'list_url' => VolumeBackup::unbackedSearchURL(),
+]);
+// Score de santé (#83) : nombre de services par note, et les moins bien notés.
+TemplateRenderer::getInstance()->display('@dockerinventory/_score_summary.html.twig', [
+    'summary'      => ServiceScore::overview(),
+    'settings_url' => Session::haveRight(Connection::RIGHTNAME, UPDATE) ? ConfigPage::url(ConfigPage::TAB_SCORE) : '',
 ]);
 Search::show(Service::class);
 // Bloc « Sources » sous la liste (#118) : état de chaque connexion et « Lire maintenant » (avant sur la fiche de

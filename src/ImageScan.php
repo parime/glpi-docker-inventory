@@ -47,6 +47,9 @@ class ImageScan extends ImageScanBase
     /** Au-delà, l'analyse est signalée comme trop ancienne. */
     public const STALE_DAYS = 30;
 
+    /** Analyses dont le détail est lu en une requête (kevCounts()). */
+    private const FINDINGS_CHUNK = 100;
+
     public const FILTER_CRITICAL_HIGH = 'critical_high';
     public const FILTER_STALE = 'stale';
     /** Images avec une vulnérabilité du catalogue CISA KEV (#84). */
@@ -384,11 +387,11 @@ class ImageScan extends ImageScanBase
     }
 
     /**
-     * Vulnérabilités critiques et exploitées activement (KEV, #84) de l'analyse rattachée à chaque
-     * service (#85, combinaisons à risque) ; les services sans analyse sont absents.
+     * Vulnérabilités par gravité et exploitées activement (KEV, #84) de l'analyse rattachée à chaque
+     * service (#85, combinaisons à risque ; #83, score de santé) ; les services sans analyse sont absents.
      *
      * @param array<int, array<string, mixed>> $services Lignes de la table des services, par identifiant.
-     * @return array<int, array{critical: int, kev: int}>
+     * @return array<int, array{critical: int, high: int, medium: int, low: int, total: int, kev: int, date: string}>
      */
     public static function vulnerabilitySignals(array $services): array
     {
@@ -400,31 +403,63 @@ class ImageScan extends ImageScanBase
             return [];
         }
         $scans = [];
-        foreach (self::scans() as $scan) {
+        $columns = [
+            'id', 'image_key', 'tag', 'digest', 'critical', 'high', 'medium', 'low', 'total', 'scan_date',
+        ];
+        foreach (self::scans($columns) as $scan) {
             $scans[(int) $scan['id']] = $scan;
         }
         $links = self::link(array_values($scans), $services);
-        $signals = $links === [] ? [] : ExploitSignal::signals();
-        $byScan = [];
+        $kev = self::kevCounts(array_values(array_unique(array_column($links, 'scan'))));
         $result = [];
         foreach ($links as $serviceId => $link) {
-            $scan = $scans[$link['scan']] ?? null;
-            if ($scan === null) {
-                continue;
-            }
-            if (!isset($byScan[$link['scan']])) {
+            $scan = $scans[$link['scan']];
+            $result[$serviceId] = [
+                'critical' => (int) $scan['critical'],
+                'high'     => (int) $scan['high'],
+                'medium'   => (int) $scan['medium'],
+                'low'      => (int) $scan['low'],
+                'total'    => (int) $scan['total'],
+                'kev'      => $kev[$link['scan']] ?? 0,
+                'date'     => (string) ($scan['scan_date'] ?? ''),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Nombre de vulnérabilités du catalogue KEV par analyse. Le détail des analyses, volumineux, est lu
+     * par lots, et seulement si un catalogue est chargé.
+     *
+     * @param list<int> $scanIds
+     * @return array<int, int>
+     */
+    private static function kevCounts(array $scanIds): array
+    {
+        global $DB;
+
+        $signals = $scanIds === [] ? [] : ExploitSignal::signals();
+        if ($signals === []) {
+            return [];
+        }
+        $counts = [];
+        foreach (array_chunk($scanIds, self::FINDINGS_CHUNK) as $ids) {
+            $rows = $DB->request([
+                'SELECT' => ['id', 'findings'], 'FROM' => self::getTable(), 'WHERE' => ['id' => $ids],
+            ]);
+            foreach ($rows as $row) {
+                $findings = json_decode((string) ($row['findings'] ?? '[]'), true);
                 $kev = 0;
-                $findings = json_decode((string) ($scan['findings'] ?? '[]'), true);
                 foreach (is_array($findings) ? $findings : [] as $finding) {
                     $id = is_array($finding) ? strtoupper((string) ($finding['id'] ?? '')) : '';
                     $kev += ($signals[$id]['is_kev'] ?? false) ? 1 : 0;
                 }
-                $byScan[$link['scan']] = ['critical' => (int) $scan['critical'], 'kev' => $kev];
+                $counts[(int) $row['id']] = $kev;
             }
-            $result[$serviceId] = $byScan[$link['scan']];
         }
 
-        return $result;
+        return $counts;
     }
 
     /**
@@ -694,15 +729,16 @@ class ImageScan extends ImageScanBase
     /**
      * Analyses des entités actives.
      *
+     * @param list<string> $columns Colonnes lues ; vide : toutes.
      * @return list<array<string, mixed>>
      */
-    private static function scans(): array
+    private static function scans(array $columns = []): array
     {
         global $DB;
 
         $rows = [];
         foreach (
-            $DB->request([
+            $DB->request(($columns === [] ? [] : ['SELECT' => $columns]) + [
                 'FROM'  => self::getTable(),
                 'WHERE' => (new DbUtils())->getEntitiesRestrictCriteria(self::getTable(), '', '', true),
                 'ORDER' => ['name'],

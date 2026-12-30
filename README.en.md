@@ -147,8 +147,8 @@ real state of each step (Done, To do, Optional, In error), with a button to each
 Full guide: [docs/en/technician.md](docs/en/technician.md) (meaning of the badges, version
 comparison rules, tabs of appliances and computers, how tickets work).
 
-1. **Assets > Docker Inventory**, **Services** sub-page: what is running, with image, tag, replicas
-   and state.
+1. **Assets > Docker Inventory**, **Services** sub-page: what is running, with image, tag, replicas,
+   state and **health score** from A to F (what costs points and what to do).
 2. **Image versions** sub-page: filter on "Major version" or "Minor version".
 3. **Harbor images and vulnerabilities** sub-page: images with critical or high vulnerabilities.
 4. **Image end of support** sub-page: branches that no longer receive fixes.

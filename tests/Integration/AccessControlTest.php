@@ -486,7 +486,7 @@ final class AccessControlTest extends TestCase
      */
     public static function requests(): iterable
     {
-        $tabs = ['', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'setup', 'inconnu'];
+        $tabs = ['', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'score', 'setup', 'inconnu'];
         foreach ($tabs as $tab) {
             yield 'configuration : onglet ' . $tab => ['front/config.php', ['tab' => $tab], []];
         }
@@ -495,7 +495,7 @@ final class AccessControlTest extends TestCase
         ];
         $actions = [
             'save_settings', 'refresh', 'save_mappings', 'save_exploits', 'download_exploits', 'import_exploits',
-            'save_version_check', 'save_certificates', 'save_combinations',
+            'save_version_check', 'save_certificates', 'save_combinations', 'save_score', 'reset_score',
         ];
         foreach ($actions as $action) {
             yield 'configuration : ' . $action => ['front/config.php', [], [$action => 1, 'enabled' => 1]];
@@ -612,7 +612,7 @@ final class AccessControlTest extends TestCase
         $this->assertRefused('front/connection.form.php', ['type' => 'kubernetes']);
         $this->assertFalse(Connection::canView());
         $this->assertFalse(LifecycleProduct::canView());
-        foreach (ConfigPage::TABS as $tab) {
+        foreach ([...ConfigPage::TABS, ConfigPage::TAB_SCORE] as $tab) {
             $this->assertRefused('front/config.php', ['tab' => $tab]);
         }
         // Ancien favori de la fin de support : la sous-page de lecture, sans aucune action (#35).
@@ -961,7 +961,7 @@ final class AccessControlTest extends TestCase
             'source.form.php', 'front/service.form.php', 'filter=kev', 'rbac_read',
         ];
         $pages = [];
-        foreach (ConfigPage::TABS as $tab) {
+        foreach ([...ConfigPage::TABS, ConfigPage::TAB_SCORE] as $tab) {
             $pages['onglet ' . $tab] = $this->open('front/config.php', ['tab' => $tab]);
         }
         // Fiche d'une connexion : son contenu est chargé par l'onglet principal, rendu ici directement.

@@ -155,6 +155,18 @@ class Service extends ServiceBase
             'datatype'      => 'itemlink',
             'massiveaction' => false,
         ];
+        // #83 : calculé à l'affichage pour la personne connectée, donc ni filtre ni tri en base ; le
+        // résumé au-dessus de la liste donne les services les moins bien notés.
+        $options[] = [
+            'id'            => ServiceScore::SEARCH_OPTION,
+            'table'         => $table,
+            'field'         => 'id',
+            'name'          => ServiceScore::getTypeName(),
+            'datatype'      => 'specific',
+            'massiveaction' => false,
+            'nosearch'      => true,
+            'nosort'        => true,
+        ];
         $options[] = [
             'id'            => 80,
             'table'         => 'glpi_entities',
@@ -215,6 +227,15 @@ class Service extends ServiceBase
 
             return htmlescape(self::kindLabels()[$value] ?? $value);
         }
+        if ($field === 'id' && ($options['searchopt']['datatype'] ?? '') === 'specific') {
+            $result = ServiceScore::all()[(int) (is_array($values) ? ($values[$field] ?? 0) : $values)] ?? null;
+
+            // Service retiré : pas de score.
+            return $result === null ? '-' : TemplateRenderer::getInstance()->render(
+                '@dockerinventory/_score_badge.html.twig',
+                ['score' => ServiceScore::present($result), 'show_losses' => true]
+            );
+        }
 
         return parent::getSpecificValueToDisplay($field, $values, $options);
     }
@@ -255,12 +276,15 @@ class Service extends ServiceBase
     public function showForm($ID, array $options = [])
     {
         $this->initForm($ID, $options);
+        // #83 : score de santé et ce qui fait perdre des points ; aucun pour un service retiré.
+        $score = ServiceScore::forServices([(int) $ID => $this->fields])[(int) $ID] ?? null;
         TemplateRenderer::getInstance()->display('@dockerinventory/service_form.html.twig', [
             'item'      => $this,
             'params'    => ['canedit' => false] + $options,
             'service'   => self::present($this->fields),
             'appliance' => self::applianceLink((int) $this->fields['appliances_id']),
             'nodes'     => $this->getNodes(),
+            'score'     => $score !== null ? ServiceScore::present($score) : null,
             // #85 : badge « combinaison à risque » sur la fiche, détail dans l'onglet Exposition.
             'combinations' => RiskCombination::forServices([(int) $ID => $this->fields])[(int) $ID] ?? [],
             'combinations_url' => Exposure::getPageURL() . '&filter=' . Exposure::FILTER_COMBINATION,
@@ -290,17 +314,24 @@ class Service extends ServiceBase
         }
         global $DB;
 
-        $services = [];
+        $rows = [];
         $iterator = $DB->request([
             'FROM'  => static::getTable(),
             'WHERE' => self::criteriaForAppliance((int) $item->getID()),
             'ORDER' => ['is_retired', 'name'],
         ]);
         foreach ($iterator as $row) {
-            $services[] = self::present($row);
+            $rows[(int) $row['id']] = $row;
+        }
+        // #83 : note de l'application et de chacun de ses services actifs.
+        $scores = ServiceScore::forAppliance($rows);
+        $services = [];
+        foreach ($rows as $id => $row) {
+            $services[] = self::present($row) + ['score' => $scores['services'][$id] ?? null];
         }
         TemplateRenderer::getInstance()->display('@dockerinventory/appliance_services.html.twig', [
             'services' => $services,
+            'score'    => $scores['appliance'],
         ]);
 
         return true;
