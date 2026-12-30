@@ -18,6 +18,7 @@ PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 9000
 API_KEY = os.environ.get('MOCK_API_KEY', '')
 STANDARD_KEY = os.environ.get('MOCK_STANDARD_KEY', '')
 TOKENS = re.compile(r'^/api/users/(\d+)/tokens$')
+STACK_FILE = re.compile(r'^/api/stacks/(\d+)/file$')
 DOCKER = re.compile(r'^/api/endpoints/(\d+)/docker/(services|nodes|tasks|networks)$')
 # Hôte Docker autonome : informations, conteneurs, images, détail d'un conteneur.
 STANDALONE = re.compile(r'^/api/endpoints/(\d+)/docker/(info|containers/json|images/json|containers/([0-9a-f]+)/json)$')
@@ -71,6 +72,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, tokens)
         if path == '/api/stacks':
             return self.reply(200, data['stacks'])
+        # Fichier d'une stack (#87) : refusé (403) pour une stack sans fichier dans le jeu de données.
+        match = STACK_FILE.match(path)
+        if match:
+            content = data.get('stack_files', {}).get(match.group(1))
+            if content is None:
+                return self.reply(403, {'message': 'Access denied to resource'})
+            return self.reply(200, {'StackFileContent': content})
         match = DOCKER.match(path)
         if match:
             endpoint = data['docker'].get(match.group(1))
