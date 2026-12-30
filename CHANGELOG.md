@@ -15,6 +15,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   (`-matcher-status`) ou si vous déclarez ce que le scan a couvert. Requêtes, réponses et valeurs
   extraites ne sont pas enregistrées. Ajout à GRC Manager sur clic, preuve
   `Evidence::nucleiFindings()` (A.8.8). Rien n'est lancé.
+
+## [0.29.0] - 2026-12-30
+
+### Added
+
 - **Score de santé A à F** des services et des applications (#83), calculé localement à partir des
   données déjà relevées : vulnérabilités, fin de support, écart de version, registre maîtrisé, tag.
   Colonne et résumé dans **Parc > Inventaire Docker > Services**, détail sur la fiche du service (points
