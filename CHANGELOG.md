@@ -7,12 +7,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Added
 
-- **Vulnérabilités corrigibles et CVSS v4** (#92). **Parc > Inventaire Docker > Images Harbor et
-  vulnérabilités** : bouton « Corrigibles maintenant » (images déployées dont une version corrigée existe).
-  Avec l'option « Lire le détail des vulnérabilités » de la connexion Harbor, désactivée par défaut : version
-  corrigée et score CVSS de chaque vulnérabilité, version de CVSS toujours indiquée. Le score v4 n'apparaît que
-  si le rapport le donne, jamais déduit d'un score v3 ; Harbor et son adaptateur Trivy ne le transmettent pas
-  aujourd'hui. Droit de plus pour le compte robot : lecture d'« Artifact Addition ».
 - **Licences des composants des images** (#77). Nouvel écran **Parc > Inventaire Docker > Analyses importées >
   Licences des composants** : composants et licences de chaque image, d'après un SBOM SPDX 2 ou CycloneDX 1 (JSON)
   déposé, ou produit par Harbor (option « Lire les SBOM des images déployées » de la connexion, désactivée par
@@ -29,6 +23,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   jamais créé tout seul). Combinaison à risque « Exposé avec une alerte d'exécution grave » ; critère du score de
   santé de poids 0 par défaut. Le texte des alertes et les lignes de commande ne sont pas enregistrés. Preuve A.8.16
   lisible par GRC Manager (`Evidence::runtimeAlerts()`).
+
+## [0.33.0] - 2026-12-30
+
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
+### Added
+
+- **Vulnérabilités corrigibles et CVSS v4** (#92). **Parc > Inventaire Docker > Images Harbor et
+  vulnérabilités** : bouton « Corrigibles maintenant » (images déployées dont une version corrigée existe).
+  Avec l'option « Lire le détail des vulnérabilités » de la connexion Harbor, désactivée par défaut : version
+  corrigée et score CVSS de chaque vulnérabilité, version de CVSS toujours indiquée. Le score v4 n'apparaît que
+  si le rapport le donne, jamais déduit d'un score v3 ; Harbor et son adaptateur Trivy ne le transmettent pas
+  aujourd'hui. Droit de plus pour le compte robot : lecture d'« Artifact Addition ».
 - **Dimensionnement des services** (#93). **Parc > Inventaire Docker > Services** et fiche du service :
   réservations et limites de processeur et de mémoire comparées à la consommation mesurée (metrics.k8s.io pour
   Kubernetes, statistiques de Docker pour un hôte autonome). Option « Mesurer la consommation » de la connexion,
