@@ -6991,3 +6991,15 @@ msgstr "Scan older than %d days without a serious vulnerability: too old to coun
 
 msgid "Tag non transmis par la source."
 msgstr "Tag not provided by the source."
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr "Limited to B: no recent vulnerability scan"
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr "Grade limited to B: without a recent scan of the image, a vulnerability can go unnoticed."
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr "Import a recent scan or read it from Harbor to lift this limit."
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr "Without a recent scan, the grade is B at best (unless the weight of vulnerabilities is 0)."

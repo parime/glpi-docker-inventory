@@ -14,6 +14,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   **Services**. Une donnée absente sort du calcul ; sans données suffisantes, « Non évalué », jamais A.
   Sans analyse de vulnérabilités récente, la note est au mieux B, et la fiche dit pourquoi.
   Poids et seuils réglables dans l'onglet **Score** de la configuration.
+
 ## [0.28.2] - 2026-12-30
 
 ### Changed

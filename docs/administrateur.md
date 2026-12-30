@@ -589,7 +589,12 @@ le signale. Si les critères connus pèsent moins de la moitié du total (régla
 montre une faille haute, critique ou exploitée. Pour noter la plupart des services : importer des
 analyses ou connecter Harbor, et activer la source des fins de support.
 
-**Application.** Elle a la note de son service actif le moins bien noté. Elle n'a un A que si tous ses
+**Note limitée à B.** Sans analyse de vulnérabilités, ou si la dernière est trop ancienne pour compter,
+la note est au mieux B : une image jamais analysée n'est pas une image sans faille. Le score chiffré ne
+change pas, et la fiche dit pourquoi et quoi faire (importer une analyse ou lire Harbor). La limite ne
+s'applique pas si le poids du critère Vulnérabilités est 0.
+
+**Application.** Elle a la note de son service actif le moins bien noté, limite à B comprise. Elle n'a un A que si tous ses
 services actifs sont évalués ; sinon elle est « Non évaluée ». Seuls les services que la personne
 connectée peut lire comptent : deux personnes de droits différents peuvent donc voir deux notes.
 

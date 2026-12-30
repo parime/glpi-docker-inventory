@@ -38,6 +38,9 @@
                     {% if score.worst %}
                         {{ __('Note de son service le moins bien noté :', 'dockerinventory') }}
                         <a href="{{ score.worst.url }}">{{ score.worst.name }}</a>.
+                        {% if score.capped %}
+                            {{ __('Limitée à B : pas d’analyse de vulnérabilités récente', 'dockerinventory') }}.
+                        {% endif %}
                     {% elseif score.evaluated > 0 %}
                         {{ __('Elle n’a un A que si tous ses services actifs sont évalués.', 'dockerinventory') }}
                     {% endif %}

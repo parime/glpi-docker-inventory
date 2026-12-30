@@ -405,6 +405,44 @@ final class ServiceScoreTest extends TestCase
         $this->assertSame('high', self::levels($score)[HealthScore::VULNERABILITIES]);
     }
 
+    public function testGradeIsLimitedToBEverywhereWithoutARecentScan(): void
+    {
+        $appliance = (int) (new Appliance())->add([
+            'name' => 'limite-' . $this->suffix, 'entities_id' => $this->entityA,
+        ]);
+        $this->appliances[] = $appliance;
+        $ids = [];
+        // Analysé avec un correctif de retard : A et 96 ; jamais analysé et analyse ancienne : B et 100.
+        foreach (['analyse' => 'patch', 'jamais' => 'none', 'perime' => 'none'] as $name => $gap) {
+            $ids[$name] = $this->service($name, ['appliances_id' => $appliance]);
+            $this->version($ids[$name], $name, $gap, '1.0.1');
+            $this->lifecycle($name, date('Y-m-d', strtotime('+3 years')));
+        }
+        $this->scan('analyse');
+        $this->scan('perime', [], ImageScan::STALE_DAYS + 5);
+        $expected = ['analyse' => ['A', 96, false], 'jamais' => ['B', 100, true], 'perime' => ['B', 100, true]];
+        foreach ($expected as $name => $is) {
+            $score = $this->scoreOf($ids[$name]);
+            $this->assertNotNull($score);
+            $this->assertSame($is, [$score['grade'], $score['score'], $score['capped']], $name);
+            $item = new Service();
+            $this->assertTrue($item->getFromDB($ids[$name]));
+            $form = $this->render(static fn () => $item->showForm($ids[$name]));
+            $this->assertSame($is[2], str_contains($form, 'data-dockerinventory-score-limit="1"'), $name);
+        }
+
+        $application = new Appliance();
+        $this->assertTrue($application->getFromDB($appliance));
+        $tab = $this->render(static fn () => Service::displayTabContentForItem($application));
+        $this->assertStringContainsString('data-dockerinventory-appliance-score="B"', $tab);
+
+        // Résumé de la liste : les notes limitées comptent en B.
+        \Session::changeActiveEntities($this->entityA, false);
+        $this->resetCaches();
+        $counts = array_column(ServiceScore::overview()['grades'], 'count', 'grade');
+        $this->assertSame([1, 2], [$counts['A'], $counts['B']]);
+    }
+
     public function testTagsAndRegistries(): void
     {
         $expected = [
@@ -622,10 +660,10 @@ final class ServiceScoreTest extends TestCase
         $this->post(['save_score' => 1] + $values);
         ScoreSettings::reset();
         $this->assertSame($values, ScoreSettings::get());
-        // Moins de données exigées : le même service reçoit une note.
+        // Moins de données exigées : le même service reçoit une note, au mieux B sans analyse.
         $score = $this->scoreOf($this->service('peu'));
         $this->assertNotNull($score);
-        $this->assertSame('A', $score['grade']);
+        $this->assertSame(['B', 100, true], [$score['grade'], $score['score'], $score['capped']]);
 
         // Seuils non décroissants : tout est refusé, les réglages restent.
         $wrong = ['A' => 10, 'B' => 50, 'C' => 3, 'D' => 2, 'E' => 1];

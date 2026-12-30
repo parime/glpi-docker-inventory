@@ -31,6 +31,19 @@
         {{ __('Une donnée absente ne compte ni en bien ni en mal.', 'dockerinventory') }}
     {% endif %}
 </p>
+{% if score.capped %}
+    <div class="alert alert-info" role="note" data-dockerinventory-score-limit="1">
+        <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+        {{ __(
+            'Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue.',
+            'dockerinventory'
+        ) }}
+        {{ __(
+            'Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite.',
+            'dockerinventory'
+        ) }}
+    </div>
+{% endif %}
 <div class="table-responsive">
     <table class="table table-sm" aria-label="{{ __('Score de santé', 'dockerinventory') }}">
         <thead>

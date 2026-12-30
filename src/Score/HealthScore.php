@@ -30,11 +30,15 @@ namespace GlpiPlugin\Dockerinventory\Score;
  *
  * En dessous de la part minimale de critères connus (réglable, en poids), pas de note.
  *
+ * Critère vulnérabilités sans donnée (et de poids non nul) : la note est au mieux B, le score ne change
+ * pas. Une image jamais analysée n'est pas une image sans faille.
+ *
  * Application : la note de son service le moins bien noté. Un A demande que tous ses services actifs
  * soient évalués, sinon l'application n'est pas évaluée.
  *
  * @phpstan-type Criterion array{level: string, state: string, weight: int, loss: int, points: float}
- * @phpstan-type Result array{grade: string, score: int|null, coverage: int, criteria: array<string, Criterion>}
+ * @phpstan-type Result array{grade: string, score: int|null, coverage: int, capped: bool,
+ *     criteria: array<string, Criterion>}
  * @phpstan-type Settings array{weights: array<string, int>, thresholds: array<string, int>, min_coverage: int}
  */
 final class HealthScore
@@ -49,6 +53,9 @@ final class HealthScore
     public const NOT_EVALUATED = '';
 
     public const GRADES = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    /** Meilleure note possible quand les vulnérabilités ne sont pas connues. */
+    public const MAX_GRADE_WITHOUT_SCAN = 'B';
 
     /** Critère sans donnée : hors du calcul. */
     public const STATE_MISSING = 'missing';
@@ -139,15 +146,20 @@ final class HealthScore
         $coverage = $total > 0 ? intdiv(100 * $known, $total) : 0;
         if ($known === 0 || $coverage < $settings['min_coverage']) {
             return [
-                'grade' => self::NOT_EVALUATED, 'score' => null, 'coverage' => $coverage, 'criteria' => $criteria,
+                'grade' => self::NOT_EVALUATED, 'score' => null, 'coverage' => $coverage, 'capped' => false,
+                'criteria' => $criteria,
             ];
         }
         $score = (int) round(100 * (1 - $lost / $known));
+        $grade = self::grade($score, $settings['thresholds']);
+        $capped = $criteria[self::VULNERABILITIES]['state'] === self::STATE_MISSING
+            && self::rank($grade) > self::rank(self::MAX_GRADE_WITHOUT_SCAN);
 
         return [
-            'grade'    => self::grade($score, $settings['thresholds']),
+            'grade'    => $capped ? self::MAX_GRADE_WITHOUT_SCAN : $grade,
             'score'    => $score,
             'coverage' => $coverage,
+            'capped'   => $capped,
             'criteria' => $criteria,
         ];
     }
@@ -170,8 +182,8 @@ final class HealthScore
      * Note d'une application d'après ses services actifs lisibles.
      *
      * @param array<int, Result> $services Résultats par identifiant de service.
-     * @return array{grade: string, score: int|null, worst: int, evaluated: int, total: int} `worst` :
-     *     service qui donne la note, 0 si aucun service n'est évalué.
+     * @return array{grade: string, score: int|null, capped: bool, worst: int, evaluated: int, total: int}
+     *     `worst` : service qui donne la note, 0 si aucun service n'est évalué.
      */
     public static function appliance(array $services): array
     {
@@ -182,7 +194,7 @@ final class HealthScore
                 continue;
             }
             $evaluated++;
-            if ($worst === 0 || $service['score'] < $services[$worst]['score']) {
+            if ($worst === 0 || self::compare($service, $services[$worst]) < 0) {
                 $worst = $id;
             }
         }
@@ -194,10 +206,23 @@ final class HealthScore
         return [
             'grade'     => $grade,
             'score'     => $grade === self::NOT_EVALUATED ? null : $services[$worst]['score'],
+            'capped'    => $grade !== self::NOT_EVALUATED && $services[$worst]['capped'],
             'worst'     => $worst,
             'evaluated' => $evaluated,
             'total'     => count($services),
         ];
+    }
+
+    /**
+     * Ordre du moins bien noté au mieux noté : la note d'abord (elle peut être limitée à B malgré un
+     * score plus élevé), le score ensuite.
+     *
+     * @param array{grade: string, score: int|null} $a
+     * @param array{grade: string, score: int|null} $b
+     */
+    public static function compare(array $a, array $b): int
+    {
+        return [self::rank($a['grade']), $a['score'] ?? 0] <=> [self::rank($b['grade']), $b['score'] ?? 0];
     }
 
     /**

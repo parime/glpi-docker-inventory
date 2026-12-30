@@ -7185,3 +7185,15 @@ msgstr "Análisis de más de %d días sin vulnerabilidad grave: demasiado antigu
 
 msgid "Tag non transmis par la source."
 msgstr "Etiqueta no transmitida por la fuente."
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr "Limitada a B: sin análisis de vulnerabilidades reciente"
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr "Nota limitada a B: sin un análisis reciente de la imagen, una vulnerabilidad puede pasar inadvertida."
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr "Importe un análisis reciente o léalo en Harbor para levantar este límite."
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr "Sin un análisis reciente, la nota es B como máximo (salvo si el peso de las vulnerabilidades es 0)."

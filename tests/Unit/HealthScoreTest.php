@@ -62,6 +62,13 @@ final class HealthScoreTest extends TestCase
         yield 'niveau inconnu : donnée absente' => [
             [HealthScore::VERSION => 'untrackable'] + self::PERFECT, 'A', 100, 85,
         ];
+        // Image jamais analysée ou analyse trop ancienne (niveau vide) : au mieux B, score inchangé.
+        yield 'vulnérabilités absentes, reste parfait' => [
+            array_diff_key(self::PERFECT, [HealthScore::VULNERABILITIES => 0]), 'B', 100, 60,
+        ];
+        yield 'analyse trop ancienne, reste parfait' => [
+            [HealthScore::VULNERABILITIES => ''] + self::PERFECT, 'B', 100, 60,
+        ];
         // Registre et tag seuls : jamais un A.
         yield 'données insuffisantes' => [
             [HealthScore::REGISTRY => 'managed', HealthScore::TAG => HealthScore::LEVEL_VERSIONED], '', null, 20,
@@ -122,7 +129,7 @@ final class HealthScoreTest extends TestCase
         $unknown = HealthScore::evaluate([], $defaults);
 
         $this->assertSame(
-            ['grade' => 'C', 'score' => 75, 'worst' => 8, 'evaluated' => 2, 'total' => 3],
+            ['grade' => 'C', 'score' => 75, 'capped' => false, 'worst' => 8, 'evaluated' => 2, 'total' => 3],
             HealthScore::appliance([7 => $good, 8 => $bad, 9 => $unknown])
         );
         $this->assertSame('A', HealthScore::appliance([7 => $good, 8 => $good])['grade']);
@@ -133,6 +140,48 @@ final class HealthScoreTest extends TestCase
             $none = HealthScore::appliance($services);
             $this->assertSame(['', null, 0, 0], [$none['grade'], $none['score'], $none['worst'], $none['evaluated']]);
         }
+    }
+
+    public function testGradeIsLimitedToBWithoutScan(): void
+    {
+        $settings = ScoreSettings::defaults();
+        $unscanned = [HealthScore::VULNERABILITIES => ''] + self::PERFECT;
+        $this->assertTrue(HealthScore::evaluate($unscanned, $settings)['capped']);
+        // Critère connu, note déjà à B ou en dessous, ou pas de note : rien à limiter.
+        foreach ([
+            self::PERFECT,
+            [HealthScore::VULNERABILITIES => 'low'] + self::PERFECT,
+            [HealthScore::VERSION => 'minor', HealthScore::REGISTRY => 'unmanaged'] + $unscanned,
+            [HealthScore::EOL => 'eol'] + $unscanned,
+            [],
+        ] as $levels) {
+            $this->assertFalse(HealthScore::evaluate($levels, $settings)['capped']);
+        }
+
+        // Critère écarté par l'administrateur (poids 0) : pas de limite.
+        $settings['weights'][HealthScore::VULNERABILITIES] = 0;
+        $ignored = HealthScore::evaluate($unscanned, $settings);
+        $this->assertSame(['A', 100, false], [$ignored['grade'], $ignored['score'], $ignored['capped']]);
+    }
+
+    public function testApplianceUsesTheLimitedGrade(): void
+    {
+        $defaults = ScoreSettings::defaults();
+        // A avec 96, et B (limité) avec 100 : le moins bien noté est celui qui a B.
+        $scanned = HealthScore::evaluate([HealthScore::VERSION => 'patch'] + self::PERFECT, $defaults);
+        $limited = HealthScore::evaluate([HealthScore::VULNERABILITIES => ''] + self::PERFECT, $defaults);
+        foreach ([[7 => $scanned, 8 => $limited], [8 => $limited, 7 => $scanned]] as $services) {
+            $this->assertSame(
+                ['grade' => 'B', 'score' => 100, 'capped' => true, 'worst' => 8, 'evaluated' => 2, 'total' => 2],
+                HealthScore::appliance($services)
+            );
+        }
+        // À note égale, le score départage ; la note n'est alors pas due à la limite.
+        $late = HealthScore::evaluate([HealthScore::VERSION => 'major'] + self::PERFECT, $defaults);
+        $appliance = HealthScore::appliance([8 => $limited, 9 => $late]);
+        $this->assertSame([9, 'B', 85, false], [
+            $appliance['worst'], $appliance['grade'], $appliance['score'], $appliance['capped'],
+        ]);
     }
 
     public function testRankPutsUnknownLast(): void

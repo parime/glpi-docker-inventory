@@ -7523,3 +7523,15 @@ msgstr ""
 
 msgid "Tag non transmis par la source."
 msgstr ""
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr ""
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr ""
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr ""
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr ""

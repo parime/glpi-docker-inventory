@@ -62,6 +62,12 @@
                     )|format(stale_days) }}
                 </li>
                 <li>
+                    {{ __(
+                        'Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0).',
+                        'dockerinventory'
+                    ) }}
+                </li>
+                <li>
                     {{ __('Une application a la note de son service le moins bien noté.', 'dockerinventory') }}
                     {{ __('Elle n’a un A que si tous ses services actifs sont évalués.', 'dockerinventory') }}
                 </li>

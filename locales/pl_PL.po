@@ -7110,3 +7110,15 @@ msgstr "Analiza starsza niż %d dni bez poważnej podatności: zbyt stara, aby s
 
 msgid "Tag non transmis par la source."
 msgstr "Tag nieprzekazany przez źródło."
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr "Ograniczona do B: brak aktualnej analizy podatności"
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr "Ocena ograniczona do B: bez aktualnej analizy obrazu podatność może pozostać niezauważona."
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr "Zaimportuj aktualną analizę lub odczytaj ją z Harbor, aby znieść to ograniczenie."
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr "Bez aktualnej analizy ocena wynosi najwyżej B (chyba że waga podatności to 0)."

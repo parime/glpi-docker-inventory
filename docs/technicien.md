@@ -41,7 +41,8 @@ aussi ses ports publiés, réseaux, volumes nommés et le nom de ses secrets (ja
 premier). Le bloc au-dessus de la liste donne le nombre de services par note et les cinq moins bien
 notés. Sur la fiche du service, le tableau « Score de santé » dit ce qui fait perdre des points
 (vulnérabilités, fin de support, écart de version, registre, tag) et quoi faire. « **Non évalué** »
-veut dire qu'il manque des données : ce n'est ni bon ni mauvais. Règle de calcul et réglages :
+veut dire qu'il manque des données : ce n'est ni bon ni mauvais. Sans analyse de vulnérabilités
+récente, la note est au mieux **B** : importer une analyse ou lire Harbor lève cette limite. Règle de calcul et réglages :
 [guide de l'administrateur](administrateur.md#score-de-santé).
 
 ## Versions des images

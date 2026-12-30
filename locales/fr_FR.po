@@ -7154,3 +7154,15 @@ msgstr "Analyse de plus de %d jours sans faille grave : trop ancienne pour compt
 
 msgid "Tag non transmis par la source."
 msgstr "Tag non transmis par la source."
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr "Limitée à B : pas d’analyse de vulnérabilités récente"
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."

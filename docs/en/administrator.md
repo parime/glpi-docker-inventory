@@ -570,7 +570,12 @@ never A. A vulnerability scan older than 30 days only counts if it shows a high,
 vulnerability. To rate most services: import scans or connect Harbor, and enable the end-of-support
 source.
 
-**Appliance.** It has the grade of its lowest-rated active service. It only gets an A if all its active
+**Grade limited to B.** Without a vulnerability scan, or when the latest one is too old to count, the
+grade is B at best: an image never scanned is not an image without vulnerabilities. The numeric score
+does not change, and the form tells why and what to do (import a scan or read Harbor). The limit does
+not apply when the weight of the Vulnerabilities criterion is 0.
+
+**Appliance.** It has the grade of its lowest-rated active service, including the limit to B. It only gets an A if all its active
 services are rated; otherwise it is "Not rated". Only services the logged-in person can read count: two
 people with different rights may therefore see two grades.
 

@@ -39,7 +39,8 @@ published ports, networks, named volumes and the names of its secrets (never the
 first). The block above the list gives the number of services per grade and the five lowest-rated ones.
 On the service form, the "Health score" table tells what costs points (vulnerabilities, end of support,
 version gap, registry, tag) and what to do. "**Not rated**" means data is missing: it is neither good
-nor bad. Calculation rule and settings: [administrator guide](administrator.md#health-score).
+nor bad. Without a recent vulnerability scan, the grade is **B** at best: importing a scan or reading
+Harbor lifts this limit. Calculation rule and settings: [administrator guide](administrator.md#health-score).
 
 ## Image versions
 

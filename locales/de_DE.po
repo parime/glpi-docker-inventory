@@ -7193,3 +7193,15 @@ msgstr "Analyse älter als %d Tage ohne schwere Schwachstelle: zu alt, um zu zä
 
 msgid "Tag non transmis par la source."
 msgstr "Tag von der Quelle nicht übermittelt."
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr "Auf B begrenzt: keine aktuelle Schwachstellenanalyse"
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr "Note auf B begrenzt: Ohne aktuelle Analyse des Images kann eine Schwachstelle unbemerkt bleiben."
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr "Importieren Sie eine aktuelle Analyse oder lesen Sie sie aus Harbor, um diese Grenze aufzuheben."
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr "Ohne aktuelle Analyse ist die Note höchstens B (außer wenn das Gewicht der Schwachstellen 0 ist)."

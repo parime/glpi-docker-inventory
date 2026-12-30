@@ -43,7 +43,7 @@ use GlpiPlugin\Dockerinventory\Version\VersionLinker;
  * @phpstan-import-type Result from HealthScore
  * @phpstan-type Facts array{levels: array<string, string>, values: array<string, string>,
  *     reasons: array<string, string>}
- * @phpstan-type ServiceResult array{grade: string, score: int|null, coverage: int,
+ * @phpstan-type ServiceResult array{grade: string, score: int|null, coverage: int, capped: bool,
  *     criteria: array<string, array{level: string, state: string, weight: int, loss: int, points: float}>,
  *     values: array<string, string>, reasons: array<string, string>, name: string, stack_name: string}
  */
@@ -493,6 +493,7 @@ final class ServiceScore
 
         return self::badge($result['grade'], $result['score']) + [
             'coverage'     => $result['coverage'],
+            'capped'       => $result['capped'],
             'min_coverage' => ScoreSettings::get()['min_coverage'],
             'criteria'     => $criteria,
             // Critères qui coûtent des points, du plus au moins coûteux (listes).
@@ -529,6 +530,7 @@ final class ServiceScore
 
         return [
             'appliance' => self::badge($appliance['grade'], $appliance['score']) + [
+                'capped'    => $appliance['capped'],
                 'evaluated' => $appliance['evaluated'],
                 'total'     => $appliance['total'],
                 'worst'     => $appliance['grade'] !== HealthScore::NOT_EVALUATED ? [
@@ -557,7 +559,7 @@ final class ServiceScore
             $all,
             static fn (array $result): bool => HealthScore::rank($result['grade']) < HealthScore::rank('B')
         );
-        uasort($worst, static fn (array $a, array $b): int => $a['score'] <=> $b['score']);
+        uasort($worst, HealthScore::compare(...));
         $rows = [];
         foreach (array_slice($worst, 0, self::WORST_LIMIT, true) as $id => $result) {
             $rows[] = [

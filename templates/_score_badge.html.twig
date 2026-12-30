@@ -25,6 +25,11 @@
         {{ __('Non évalué', 'dockerinventory') }}
     {%- endif -%}
 </span>
+{% if show_losses|default(false) and score.capped|default(false) %}
+    <div class="small text-muted" data-dockerinventory-score-capped="1">
+        {{ __('Limitée à B : pas d’analyse de vulnérabilités récente', 'dockerinventory') }}
+    </div>
+{% endif %}
 {% if show_losses|default(false) and score.losses is not empty %}
     <div class="small text-muted">{{ score.losses|join(', ') }}</div>
 {% endif %}
