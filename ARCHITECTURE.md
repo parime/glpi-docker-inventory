@@ -35,6 +35,13 @@ dockerinventory/
 │   │   └── Base/              classes parentes : propriétés typées (GLPI 12) ou non (GLPI 11)
 │   ├── Exposure.php           exposition des services (#72) : onglet « Exposition » des services,
 │   │                          sous-page de l'entrée, flux proposés et documentés dans GRC Manager
+│   ├── ServiceDrift.php       dérive et environnements (#87) : libellés, résumé, comparaison affichée
+│   ├── Drift/
+│   │   ├── ComposeFile.php        fichier Compose réduit à image, tag, empreinte et réplicas
+│   │   ├── StackDrift.php         lecture dans Portainer, comparaison de chaque service, absents
+│   │   ├── DriftComparator.php    comparaison déclaré / en place (fonctions pures)
+│   │   ├── EnvironmentRules.php   environnement d'un service : étiquette, règle, application
+│   │   └── EnvironmentComparator.php même application entre environnements (fonctions pures)
 │   ├── Exposure/
 │   │   └── ExposureMapper.php routes Traefik (étiquettes), ingress et services Kubernetes, ports
 │   │                          publiés, portée, flux proposé (fonctions pures)
@@ -479,6 +486,22 @@ dockerinventory/
   (`Hardening::removeSecretFindings()`), et `InventoryStore` les écarte si l'option est coupée pendant
   un import.
 - Preuve : `Evidence::hardening()` (taux sans écart ouvert, sans écart critique ni haut, répartition).
+
+## Dérive et environnements (#87)
+
+- `Importer` lit `GET /api/stacks/{id}/file` pour chaque stack Swarm ou Compose gérée par Portainer. Un
+  échec n'est pas une erreur d'import : les services de la stack sont `unverified` avec la raison.
+- `ComposeFile` est le seul code qui voit le fichier et les variables de la stack (`Env`). Il n'en sort
+  que l'image, le tag, l'empreinte, les réplicas et le nom des services ; le message de l'analyseur YAML,
+  qui cite le fichier, n'est jamais repris. Une valeur interpolée n'est gardée que si c'est une référence
+  d'image ou un nombre.
+- Swarm : les images des tâches en cours sont comparées, pas seulement celle du service (mise à jour
+  bloquée). Compose : celles des conteneurs en cours.
+- Colonnes `drift_status`, `drift` (JSON) et `environment_label` des services, `missing_services` des
+  stacks. Statut `unverified` par défaut et au retrait ; `ok` seulement si tout a été lu.
+- Environnement : étiquette, puis règle (configuration de GLPI), puis application ; jamais deviné. Même
+  application = même entité, même nom de stack sans l'environnement, même service.
+- Dépendance `symfony/yaml`, livrée dans `vendor/` ; absente, les services sont « non vérifiés ».
 
 ## Exposition (#72)
 

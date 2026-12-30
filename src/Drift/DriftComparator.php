@@ -194,6 +194,8 @@ final class DriftComparator
      */
     private static function join(array $values): string
     {
-        return implode(', ', array_values(array_unique(array_filter($values, static fn (string $v): bool => $v !== ''))));
+        $known = array_filter($values, static fn (string $value): bool => $value !== '');
+
+        return implode(', ', array_unique($known));
     }
 }

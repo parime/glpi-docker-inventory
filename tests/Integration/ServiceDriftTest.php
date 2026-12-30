@@ -129,7 +129,8 @@ final class ServiceDriftTest extends TestCase
         foreach ($DB->request(['FROM' => Service::getTable(), 'WHERE' => $where]) as $row) {
             $DB->delete(InventoryStore::PLACEMENT_TABLE, ['plugin_dockerinventory_services_id' => (int) $row['id']]);
         }
-        foreach ([Service::getTable(), Node::getTable(), InventoryStore::STACKS_TABLE, VersionChange::TABLE] as $table) {
+        $tables = [Service::getTable(), Node::getTable(), InventoryStore::STACKS_TABLE, VersionChange::TABLE];
+        foreach ($tables as $table) {
             $DB->delete($table, $where);
         }
         (new Connection())->delete(['id' => $this->connectionId], true);
@@ -151,7 +152,10 @@ final class ServiceDriftTest extends TestCase
         $report = (new Importer(fn (Connection $c): PortainerClient => new PortainerClient(
             'https://portainer.exemple.test:9443',
             'cle',
-            fn (string $url): string => PortainerFixture::respond($this->fixture, (string) parse_url($url, PHP_URL_PATH))
+            fn (string $url): string => PortainerFixture::respond(
+                $this->fixture,
+                (string) parse_url($url, PHP_URL_PATH)
+            )
         )))->import($connection);
         // Fichier de stack refusé (supervision) : pas une erreur d'import.
         $this->assertSame(Connection::STATUS_OK, $report['status'], (string) json_encode($report));

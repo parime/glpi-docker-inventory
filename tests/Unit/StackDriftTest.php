@@ -79,7 +79,8 @@ final class StackDriftTest extends TestCase
             'image: a:1, deploy: {mode: global}', self::actual(['a:1'], null, 2), 'image ok, tag ok, replicas ok',
         ];
         yield 'global sans tâche' => [
-            'image: a:1, deploy: {mode: global}', self::actual(['a:1'], null, 0), 'image ok, tag ok, replicas unverified',
+            'image: a:1, deploy: {mode: global}', self::actual(['a:1'], null, 0),
+            'image ok, tag ok, replicas unverified',
         ];
         yield 'global devenu répliqué' => [
             'image: a:1, deploy: {mode: global}', self::actual(['a:1']), 'image ok, tag ok, replicas drift',

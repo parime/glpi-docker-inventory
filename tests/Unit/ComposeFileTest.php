@@ -130,7 +130,8 @@ final class ComposeFileTest extends TestCase
 
     public function testUnreadableFiles(): void
     {
-        foreach (['', "a: [\nsecret", 'texte', 'services: texte', "services: {}\n" . str_repeat('#', 1048576)] as $yaml) {
+        $tooBig = "services: {}\n" . str_repeat('#', 1048576);
+        foreach (['', "a: [\nsecret", 'texte', 'services: texte', $tooBig] as $yaml) {
             $this->assertNull(ComposeFile::parse($yaml, [], true));
         }
     }
@@ -138,7 +139,8 @@ final class ComposeFileTest extends TestCase
     public function testIncludeProfilesAndOddNames(): void
     {
         $file = ComposeFile::parse(
-            "include: [autre.yml]\nservices: {a: {image: x, profiles: [p]}, 'b<c>': {image: x}, d: texte, 1: {image: y}}",
+            "include: [autre.yml]\nservices: "
+                . "{a: {image: x, profiles: [p]}, 'b<c>': {image: x}, d: texte, 1: {image: y}}",
             [],
             false
         );

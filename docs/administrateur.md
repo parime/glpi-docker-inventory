@@ -22,6 +22,7 @@ accès à Internet).
 - [Registres maîtrisés](#registres-maîtrisés)
 - [Fin de support des images](#fin-de-support-des-images)
 - [Score de santé](#score-de-santé)
+- [Dérive et environnements](#dérive-et-environnements)
 - [Tickets de mise à jour, de fin de support et de vulnérabilité](#tickets-de-mise-à-jour-de-fin-de-support-et-de-vulnérabilité)
 - [Droits des utilisateurs de GLPI](#droits-des-utilisateurs-de-glpi)
 - [Actions automatiques](#actions-automatiques)
@@ -605,6 +606,37 @@ La colonne **Score de santé** est ajoutée une fois à l'affichage par défaut 
 qui a sa propre vue l'ajoute par la clé à molette de la liste. La note étant calculée pour chaque
 personne, elle ne peut ni trier ni filtrer la liste : le bloc au-dessus donne le nombre de services par
 note et les cinq moins bien notés.
+
+## Dérive et environnements
+
+**Stack déclarée et services en place.** Rien à activer : à chaque import, le plugin lit dans Portainer
+le fichier de chaque stack Swarm ou Compose (`GET /api/stacks/{id}/file`) et le compare à ce qui tourne.
+Le compte de la connexion doit avoir accès à la stack ; sinon ses services sont « Non vérifié ».
+
+- Comparés : image, tag, empreinte si le fichier en donne une, réplicas voulus et en cours.
+- Variables (`${TAG:-1.2}`) : remplacées par celles de la stack dans Portainer. Une variable sans valeur
+  connue donne « Non vérifié ».
+- Non vérifiables : stack déployée hors de Portainer, stack en plusieurs fichiers, image construite sur
+  place, valeur héritée (`extends`), conteneur arrêté sans redémarrage automatique (tâche terminée ou
+  arrêt), Kubernetes, inventaire de l'agent GLPI.
+- Avec un tag mobile (`latest`), le même tag ne prouve pas la même image : déclarez une empreinte.
+
+Le fichier peut contenir des secrets : il reste en mémoire le temps de la lecture. Seuls image, tag,
+empreinte, réplicas et nom des services absents sont enregistrés ; rien d'autre n'est affiché ni journalisé.
+
+**Environnements.** Pour comparer une application entre production et recette, le plugin cherche
+l'environnement de chaque service, dans cet ordre :
+
+1. une étiquette Docker du service (`environment`, `env`, `deployment.environment.name`,
+   `deployment.environment` ; liste réglable, prise en compte au prochain import) ;
+2. la première règle qui convient, par exemple `*-recette = Recette`, comparée au nom de la stack, de
+   l'environnement Portainer et de la connexion ; une règle renomme aussi une étiquette (`prod = Production`) ;
+3. l'environnement de l'application GLPI.
+
+Les règles se saisissent dans **Configuration > Plugins > Inventaire Docker > Connexions Docker**, bouton
+**Environnements** ; le tableau du bas montre l'environnement reconnu pour chaque stack. Deux stacks sont
+la même application si elles sont dans la même entité et portent le même nom une fois l'environnement
+retiré (`boutique-prod` et `boutique-recette`).
 
 ## Tickets de mise à jour, de fin de support et de vulnérabilité
 

@@ -45,7 +45,8 @@ final class EnvironmentDriftTest extends TestCase
     {
         $this->assertSame(['env', 'a.b/c-d'], EnvironmentRules::parseLabels("env\nenv\na.b/c-d\n<x>\nun deux"));
         $names = ['environment', 'env'];
-        $this->assertSame('recette', EnvironmentRules::fromLabels($names, ['env' => ' recette ', 'x' => 'secret'], []));
+        $labels = ['env' => ' recette ', 'x' => 'secret'];
+        $this->assertSame('recette', EnvironmentRules::fromLabels($names, $labels, []));
         $this->assertSame('prod', EnvironmentRules::fromLabels($names, ['env' => 'x'], ['environment' => 'prod']));
         $this->assertSame('', EnvironmentRules::fromLabels($names, ['env' => '<script>'], ['env' => ['x']], []));
     }
@@ -61,7 +62,7 @@ final class EnvironmentDriftTest extends TestCase
         yield 'règle sur Portainer' => [['stack' => 'app', 'endpoint' => 'docker-recette'], 'Recette', 'rule', 'app'];
         yield 'règle sur la connexion' => [['stack' => 'app', 'connection' => 'x-prod'], 'Production', 'rule', 'app'];
         yield 'application' => [['stack' => 'app-test', 'appliance' => 'Test'], 'Test', 'appliance', 'app'];
-        yield 'nom réduit à l’environnement' => [['stack' => 'test', 'appliance' => 'Test'], 'Test', 'appliance', 'test'];
+        yield 'nom égal à l’environnement' => [['stack' => 'test', 'appliance' => 'Test'], 'Test', 'appliance', 'test'];
         yield 'inconnu, jamais deviné' => [['stack' => 'app-preprod'], '', '', 'app-preprod'];
     }
 
@@ -82,8 +83,12 @@ final class EnvironmentDriftTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private static function deployment(string $environment, string $tag, string $digest = '', string $image = 'a'): array
-    {
+    private static function deployment(
+        string $environment,
+        string $tag,
+        string $digest = '',
+        string $image = 'a'
+    ): array {
         return [
             'id' => 1, 'entity' => 0, 'application' => 'app', 'service' => 'web', 'environment' => $environment,
             'image' => $image, 'tag' => $tag, 'digest' => $digest,

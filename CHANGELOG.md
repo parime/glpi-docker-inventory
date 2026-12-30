@@ -7,6 +7,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Added
 
+- **Dérive entre la stack déclarée et ce qui tourne** (#87). À chaque import, le fichier de chaque stack
+  gérée par Portainer est comparé aux services en place : image, tag, empreinte si elle est déclarée,
+  réplicas. Badge et détail sur la fiche du service, colonne et filtres dans **Parc > Inventaire Docker >
+  Services**, services déclarés mais absents signalés. Ce qui ne peut pas être lu (accès refusé, variable
+  inconnue, stack hors Portainer) est « Non vérifié » avec la raison, jamais conforme.
+- **Même application selon l'environnement** (#87). La page **Versions des images** et la fiche du service
+  signalent une application à des versions différentes en production et en recette. Environnement lu sur
+  l'étiquette Docker du service, sinon par une règle (**Configuration > Plugins > Inventaire Docker >
+  Connexions Docker**, bouton **Environnements**), sinon sur l'application GLPI.
+  Lecture seule ; du fichier de stack, seuls image, tag, empreinte, réplicas et nom des services absents
+  sont gardés. Nouvelle dépendance : `symfony/yaml` (MIT), fournie avec le plugin.
 - **Constats Nuclei** (#74). Import du fichier JSONL d'un scan
   [Nuclei](https://github.com/projectdiscovery/nuclei) lancé par vos soins (**Exposition > Constats
   Nuclei**, rappel dans l'onglet **Exposition** du service) : gravité, modèle, CVE, adresse et dates,

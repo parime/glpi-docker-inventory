@@ -42,7 +42,16 @@ version gap, registry, tag) and what to do. "**Not rated**" means data is missin
 nor bad. Without a recent vulnerability scan, the grade is **B** at best: importing a scan or reading
 Harbor lifts this limit. Calculation rule and settings: [administrator guide](administrator.md#health-score).
 
+**Drift**: what is running is compared with the stack file in Portainer (image, tag, replicas).
+"**Drift**": a value differs, the table on the service form says which one. "**Not checked**": a value
+could not be read, the reason is given. The buttons above the list filter the services; services declared
+but missing are listed there too. The plugin fixes nothing itself:
+[administrator guide](administrator.md#drift-and-environments).
+
 ## Image versions
+
+Below the table, **Same application by environment** shows the applications whose version differs between
+production and staging (also on the service form).
 
 **Assets > Docker Inventory**, **Image versions** sub-page: for each service, deployed version,
 latest version and **gap**, with a coloured badge:

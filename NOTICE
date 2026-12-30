@@ -22,3 +22,8 @@ conserver les en-têtes de copyright et ce fichier NOTICE, rester sous la même 
 avec son code source, et indiquer clairement les modifications apportées. En cas de
 reprise d'idées, de structures ou de gabarits sans le code, une mention du projet
 d'origine avec le lien https://github.com/parime/glpi-docker-inventory est appréciée.
+
+---
+
+Published archive / Archive publiée : vendor/ contains Symfony Yaml, Deprecation Contracts and Polyfill Ctype
+(https://symfony.com, MIT licence, Copyright (c) Fabien Potencier).
