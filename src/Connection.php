@@ -53,6 +53,7 @@ use GlpiPlugin\Dockerinventory\Registry\RegistryContext;
 use GlpiPlugin\Dockerinventory\Registry\RegistryException;
 use GlpiPlugin\Dockerinventory\Registry\RegistryImporter;
 use GlpiPlugin\Dockerinventory\Registry\RegistryResolver;
+use GlpiPlugin\Dockerinventory\Sizing\UsageStore;
 use GlpiPlugin\Dockerinventory\Ticket\PlatformTickets;
 use GlpiPlugin\Dockerinventory\Ticket\TicketPolicy;
 use GlpiPlugin\Dockerinventory\Ticket\VulnTicketPolicy;
@@ -416,6 +417,7 @@ class Connection extends ConnectionBase
                 'status_label'  => self::statusLabel((int) ($this->fields['last_import_status'] ?? 0)),
                 'report'        => is_array($report) ? $report : null,
                 'error_labels'  => self::errorLabels(),
+                'metrics_message' => trim(ServiceSizing::metricsMessage(is_array($report) ? $report : [])),
                 'warning_labels' => self::warningLabels(),
                 'gaps'          => ImageVersion::gapInfos(),
                 'context_class' => match (true) {
@@ -591,6 +593,13 @@ class Connection extends ConnectionBase
             unset($input['check_env_variables']);
         } elseif (array_key_exists('check_env_variables', $input)) {
             $input['check_env_variables'] = (int) (bool) $input['check_env_variables'];
+        }
+
+        // Consommation comparée aux réservations (#93) : mêmes connexions, désactivée par défaut.
+        if (!in_array($type, self::WORKLOAD_TYPES, true)) {
+            unset($input['measure_usage']);
+        } elseif (array_key_exists('measure_usage', $input)) {
+            $input['measure_usage'] = (int) (bool) $input['measure_usage'];
         }
 
         // Clé (ou mot de passe WUD) laissée vide en modification : celle enregistrée est conservée.
@@ -812,6 +821,15 @@ class Connection extends ConnectionBase
     }
 
     /**
+     * La connexion mesure-t-elle la consommation des services (#93) ? Non par défaut.
+     */
+    public function measuresUsage(): bool
+    {
+        return in_array((string) ($this->fields['type'] ?? ''), self::WORKLOAD_TYPES, true)
+            && (int) ($this->fields['measure_usage'] ?? 0) === 1;
+    }
+
+    /**
      * Option des variables d'environnement désactivée (#200) : les constats existants, qui ne
      * seraient plus mis à jour, sont retirés aussitôt.
      */
@@ -821,6 +839,11 @@ class Connection extends ConnectionBase
         parent::post_updateItem($history);
         if (in_array('check_env_variables', $this->updates, true) && !$this->checksEnvironment()) {
             Hardening::removeSecretFindings((int) $this->getID());
+        }
+        if (in_array('measure_usage', $this->updates, true) && !$this->measuresUsage()) {
+            // Historique de consommation effacé avec l'option (#93).
+            UsageStore::forget(['plugin_dockerinventory_connections_id' => (int) $this->getID()]);
+            ServiceSizing::refresh((int) $this->getID());
         }
         if (in_array('harbor_details', $this->updates, true) && (int) $this->fields['harbor_details'] === 0) {
             ArtifactFindings::forget((int) $this->getID());
@@ -841,6 +864,7 @@ class Connection extends ConnectionBase
         $DB->delete(HarborArtifact::getTable(), $where);
         ArtifactFindings::forget((int) $this->getID());
         $DB->delete(HarborImporter::PROJECTS_TABLE, $where);
+        UsageStore::forget($where);
         // Revue des droits Kubernetes (#90) : lignes lues dans le cluster.
         $DB->delete(AccessReview::BINDINGS_TABLE, $where);
         $DB->delete(AccessReview::ACCOUNTS_TABLE, $where);
@@ -1102,7 +1126,7 @@ class Connection extends ConnectionBase
             (int) ($report['services'] ?? 0),
             (int) ($report['retired'] ?? 0),
             (int) ($report['nodes'] ?? 0)
-        ) . self::warningsMessage($report) . self::envTicketsMessage($report);
+        ) . self::warningsMessage($report) . self::envTicketsMessage($report) . ServiceSizing::metricsMessage($report);
     }
 
     /**
@@ -1141,7 +1165,8 @@ class Connection extends ConnectionBase
             (int) ($report['services'] ?? 0),
             (int) ($report['retired'] ?? 0),
             (int) ($report['nodes'] ?? 0)
-        ) . self::warningsMessage($report) . self::errorsMessage($report) . self::envTicketsMessage($report);
+        ) . self::warningsMessage($report) . self::errorsMessage($report) . self::envTicketsMessage($report)
+            . ServiceSizing::metricsMessage($report);
     }
 
     /**

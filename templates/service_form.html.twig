@@ -199,6 +199,12 @@
             {{ include('@dockerinventory/_drift_detail.html.twig', {drift: service.drift}) }}
         </div>
     {% endif %}
+    {% if sizing %}
+        {{ fields.smallTitle(__('Dimensionnement', 'dockerinventory'), 'ti ti-arrows-minimize') }}
+        <div class="col-12 mb-3">
+            {{ include('@dockerinventory/_sizing_detail.html.twig') }}
+        </div>
+    {% endif %}
     {% if environments is not empty %}
         {{ fields.smallTitle(__('Même application selon l’environnement', 'dockerinventory'), 'ti ti-versions') }}
         <div class="col-12 mb-3">

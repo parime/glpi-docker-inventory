@@ -37,7 +37,10 @@ use GlpiPlugin\Dockerinventory\RiskCombination;
 use GlpiPlugin\Dockerinventory\Score\ScoreSettings;
 use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\ServiceScore;
+use GlpiPlugin\Dockerinventory\ServiceSizing;
 use GlpiPlugin\Dockerinventory\SetupWizard;
+use GlpiPlugin\Dockerinventory\Sizing\SizingSettings;
+use GlpiPlugin\Dockerinventory\Sizing\UsageStore;
 
 // Page de configuration du plugin (Configuration > Plugins > Inventaire Docker) : le seul endroit où
 // le plugin se règle (charte commune, section 9 ; #35). Onglets : connexions (Portainer, Kubernetes,
@@ -108,6 +111,18 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     ScoreSettings::restoreDefaults();
     Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     Html::redirect(ConfigPage::url(ConfigPage::TAB_SCORE));
+} elseif (isset($_POST['save_sizing'])) {
+    // Dimensionnement (#93) : seuils ; les verdicts sont recalculés aussitôt sur l'historique gardé.
+    if (SizingSettings::save($_POST)) {
+        ServiceSizing::refresh();
+        Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
+    } else {
+        Session::addMessageAfterRedirect(htmlescape(__(
+            'Réglages non enregistrés : nombres entiers, dans les bornes indiquées.',
+            'dockerinventory'
+        )), false, ERROR);
+    }
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_SIZING));
 } elseif (isset($_POST['save_environments'])) {
     // Environnements (#87) : règles et étiquettes Docker lues ; une règle mal écrite refuse le tout.
     if (
@@ -235,6 +250,7 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'severities_url' => ConfigPage::url(ConfigPage::TAB_SEVERITIES),
         'score_url'      => ConfigPage::url(ConfigPage::TAB_SCORE),
         'environments_url' => ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS),
+        'sizing_url'     => ConfigPage::url(ConfigPage::TAB_SIZING),
         'digest_url'     => ConfigPage::url(ConfigPage::TAB_DIGEST),
         // Encadré « Version du plugin » (#121), premier onglet seulement : un seul appel à GitHub.
         'plugin_version' => ConfigPage::pluginVersion(),
@@ -287,6 +303,17 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'nav_title' => $navTitle,
         'page_url'  => ConfigPage::url(ConfigPage::TAB_SCORE),
     ] + ServiceScore::settingsView());
+} elseif ($tab === ConfigPage::TAB_SIZING) {
+    $renderer->display('@dockerinventory/config_sizing.html.twig', [
+        'setup_wizard' => $setupWizard,
+        'tabs'         => $tabs,
+        'nav_title'    => $navTitle,
+        'page_url'     => ConfigPage::url(ConfigPage::TAB_SIZING),
+        'settings'     => SizingSettings::get(),
+        'defaults'     => SizingSettings::DEFAULTS,
+        'ranges'       => SizingSettings::RANGES,
+        'history_days' => UsageStore::HISTORY_DAYS,
+    ]);
 } elseif ($tab === ConfigPage::TAB_ENVIRONMENTS) {
     $renderer->display('@dockerinventory/config_environments.html.twig', [
         'setup_wizard' => $setupWizard,

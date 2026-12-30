@@ -169,6 +169,20 @@ final class PortainerClient
     }
 
     /**
+     * Consommation d'un conteneur (#93) : un seul relevé, sans attendre le suivant (« one-shot »).
+     * https://docs.docker.com/reference/api/engine/version/v1.47/#tag/Container/operation/ContainerStats
+     *
+     * @return array<string, mixed>
+     */
+    public function containerStats(int $endpointId, string $containerId): array
+    {
+        return $this->getObject(
+            sprintf('/api/endpoints/%d/docker/containers/%s/stats', $endpointId, rawurlencode($containerId)),
+            ['stream' => 'false', 'one-shot' => 'true']
+        );
+    }
+
+    /**
      * Réglages publics (#81) : méthode d'authentification (AuthenticationMethod : 1 interne, 2 LDAP,
      * 3 OAuth). Route « public » de Portainer, sans donnée sensible.
      *
@@ -258,12 +272,13 @@ final class PortainerClient
     }
 
     /**
+     * @param array<string, scalar> $query
      * @return array<string, mixed>
      * @throws PortainerException
      */
-    private function getObject(string $path): array
+    private function getObject(string $path, array $query = []): array
     {
-        $data = $this->get($path, []);
+        $data = $this->get($path, $query);
         if ($data !== [] && array_is_list($data)) {
             throw new PortainerException(PortainerException::UNEXPECTED);
         }

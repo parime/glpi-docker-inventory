@@ -1,0 +1,82 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Réservations et limites d'un service comparées à sa consommation (#93) : ServiceSizing::present(). #}
+<div class="table-responsive">
+    <table class="table table-sm table-vcenter mb-2">
+        <thead>
+            <tr>
+                <th scope="col">{{ __('Ressource', 'dockerinventory') }}</th>
+                <th scope="col">{{ __('Réservation', 'dockerinventory') }}</th>
+                <th scope="col">{{ __('Limite', 'dockerinventory') }}</th>
+                <th scope="col">{{ __('Moyenne mesurée', 'dockerinventory') }}</th>
+                <th scope="col">{{ __('Maximum mesuré', 'dockerinventory') }}</th>
+                <th scope="col">{{ __('Constat', 'dockerinventory') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for line in sizing.lines %}
+                <tr>
+                    <td><i class="{{ line.icon }} me-1" aria-hidden="true"></i>{{ line.label }}</td>
+                    <td>
+                        {% if line.request %}
+                            {{ line.request }}
+                        {% else %}
+                            <span class="text-muted">{{ __('aucune', 'dockerinventory') }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if line.limit %}
+                            {{ line.limit }}
+                        {% else %}
+                            <span class="text-muted">{{ __('pas de limite', 'dockerinventory') }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ line.average ?: '-' }}</td>
+                    <td>
+                        {{ line.peak ?: '-' }}
+                        {% if line.percent is not null %}
+                            <span class="text-muted small">({{ line.percent }} %)</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ include('@dockerinventory/_sizing_badge.html.twig', {info: line.info}) }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="text-muted small mb-0">
+    <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+    {% if sizing.samples > 0 %}
+        {{ __('%1$d mesure(s), du %2$s au %3$s.', 'dockerinventory')|format(
+            sizing.samples, sizing.first_at|formatted_datetime, sizing.last_at|formatted_datetime
+        ) }}
+        {{ __('Valeurs par instance : la plus chargée à chaque mesure.', 'dockerinventory') }}
+        {{ __('Le pourcentage compare le maximum à la réservation, sinon à la limite.', 'dockerinventory') }}
+        {{ __('Une pointe entre deux mesures n’est pas vue.', 'dockerinventory') }}
+    {% elseif sizing.is_swarm %}
+        {{ __('Consommation non mesurée : Docker ne la donne pas pour un service Swarm entier.', 'dockerinventory') }}
+    {% elseif not sizing.is_measured %}
+        {{ __('La mesure de la consommation est désactivée sur cette connexion.', 'dockerinventory') }}
+    {% else %}
+        {{ __('Aucune mesure pour le moment : la prochaine est faite à l’import.', 'dockerinventory') }}
+    {% endif %}
+    {{ __('Surdimensionné : maximum sous %1$d %% de la réservation, après %2$d mesures sur %3$d jours.',
+        'dockerinventory')
+        |format(sizing.settings.threshold, sizing.settings.min_samples, sizing.settings.min_days) }}
+    {{ __('Rapport seulement : rien n’est modifié sur la plateforme.', 'dockerinventory') }}
+</p>

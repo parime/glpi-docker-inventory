@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Kubernetes;
 
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
+use GlpiPlugin\Dockerinventory\Sizing\ResourceMapper;
 
 /**
  * Réponses de l'API Kubernetes => valeurs enregistrées par le plugin (fonctions pures, lecture
@@ -40,10 +41,10 @@ use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
  *     image: string, tag: string, digest: string, mode: string, replicas: int|null,
  *     running_replicas: int, ports: string, networks: string, secrets: string, volumes: string,
  *     state: string, restart_policy: string, container_uids: string, container_names: string,
- *     placement: array<string, int>, routes?: string, hardening: string,
+ *     placement: array<string, int>, routes?: string, hardening: string, resources: string,
  *     pod_labels: array<string, string>, workload: string}
  * @phpstan-type PodIndex array<string, array{digests: array<string, array<string, int>>,
- *     placement: array<string, int>}>
+ *     placement: array<string, int>, pods: list<string>}>
  * @phpstan-type K8sNode array{node_uid: string, hostname: string, role: string, availability: string,
  *     state: string, engine_version: string, address: string, addresses: list<string>}
  */
@@ -259,7 +260,9 @@ final class KubernetesMapper
                 continue;
             }
             $key = $workload[0] . '/' . $namespace . '/' . $workload[1];
-            $index[$key] ??= ['digests' => [], 'placement' => []];
+            $index[$key] ??= ['digests' => [], 'placement' => [], 'pods' => []];
+            // Noms des pods : rapprochement avec leur consommation (#93).
+            $index[$key]['pods'][] = self::str($metadata['name'] ?? null);
             $status = self::arr($pod['status'] ?? null);
             foreach (self::arr($status['containerStatuses'] ?? null) as $container) {
                 $container = self::arr($container);
@@ -339,7 +342,7 @@ final class KubernetesMapper
             }
             [$replicas, $ready, $mode] = self::replicas($kind, $spec, $status);
             $state = self::state($kind, $metadata, $spec, $status, $replicas, $ready);
-            $index = $pods[$kind . '/' . $namespace . '/' . $name] ?? ['digests' => [], 'placement' => []];
+            $index = $pods[$kind . '/' . $namespace . '/' . $name] ?? ['digests' => [], 'placement' => [], 'pods' => []];
             $volumes = self::volumes($kind, $spec, $podSpec);
             foreach ($containers as $container) {
                 $containerName = self::str($container['name']);
@@ -375,6 +378,8 @@ final class KubernetesMapper
                     // Étiquettes du modèle de pod : couverture par les politiques réseau (#199).
                     'pod_labels'       => self::stringMap(self::arr($template['metadata'] ?? null)['labels'] ?? null),
                     'workload'         => $kind . '/' . $name,
+                    // Réservations et limites du conteneur (#93).
+                    'resources'        => ResourceMapper::encode(ResourceMapper::fromPodContainer($container)),
                     // Configuration à risque (#71) : réglages de sécurité du modèle de pod seulement.
                     'hardening'        => HardeningMapper::encode(
                         HardeningMapper::fromPodSpec($podSpec, $container, $environment)

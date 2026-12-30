@@ -24,6 +24,7 @@ use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\ServiceScore;
+use GlpiPlugin\Dockerinventory\ServiceSizing;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 
 // Liste des services, première sous-page de l'entrée Parc > Inventaire Docker : droit de lecture du
@@ -58,6 +59,11 @@ TemplateRenderer::getInstance()->display('@dockerinventory/_lxc_summary.html.twi
 // Dérive (#87) : services qui ne correspondent plus au fichier de leur stack, services déclarés absents.
 TemplateRenderer::getInstance()->display('@dockerinventory/_drift_summary.html.twig', [
     'drift' => ServiceDrift::overview(),
+]);
+// Dimensionnement (#93) : réservations comparées à la consommation, si une connexion la mesure.
+TemplateRenderer::getInstance()->display('@dockerinventory/_sizing_summary.html.twig', [
+    'sizing'       => ServiceSizing::overview(),
+    'settings_url' => Session::haveRight(Connection::RIGHTNAME, UPDATE) ? ConfigPage::url(ConfigPage::TAB_SIZING) : '',
 ]);
 // Score de santé (#83) : nombre de services par note, et les moins bien notés.
 TemplateRenderer::getInstance()->display('@dockerinventory/_score_summary.html.twig', [
