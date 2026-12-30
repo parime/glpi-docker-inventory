@@ -30,6 +30,7 @@ use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Install\DigestNotification;
+use GlpiPlugin\Dockerinventory\Install\NotificationSeeder;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\NotificationTargetDigest;
@@ -479,9 +480,19 @@ final class DigestTest extends TestCase
 
     public function testNotificationIsInstalledOnce(): void
     {
-        DigestNotification::install();
         $where = ['itemtype' => Digest::class, 'event' => Digest::EVENT_DIGEST];
+        DigestNotification::uninstall();
+        $this->assertSame(0, countElementsInTable(Notification::getTable(), $where));
+        $this->assertFalse(Digest::canNotify());
+        DigestNotification::install();
+        DigestNotification::install();
         $this->assertSame(1, countElementsInTable(Notification::getTable(), $where));
+        $notification = new Notification();
+        $this->assertTrue($notification->getFromDBByCrit($where));
+        $this->assertSame(
+            count(NotificationSeeder::administrators()),
+            countElementsInTable('glpi_notificationtargets', ['notifications_id' => $notification->getID()])
+        );
         $content = DigestNotification::content();
         $this->assertStringNotContainsString('{{', $content['content_html']);
         foreach (DigestRules::SECTIONS as $section) {

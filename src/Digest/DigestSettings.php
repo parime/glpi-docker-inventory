@@ -36,6 +36,9 @@ final class DigestSettings
     private const NAMES = [self::ENABLED, self::PERIOD, self::SECTIONS, self::LAST_RUN];
 
     /**
+     * Lit la configuration, que save() modifie : PHPStan ne doit pas mémoriser la valeur.
+     *
+     * @phpstan-impure
      * @return array{enabled: bool, period: string, sections: list<string>, last_run: string}
      */
     public static function get(): array
