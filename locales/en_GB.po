@@ -7891,3 +7891,205 @@ msgid ""
 msgstr ""
 "Spot the images outside the managed registry, with a moving tag or without a "
 "signature."
+
+#: front/config.php
+msgid "Réglages non enregistrés : choisissez au moins une rubrique."
+msgstr "Settings not saved: choose at least one section."
+
+#: src/Digest.php
+msgid "Récapitulatifs périodiques"
+msgstr "Periodic digests"
+
+#: src/Digest.php
+#: templates/config_connections.html.twig
+#: templates/config_digest.html.twig
+msgid "Récapitulatif périodique"
+msgstr "Periodic digest"
+
+#: src/Digest.php
+msgid "Nouvelles vulnérabilités"
+msgstr "New vulnerabilities"
+
+#: src/Digest.php
+msgid "Critiques et hautes, d’après l’analyse importée de l’image ou, à défaut, Harbor."
+msgstr "Critical and high, from the imported image scan or, failing that, Harbor."
+
+#: src/Digest.php
+msgid "Versions majeures disponibles"
+msgstr "Major versions available"
+
+#: src/Digest.php
+msgid "Annoncées une fois par version majeure."
+msgstr "Announced once per major version."
+
+#: src/Digest.php
+msgid "Fins de support"
+msgstr "Ends of support"
+
+#: src/Digest.php
+msgid "Images bientôt en fin de support, puis en fin de support (source à activer)."
+msgstr "Images nearing end of support, then out of support (source to be enabled)."
+
+#: src/Digest.php
+msgid "Services retirés"
+msgstr "Retired services"
+
+#: src/Digest.php
+msgid "Services disparus de leur plateforme."
+msgstr "Services that disappeared from their platform."
+
+#: src/Digest.php
+msgid "Tous les jours"
+msgstr "Every day"
+
+#: src/Digest.php
+msgid "Toutes les semaines"
+msgstr "Every week"
+
+#: src/Digest.php
+msgid "Tous les mois"
+msgstr "Every month"
+
+#: src/Digest.php
+#, php-format
+msgid "%1$s déployée, %2$s disponible"
+msgstr "%1$s deployed, %2$s available"
+
+#: src/Digest.php
+#, php-format
+msgid "Retiré le %s"
+msgstr "Retired on %s"
+
+#: src/Digest.php
+#, php-format
+msgid "%1$d critique(s), %2$d haute(s)"
+msgstr "%1$d critical, %2$d high"
+
+#: src/Digest.php
+#, php-format
+msgid "(avant : %1$d et %2$d)"
+msgstr "(before: %1$d and %2$d)"
+
+#: src/Digest.php
+msgid "Récapitulatif périodique des nouveautés des services de conteneurs, par notification"
+msgstr "Periodic digest of what is new on container services, by notification"
+
+#: src/Digest.php
+#, php-format
+msgid "%d récapitulatif envoyé"
+msgid_plural "%d récapitulatifs envoyés"
+msgstr[0] "%d digest sent"
+msgstr[1] "%d digests sent"
+
+#: src/Digest.php
+#: templates/config_digest.html.twig
+msgid "Récapitulatif non envoyé : notifications de GLPI désactivées, ou celle du récapitulatif inactive."
+msgstr "Digest not sent: GLPI notifications are disabled, or the digest notification is inactive."
+
+#: src/NotificationTargetDigest.php
+msgid "Récapitulatif périodique des conteneurs"
+msgstr "Periodic container digest"
+
+#: src/NotificationTargetDigest.php
+#: templates/_digest_preview.html.twig
+msgid "Premier récapitulatif : état actuel"
+msgstr "First digest: current state"
+
+#: src/NotificationTargetDigest.php
+#: templates/_digest_preview.html.twig
+#, php-format
+msgid "Depuis le %s"
+msgstr "Since %s"
+
+#: src/NotificationTargetDigest.php
+#: templates/_digest_preview.html.twig
+#, php-format
+msgid "et %d autre, dans GLPI"
+msgid_plural "et %d autres, dans GLPI"
+msgstr[0] "and %d other, in GLPI"
+msgstr[1] "and %d others, in GLPI"
+
+#: src/NotificationTargetDigest.php
+msgid "Période"
+msgstr "Period"
+
+#: src/NotificationTargetDigest.php
+msgid "Nombre de nouveautés"
+msgstr "Number of new items"
+
+#: src/NotificationTargetDigest.php
+msgid "Voir le détail dans GLPI"
+msgstr "See the details in GLPI"
+
+#: src/NotificationTargetDigest.php
+msgid "Détail"
+msgstr "Details"
+
+#: templates/_digest_preview.html.twig
+msgid "Aperçu du prochain récapitulatif"
+msgstr "Preview of the next digest"
+
+#: templates/_digest_preview.html.twig
+msgid "Rien de nouveau : aucun message ne partirait."
+msgstr "Nothing new: no message would be sent."
+
+#: templates/_digest_preview.html.twig
+msgid "Rien n’est envoyé par cet aperçu."
+msgstr "This preview sends nothing."
+
+#: templates/_digest_preview.html.twig
+msgid "Un message par entité ; seules vos entités actives sont montrées ici."
+msgstr "One message per entity; only your active entities are shown here."
+
+#: templates/config_digest.html.twig
+#, php-format
+msgid "Dernier passage : %s."
+msgstr "Last run: %s."
+
+#: templates/config_digest.html.twig
+msgid "Destinataires et modèle : Configuration > Notifications."
+msgstr "Recipients and template: Setup > Notifications."
+
+#: templates/config_digest.html.twig
+msgid "Envoyer le récapitulatif"
+msgstr "Send the digest"
+
+#: templates/config_digest.html.twig
+msgid "Ouvrir les notifications"
+msgstr "Open the notifications"
+
+#: templates/config_digest.html.twig
+msgid "Périodicité"
+msgstr "Frequency"
+
+#: templates/config_digest.html.twig
+msgid "Recevoir par e-mail, à intervalle régulier, ce qui a changé sur vos conteneurs."
+msgstr "Get what changed on your containers by e-mail, at regular intervals."
+
+#: templates/config_digest.html.twig
+msgid "Regardez l’aperçu, choisissez la périodicité et les rubriques, puis activez l’envoi."
+msgstr "Look at the preview, choose the frequency and the sections, then enable sending."
+
+#: templates/config_digest.html.twig
+msgid "Rubriques"
+msgstr "Sections"
+
+#: templates/config_digest.html.twig
+msgid "Sans nouveauté, aucun message ne part."
+msgstr "When there is nothing new, no message is sent."
+
+#: templates/config_digest.html.twig
+msgid "Tâche automatique « servicedigest » active : passage quotidien."
+msgstr "“servicedigest” automatic action active: runs daily."
+
+#: templates/config_digest.html.twig
+msgid "Tâche automatique « servicedigest » désactivée : activez-la pour recevoir le récapitulatif."
+msgstr "“servicedigest” automatic action disabled: enable it to receive the digest."
+
+#: templates/config_digest.html.twig
+msgid "Un message par entité, envoyé seulement aux comptes qui peuvent y lire les services."
+msgstr "One message per entity, sent only to accounts that can read the services there."
+
+#: templates/config_digest.html.twig
+msgid "Voir l’aperçu"
+msgstr "See the preview"

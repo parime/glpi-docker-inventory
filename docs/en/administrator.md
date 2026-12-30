@@ -22,6 +22,7 @@ and the latest release on GitHub (the check can be turned off on a server withou
 - [Health score](#health-score)
 - [Drift and environments](#drift-and-environments)
 - [Update, end-of-support and vulnerability tickets](#update-end-of-support-and-vulnerability-tickets)
+- [Periodic e-mail digest](#periodic-e-mail-digest)
 - [Rights of GLPI users](#rights-of-glpi-users)
 - [Automatic actions](#automatic-actions)
 - [Plugin data backup](#plugin-data-backup)
@@ -647,6 +648,27 @@ single ticket per service, followups when the situation changes, never a duplica
 status, priority or assignment. Details, from the technician's side, are in the
 [technician guide](technician.md#tickets).
 
+## Periodic e-mail digest
+
+**Periodic digest** button of the **Docker connections** tab. One message per entity, instead of one
+ticket per service, with the sections you choose: new critical and high vulnerabilities, available major
+versions, ends of support, retired services. **Disabled by default.**
+
+1. **See the preview** shows what would be sent now for your active entities; nothing is sent.
+2. Choose the frequency (day, week, month) and the sections, then tick **Send the digest**.
+3. In **Setup > Notifications**, check that e-mail notifications are active and choose the recipients of
+   "Periodic container digest" (at installation: the profiles that can update the GLPI setup). The
+   template can be changed there too.
+
+- **Rights**: an account only gets the digest of an entity if it can read the services there, whatever
+  the target. An address without a GLPI account gets nothing.
+- **Content**: the first digest describes the current state; the next ones only what has not been
+  announced yet. No news, no message. Running the task again sends no duplicate.
+- **Vulnerabilities**: one by one with the imported image scan; otherwise the Harbor counts, announced
+  when they rise.
+- **Delivery**: through GLPI mail only. If notifications are disabled, nothing counts as announced: the
+  digest is sent once they are active.
+
 ## Rights of GLPI users
 
 - **Administration > Profiles**, **Docker Inventory** tab: **Read** right on container services.
@@ -678,6 +700,7 @@ status, priority or assignment. Details, from the technician's side, are in the
 | `exploitsignals` | once a day | CISA KEV catalog and EPSS scores (disabled by default) |
 | `hardeningexpiry` | once a day | Reminder of configuration exceptions expiring within 30 days (notification) |
 | `certificatecheck` | once a day | TLS certificates of HTTPS routes and reminder before expiry (disabled by default) |
+| `servicedigest` | once a day | Periodic digest (notification), no effect until it is enabled and the period has elapsed |
 
 ## Plugin data backup
 

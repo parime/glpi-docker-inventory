@@ -24,6 +24,7 @@ accès à Internet).
 - [Score de santé](#score-de-santé)
 - [Dérive et environnements](#dérive-et-environnements)
 - [Tickets de mise à jour, de fin de support et de vulnérabilité](#tickets-de-mise-à-jour-de-fin-de-support-et-de-vulnérabilité)
+- [Récapitulatif périodique par e-mail](#récapitulatif-périodique-par-e-mail)
 - [Droits des utilisateurs de GLPI](#droits-des-utilisateurs-de-glpi)
 - [Actions automatiques](#actions-automatiques)
 - [Sauvegarde des données du plugin](#sauvegarde-des-données-du-plugin)
@@ -667,6 +668,28 @@ ticket par service, des suivis quand la situation change, jamais de doublon ni d
 statut, de priorité ou d'affectation. Le détail, côté technicien, est dans le
 [guide du technicien](technicien.md#tickets).
 
+## Récapitulatif périodique par e-mail
+
+Bouton **Récapitulatif périodique** de l'onglet **Connexions Docker**. Un message par entité, au lieu
+d'un ticket par service, avec les rubriques choisies : nouvelles vulnérabilités critiques et hautes,
+versions majeures disponibles, fins de support, services retirés. **Désactivé par défaut.**
+
+1. **Voir l'aperçu** montre ce qui partirait maintenant pour vos entités actives ; rien n'est envoyé.
+2. Choisissez la périodicité (jour, semaine, mois) et les rubriques, puis cochez **Envoyer le
+   récapitulatif**.
+3. Dans **Configuration > Notifications**, vérifiez que les notifications par courriel sont actives et
+   choisissez les destinataires de « Récapitulatif périodique des conteneurs » (à l'installation : les
+   profils qui modifient la configuration de GLPI). Le modèle s'y modifie aussi.
+
+- **Droits** : un compte ne reçoit le récapitulatif d'une entité que s'il peut y lire les services,
+  quelle que soit la cible. Une adresse sans compte GLPI ne reçoit rien.
+- **Contenu** : le premier récapitulatif décrit l'état actuel ; les suivants, seulement ce qui n'a pas
+  encore été annoncé. Sans nouveauté, aucun message. Relancer la tâche n'envoie rien en double.
+- **Vulnérabilités** : une par une avec l'analyse importée de l'image ; à défaut, les nombres de Harbor,
+  annoncés quand ils augmentent.
+- **Envoi** : par la messagerie de GLPI seulement. Si les notifications sont désactivées, rien n'est
+  considéré comme annoncé : le récapitulatif part une fois qu'elles sont actives.
+
 ## Droits des utilisateurs de GLPI
 
 - **Administration > Profils**, onglet **Inventaire Docker** : droit **Lire** sur les services de
@@ -699,6 +722,7 @@ statut, de priorité ou d'affectation. Le détail, côté technicien, est dans l
 | `exploitsignals` | une fois par jour | Catalogue CISA KEV et scores EPSS (désactivée par défaut) |
 | `hardeningexpiry` | une fois par jour | Rappel des exceptions de configuration qui expirent dans les 30 jours (notification) |
 | `certificatecheck` | une fois par jour | Certificats TLS des routes HTTPS et rappel avant l'expiration (désactivée par défaut) |
+| `servicedigest` | une fois par jour | Récapitulatif périodique (notification), sans effet tant qu'il n'est pas activé et que la période n'est pas écoulée |
 
 ## Sauvegarde des données du plugin
 

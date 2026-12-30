@@ -255,7 +255,7 @@ final class DigestTest extends TestCase
         $DB->insert(LifecycleChecker::MAP_TABLE, ['image' => 'exemple/fin-' . $this->suffix, 'product' => $product]);
         $DB->insert(LifecycleChecker::CACHE_TABLE, [
             'product'      => $product,
-            'cycles'       => json_encode([['cycle' => '1.0', 'eol' => '2020-01-01', 'latest' => '1.0.9']]),
+            'cycles'       => json_encode([['cycle' => '1', 'codename' => '', 'eol' => '2020-01-01', 'latest' => '1.0.9']]),
             'date_success' => $_SESSION['glpi_currenttime'],
         ]);
         LifecycleChecker::reset();
@@ -265,7 +265,7 @@ final class DigestTest extends TestCase
                 'v:' . $vulnerable . ':CVE-2026-0001', 'v:' . $vulnerable . ':CVE-2026-0002',
             ],
             DigestRules::SECTION_VERSIONS => ['m:' . $outdated . ':exemple/v-' . $this->suffix . ':2'],
-            DigestRules::SECTION_EOL      => ['e:' . $ending . ':' . $product . ':1.0:eol'],
+            DigestRules::SECTION_EOL      => ['e:' . $ending . ':' . $product . ':1:eol'],
             DigestRules::SECTION_RETIRED  => ['r:' . $retired . ':2026-03-05 10:00:00'],
         ], $this->keys('a'));
         $this->assertSame(

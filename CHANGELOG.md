@@ -7,6 +7,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Added
 
+- **Récapitulatif périodique par e-mail** (#86). Un message par entité (jour, semaine ou mois) avec les
+  nouvelles vulnérabilités critiques et hautes, les versions majeures disponibles, les fins de support et
+  les services retirés, au lieu d'un ticket par service. Désactivé par défaut ; périodicité, rubriques et
+  aperçu dans la configuration du plugin (bouton **Récapitulatif périodique**), destinataires et modèle
+  dans **Configuration > Notifications**. Seuls les comptes qui peuvent lire les services de l'entité le
+  reçoivent ; rien n'est envoyé sans nouveauté ni en double.
 - **Provenance et signature des images** (#76). Fiche du service et sous-page **Images Harbor et
   vulnérabilités** : image hors registre maîtrisé, tag mobile (« latest » ou sans numéro de version),
   empreinte déployée, et signature cosign ou Notation lue dans Harbor (accessoires des artefacts, mêmes
