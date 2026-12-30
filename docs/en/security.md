@@ -240,6 +240,20 @@ the checks. The report is handled as untrusted: size, depth and number of checks
 escaped, no address is read. Evidence: `Evidence::benchmarks()` (latest report of each tool per host,
 node or cluster).
 
+## Nuclei findings (A.8.8)
+
+**Exposure > Nuclei findings** shows, per exposed service, what a Nuclei scan run by your team found:
+severity, template, CVE, address, first and last observation. A finding is "no longer found" only on
+proof (same template run again on the same target without a match) or on a person's declaration; the
+origin of the closure is displayed. Otherwise it stays open, and a finding without a linked service
+stays visible.
+
+The file is handled as untrusted: size, lines and depth are bounded, text is escaped, only http and
+https links are kept. It is not stored; requests, responses, `curl` commands and extracted values,
+which may hold secrets, are never recorded, nor are address parameters. Evidence:
+`Evidence::nucleiFindings()`. The instructions, with the precautions of an authorised scan, are in the
+[technician guide](technician.md#nuclei-findings).
+
 ## Risk combinations (A.8.8, A.8.9)
 
 An exposed service that combines a serious flaw and a dangerous configuration is far riskier than

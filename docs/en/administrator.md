@@ -72,7 +72,7 @@ Where things are (since version 0.9.0):
 
 | Screen | Path | Right |
 | --- | --- | --- |
-| Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans**, **Image end of support**, **Exposure**, **Risky configuration** sub-pages | Read (profile, "Docker Inventory" tab) |
+| Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans**, **Image end of support**, **Exposure** (with **Nuclei findings**), **Risky configuration** sub-pages | Read (profile, "Docker Inventory" tab) |
 | On-click readings | **Assets > Docker Inventory**: "Sources" block of **Services**, "Harbor reading", "Update now" (end of support), KEV and EPSS catalogues and Trivy Operator reports (**Imported scans**), "Read Traefik now" (**Exposure**) | GLPI setup, update |
 | Settings | **Setup > Plugins > Docker Inventory**: **Docker connections**, **Managed registries**, **End-of-support mappings**, **Known exploitation** tabs | GLPI setup, update |
 | Rights | **Administration > Profiles**, **Docker Inventory** tab | GLPI profiles |

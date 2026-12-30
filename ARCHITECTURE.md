@@ -50,6 +50,9 @@ dockerinventory/
 │   │   │                          bornée, gravités, corrigeables (fonctions pures)
 │   │   └── ScanReportException.php codes stables, jamais le contenu du fichier
 │   ├── Benchmark.php          banc de conformité importé (#75) : import, historique, évolution
+│   ├── NucleiScan.php         import Nuclei (#74) : constats ouverts, clos sur preuve, suppression
+│   ├── NucleiFinding.php      constat Nuclei : écran, onglet du service, ajout à GRC
+│   ├── Nuclei/                lecture du JSONL et rattachement aux services (fonctions pures)
 │   ├── Benchmark/BenchmarkParser.php sorties JSON de Docker Bench, kube-bench et Kubescape (fonctions pures)
 │   ├── VolumeBackup.php       sauvegarde déclarée d'un volume (#78) : onglet « Volumes et sauvegarde »
 │   │                          des services, droit propre (CREATE, PURGE), compteur volumes_unbacked
@@ -210,6 +213,8 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_harborartifacts` | Artefact d'un dépôt Harbor (une ligne par connexion, dépôt et empreinte) : projet, tags, empreintes par plateforme, taille, date de publication, état de l'analyse, gravité, analyseur, date d'analyse, nombre de vulnérabilités par gravité et corrigibles, état « retiré » |
 | `glpi_plugin_dockerinventory_vulntickets` | Ticket de vulnérabilité suivi pour chaque service (un seul) et l'image qu'il décrit : empreinte, nombre de vulnérabilités critiques et hautes |
 | `glpi_plugin_dockerinventory_imagescans` | Analyse d'image importée (#73) : entité, image et clé normalisée, tag, empreinte, outil, date d'analyse, compteurs par gravité, corrigeables, vulnérabilités détaillées (JSON, 500 au plus), nom du fichier, auteur |
+| `glpi_plugin_dockerinventory_nucleiscans` | Import Nuclei (#74) : entité, nom du fichier, auteur, date du scan, compteurs, lignes ignorées, modèles relancés sans résultat, cibles déclarées |
+| `glpi_plugin_dockerinventory_nucleifindings` | Constat Nuclei (#74) : entité, clé (cible, modèle, « matcher »), gravité, CVE, adresse sans paramètres, premier et dernier import, dates, preuve de clôture, identifiant du constat GRC ; ni requête, ni réponse, ni valeur extraite |
 | `glpi_plugin_dockerinventory_exploitsignals` | Exploitation connue (#84) : pour chaque CVE des analyses importées présente dans les fichiers en cache, présence au catalogue CISA KEV (date d'ajout, échéance, rançongiciel, nom) et score EPSS (probabilité, centile) ; refaite depuis le cache |
 | `glpi_plugin_dockerinventory_volumebackups` | Sauvegarde déclarée d'un volume (#78) : service, volume, « sauvegardé par », date de dernière vérification, auteur, entité du service ; une par service et par volume. La colonne `volumes_unbacked` des services (volumes sans déclaration) est recalculée à l'import et à chaque déclaration |
 | `glpi_plugin_dockerinventory_certificates` | Certificat TLS d'une route HTTPS (#78) : hôte, port, sujet, émetteur, noms alternatifs, numéro de série, dates de validité, auto-signé, code d'erreur de la dernière lecture, dates de lecture, date d'expiration déjà rappelée ; un par hôte et par port |
@@ -517,6 +522,23 @@ dockerinventory/
   l'analyse, outil et version, détail JSON, historique.
 - Rattachement à l'affichage (`HarborLinker::match`) : empreinte, sinon tag ; entités actives.
   Analyse trop ancienne : plus de 30 jours (`ImageScan::STALE_DAYS`) ou date inconnue.
+
+## Constats Nuclei (#74)
+
+`NucleiParser` (pur) lit le JSONL de Nuclei ; champs d'après `ResultEvent`
+([pkg/output/output.go](https://github.com/projectdiscovery/nuclei/blob/v3.11.1/pkg/output/output.go)).
+`request`, `response`, `curl-command`, `extracted-results`, `meta` et `interaction` ne sont jamais lus.
+
+- Clé d'un constat : cible (schéma, hôte, port), modèle et « matcher ». Une ligne
+  `matcher-status: false` sans `error` prouve que le modèle a été relancé sans résultat ; avec `error`,
+  la cible n'a pas été analysée.
+- `NucleiScan::import()` clôt un constat sur cette preuve (`PROOF_TESTED`) ou sur le périmètre déclaré
+  (`PROOF_DECLARED`), jamais pour une date antérieure à la dernière observation. Sinon il reste ouvert.
+- Le rattachement n'est pas enregistré : `ServiceLinker` (pur) le calcule à l'affichage depuis les
+  routes, les ports publiés et les nœuds, pour suivre l'inventaire.
+- Droits : `ImageScan::RIGHTNAME`, comme les bancs de conformité.
+- GRC : `NucleiFinding::sendToGrc()` appelle `PentestFindings::addManual()` (GRC 2.109.0 ou plus récent), sur
+  clic, si `ScannerImport::canManage()` l'accorde ; l'identifiant rendu évite un second envoi.
 
 ## Exploitation connue (#84)
 

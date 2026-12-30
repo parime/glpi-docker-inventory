@@ -126,6 +126,66 @@ Kubescape. Le `WARN` de Docker Bench, lui, est un échec. Un rapport d'un autre 
 sans rien enregistrer. Les libellés des contrôles sont ceux du rapport importé. L'onglet **Services du
 nœud** de l'ordinateur rattaché rappelle les derniers résultats de l'hôte.
 
+## Constats Nuclei
+
+**Parc > Inventaire Docker**, onglet **Exposition**, écran **Constats Nuclei** : ce qu'un scan
+[Nuclei](https://github.com/projectdiscovery/nuclei) a trouvé sur les services exposés. Vous lancez le scan vous-même ;
+le plugin ne lance rien et ne contacte aucune cible.
+
+### Lancer le scan, avec un accord
+
+N'analysez que votre propre périmètre : des adresses dont vous avez la charge, avec l'accord écrit de
+leur responsable (et de l'hébergeur s'il l'exige), à une heure convenue. Scanner le système d'un tiers
+sans accord est illégal. Prévenez l'équipe de supervision, et limitez le débit (`-rate-limit`) sur un
+service fragile.
+
+```sh
+# cibles.txt : une adresse par ligne, par exemple https://boutique.example.com
+nuclei -list cibles.txt -jsonl -omit-raw -matcher-status -o resultats.jsonl
+```
+
+- `-jsonl -o` : le format attendu, un résultat par ligne ([exemple fictif](https://github.com/parime/glpi-docker-inventory/blob/main/tests/fixtures/scans/nuclei.jsonl)).
+- `-omit-raw` : n'écrit pas les requêtes et réponses HTTP, qui peuvent contenir des secrets. Le plugin
+  ne les enregistre jamais, mais le fichier, lui, resterait sur votre poste.
+- `-matcher-status` : écrit aussi les modèles relancés sans résultat. C'est ce qui permet de clore un
+  constat corrigé. Le fichier est plus gros : 20 Mo et 200 000 lignes au plus ; au-delà, découpez la
+  liste de cibles.
+
+### Importer et traiter
+
+1. Déposez le fichier, puis **Importer** (droit « Importer une analyse »). Les constats rejoignent
+   l'entité active. Une ligne illisible est ignorée et comptée.
+2. Chaque constat est rangé sous le service qui répond à cette adresse : par la **route** (hôte et
+   chemin), par le **port publié** sur un nœud, ou par le seul **nom d'hôte** (« à vérifier »).
+3. Les adresses inconnues de l'inventaire restent visibles sous **Constats sans service rattaché** :
+   mettez la connexion à jour, ou cherchez une machine hors conteneurs.
+4. Corrigez, relancez le même scan et importez le nouveau fichier.
+
+### Quand un constat est-il clos ?
+
+Nuclei n'écrit que ce qu'il trouve : l'absence d'un constat ne prouve rien à elle seule.
+
+| Situation | État affiché |
+| --- | --- |
+| Le même modèle a été relancé plus tard sur la même cible, sans résultat (`-matcher-status`) | **Plus constaté** |
+| Vous avez déclaré les cibles et confirmé des modèles et filtres identiques | **Plus constaté** |
+| Absent du dernier import, sans l'une de ces preuves | reste ouvert, **Non revu dans le dernier import** |
+| La cible n'a pas répondu | reste ouvert |
+| Constaté de nouveau | rouvert |
+
+La déclaration se fait sous **Fichier produit sans -matcher-status**. Elle sert aussi à un scan sans
+aucun constat : Nuclei laisse alors un fichier vide, et il faut indiquer la date du scan. Un service
+sans constat n'est jamais présenté comme sain. Supprimer un import supprime les constats qu'il est
+seul à montrer et rouvre ceux qu'il avait clos.
+
+### Avec GRC Manager
+
+Le bouton **Ajouter à GRC** (GRC Manager 2.109.0 ou plus récent) crée un constat de test de sécurité, une
+seule fois et seulement sur clic. Placez-vous d'abord dans l'entité du constat. Une simple information
+ne s'ajoute pas. Ensuite, chaque outil suit son constat : le clore dans GRC se fait dans GRC. GRC
+Manager sait aussi importer un fichier Nuclei : choisissez l'une des deux voies pour éviter les
+doublons.
+
 ## Onglets des applications, ordinateurs et services
 
 | Objet | Onglet | Contenu |
@@ -133,6 +193,7 @@ nœud** de l'ordinateur rattaché rappelle les derniers résultats de l'hôte.
 | Application (stack ou namespace) | **Services**, **Versions** | services de la stack, leurs versions |
 | Ordinateur (nœud Swarm, hôte Docker, nœud Kubernetes) | **Services du nœud** | services qui tournent sur la machine |
 | Service | **Versions** | versions, fin de support, carte « Vulnérabilités de l'image (Harbor) », liens vers les tickets |
+| Service | **Exposition** | ports, routes et portée, constats Nuclei du service |
 | Service | **Volumes et sauvegarde** | volumes nommés ou persistants, sauvegarde déclarée (« sauvegardé par… », dernière vérification), volumes sans sauvegarde déclarée |
 | Service | **Configuration à risque** | écarts de sécurité (privilégié, root, socket Docker, réseau de l'hôte, limites, noms des variables qui contiennent un secret en clair si l'option est activée…), gravité, correction conseillée, exceptions en cours |
 
