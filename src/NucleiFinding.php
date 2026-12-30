@@ -407,7 +407,8 @@ class NucleiFinding extends NucleiFindingBase
             $isKubernetes = in_array($kind, KubernetesMapper::workloadKinds(), true);
             $all = [];
             $own = [];
-            foreach ($nodes[$service['plugin_dockerinventory_connections_id'] . '/' . $service['endpoint_uid']] ?? [] as $nodeId => $node) {
+            $key = $service['plugin_dockerinventory_connections_id'] . '/' . $service['endpoint_uid'];
+            foreach ($nodes[$key] ?? [] as $nodeId => $node) {
                 $all = array_merge($all, $node['names']);
                 if ($node['standalone'] || isset($running[$id][$nodeId])) {
                     $own = array_merge($own, $node['names']);
@@ -534,15 +535,34 @@ class NucleiFinding extends NucleiFindingBase
     }
 
     /**
+     * @return \Closure(array<string, string>): int|null
+     */
+    private static function grcAdder(): ?\Closure
+    {
+        $class = self::GRC_FINDINGS_CLASS;
+        if (!self::grcState()['can_add'] || !method_exists($class, 'addManual')) {
+            return null;
+        }
+
+        return static fn (array $input): int => (int) $class::addManual($input);
+    }
+
+    /**
      * Ajoute un constat ouvert à GRC Manager, sur clic, une seule fois.
      *
+     * @param \Closure(array<string, string>): int|null $add Enregistre le constat et renvoie son
+     *     identifiant (0 : refusé) ; par défaut, GRC Manager s'il est actif et si le profil le permet.
      * @return array{ok: bool, message: string}
      */
-    public static function sendToGrc(int $id): array
+    public static function sendToGrc(int $id, ?\Closure $add = null): array
     {
+        $add ??= self::grcAdder();
         $finding = new self();
-        if ($id <= 0 || !$finding->can($id, UPDATE) || !self::grcState()['can_add']) {
-            return ['ok' => false, 'message' => __('Vous n’avez pas le droit d’ajouter ce constat.', 'dockerinventory')];
+        if ($id <= 0 || $add === null || !self::canCreate() || !$finding->can($id, UPDATE)) {
+            return [
+                'ok'      => false,
+                'message' => __('Vous n’avez pas le droit d’ajouter ce constat.', 'dockerinventory'),
+            ];
         }
         $row = $finding->fields;
         if ((int) $row['entities_id'] !== (int) Session::getActiveEntity()) {
@@ -567,8 +587,7 @@ class NucleiFinding extends NucleiFindingBase
             'port'   => (int) $row['port'],
             'path'   => (string) $row['path'],
         ]);
-        $class = self::GRC_FINDINGS_CLASS;
-        $grcId = method_exists($class, 'addManual') ? (int) $class::addManual([
+        $grcId = $add([
             'host'     => (string) $row['host'],
             'port'     => (int) $row['port'] > 0 ? (string) $row['port'] : '',
             'name'     => (string) $row['name'],
@@ -578,7 +597,7 @@ class NucleiFinding extends NucleiFindingBase
             'family'   => mb_substr('Nuclei ' . $row['template_id'], 0, 128),
             'cves'     => (string) $row['cves'],
             'solution' => (string) $row['remediation'],
-        ]) : 0;
+        ]);
         if ($grcId <= 0) {
             return ['ok' => false, 'message' => __('GRC Manager a refusé ce constat.', 'dockerinventory')];
         }

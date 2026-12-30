@@ -102,7 +102,7 @@ class NucleiScan extends NucleiScanBase
                 'dockerinventory'
             ),
             ScanReportException::EMPTY => __(
-                'Le fichier est vide : pour un scan sans aucun constat, indiquez les cibles analysées et la date du scan.',
+                'Le fichier est vide : pour un scan sans constat, indiquez les cibles analysées et la date du scan.',
                 'dockerinventory'
             ),
             ScanReportException::TOO_MANY => sprintf(

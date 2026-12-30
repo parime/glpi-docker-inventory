@@ -30,6 +30,8 @@ use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\ProductMap;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
+use GlpiPlugin\Dockerinventory\NucleiFinding;
+use GlpiPlugin\Dockerinventory\NucleiScan;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 use GlpiPlugin\Dockerinventory\Ticket\EolTickets;
@@ -398,6 +400,31 @@ final class InstallerTest extends TestCase
         }
         $this->assertContains(EnvTickets::TABLE, Installer::TABLES);
         $this->assertMatchesRegularExpression("/`check_env_variables` tinyint\S* NOT NULL DEFAULT '?0\b/", $before[0]);
+    }
+
+    /**
+     * #74 : mise à jour depuis une version sans les tables des constats Nuclei ; même schéma qu'une
+     * installation neuve. Deux passages : installation idempotente.
+     */
+    public function testUpgradeAddsNucleiTables(): void
+    {
+        global $DB;
+
+        $tables = [NucleiScan::getTable(), NucleiFinding::getTable()];
+        $structure = static fn (string $table): string => (string) preg_replace(
+            '/ AUTO_INCREMENT=\d+/',
+            '',
+            (string) $DB->doQuery('SHOW CREATE TABLE ' . $DB->quoteName($table))->fetch_row()[1]
+        );
+        $before = array_map($structure, $tables);
+        foreach ($tables as $table) {
+            $this->assertContains($table, Installer::TABLES);
+            $DB->dropTable($table, true);
+        }
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            $this->assertSame($before, array_map($structure, $tables), 'passage ' . $run);
+        }
     }
 
     /**
