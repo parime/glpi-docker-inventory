@@ -35,7 +35,9 @@ use GlpiPlugin\Dockerinventory\Docker\EngineReader;
  */
 final class PortainerClient implements EngineReader
 {
-    use EngineCalls;
+    use EngineCalls {
+        services as private readServices;
+    }
 
     /** @var callable(string, array<string, scalar>, array<string, string>): string */
     private $transport;
@@ -71,6 +73,22 @@ final class PortainerClient implements EngineReader
     public function stacks(): array
     {
         return $this->getList('/api/stacks');
+    }
+
+    /**
+     * Services Swarm. Podman, qui n'a pas de Swarm, répond « 404 Not Found » à /services (relevé sur Podman 6.2.1
+     * derrière Portainer 2.45.4) et non « 503 » comme Docker : il est lu comme un hôte autonome.
+     */
+    public function services(int $endpointId): array
+    {
+        try {
+            return $this->readServices($endpointId);
+        } catch (EngineException $e) {
+            if ($e->getMessage() === EngineException::NOT_FOUND && $this->isPodman($endpointId)) {
+                throw new PortainerException(PortainerException::NOT_SWARM);
+            }
+            throw $e;
+        }
     }
 
     /**

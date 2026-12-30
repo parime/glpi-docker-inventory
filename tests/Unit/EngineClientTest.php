@@ -114,6 +114,23 @@ final class EngineClientTest extends TestCase
         $this->assertArrayNotHasKey('ID', $podman);
         $this->assertSame($info, $portainer(DockerFixture::VERSION)->info(7));
 
+        // Podman répond 404 à /services : un hôte autonome. Un Docker qui répond 404 reste en erreur.
+        foreach ([[DockerFixture::PODMAN_VERSION, 'not_swarm'], [DockerFixture::VERSION, 'not_found']] as $case) {
+            $client = new PortainerClient('https://portainer.exemple.test', 'cle-' . 'fictive', static function (
+                string $url
+            ) use ($case): string {
+                return str_ends_with($url, '/version')
+                    ? (string) json_encode($case[0])
+                    : throw new \RuntimeException('HTTP 404 returned.');
+            });
+            try {
+                $client->services(7);
+                $this->fail('Aucun service Swarm à lire.');
+            } catch (PortainerException $e) {
+                $this->assertSame($case[1], $e->getMessage());
+            }
+        }
+
         $unreadable = $portainer(null);
         $this->assertSame($info, $unreadable->info(7));
         $this->assertSame(PortainerException::NOT_FOUND, $unreadable->versionFailure(7)?->getMessage());

@@ -88,6 +88,9 @@ class Handler(BaseHTTPRequestHandler):
             endpoint = data['docker'].get(match.group(1))
             if endpoint is None:
                 return self.reply(404, {'message': 'Unable to find an environment'})
+            # Podman n'a pas de Swarm et répond 404, pas 503 (relevé sur Podman 6.2.1).
+            if endpoint.get('podman', False) and match.group(2) == 'services':
+                return self.reply(404, {'message': 'Not Found'})
             if not endpoint.get('swarm', False):
                 return self.reply(503, {'message': 'This node is not a swarm manager.'})
             return self.reply(200, endpoint[match.group(2)])

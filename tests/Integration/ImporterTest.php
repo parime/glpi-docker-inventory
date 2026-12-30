@@ -455,6 +455,7 @@ final class ImporterTest extends TestCase
         $this->assertSame([$this->fixture['docker']['2']['info']['ID']], array_column($before, 'node_uid'));
 
         $this->fixture['docker']['2']['version'] = DockerFixture::PODMAN_VERSION;
+        $this->fixture['docker']['2']['podman'] = true;
         foreach ([1, 2] as $run) {
             $this->fixture['docker']['2']['info']['ID'] = 'podman-' . bin2hex(random_bytes(4)) . $run;
             $report = $this->importer()->import($this->connection());
@@ -469,6 +470,12 @@ final class ImporterTest extends TestCase
 
         // /version illisible : l'hôte reconnu n'est ni recréé ni retiré.
         $this->failingPath = '/api/endpoints/2/docker/version';
+        $report = $this->importer()->import($this->connection());
+        $this->assertSame([['endpoint' => 'docker-recette', 'code' => 'not_found']], $report['errors']);
+        $this->assertSame($hosts, $this->hosts());
+
+        // De même si seul /services répond comme un Docker hors Swarm (503).
+        unset($this->fixture['docker']['2']['podman']);
         $report = $this->importer()->import($this->connection());
         $this->assertSame([['endpoint' => 'docker-recette', 'code' => 'unreachable']], $report['errors']);
         $this->assertSame($hosts, $this->hosts());

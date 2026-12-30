@@ -94,6 +94,10 @@ final class PortainerFixture
             if (!is_array($endpoint)) {
                 throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
             }
+            if (($endpoint['podman'] ?? false) && $m[2] === 'services') {
+                // Podman n'a pas de Swarm et répond 404, pas 503 (relevé sur Podman 6.2.1).
+                throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
+            }
             if (!($endpoint['swarm'] ?? false)) {
                 // Docker répond 503 « This node is not a swarm manager » hors Swarm.
                 throw new \RuntimeException('HTTP 503 returned for "' . $path . '".');

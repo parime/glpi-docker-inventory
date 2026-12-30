@@ -17,7 +17,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   l'inventaire (« Podman 6.2.1 ») et n'est pas comparé au calendrier de fin de support de Docker Engine ; le
   conteneur technique de chaque pod n'est pas compté comme un service.
 - **Podman à travers Portainer** (#249) : reconnu de la même façon (`/version`), avec le même nom et la même version
-  qu'en connexion directe. L'identifiant de moteur que Podman change n'est plus gardé : l'hôte déjà importé est
+  qu'en connexion directe, et lu comme un hôte autonome alors qu'il répond « 404 » à la liste des services Swarm.
+  L'identifiant de moteur que Podman change n'est plus gardé : l'hôte déjà importé est
   repris, pas créé une seconde fois.
 - **GitLab Container Registry et GitHub Container Registry (GHCR)** (#79). Deux nouveaux types de connexion : la
   dernière version des images de ces registres est lue sans WUD, avec un jeton en lecture (`read_registry`,
