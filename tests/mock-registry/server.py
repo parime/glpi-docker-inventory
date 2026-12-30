@@ -97,7 +97,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
         for name, value in (headers or {}).items():
-            self.send_header(name, value)
+            # Un nom de dépôt vient de l'adresse demandée : aucun saut de ligne ne passe dans un en-tête.
+            self.send_header(name, value.replace('\r', '').replace('\n', ''))
         self.end_headers()
         self.wfile.write(body)
 
