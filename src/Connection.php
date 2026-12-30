@@ -25,6 +25,7 @@ use GLPIKey;
 use GlpiPlugin\Dockerinventory\Agent\AgentInventoryImporter;
 use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
 use GlpiPlugin\Dockerinventory\Compat\Http;
+use GlpiPlugin\Dockerinventory\Harbor\ArtifactFindings;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Helm\ChartRepository;
@@ -565,6 +566,12 @@ class Connection extends ConnectionBase
         } else {
             unset($input['k8s_excluded_namespaces'], $input['k8s_trivy_operator'], $input['helm_repositories']);
         }
+        if ($type !== self::TYPE_HARBOR) {
+            unset($input['harbor_details']);
+        } elseif (array_key_exists('harbor_details', $input)) {
+            // Détail des vulnérabilités des images déployées (#92).
+            $input['harbor_details'] = (int) (bool) $input['harbor_details'];
+        }
         if ($type === self::TYPE_AGENT) {
             // Lecture dans la base de GLPI : ni adresse, ni compte, ni secret.
             unset($input['host'], $input['port'], $input['base_path'], $input['username'], $input['registry_host']);
@@ -815,6 +822,9 @@ class Connection extends ConnectionBase
         if (in_array('check_env_variables', $this->updates, true) && !$this->checksEnvironment()) {
             Hardening::removeSecretFindings((int) $this->getID());
         }
+        if (in_array('harbor_details', $this->updates, true) && (int) $this->fields['harbor_details'] === 0) {
+            ArtifactFindings::forget((int) $this->getID());
+        }
         if (in_array('helm_repositories', $this->updates, true)) {
             HelmInventory::forgetChecks((int) $this->getID());
         }
@@ -829,6 +839,7 @@ class Connection extends ConnectionBase
 
         $where = ['plugin_dockerinventory_connections_id' => (int) $this->getID()];
         $DB->delete(HarborArtifact::getTable(), $where);
+        ArtifactFindings::forget((int) $this->getID());
         $DB->delete(HarborImporter::PROJECTS_TABLE, $where);
         // Revue des droits Kubernetes (#90) : lignes lues dans le cluster.
         $DB->delete(AccessReview::BINDINGS_TABLE, $where);
@@ -975,6 +986,8 @@ class Connection extends ConnectionBase
         $created = (int) ($tickets['created'] ?? 0);
         $followups = (int) ($tickets['followups'] ?? 0);
 
+        $details = is_array($report['details'] ?? null) ? $report['details'] : [];
+
         return sprintf(
             __(
                 'Harbor lu (%1$s) : %2$d projets, %3$d dépôts, %4$d artefacts dont %5$d analysés, %6$d retirés.',
@@ -990,7 +1003,30 @@ class Connection extends ConnectionBase
             __('Tickets de vulnérabilité : %1$d créé(s), %2$d suivi(s) ajouté(s).', 'dockerinventory'),
             $created,
             $followups
-        ));
+        )) . self::harborDetailsMessage($details);
+    }
+
+    /**
+     * Fin du message d'une lecture de Harbor : détail des vulnérabilités (#92), si la connexion le lit.
+     *
+     * @param array<string, mixed> $details
+     */
+    public static function harborDetailsMessage(array $details): string
+    {
+        if (empty($details['enabled'])) {
+            return '';
+        }
+        $error = (string) ($details['error'] ?? '');
+        $message = ' ' . sprintf(
+            __('Détail des vulnérabilités : %1$d rapport(s) lu(s), %2$d à lire.', 'dockerinventory'),
+            (int) ($details['read'] ?? 0),
+            (int) ($details['pending'] ?? 0)
+        );
+
+        return $error === '' ? $message : $message . ' ' . sprintf(
+            __('Lecture du détail arrêtée : %s', 'dockerinventory'),
+            self::errorLabels()[$error] ?? $error
+        );
     }
 
     /**

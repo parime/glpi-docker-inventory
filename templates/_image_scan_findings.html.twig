@@ -16,8 +16,9 @@
 {% import '@dockerinventory/_tone.html.twig' as tone %}
 
 {# Vulnérabilités détaillées d'une analyse importée (#73) : exploitées activement (catalogue CISA KEV,
-   #84) d'abord, puis des plus graves aux moins graves, puis par probabilité d'exploitation (EPSS). #}
-<details>
+   #84) d'abord, puis des plus graves aux moins graves, puis par probabilité d'exploitation (EPSS).
+   scan.show_cvss (rapports de Harbor, #92) : score CVSS, toujours avec sa version. #}
+<details{{ scan.open|default(false) ? ' open' : '' }}>
     <summary class="small">
         <i class="ti ti-list-details me-1" aria-hidden="true"></i>
         {{ __('Vulnérabilités détaillées (%d)', 'dockerinventory')|format(scan.findings|length) }}
@@ -34,6 +35,9 @@
                 <tr>
                     <th>{{ __('Vulnérabilité', 'dockerinventory') }}</th>
                     <th>{{ __('Gravité', 'dockerinventory') }}</th>
+                    {% if scan.show_cvss|default(false) %}
+                        <th>{{ __('Score CVSS', 'dockerinventory') }}</th>
+                    {% endif %}
                     <th>{{ __('Exploitation connue', 'dockerinventory') }}</th>
                     <th>{{ __('Paquet', 'dockerinventory') }}</th>
                     <th>{{ __('Version installée', 'dockerinventory') }}</th>
@@ -50,6 +54,19 @@
                                 {{- finding.severity.label -}}
                             </span>
                         </td>
+                        {% if scan.show_cvss|default(false) %}
+                            <td class="text-nowrap">
+                                {% if finding.cvss %}
+                                    <strong>{{ finding.cvss.score|number_format(1) }}</strong>
+                                    <span class="text-muted small">
+                                        {{- ' ' }}(CVSS {{ finding.cvss.version -}}
+                                        {{- finding.cvss.source ? ', ' ~ finding.cvss.source }})
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        {% endif %}
                         <td>
                             {% if finding.kev %}
                                 <span class="badge bg-danger text-white" title="{{ finding.kev_name }}"

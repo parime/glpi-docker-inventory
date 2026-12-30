@@ -76,6 +76,7 @@ final class Installer
         'glpi_plugin_dockerinventory_platformtickets',
         'glpi_plugin_dockerinventory_harborprojects',
         'glpi_plugin_dockerinventory_harborartifacts',
+        'glpi_plugin_dockerinventory_harborfindings',
         'glpi_plugin_dockerinventory_vulntickets',
         'glpi_plugin_dockerinventory_envtickets',
         'glpi_plugin_dockerinventory_versionchanges',
@@ -282,6 +283,7 @@ final class Installer
                 `username` varchar(255) NOT NULL DEFAULT '',
                 `api_key` text,
                 `registry_host` varchar(255) NOT NULL DEFAULT '',
+                `harbor_details` tinyint NOT NULL DEFAULT '0',
                 `ca_certificate` text,
                 `k8s_excluded_namespaces` text,
                 `allow_http` tinyint NOT NULL DEFAULT '0',
@@ -621,6 +623,21 @@ final class Installer
                 KEY `digest` (`digest`),
                 KEY `severity` (`severity`),
                 KEY `is_retired` (`is_retired`)",
+            // Détail des vulnérabilités d'un artefact déployé (#92) : une ligne par artefact, remplacée
+            // quand son analyse change ; cvss4 : score le plus haut, null s'il n'est pas fourni.
+            'glpi_plugin_dockerinventory_harborfindings' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_harborartifacts_id` int {$sign} NOT NULL DEFAULT '0',
+                `scan_time` timestamp NULL DEFAULT NULL,
+                `findings` mediumtext,
+                `truncated` tinyint NOT NULL DEFAULT '0',
+                `cvss4` decimal(3,1) DEFAULT NULL,
+                `error` varchar(64) NOT NULL DEFAULT '',
+                `date_mod` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `unicity` (`plugin_dockerinventory_harborartifacts_id`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`)",
             // Ticket « secret en clair » suivi pour chaque service (#200) : noms des variables au
             // dernier ticket ou suivi (JSON), jamais une valeur.
             'glpi_plugin_dockerinventory_envtickets' => "
@@ -1051,6 +1068,8 @@ final class Installer
         $migration->addField($table, 'pve_templates', 'text', ['after' => 'k8s_server_version']);
         // 0.33.0 => dépôts de charts Helm (#88), aucun par défaut.
         $migration->addField($table, 'helm_repositories', 'text', ['after' => 'pve_templates']);
+        // 0.33.0 => détail des vulnérabilités de Harbor (#92), désactivé par défaut.
+        $migration->addField($table, 'harbor_details', "tinyint NOT NULL DEFAULT '0'", ['after' => 'registry_host']);
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
         $migration->addKey($table, 'type');

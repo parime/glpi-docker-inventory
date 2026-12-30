@@ -261,6 +261,17 @@
             __('Utiliser HTTP (sans chiffrement)', 'dockerinventory'), {
             helper: __('Déconseillé : le mot de passe circule alors en clair.', 'dockerinventory'),
         }) }}
+        {# Détail des vulnérabilités (#92) : un appel par image et un droit de plus, d'où l'option. #}
+        {{ fields.dropdownYesNo('harbor_details', item.fields['harbor_details'] ?? 0,
+            __('Lire le détail des vulnérabilités', 'dockerinventory'), {
+            helper: __(
+                'Version corrigée et score CVSS de chaque vulnérabilité des images déployées.',
+                'dockerinventory'
+            ) ~ ' ' ~ __(
+                'Désactivé par défaut : le compte robot doit aussi avoir le droit « Artifact Addition : Read ».',
+                'dockerinventory'
+            ),
+        }) }}
     {% elseif is_traefik %}
         {{ include('@dockerinventory/_address_fields.html.twig', {
             item: item,

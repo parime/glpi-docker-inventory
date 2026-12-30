@@ -38,11 +38,14 @@ use GlpiPlugin\Dockerinventory\Ticket\VulnTickets;
  * - une erreur sur un dépôt n'arrête pas la lecture des autres ; une limite de requêtes (429)
  *   arrête les appels pour cette lecture (lecture « partielle », données déjà lues gardées) ;
  * - liste des projets illisible : échec, rien n'est modifié ;
+ * - détail des vulnérabilités des images déployées (#92), si la connexion le demande : son échec
+ *   éventuel est noté à part et ne change pas l'état de la lecture ;
  * - tickets de vulnérabilité ensuite, pour les connexions Portainer qui les ont activés.
  *
  * @phpstan-type HarborReport array{status: int, projects: int, repositories: int, artifacts: int,
  *     scanned: int, critical: int, high: int, retired: int, requests: int,
  *     errors: list<array{endpoint: string, code: string}>,
+ *     details: array{enabled: bool, read: int, pending: int, error: string},
  *     tickets: array{created: int, followups: int, unchanged: int, errors: int}}
  * @phpstan-type ReadState array{projects_complete: bool, projects: array<string, true>,
  *     complete_projects: array<string, list<string>>, complete_repositories: array<string, true>}
@@ -89,6 +92,7 @@ final class HarborImporter
             'retired'      => 0,
             'requests'     => 0,
             'errors'       => [],
+            'details'      => ['enabled' => false, 'read' => 0, 'pending' => 0, 'error' => ''],
             'tickets'      => UpdateTickets::emptyReport(),
         ];
     }
@@ -182,6 +186,9 @@ final class HarborImporter
             }
         }
         $report['retired'] = $this->retire($connectionId, $seen, $state);
+        if (!$stopped) {
+            $report['details'] = ArtifactFindings::refresh($connection, $client, $this->now);
+        }
         $report['requests'] = $client->requests();
         if ($report['errors'] !== []) {
             $report['status'] = Connection::STATUS_PARTIAL;

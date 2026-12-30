@@ -1,0 +1,56 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Détail des vulnérabilités d'un artefact Harbor (ArtifactFindings::present(), #92) : version corrigée
+   et score CVSS de chacune. Les compteurs affichés ailleurs restent ceux du résumé de Harbor. #}
+{% if not artifact.scanned %}
+    <p class="text-muted mb-0">{{ artifact.status_label }}</p>
+{% elseif artifact.total == 0 %}
+    <p class="text-muted mb-0">{{ __('Analyse réussie sans vulnérabilité connue.', 'dockerinventory') }}</p>
+{% elseif details.state == 'read' %}
+    {% if details.findings is empty %}
+        <p class="text-muted mb-0">{{ __('Aucune vulnérabilité ne correspond.', 'dockerinventory') }}</p>
+    {% else %}
+        {{ include('@dockerinventory/_image_scan_findings.html.twig', {
+            scan: details|merge({show_cvss: true, open: open}),
+        }) }}
+        <p class="text-muted small mt-2 mb-0">
+            <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+            {% if not details.has_v4 %}
+                {{ __('Le rapport ne donne aucun score CVSS v4 : aucun n’est affiché ni calculé.', 'dockerinventory') }}
+            {% endif %}
+            {{ __('Chaque score est affiché avec sa version de CVSS, telle que Harbor la donne.', 'dockerinventory') }}
+        </p>
+    {% endif %}
+{% else %}
+    <p class="text-muted mb-0">
+        <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+        {% if details.state == 'disabled' %}
+            {{ __('Le détail des vulnérabilités n’est pas lu.', 'dockerinventory') }}
+            {{ __(
+                'L’administrateur peut l’activer sur la connexion Harbor (« Lire le détail des vulnérabilités »).',
+                'dockerinventory'
+            ) }}
+        {% elseif details.state == 'error' %}
+            {{ __('Harbor n’a pas donné le détail de cette analyse.', 'dockerinventory') }}
+        {% else %}
+            {{ __('Détail pas encore lu.', 'dockerinventory') }}
+            {{ __(
+                'Il l’est par la prochaine lecture de Harbor, pour les images déployées seulement.',
+                'dockerinventory'
+            ) }}
+        {% endif %}
+    </p>
+{% endif %}
