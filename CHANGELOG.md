@@ -27,6 +27,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [0.31.0] - 2026-12-30
 
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
 ### Added
 
 - **Provenance et signature des images** (#76). Fiche du service et sous-page **Images Harbor et
