@@ -50,7 +50,11 @@
             <div class="small">
                 {% if binding.glpi_user %}
                     <i class="ti ti-user-check text-success me-1" aria-hidden="true"></i>
-                    <a href="{{ binding.glpi_user.url }}">{{ binding.glpi_user.name }}</a>
+                    {% if binding.glpi_user.url %}
+                        <a href="{{ binding.glpi_user.url }}">{{ binding.glpi_user.name }}</a>
+                    {% else %}
+                        {{ binding.glpi_user.name }}
+                    {% endif %}
                 {% else %}
                     <i class="ti ti-user-off text-warning me-1" aria-hidden="true"></i>
                     <span class="text-muted">{{ __('Aucun utilisateur GLPI de ce nom', 'dockerinventory') }}</span>

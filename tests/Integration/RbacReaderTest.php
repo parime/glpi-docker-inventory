@@ -27,6 +27,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesImporter;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacReader;
 use GlpiPlugin\Dockerinventory\ManualRead;
+use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Tests\KubernetesFixture;
 use PHPUnit\Framework\TestCase;
 use User;
@@ -288,6 +289,27 @@ final class RbacReaderTest extends TestCase
         $this->assertSame(17, countElementsInTable(AccessReview::BINDINGS_TABLE, [
             'plugin_dockerinventory_connections_id' => $this->connectionA,
         ]));
+    }
+
+    public function testUserLinksFollowTheUserRight(): void
+    {
+        $name = 'jane@exemple.test';
+        $shown = AccessReview::glpiUsers([$name])[$name];
+        $this->assertSame(User::getFormURLWithID($this->userId), $shown['url']);
+        $this->assertSame($shown['url'], PortainerAccess::glpiUsers([$name])[$name]['url']);
+
+        $right = $_SESSION['glpiactiveprofile']['user'];
+        $_SESSION['glpiactiveprofile']['user'] = 0;
+        try {
+            $bindings = AccessReview::glpiUsers([$name])[$name];
+            $portainer = PortainerAccess::glpiUsers([$name])[$name];
+        } finally {
+            $_SESSION['glpiactiveprofile']['user'] = $right;
+        }
+        // Le rapprochement reste affiché, sans lien.
+        $this->assertSame('', $bindings['url']);
+        $this->assertSame('', $portainer['url']);
+        $this->assertSame($shown['name'], $bindings['name']);
     }
 
     public function testPurgingTheConnectionRemovesItsReview(): void

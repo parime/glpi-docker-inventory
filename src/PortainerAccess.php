@@ -451,7 +451,7 @@ class PortainerAccess extends CommonGLPI
                 (string) $row['realname'],
                 (string) $row['firstname']
             ),
-            'url'    => User::getFormURLWithID($id),
+            'url'    => AccessReview::userUrl($id),
             'active' => (bool) $row['is_active'] && !(bool) $row['is_deleted'] && !$ended,
         ];
     }

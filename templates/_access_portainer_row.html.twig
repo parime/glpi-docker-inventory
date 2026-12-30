@@ -38,7 +38,11 @@
                 {% else %}
                     <i class="ti ti-user-x text-danger me-1" aria-hidden="true"></i>
                 {% endif %}
-                <a href="{{ user.glpi_user.url }}">{{ user.glpi_user.name }}</a>
+                {% if user.glpi_user.url %}
+                    <a href="{{ user.glpi_user.url }}">{{ user.glpi_user.name }}</a>
+                {% else %}
+                    {{ user.glpi_user.name }}
+                {% endif %}
                 {% if not user.glpi_user.active %}
                     <span class="badge bg-danger-subtle text-danger-emphasis ms-1">
                         {{- __('Désactivé', 'dockerinventory') -}}

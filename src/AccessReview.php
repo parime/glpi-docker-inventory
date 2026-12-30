@@ -595,8 +595,16 @@ class AccessReview extends CommonGLPI
         return [
             'id'   => $id,
             'name' => formatUserName($id, (string) $row['name'], (string) $row['realname'], (string) $row['firstname']),
-            'url'  => User::getFormURLWithID($id),
+            'url'  => self::userUrl($id),
         ];
+    }
+
+    /**
+     * Adresse de la fiche d'un utilisateur de GLPI, vide si l'utilisateur connecté ne peut pas la lire.
+     */
+    public static function userUrl(int $id): string
+    {
+        return (new User())->can($id, READ) ? User::getFormURLWithID($id) : '';
     }
 
     /**
