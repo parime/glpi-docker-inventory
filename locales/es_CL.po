@@ -8685,7 +8685,7 @@ msgid "Dépôts de charts Helm"
 msgstr "Repositorios de charts de Helm"
 
 msgid "Facultatif : une adresse HTTPS par ligne (https://charts.exemple.test/stable)."
-msgstr "Opcional: una dirección HTTPS por línea (https://charts.example.test/stable)."
+msgstr "Opcional: una dirección HTTPS por línea (https://charts.exemple.test/stable)."
 
 msgid "GLPI y lit index.yaml une fois par jour, sans rien envoyer, pour comparer les versions."
 msgstr "GLPI lee allí index.yaml una vez al día, sin enviar nada, para comparar las versiones."
