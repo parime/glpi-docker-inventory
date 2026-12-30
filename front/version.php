@@ -40,6 +40,9 @@ use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
+use GlpiPlugin\Dockerinventory\Nuclei\NucleiParser;
+use GlpiPlugin\Dockerinventory\NucleiFinding;
+use GlpiPlugin\Dockerinventory\NucleiScan;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
@@ -50,7 +53,7 @@ use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 // Sous-pages « Versions des images » (par défaut), « Images Harbor et vulnérabilités »
 // (?view=harbor), « Bancs de conformité » (?view=benchmarks, #75, rangé sous Configuration à risque),
 // « Analyses importées » (?view=scans, #73), « Fin de support des images »
-// (?view=eol), « Exposition » (?view=exposure, #72), « Configuration à risque » (?view=hardening,
+// (?view=eol), « Exposition » (?view=exposure, #72), « Constats Nuclei » (?view=nuclei, #74), « Configuration à risque » (?view=hardening,
 // #71), « Accès et activité » (?view=access, #90) et « Utilisateurs Portainer » (?view=access_portainer,
 // #81, rangé sous Accès et activité) de l'entrée Parc > Inventaire Docker : lecture seule, droit de
 // lecture du plugin, entités actives.
@@ -62,7 +65,7 @@ $activeView = in_array(
     $view,
     [
         Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING, Menu::TAB_ACCESS,
-        Menu::TAB_ACCESS_PORTAINER, Menu::TAB_BENCHMARKS,
+        Menu::TAB_ACCESS_PORTAINER, Menu::TAB_BENCHMARKS, Menu::TAB_NUCLEI,
     ],
     true
 ) ? $view : Menu::TAB_VERSIONS;
@@ -114,6 +117,8 @@ if ($view === Menu::TAB_EXPOSURE) {
         // Certificats TLS des routes HTTPS (#78) et lecture sur clic.
         'certificates'    => Certificate::overview(),
         'certificate_action' => ManualRead::ACTION_CERTIFICATES,
+        // Constats Nuclei ouverts par service (#74).
+        'nuclei_open'     => NucleiFinding::openByService(),
     ]);
     Html::footer();
 
@@ -167,6 +172,33 @@ if ($view === Menu::TAB_SCANS) {
             'config_url'  => Connection::canView() ? ConfigPage::url(ConfigPage::TAB_CONNECTIONS) : '',
         ],
     ]);
+    Html::footer();
+
+    return;
+}
+if ($view === Menu::TAB_NUCLEI) {
+    // Constats Nuclei (#74) : fichiers déposés par front/nuclei.form.php ; aucun scan n'est lancé.
+    $filter = (string) ($_GET['filter'] ?? '');
+    if (!in_array($filter, NucleiFinding::FILTERS, true)) {
+        $filter = '';
+    }
+    Html::header(NucleiFinding::getTypeName(2), '', 'assets', Menu::class, Menu::TAB_NUCLEI);
+    TemplateRenderer::getInstance()->display(
+        '@dockerinventory/nuclei.html.twig',
+        $tabs + NucleiFinding::overview($filter) + [
+            'filter'         => $filter,
+            'scans'          => NucleiScan::visible(),
+            'severity_infos' => NucleiFinding::severityInfos(),
+            'methods'        => NucleiFinding::methodLabels(),
+            'grc'            => NucleiFinding::grcState(),
+            'max_mb'         => intdiv(NucleiParser::MAX_BYTES, 1024 * 1024),
+            'today'          => substr((string) $_SESSION['glpi_currenttime'], 0, 10),
+            'page_url'       => NucleiFinding::getPageURL(),
+            'form_url'       => NucleiScan::getFormURLForActions(),
+            'can_create'     => NucleiScan::canCreate(),
+            'can_purge'      => NucleiScan::canPurge(),
+        ]
+    );
     Html::footer();
 
     return;

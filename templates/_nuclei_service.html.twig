@@ -1,0 +1,46 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+{# Constats Nuclei d'un service (#74), dans son onglet Exposition. nuclei : NucleiFinding::forService()
+   avec grc, methods et form_url. Sans constat, rien n'est conclu sur la santé du service. #}
+<div class="card mt-3">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <h2 class="card-title mb-0">
+            <i class="ti ti-radar-2 me-2" aria-hidden="true"></i>{{ __('Constats Nuclei', 'dockerinventory') }}
+        </h2>
+        <a href="{{ nuclei.page_url }}" class="btn btn-outline-secondary btn-sm ms-auto">
+            <i class="ti ti-list me-1" aria-hidden="true"></i>{{ __('Tous les constats', 'dockerinventory') }}
+        </a>
+    </div>
+    {% if nuclei.findings is empty %}
+        <div class="card-body text-muted">
+            <i class="ti ti-help-circle me-1" aria-hidden="true"></i>
+            {% if nuclei.scans == 0 %}
+                {{ __('Aucun fichier Nuclei importé.', 'dockerinventory') }}
+            {% else %}
+                {{ __('Aucun constat importé ne vise ce service.', 'dockerinventory') }}
+                {{ __('Cela ne prouve pas qu’il a été analysé ni qu’il est sans défaut.', 'dockerinventory') }}
+            {% endif %}
+        </div>
+    {% else %}
+        {{ include('@dockerinventory/_nuclei_findings.html.twig', {
+            findings: nuclei.findings,
+            grc: nuclei.grc,
+            methods: nuclei.methods,
+            form_url: nuclei.form_url,
+        }) }}
+    {% endif %}
+</div>
