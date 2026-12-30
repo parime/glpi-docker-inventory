@@ -26,6 +26,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Nuclei\NucleiParser;
 use GlpiPlugin\Dockerinventory\Nuclei\ServiceLinker;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
+use GlpiPlugin\Dockerinventory\Scan\ImportRightsTrait;
 use Plugin;
 use Session;
 
@@ -45,6 +46,8 @@ use Session;
  */
 class NucleiFinding extends NucleiFindingBase
 {
+    use ImportRightsTrait;
+
     /** Droit des analyses importées. */
     public const RIGHTNAME = ImageScan::RIGHTNAME;
 
@@ -79,31 +82,6 @@ class NucleiFinding extends NucleiFindingBase
     public static function getIcon()
     {
         return 'ti ti-radar-2';
-    }
-
-    public static function canView(): bool
-    {
-        return Service::canView();
-    }
-
-    public static function canCreate(): bool
-    {
-        return ImageScan::canCreate();
-    }
-
-    public static function canUpdate(): bool
-    {
-        return ImageScan::canCreate();
-    }
-
-    public static function canDelete(): bool
-    {
-        return false;
-    }
-
-    public static function canPurge(): bool
-    {
-        return ImageScan::canPurge();
     }
 
     public static function getPageURL(bool $full = true): string

@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory;
 
 use GlpiPlugin\Dockerinventory\Compat\Base\NucleiScanBase;
 use GlpiPlugin\Dockerinventory\Nuclei\NucleiParser;
+use GlpiPlugin\Dockerinventory\Scan\ImportRightsTrait;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportException;
 use Session;
 
@@ -39,6 +40,8 @@ use Session;
  */
 class NucleiScan extends NucleiScanBase
 {
+    use ImportRightsTrait;
+
     /** Droit des analyses importées. */
     public const RIGHTNAME = ImageScan::RIGHTNAME;
 
@@ -57,31 +60,6 @@ class NucleiScan extends NucleiScanBase
     public static function getIcon()
     {
         return NucleiFinding::getIcon();
-    }
-
-    public static function canView(): bool
-    {
-        return Service::canView();
-    }
-
-    public static function canCreate(): bool
-    {
-        return ImageScan::canCreate();
-    }
-
-    public static function canUpdate(): bool
-    {
-        return ImageScan::canCreate();
-    }
-
-    public static function canDelete(): bool
-    {
-        return false;
-    }
-
-    public static function canPurge(): bool
-    {
-        return ImageScan::canPurge();
     }
 
     public static function getFormURLForActions(): string
