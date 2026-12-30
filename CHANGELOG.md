@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-30
+
 ### Added
 
 - **Score de santé A à F** des services et des applications (#83), calculé localement à partir des
