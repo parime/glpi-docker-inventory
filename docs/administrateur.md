@@ -23,6 +23,7 @@ accès à Internet).
 - [Fin de support des images](#fin-de-support-des-images)
 - [Score de santé](#score-de-santé)
 - [Dérive et environnements](#dérive-et-environnements)
+- [Dimensionnement : ressources réservées et consommées](#dimensionnement--ressources-réservées-et-consommées)
 - [Tickets de mise à jour, de fin de support et de vulnérabilité](#tickets-de-mise-à-jour-de-fin-de-support-et-de-vulnérabilité)
 - [Récapitulatif périodique par e-mail](#récapitulatif-périodique-par-e-mail)
 - [Droits des utilisateurs de GLPI](#droits-des-utilisateurs-de-glpi)
@@ -95,8 +96,8 @@ Le plugin n'envoie que des requêtes de lecture (`GET`). Utilisez toujours un co
 | Portainer BE | Rôle **Read-only user** sur chaque environnement à inventorier (*Environments > Manage access*), puis jeton d'accès (*My account > Access tokens*) |
 | Portainer CE | Pas de rôle en lecture seule : voir ci-dessous |
 | What's Up Docker | Utilisateur et mot de passe seulement si WUD demande une authentification |
-| Harbor | **Compte robot** en lecture seule : lecture des projets, dépôts et artefacts, *pull* pour la liste des tags ; aucun droit d'écriture, de suppression ni de lancement d'analyse |
-| Kubernetes | Compte de service limité à `get`, `list`, `watch` ([manifeste](#connexion-kubernetes)) |
+| Harbor | **Compte robot** en lecture seule : lecture des projets, dépôts et artefacts, *pull* pour la liste des tags ; aucun droit d'écriture, de suppression ni de lancement d'analyse. Pour le [détail des vulnérabilités](#connexion-harbor-versions-et-vulnérabilités) (facultatif) : lecture d'« Artifact Addition » en plus |
+| Kubernetes | Compte de service limité à `get`, `list`, `watch` ([manifeste](#connexion-kubernetes)) ; une règle de plus pour mesurer la [consommation](#dimensionnement--ressources-réservées-et-consommées) (facultatif) |
 
 Les clés, mots de passe et jetons sont chiffrés avec la clé de GLPI et ne sont jamais réaffichés.
 
@@ -245,6 +246,23 @@ Harbor :
 | 2.5 à 2.8 | cosign ; sans signature cosign, une image qui a un tag reste « non vérifié » (Notary v1 n'est pas lu) |
 | 2.9 à 2.14 | cosign et Notation ; le nouveau format de cosign (bundle Sigstore) reste « non vérifié » |
 | 2.15 et plus | cosign (les deux formats) et Notation |
+
+**Détail des vulnérabilités** (facultatif) : option « **Lire le détail des vulnérabilités** » de la
+connexion, désactivée par défaut. Elle ajoute, pour les images déployées seulement, la version corrigée et
+le score CVSS de chaque vulnérabilité.
+
+- Droit de plus pour le compte robot : lecture d'« **Artifact Addition** ». Sans lui, la lecture reste
+  « réussie » et le message dit ce qui manque.
+- Un appel par image dont l'analyse a changé, 25 au plus par lecture ; les autres suivent à la lecture
+  suivante. 500 vulnérabilités gardées par image, les plus graves d'abord.
+- La version de CVSS est toujours écrite. Un score **CVSS v4** n'apparaît que si le rapport le donne ; il
+  n'est jamais calculé à partir d'un score v3. L'[API de Harbor](https://github.com/goharbor/harbor/blob/main/api/v2.0/swagger.yaml)
+  n'a pas de champ pour la v4, et l'[adaptateur Trivy officiel](https://github.com/goharbor/harbor-scanner-trivy)
+  ne la transmet pas aujourd'hui : la plupart des images afficheront donc un score v3. Le plugin lit la v4
+  dans `vendor_attributes`, au format de [Trivy](https://github.com/aquasecurity/trivy-db/blob/main/pkg/types/types.go).
+
+Le filtre « **Corrigibles maintenant** » de la page n'a pas besoin de cette option : il utilise le nombre de
+vulnérabilités corrigibles du résumé d'analyse.
 
 > Écrit d'après la documentation publique de l'API de Harbor 2.x et un faux Harbor
 > (`tests/mock-harbor`) ; à valider sur un vrai Harbor 2.x.
@@ -733,6 +751,53 @@ Les règles se saisissent dans **Configuration > Plugins > Inventaire Docker > C
 **Environnements** ; le tableau du bas montre l'environnement reconnu pour chaque stack. Deux stacks sont
 la même application si elles sont dans la même entité et portent le même nom une fois l'environnement
 retiré (`boutique-prod` et `boutique-recette`).
+
+## Dimensionnement : ressources réservées et consommées
+
+Le plugin lit à chaque import les réservations et les limites de processeur et de mémoire de chaque service.
+Avec l'option « **Mesurer la consommation** » de la connexion (désactivée par défaut), il les compare à ce qui
+est consommé. C'est un **rapport** : rien n'est modifié dans le cluster ni sur les hôtes.
+
+| Connexion | Ce qui est lu | À prévoir |
+| --- | --- | --- |
+| Kubernetes | la liste des pods de l'[API metrics.k8s.io](https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/), un appel par import | metrics-server dans le cluster, et la règle ci-dessous |
+| Portainer, hôte Docker autonome | les [statistiques](https://docs.docker.com/reference/api/engine/version/v1.47/) de chaque conteneur en marche | aucun droit de plus ; 15 secondes et 200 conteneurs au plus par import, les autres au suivant |
+| Portainer, Swarm | réservations et limites seulement | consommation non mesurée : Docker ne la donne que nœud par nœud |
+
+Règle à ajouter au ClusterRole de la [connexion Kubernetes](#connexion-kubernetes), puis vérification :
+
+```yaml
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+```
+
+```bash
+kubectl top pods -A                                                                                   # metrics-server répond
+kubectl auth can-i list pods.metrics.k8s.io -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
+```
+
+Si metrics-server est absent, en panne, ou si le droit manque, l'import réussit quand même et son message dit
+pourquoi rien n'a été mesuré.
+
+**Ce qui est gardé** : un résumé par service et par jour (nombre de mesures, moyenne, maximum), 14 jours.
+Deux mesures d'un service sont espacées d'au moins 10 minutes. Désactiver l'option efface l'historique.
+
+**Comment le constat est fait** : le maximum mesuré de l'instance la plus chargée est comparé à la
+réservation, sinon à la limite. Seuils dans **Configuration > Plugins > Inventaire Docker > Connexions
+Docker**, bouton **Dimensionnement** :
+
+| Réglage | Par défaut | Effet |
+| --- | --- | --- |
+| Seuil de surdimensionnement | 50 % | « Surdimensionné » si le maximum reste sous cette part de la réservation |
+| Nombre minimal de mesures | 48 | en dessous, « Mesures insuffisantes » |
+| Durée minimale | 7 jours | en dessous, « Mesures insuffisantes » |
+
+Un écart de moins de 0,05 cœur et 64 Mio n'est pas signalé. Une mesure est un instantané : une pointe entre
+deux imports n'est pas vue. Vérifiez une période chargée (paie, clôture) avant de réduire une réservation.
+
+> Vérifié avec un faux cluster et un faux Portainer (`tests/mock-kubernetes`, `tests/mock-portainer`)
+> bâtis sur ces documentations.
 
 ## Tickets de mise à jour, de fin de support et de vulnérabilité
 

@@ -5,6 +5,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Vulnérabilités corrigibles et CVSS v4** (#92). **Parc > Inventaire Docker > Images Harbor et
+  vulnérabilités** : bouton « Corrigibles maintenant » (images déployées dont une version corrigée existe).
+  Avec l'option « Lire le détail des vulnérabilités » de la connexion Harbor, désactivée par défaut : version
+  corrigée et score CVSS de chaque vulnérabilité, version de CVSS toujours indiquée. Le score v4 n'apparaît que
+  si le rapport le donne, jamais déduit d'un score v3 ; Harbor et son adaptateur Trivy ne le transmettent pas
+  aujourd'hui. Droit de plus pour le compte robot : lecture d'« Artifact Addition ».
+- **Dimensionnement des services** (#93). **Parc > Inventaire Docker > Services** et fiche du service :
+  réservations et limites de processeur et de mémoire comparées à la consommation mesurée (metrics.k8s.io pour
+  Kubernetes, statistiques de Docker pour un hôte autonome). Option « Mesurer la consommation » de la connexion,
+  désactivée par défaut ; historique de 14 jours, période et nombre de mesures affichés, rien n'est conclu sous
+  un minimum. Seuils dans **Configuration > Plugins > Inventaire Docker > Connexions Docker**, bouton
+  **Dimensionnement**. Rapport seulement ; une API de mesures absente ne fait pas échouer l'import. Services
+  Swarm : consommation non mesurée.
+
 ## [0.32.0] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

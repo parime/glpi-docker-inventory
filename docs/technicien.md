@@ -51,6 +51,21 @@ n'a pas pu être lue, la raison est indiquée. Les boutons au-dessus de la liste
 services déclarés mais absents y sont aussi cités. Le plugin ne corrige rien lui-même :
 [guide de l'administrateur](administrateur.md#dérive-et-environnements).
 
+**Dimensionnement** : si l'administrateur a activé la mesure, les boutons au-dessus de la liste comptent les
+services par constat, et la fiche montre réservation, limite, moyenne et maximum mesurés, avec la période et le
+nombre de mesures.
+
+| Constat | Ce que cela veut dire | Que faire |
+| --- | --- | --- |
+| Surdimensionné | le maximum mesuré est loin sous la réservation | en parler à l'équipe de l'application avant de réduire |
+| Au-dessus de la réservation | le service a consommé plus que prévu | augmenter la réservation |
+| Bien dimensionné | réservation et consommation sont proches | rien |
+| Mesures insuffisantes | trop peu de mesures pour conclure | attendre |
+| Pas de mesure | service arrêté, Swarm, ou mesure désactivée | voir l'explication de la fiche |
+| Ni réservation ni limite | rien à comparer ; le service peut prendre toute la machine | fixer une limite |
+
+Réglages : [guide de l'administrateur](administrateur.md#dimensionnement--ressources-réservées-et-consommées).
+
 ## Versions des images
 
 Sous le tableau, **Même application selon l'environnement** montre les applications dont la version
@@ -97,6 +112,11 @@ seule preuve que l'analyse porte sur l'image déployée, sinon par le **tag**. �
 différente de celle de Harbor » signale une image reconstruite, ou un index multi-plateforme dont
 Harbor n'a reçu qu'une plateforme. Une analyse « en cours » ou « en attente » est affichée comme
 telle.
+
+Le bouton « **Corrigibles maintenant** » ne garde que les images déployées dont au moins une vulnérabilité a une
+version corrigée : ce sont celles qu'une mise à jour améliore tout de suite. Si l'administrateur a activé la
+lecture du détail, chaque image liste ses vulnérabilités avec la version corrigée et le score CVSS, version de
+CVSS comprise. Pas de score v4 affiché : le rapport ne le donne pas.
 
 Les compteurs et le filtre « **Provenance** » montrent les images à reprendre, aussi signalées sur la
 fiche du service (ligne « Provenance de l'image ») :

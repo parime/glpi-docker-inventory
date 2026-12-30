@@ -48,6 +48,21 @@ could not be read, the reason is given. The buttons above the list filter the se
 but missing are listed there too. The plugin fixes nothing itself:
 [administrator guide](administrator.md#drift-and-environments).
 
+**Sizing**: if the administrator enabled the measurement, the buttons above the list count the services per
+finding, and the service form shows the reservation, limit, measured average and maximum, with the period and the
+number of measurements.
+
+| Finding | Meaning | What to do |
+| --- | --- | --- |
+| Oversized | the measured maximum is far below the reservation | talk to the application team before lowering it |
+| Above the reservation | the service used more than planned | raise the reservation |
+| Well sized | reservation and usage are close | nothing |
+| Not enough measurements | too few measurements to conclude | wait |
+| No measurement | stopped service, Swarm, or measurement turned off | see the explanation on the form |
+| No reservation or limit | nothing to compare; the service can take the whole machine | set a limit |
+
+Settings: [administrator guide](administrator.md#sizing-reserved-and-used-resources).
+
 ## Image versions
 
 Below the table, **Same application by environment** shows the applications whose version differs between
@@ -91,6 +106,11 @@ service is linked to its artifact by the **digest** of the running image, the on
 scan covers the deployed image, otherwise by the **tag**. "Digest different from Harbor's" flags a
 rebuilt image, or a multi-platform index of which Harbor only received one platform. A scan
 "running" or "pending" is shown as such.
+
+The "**Fixable now**" button only keeps the deployed images with at least one vulnerability that has a fixed
+version: those an update improves at once. If the administrator enabled the reading of details, each image lists
+its vulnerabilities with the fixed version and the CVSS score, CVSS version included. No v4 score shown: the
+report does not give it.
 
 The counters and the "**Provenance**" filter show the images to fix, also flagged on the service form
 ("Image provenance" line):

@@ -21,6 +21,7 @@ and the latest release on GitHub (the check can be turned off on a server withou
 - [Image end of support](#image-end-of-support)
 - [Health score](#health-score)
 - [Drift and environments](#drift-and-environments)
+- [Sizing: reserved and used resources](#sizing-reserved-and-used-resources)
 - [Update, end-of-support and vulnerability tickets](#update-end-of-support-and-vulnerability-tickets)
 - [Periodic e-mail digest](#periodic-e-mail-digest)
 - [Rights of GLPI users](#rights-of-glpi-users)
@@ -92,8 +93,8 @@ The plugin only sends read requests (`GET`). Always use an account dedicated to 
 | Portainer BE | **Read-only user** role on each environment to inventory (*Environments > Manage access*), then an access token (*My account > Access tokens*) |
 | Portainer CE | No read-only role: see below |
 | What's Up Docker | User and password only if WUD requires authentication |
-| Harbor | Read-only **robot account**: read projects, repositories and artifacts, *pull* for the tag list; no write, delete or scan right |
-| Kubernetes | Service account limited to `get`, `list`, `watch` ([manifest](#kubernetes-connection)) |
+| Harbor | Read-only **robot account**: read projects, repositories and artifacts, *pull* for the tag list; no write, delete or scan right. For [vulnerability details](#harbor-connection-versions-and-vulnerabilities) (optional): read "Artifact Addition" too |
+| Kubernetes | Service account limited to `get`, `list`, `watch` ([manifest](#kubernetes-connection)); one more rule to measure [usage](#sizing-reserved-and-used-resources) (optional) |
 
 Keys, passwords and tokens are encrypted with the GLPI key and never displayed again.
 
@@ -240,6 +241,22 @@ Harbor version:
 | 2.5 to 2.8 | cosign; without a cosign signature, a tagged image stays "not checked" (Notary v1 is not read) |
 | 2.9 to 2.14 | cosign and Notation; the new cosign format (Sigstore bundle) stays "not checked" |
 | 2.15 and later | cosign (both formats) and Notation |
+
+**Vulnerability details** (optional): "**Read vulnerability details**" option of the connection, off by
+default. For deployed images only, it adds the fixed version and the CVSS score of each vulnerability.
+
+- One more right for the robot account: read "**Artifact Addition**". Without it, the reading still
+  succeeds and the message tells what is missing.
+- One call per image whose scan has changed, at most 25 per reading; the others follow at the next one.
+  500 vulnerabilities kept per image, most severe first.
+- The CVSS version is always shown. A **CVSS v4** score only appears if the report gives it; it is never
+  computed from a v3 score. The [Harbor API](https://github.com/goharbor/harbor/blob/main/api/v2.0/swagger.yaml)
+  has no v4 field, and the [official Trivy adapter](https://github.com/goharbor/harbor-scanner-trivy) does not
+  pass it on today: most images will therefore show a v3 score. The plugin reads v4 from
+  `vendor_attributes`, in the [Trivy](https://github.com/aquasecurity/trivy-db/blob/main/pkg/types/types.go) format.
+
+The "**Fixable now**" filter of the page does not need this option: it uses the number of fixable
+vulnerabilities of the scan overview.
 
 > Written from the public Harbor 2.x API documentation and a fake Harbor (`tests/mock-harbor`);
 > to be validated on a real Harbor 2.x.
@@ -712,6 +729,53 @@ Rules are entered in **Setup > Plugins > Docker Inventory > Docker connections**
 the table at the bottom shows the environment found for each stack. Two stacks are the same application if
 they are in the same entity and have the same name once the environment is removed (`shop-prod` and
 `shop-staging`).
+
+## Sizing: reserved and used resources
+
+At each import, the plugin reads the processor and memory reservations and limits of each service. With the
+"**Measure usage**" option of the connection (off by default), it compares them with what is used. This is a
+**report**: nothing is changed in the cluster or on the hosts.
+
+| Connection | What is read | Requirements |
+| --- | --- | --- |
+| Kubernetes | the pod list of the [metrics.k8s.io API](https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/), one call per import | metrics-server in the cluster, and the rule below |
+| Portainer, standalone Docker host | the [statistics](https://docs.docker.com/reference/api/engine/version/v1.47/) of each running container | no extra right; at most 15 seconds and 200 containers per import, the others at the next one |
+| Portainer, Swarm | reservations and limits only | usage not measured: Docker only gives it node by node |
+
+Rule to add to the ClusterRole of the [Kubernetes connection](#kubernetes-connection), then check:
+
+```yaml
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+```
+
+```bash
+kubectl top pods -A                                                                                   # metrics-server answers
+kubectl auth can-i list pods.metrics.k8s.io -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
+```
+
+If metrics-server is missing or down, or if the right is missing, the import still succeeds and its message
+tells why nothing was measured.
+
+**What is kept**: one summary per service and per day (number of measurements, average, maximum), 14 days.
+Two measurements of a service are at least 10 minutes apart. Turning the option off erases the history.
+
+**How the finding is made**: the measured maximum of the busiest instance is compared with the reservation,
+otherwise with the limit. Thresholds in **Setup > Plugins > Docker Inventory > Docker connections**,
+**Sizing** button:
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| Oversizing threshold | 50% | "Oversized" if the maximum stays below this share of the reservation |
+| Minimum number of measurements | 48 | below it, "Not enough measurements" |
+| Minimum duration | 7 days | below it, "Not enough measurements" |
+
+A gap below 0.05 core and 64 MiB is not reported. A measurement is a snapshot: a peak between two imports is
+not seen. Check a busy period (payroll, closing) before lowering a reservation.
+
+> Checked with a fake cluster and a fake Portainer (`tests/mock-kubernetes`, `tests/mock-portainer`) built
+> from these documentations.
 
 ## Update, end-of-support and vulnerability tickets
 
