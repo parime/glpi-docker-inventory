@@ -22,6 +22,8 @@ namespace GlpiPlugin\Dockerinventory\Tests\Unit;
 use GlpiPlugin\Dockerinventory\Compat\ClientIdentity;
 use GlpiPlugin\Dockerinventory\Docker\EngineClient;
 use GlpiPlugin\Dockerinventory\Docker\EngineException;
+use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
+use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 use GlpiPlugin\Dockerinventory\Tests\DockerFixture;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -86,6 +88,53 @@ final class EngineClientTest extends TestCase
             '27.3.1',
             DockerFixture::client(info: ['ServerVersion' => '27.3.1'], refused: ['/version'])->info(1)['ServerVersion']
         );
+    }
+
+    public function testPortainerRecognizesPodmanTheSameWay(): void
+    {
+        $info = ['ID' => uniqid(), 'Name' => 'hote', 'ServerVersion' => '6.2.1'];
+        $version = DockerFixture::PODMAN_VERSION;
+        $portainer = static function (?array $version) use ($info): PortainerClient {
+            return new PortainerClient('https://portainer.exemple.test', 'cle-' . 'fictive', static function (
+                string $url
+            ) use (
+                $info,
+                $version
+            ): string {
+                if (str_ends_with($url, '/api/endpoints/7/docker/version')) {
+                    return (string) json_encode($version ?? throw new \RuntimeException('HTTP 404 returned.'));
+                }
+
+                return (string) json_encode($info);
+            });
+        };
+
+        $podman = $portainer($version)->info(7);
+        $this->assertSame('Podman 6.2.1', $podman['ServerVersion']);
+        $this->assertArrayNotHasKey('ID', $podman);
+        $this->assertSame($info, $portainer(DockerFixture::VERSION)->info(7));
+
+        // Podman répond 404 à /services : un hôte autonome. Un Docker qui répond 404 reste en erreur.
+        foreach ([[DockerFixture::PODMAN_VERSION, 'not_swarm'], [DockerFixture::VERSION, 'not_found']] as $case) {
+            $client = new PortainerClient('https://portainer.exemple.test', 'cle-' . 'fictive', static function (
+                string $url
+            ) use ($case): string {
+                return str_ends_with($url, '/version')
+                    ? (string) json_encode($case[0])
+                    : throw new \RuntimeException('HTTP 404 returned.');
+            });
+            try {
+                $client->services(7);
+                $this->fail('Aucun service Swarm à lire.');
+            } catch (PortainerException $e) {
+                $this->assertSame($case[1], $e->getMessage());
+            }
+        }
+
+        $unreadable = $portainer(null);
+        $this->assertSame($info, $unreadable->info(7));
+        $this->assertSame(PortainerException::NOT_FOUND, $unreadable->versionFailure(7)?->getMessage());
+        $this->assertNull($unreadable->versionFailure(8));
     }
 
     #[DataProvider('failures')]

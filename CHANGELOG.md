@@ -5,6 +5,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Fixed
+
+- **Podman à travers Portainer** (#249). Un hôte Podman est reconnu comme en connexion directe (`/version`), avec le
+  même nom et la même version, et lu comme un hôte autonome alors qu'il répond « 404 » à la liste des services Swarm.
+  L'identifiant de moteur que Podman change n'est plus gardé : un hôte déjà importé est repris, pas créé une seconde
+  fois.
+
 ## [0.35.0] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

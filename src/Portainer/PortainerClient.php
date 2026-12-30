@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Portainer;
 
 use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Docker\EngineCalls;
+use GlpiPlugin\Dockerinventory\Docker\EngineException;
 use GlpiPlugin\Dockerinventory\Docker\EngineReader;
 
 /**
@@ -29,11 +30,14 @@ use GlpiPlugin\Dockerinventory\Docker\EngineReader;
  *
  * Le transport est injectable (tests sans réseau) ; par défaut Compat\Http::get(), qui passe par
  * le client HTTP de GLPI (proxy, réseaux privés refusés en GLPI 12 sauf contexte autorisé) et ne
- * suit aucune redirection. Les lectures de l'API Docker relayée sont dans Docker\EngineCalls.
+ * suit aucune redirection. Les lectures de l'API Docker relayée, sous /api/endpoints/{id}/docker
+ * (https://docs.portainer.io/api/examples), sont dans Docker\EngineCalls.
  */
 final class PortainerClient implements EngineReader
 {
-    use EngineCalls;
+    use EngineCalls {
+        services as private readServices;
+    }
 
     /** @var callable(string, array<string, scalar>, array<string, string>): string */
     private $transport;
@@ -69,6 +73,22 @@ final class PortainerClient implements EngineReader
     public function stacks(): array
     {
         return $this->getList('/api/stacks');
+    }
+
+    /**
+     * Services Swarm. Podman, qui n'a pas de Swarm, répond « 404 Not Found » à /services (relevé sur Podman 6.2.1
+     * derrière Portainer 2.45.4) et non « 503 » comme Docker : il est lu comme un hôte autonome.
+     */
+    public function services(int $endpointId): array
+    {
+        try {
+            return $this->readServices($endpointId);
+        } catch (EngineException $e) {
+            if ($e->getMessage() === EngineException::NOT_FOUND && $this->isPodman($endpointId)) {
+                throw new PortainerException(PortainerException::NOT_SWARM);
+            }
+            throw $e;
+        }
     }
 
     /**
@@ -190,5 +210,13 @@ final class PortainerClient implements EngineReader
     private function unexpected(): PortainerException
     {
         return new PortainerException(PortainerException::UNEXPECTED);
+    }
+
+    /**
+     * L'import continue sans /version ; l'erreur est relevée pour un hôte déjà reconnu comme Podman (Importer).
+     */
+    private function versionUnreadable(int $endpointId, EngineException $e): void
+    {
+        $this->versionFailures[$endpointId] = $e;
     }
 }

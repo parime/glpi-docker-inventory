@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory;
 
 use Appliance;
 use DbUtils;
+use GlpiPlugin\Dockerinventory\Docker\EngineClient;
 use GlpiPlugin\Dockerinventory\Drift\DriftComparator;
 use GlpiPlugin\Dockerinventory\Drift\StackDrift;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
@@ -181,15 +182,61 @@ final class InventoryStore
             'last_seen'      => $this->now,
             'date_mod'       => $this->now,
         ];
-        $existing = $DB->request(['SELECT' => ['id'], 'FROM' => $table, 'WHERE' => $where, 'LIMIT' => 1])->current();
+        $existing = $DB->request(['SELECT' => ['id'], 'FROM' => $table, 'WHERE' => $where, 'LIMIT' => 1])->current()
+            ?? $this->renamedHost($connection, $endpointId, $node);
         if (is_array($existing)) {
-            $DB->update($table, $values, ['id' => (int) $existing['id']]);
+            $DB->update($table, $values + ['node_uid' => $node['node_uid']], ['id' => (int) $existing['id']]);
 
             return (int) $existing['id'];
         }
         $DB->insert($table, $where + $values + ['date_creation' => $this->now]);
 
         return (int) $DB->insertId();
+    }
+
+    /**
+     * Le Podman de cet environnement autonome a-t-il déjà été reconnu ?
+     */
+    public function hasPodmanHost(Connection $connection, int $endpointId): bool
+    {
+        return countElementsInTable(Node::getTable(), [
+            'plugin_dockerinventory_connections_id' => (int) $connection->getID(),
+            'node_uid'      => PortainerMapper::endpointUid($endpointId),
+            'engine_version' => ['LIKE', EngineClient::PODMAN . ' %'],
+            'is_retired'    => 0,
+        ]) > 0;
+    }
+
+    /**
+     * Ligne d'un hôte autonome enregistré sous l'identifiant de son moteur et désormais désigné par son
+     * environnement (Podman, qui change cet identifiant) : un environnement autonome n'a qu'un hôte, sa
+     * ligne la plus récente est reprise plutôt que d'en créer une seconde.
+     *
+     * @param array{node_uid: string, role: string} $node
+     * @return array<string, mixed>|null
+     */
+    private function renamedHost(Connection $connection, int $endpointId, array $node): ?array
+    {
+        global $DB;
+
+        if (
+            $node['role'] !== PortainerMapper::ROLE_STANDALONE
+            || $node['node_uid'] !== PortainerMapper::endpointUid($endpointId)
+        ) {
+            return null;
+        }
+
+        return $DB->request([
+            'SELECT' => ['id'],
+            'FROM'   => Node::getTable(),
+            'WHERE'  => [
+                'plugin_dockerinventory_connections_id' => (int) $connection->getID(),
+                'endpoint_uid' => $endpointId,
+                'role'         => PortainerMapper::ROLE_STANDALONE,
+            ],
+            'ORDER'  => ['is_retired ASC', 'last_seen DESC', 'id DESC'],
+            'LIMIT'  => 1,
+        ])->current();
     }
 
     /**

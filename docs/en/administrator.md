@@ -241,6 +241,9 @@ Under GLPI 12, a private address must be allowed with `DockerContext`
 
 ### Podman
 
+A Podman host read through a **Portainer** connection is recognised the same way ("Podman Engine" component of
+`/version`): same name, same version, and the host already imported is kept.
+
 [Podman](https://docs.podman.io/en/latest/markdown/podman-system-service.1.html) serves an API compatible with Docker's:
 same connection type, same settings, same precautions (access to this API allows everything the account running it can
 do). The same proxy works, with the Podman socket (`/run/podman/podman.sock`, or

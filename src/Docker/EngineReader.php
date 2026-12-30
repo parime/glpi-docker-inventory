@@ -81,6 +81,11 @@ interface EngineReader
     public function info(int $endpointId): array;
 
     /**
+     * Après info() : erreur qui a empêché de reconnaître le moteur, ou null.
+     */
+    public function versionFailure(int $endpointId): ?EngineException;
+
+    /**
      * @return list<array<string, mixed>>
      * @throws EngineException
      */

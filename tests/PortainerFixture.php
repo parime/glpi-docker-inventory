@@ -94,6 +94,10 @@ final class PortainerFixture
             if (!is_array($endpoint)) {
                 throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
             }
+            if (($endpoint['podman'] ?? false) && $m[2] === 'services') {
+                // Podman n'a pas de Swarm et répond 404, pas 503 (relevé sur Podman 6.2.1).
+                throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
+            }
             if (!($endpoint['swarm'] ?? false)) {
                 // Docker répond 503 « This node is not a swarm manager » hors Swarm.
                 throw new \RuntimeException('HTTP 503 returned for "' . $path . '".');
@@ -110,7 +114,8 @@ final class PortainerFixture
 
             return (string) json_encode(self::stats($stats));
         }
-        $standalone = '#^/api/endpoints/(\d+)/docker/(info|containers/json|images/json|containers/([0-9a-f]+)/json)$#';
+        $standalone = '#^/api/endpoints/(\d+)/docker/'
+            . '(info|version|containers/json|images/json|containers/([0-9a-f]+)/json)$#';
         if (preg_match($standalone, $path, $m) === 1) {
             $endpoint = $fixture['docker'][$m[1]] ?? null;
             if (!is_array($endpoint)) {
