@@ -28,6 +28,7 @@ use GlpiPlugin\Dockerinventory\Importer;
 use GlpiPlugin\Dockerinventory\Node;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\Tests\DockerFixture;
 use GlpiPlugin\Dockerinventory\Tests\PortainerFixture;
 use GlpiPlugin\Dockerinventory\Version\VersionChange;
 use PHPUnit\Framework\TestCase;
@@ -442,6 +443,63 @@ final class ImporterTest extends TestCase
             'glpi_plugin_dockerinventory_services_nodes',
             ['plugin_dockerinventory_nodes_id' => (int) $host['id'], 'running_tasks' => 1]
         ));
+    }
+
+    public function testPodmanBehindPortainerKeepsTheHostAlreadyImported(): void
+    {
+        // Avant la reconnaissance : hôte enregistré sous l'identifiant que Podman change à chaque appel.
+        $this->fixture['docker']['2']['info']['ID'] = 'podman-' . bin2hex(random_bytes(4));
+        $this->fixture['docker']['2']['info']['ServerVersion'] = '6.2.1';
+        $this->importer()->import($this->connection());
+        $before = $this->hosts();
+        $this->assertSame([$this->fixture['docker']['2']['info']['ID']], array_column($before, 'node_uid'));
+
+        $this->fixture['docker']['2']['version'] = DockerFixture::PODMAN_VERSION;
+        foreach ([1, 2] as $run) {
+            $this->fixture['docker']['2']['info']['ID'] = 'podman-' . bin2hex(random_bytes(4)) . $run;
+            $report = $this->importer()->import($this->connection());
+            $this->assertSame(Connection::STATUS_OK, $report['status'], json_encode($report) ?: '');
+            $hosts = $this->hosts();
+            $this->assertSame(['endpoint:2'], array_column($hosts, 'node_uid'));
+            $this->assertSame((int) $before[0]['id'], (int) $hosts[0]['id']);
+            $this->assertSame('Podman 6.2.1', $hosts[0]['engine_version']);
+            $this->assertSame(0, (int) $hosts[0]['is_retired']);
+        }
+        $this->assertContains('/api/endpoints/2/docker/version', $this->requested);
+
+        // /version illisible : l'hôte reconnu n'est ni recréé ni retiré.
+        $this->failingPath = '/api/endpoints/2/docker/version';
+        $report = $this->importer()->import($this->connection());
+        $this->assertSame([['endpoint' => 'docker-recette', 'code' => 'unreachable']], $report['errors']);
+        $this->assertSame($hosts, $this->hosts());
+    }
+
+    public function testDockerBehindPortainerIsUnchanged(): void
+    {
+        $this->fixture['docker']['2']['version'] = DockerFixture::VERSION;
+        $this->importer()->import($this->connection());
+        $first = $this->hosts();
+        $this->assertSame([(string) $this->fixture['docker']['2']['info']['ID']], array_column($first, 'node_uid'));
+        $this->assertSame('27.3.1', $first[0]['engine_version']);
+
+        // /version sans réponse : l'import continue comme avant.
+        $this->failingPath = '/api/endpoints/2/docker/version';
+        $report = $this->importer()->import($this->connection());
+        $this->assertSame(Connection::STATUS_OK, $report['status'], json_encode($report) ?: '');
+        $hosts = $this->hosts();
+        $this->assertSame(array_column($first, 'id'), array_column($hosts, 'id'));
+        $this->assertSame('27.3.1', $hosts[0]['engine_version']);
+    }
+
+    /**
+     * @return list<array<string, mixed>> Lignes de l'hôte autonome, environnement 2.
+     */
+    private function hosts(): array
+    {
+        return array_values((new Node())->find([
+            'plugin_dockerinventory_connections_id' => $this->connectionId,
+            'endpoint_uid'                          => 2,
+        ]));
     }
 
     public function testVanishedComposeProjectIsRetiredNeverDeletedAndComesBack(): void

@@ -22,7 +22,7 @@ TOKENS = re.compile(r'^/api/users/(\d+)/tokens$')
 STACK_FILE = re.compile(r'^/api/stacks/(\d+)/file$')
 DOCKER = re.compile(r'^/api/endpoints/(\d+)/docker/(services|nodes|tasks|networks)$')
 # Hôte Docker autonome : informations, conteneurs, images, détail d'un conteneur.
-STANDALONE = re.compile(r'^/api/endpoints/(\d+)/docker/(info|containers/json|images/json|containers/([0-9a-f]+)/json)$')
+STANDALONE = re.compile(r'^/api/endpoints/(\d+)/docker/(info|version|containers/json|images/json|containers/([0-9a-f]+)/json)$')
 # Consommation d'un conteneur (#93), d'après
 # https://docs.docker.com/reference/api/engine/version/v1.47/#tag/Container/operation/ContainerStats
 STATS = re.compile(r'^/api/endpoints/(\d+)/docker/containers/([0-9a-f]+)/stats$')
@@ -114,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(404, {'message': 'No such container'})
                 return self.reply(200, detail)
             key = match.group(2).split('/')[0]
-            return self.reply(200, endpoint.get(key, {} if key == 'info' else []))
+            return self.reply(200, endpoint.get(key, {} if key in ('info', 'version') else []))
         return self.reply(404, {'message': 'Not found'})
 
 

@@ -564,7 +564,7 @@ final class PortainerMapper
 
         return [
             // Identifiant du moteur Docker ; à défaut, celui de l'environnement Portainer.
-            'node_uid'       => $id !== '' ? substr($id, 0, 64) : sprintf('endpoint:%d', $endpointId),
+            'node_uid'       => $id !== '' ? substr($id, 0, 64) : self::endpointUid($endpointId),
             'hostname'       => self::str($info['Name'] ?? null),
             'role'           => self::ROLE_STANDALONE,
             'availability'   => '',
@@ -572,6 +572,14 @@ final class PortainerMapper
             'engine_version' => self::str($info['ServerVersion'] ?? null),
             'address'        => $address,
         ];
+    }
+
+    /**
+     * Identifiant d'un hôte autonome dont le moteur n'en donne pas de fiable.
+     */
+    public static function endpointUid(int $endpointId): string
+    {
+        return sprintf('endpoint:%d', $endpointId);
     }
 
     /**

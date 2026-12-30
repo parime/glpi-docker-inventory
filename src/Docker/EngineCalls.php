@@ -23,9 +23,19 @@ namespace GlpiPlugin\Dockerinventory\Docker;
  * Lectures de l'API Docker Engine (https://docs.docker.com/reference/api/engine/), les mêmes que l'API
  * soit relayée par Portainer (PortainerClient) ou jointe directement (EngineClient, #79). La classe qui
  * l'utilise donne le préfixe des chemins et la requête GET.
+ *
+ * Podman y est reconnu au composant « Podman Engine » de /version
+ * (https://docs.docker.com/reference/api/engine/version/v1.47/#tag/System/operation/SystemVersion) : sa version est
+ * alors précédée de son nom, et l'identifiant de /info, qui change à chaque appel, est ignoré.
  */
 trait EngineCalls
 {
+    /** @var array<int, array{product: string, version: string, api: string}> */
+    private array $versions = [];
+
+    /** @var array<int, EngineException> Environnements dont /version n'a pas pu être lu. */
+    private array $versionFailures = [];
+
     /**
      * Préfixe des chemins de l'API Docker de cet environnement, sans barre à la fin.
      */
@@ -42,6 +52,13 @@ trait EngineCalls
      * Erreur d'une réponse qui n'est pas celle de l'API attendue.
      */
     abstract private function unexpected(): EngineException;
+
+    /**
+     * /version illisible : relève l'erreur, ou la lève si la lecture ne doit pas continuer.
+     *
+     * @throws EngineException
+     */
+    abstract private function versionUnreadable(int $endpointId, EngineException $e): void;
 
     /**
      * @return list<array<string, mixed>>
@@ -83,13 +100,61 @@ trait EngineCalls
     }
 
     /**
-     * Informations du moteur Docker d'un environnement autonome : nom d'hôte, version, identifiant.
+     * Informations du moteur d'un environnement autonome : nom d'hôte, version, identifiant (aucun pour Podman).
      *
      * @return array<string, mixed>
      */
     public function info(int $endpointId): array
     {
-        return $this->getObject($this->enginePath($endpointId) . '/info');
+        $info = $this->getObject($this->enginePath($endpointId) . '/info');
+        if (isset($info['ServerVersion']) && is_scalar($info['ServerVersion']) && $this->isPodman($endpointId)) {
+            unset($info['ID']);
+            $info['ServerVersion'] = EngineClient::PODMAN . ' ' . $info['ServerVersion'];
+        }
+
+        return $info;
+    }
+
+    /**
+     * Nom et version du moteur, version de son API ; lus une fois par environnement.
+     *
+     * @return array{product: string, version: string, api: string}
+     * @throws EngineException
+     */
+    public function version(int $endpointId = EngineClient::ENDPOINT_ID): array
+    {
+        if (!isset($this->versions[$endpointId])) {
+            $data = $this->getObject($this->enginePath($endpointId) . '/version');
+            $components = is_array($data['Components'] ?? null) ? $data['Components'] : [];
+            $this->versions[$endpointId] = [
+                'product' => in_array(EngineClient::PODMAN_COMPONENT, array_column($components, 'Name'), true)
+                    ? EngineClient::PODMAN
+                    : 'Docker',
+                'version' => is_scalar($data['Version'] ?? null) ? (string) $data['Version'] : '',
+                'api'     => is_scalar($data['ApiVersion'] ?? null) ? (string) $data['ApiVersion'] : '',
+            ];
+        }
+
+        return $this->versions[$endpointId];
+    }
+
+    /**
+     * Erreur qui a empêché de lire /version : le moteur est alors inconnu, et tenu pour un Docker.
+     */
+    public function versionFailure(int $endpointId): ?EngineException
+    {
+        return $this->versionFailures[$endpointId] ?? null;
+    }
+
+    private function isPodman(int $endpointId): bool
+    {
+        try {
+            return $this->version($endpointId)['product'] === EngineClient::PODMAN;
+        } catch (EngineException $e) {
+            $this->versionUnreadable($endpointId, $e);
+
+            return false;
+        }
     }
 
     /**

@@ -199,6 +199,7 @@ final class DockerConnectionTest extends TestCase
         $nodes = $this->rows(Node::getTable(), $id, 'node_uid');
         $this->assertSame(['endpoint:1'], array_keys($nodes));
         $this->assertSame('docker.exemple.test', $nodes['endpoint:1']['address']);
+        $this->assertSame('27.3.1', $nodes['endpoint:1']['engine_version']);
         $this->assertStringContainsString((string) $report['services'], $connection->importMessage($report));
 
         // Deuxième lecture : mêmes lignes ; puis plus aucun conteneur : rien n'est retiré.

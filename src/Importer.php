@@ -314,6 +314,11 @@ final class Importer
         $endpointId = (int) $endpoint['Id'];
         $endpointName = is_scalar($endpoint['Name'] ?? null) ? (string) $endpoint['Name'] : '';
         $info = $client->info($endpointId);
+        // Sans /version, un Podman déjà reconnu passerait pour un autre hôte : lecture remise à la prochaine.
+        $failure = $client->versionFailure($endpointId);
+        if ($failure !== null && $this->store->hasPodmanHost($connection, $endpointId)) {
+            throw $failure;
+        }
         $rawContainers = $client->containers($endpointId);
         if (PortainerMapper::resourcesHidden($endpoint, false, count($rawContainers))) {
             return false;

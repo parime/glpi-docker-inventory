@@ -56,7 +56,8 @@ final class EngineClient implements EngineReader
     /** Nom placé devant la version d'un Podman, « Podman 5.7.0 ». */
     public const PODMAN = 'Podman';
 
-    private const PODMAN_COMPONENT = 'Podman Engine';
+    /** Composant de /version qui désigne Podman. */
+    public const PODMAN_COMPONENT = 'Podman Engine';
 
     /** Type « Docker local » de Portainer (PortainerMapper::DOCKER_ENDPOINT_TYPES). */
     private const ENDPOINT_TYPE = 1;
@@ -66,9 +67,6 @@ final class EngineClient implements EngineReader
 
     /** @var array<string, mixed>|null */
     private ?array $info = null;
-
-    /** @var array{product: string, version: string, api: string}|null */
-    private ?array $version = null;
 
     /**
      * @param string $name Nom donné à l'environnement (celui de la connexion).
@@ -125,7 +123,7 @@ final class EngineClient implements EngineReader
 
     /**
      * Informations du moteur, lues une fois. Son identifiant n'est pas gardé : une connexion ne décrit
-     * qu'un hôte, reconnu par son environnement. La version d'un Podman est précédée de son nom.
+     * qu'un hôte, reconnu par son environnement. La version d'un Podman est précédée de son nom (EngineCalls).
      */
     public function info(int $endpointId): array
     {
@@ -135,51 +133,10 @@ final class EngineClient implements EngineReader
                 throw $this->unexpected();
             }
             unset($info['ID']);
-            if ($this->isPodman()) {
-                $info['ServerVersion'] = self::PODMAN . ' ' . self::str($info['ServerVersion']);
-            }
             $this->info = $info;
         }
 
         return $this->info;
-    }
-
-    /**
-     * Nom et version du moteur, version de son API ; lus une fois.
-     *
-     * @return array{product: string, version: string, api: string}
-     * @throws EngineException
-     */
-    public function version(): array
-    {
-        if ($this->version === null) {
-            $data = $this->getObject('/version');
-            $components = is_array($data['Components'] ?? null) ? $data['Components'] : [];
-            $this->version = [
-                'product' => in_array(self::PODMAN_COMPONENT, array_column($components, 'Name'), true)
-                    ? self::PODMAN
-                    : 'Docker',
-                'version' => self::str($data['Version'] ?? null),
-                'api'     => self::str($data['ApiVersion'] ?? null),
-            ];
-        }
-
-        return $this->version;
-    }
-
-    /**
-     * Un proxy qui refuse /version n'empêche pas la lecture : le moteur est alors tenu pour un Docker.
-     */
-    private function isPodman(): bool
-    {
-        try {
-            return $this->version()['product'] === self::PODMAN;
-        } catch (EngineException $e) {
-            if (in_array($e->getMessage(), [EngineException::FORBIDDEN, EngineException::NOT_FOUND], true)) {
-                return false;
-            }
-            throw $e;
-        }
     }
 
     /**
@@ -220,6 +177,16 @@ final class EngineClient implements EngineReader
     }
 
     /**
+     * Un proxy qui refuse /version n'empêche pas la lecture : le moteur est alors tenu pour un Docker.
+     */
+    private function versionUnreadable(int $endpointId, EngineException $e): void
+    {
+        if (!in_array($e->getMessage(), [EngineException::FORBIDDEN, EngineException::NOT_FOUND], true)) {
+            throw $e;
+        }
+    }
+
+    /**
      * @param array<string, scalar> $query
      * @return array<mixed>
      * @throws EngineException
@@ -240,10 +207,5 @@ final class EngineClient implements EngineReader
         }
 
         return $data;
-    }
-
-    private static function str(mixed $value): string
-    {
-        return is_scalar($value) ? (string) $value : '';
     }
 }
