@@ -114,7 +114,8 @@ final class PortainerFixture
 
             return (string) json_encode(self::stats($stats));
         }
-        $standalone = '#^/api/endpoints/(\d+)/docker/(info|version|containers/json|images/json|containers/([0-9a-f]+)/json)$#';
+        $standalone = '#^/api/endpoints/(\d+)/docker/'
+            . '(info|version|containers/json|images/json|containers/([0-9a-f]+)/json)$#';
         if (preg_match($standalone, $path, $m) === 1) {
             $endpoint = $fixture['docker'][$m[1]] ?? null;
             if (!is_array($endpoint)) {
