@@ -7,7 +7,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Changed
 
-- Affichage des éléments liés (tickets) aligné sur les droits de GLPI.
+- Affichage des éléments liés (tickets, utilisateurs) aligné sur les droits de GLPI.
 
 ## [0.28.0] - 2026-12-29
 
