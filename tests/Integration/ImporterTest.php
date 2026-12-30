@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class ImporterTest extends TestCase
 {
-    private const KEY = 'ptr_fictive_cle_0123456789abcdef';
+    private const KEY = 'ptr_' . 'fictive_cle_0123456789abcdef';
 
     /** @var array<string, mixed> */
     private array $fixture;

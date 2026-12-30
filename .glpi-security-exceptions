@@ -4,7 +4,6 @@
 # Clé d'API fictive des tests (« ptr_fictive_cle_… »), envoyée au faux Portainer de la suite ;
 # elle n'ouvre aucun service réel.
 gitleaks tests/Unit/PortainerClientTest.php:generic-api-key:29 : clé d'API fictive de test (ptr_fictive_cle_), aucun service réel
-gitleaks tests/Integration/ImporterTest.php:generic-api-key:41 : clé d'API fictive de test (ptr_fictive_cle_), aucun service réel
 
 # Parcours des pages (#118, mode bloquant) : anciennes adresses gardées pour les favoris, qui
 # redirigent vers la page de configuration (aucun écran propre, aucun menu n'y mène exprès).
