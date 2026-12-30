@@ -25,6 +25,7 @@ use DbUtils;
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Agent\AgentMapper;
 use GlpiPlugin\Dockerinventory\Compat\Base\ServiceBase;
+use GlpiPlugin\Dockerinventory\Drift\DriftComparator;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
@@ -125,6 +126,8 @@ class Service extends ServiceBase
                 __('Volumes sans sauvegarde déclarée', 'dockerinventory'),
                 'number',
             ],
+            // #87 : dérive entre la stack déclarée et ce qui tourne (ServiceDrift).
+            ServiceDrift::SEARCH_OPTION => ['drift_status', __('Dérive', 'dockerinventory'), 'specific'],
         ];
         $options = parent::rawSearchOptions();
         foreach ($own as $id => [$field, $name, $datatype]) {
@@ -227,6 +230,14 @@ class Service extends ServiceBase
 
             return htmlescape(self::kindLabels()[$value] ?? $value);
         }
+        if ($field === 'drift_status') {
+            $value = is_array($values) ? (string) ($values[$field] ?? '') : (string) $values;
+            $infos = ServiceDrift::statusInfos();
+
+            return TemplateRenderer::getInstance()->render('@dockerinventory/_drift_badge.html.twig', [
+                'info' => $infos[$value] ?? $infos[DriftComparator::STATUS_UNVERIFIED],
+            ]);
+        }
         if ($field === 'id' && ($options['searchopt']['datatype'] ?? '') === 'specific') {
             $result = ServiceScore::all()[(int) (is_array($values) ? ($values[$field] ?? 0) : $values)] ?? null;
 
@@ -246,12 +257,12 @@ class Service extends ServiceBase
      */
     public static function getSpecificValueToSelect($field, $name = '', $values = '', array $options = [])
     {
-        if ($field === 'kind') {
+        if ($field === 'kind' || $field === 'drift_status') {
             $value = is_array($values) ? (string) ($values[$field] ?? '') : (string) $values;
 
             return \Dropdown::showFromArray(
                 (string) $name,
-                self::kindLabels(),
+                $field === 'kind' ? self::kindLabels() : array_column(ServiceDrift::statusInfos(), 'label', 'code'),
                 ['display' => false, 'value' => $value] + $options
             );
         }
@@ -287,6 +298,8 @@ class Service extends ServiceBase
             'score'     => $score !== null ? ServiceScore::present($score) : null,
             // #85 : badge « combinaison à risque » sur la fiche, détail dans l'onglet Exposition.
             'combinations' => RiskCombination::forServices([(int) $ID => $this->fields])[(int) $ID] ?? [],
+            // #87 : écart avec le fichier de la stack, et même application dans les autres environnements.
+            'environments' => ServiceDrift::environments((int) $ID)['groups'],
             'combinations_url' => Exposure::getPageURL() . '&filter=' . Exposure::FILTER_COMBINATION,
         ]);
 
@@ -406,6 +419,7 @@ class Service extends ServiceBase
             'is_retired'   => (bool) ($row['is_retired'] ?? false),
             'date_retired' => (string) ($row['date_retired'] ?? ''),
             'last_seen'    => (string) ($row['last_seen'] ?? ''),
+            'drift'        => ServiceDrift::present($row),
         ];
     }
 

@@ -1,0 +1,56 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Détail de la dérive d'un service (#87) : déclaré dans le fichier de la stack, en place, résultat.
+   drift : ServiceDrift::present(). Seuls image, tag, empreinte et réplicas du fichier sont connus ici. #}
+<p>
+    {{ include('@dockerinventory/_drift_badge.html.twig', {info: drift.info, reason: drift.reason}) }}
+    <span class="ms-1">{{ drift.reason ?: drift.info.help }}</span>
+</p>
+{% if drift.items is not empty %}
+    <div class="table-responsive">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th>{{ __('Valeur', 'dockerinventory') }}</th>
+                    <th>{{ __('Déclaré dans la stack', 'dockerinventory') }}</th>
+                    <th>{{ __('En place', 'dockerinventory') }}</th>
+                    <th>{{ __('Résultat', 'dockerinventory') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in drift.items %}
+                    <tr>
+                        <td>{{ item.label }}</td>
+                        <td class="text-break">{{ item.expected ?: '-' }}</td>
+                        <td class="text-break">{{ item.actual ?: '-' }}</td>
+                        <td>
+                            {{ include('@dockerinventory/_drift_badge.html.twig', {
+                                info: item.info, reason: item.reason
+                            }) }}
+                            {% if item.reason %}
+                                <div class="small text-muted">{{ item.reason }}</div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+<p class="small text-muted mb-0">
+    {{ __('Relevé au dernier import de Portainer, sans rien y modifier.', 'dockerinventory') }}
+    {{ __('Avec un tag mobile (latest...), le même tag ne prouve pas la même image.', 'dockerinventory') }}
+</p>

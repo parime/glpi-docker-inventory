@@ -1,0 +1,53 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Carte « Versions par environnement » de la page des versions (#87).
+   comparison : ServiceDrift::environments() ; environments_url : réglage, vide sans le droit. #}
+<div class="card mb-3" id="dockerinventory-environments">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <h3 class="card-title mb-0">
+            <i class="ti ti-versions me-2" aria-hidden="true"></i>
+            {{- __('Même application selon l’environnement', 'dockerinventory') -}}
+        </h3>
+        {% if environments_url %}
+            <a href="{{ environments_url }}" class="btn btn-outline-secondary btn-sm ms-auto">
+                <i class="ti ti-settings me-1" aria-hidden="true"></i>
+                {{- __('Régler les environnements', 'dockerinventory') -}}
+            </a>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-0">
+            {{ __(
+                'Compare le même service de la même application entre production, recette, etc.',
+                'dockerinventory'
+            ) }}
+            {% if comparison.unknown > 0 %}
+                {{ _n(
+                    '%d service sans environnement connu : non vérifié.',
+                    '%d services sans environnement connu : non vérifiés.',
+                    comparison.unknown,
+                    'dockerinventory'
+                )|format(comparison.unknown) }}
+            {% endif %}
+            {% if comparison.groups is empty %}
+                {{ __('Aucune application reconnue dans deux environnements.', 'dockerinventory') }}
+            {% endif %}
+        </p>
+    </div>
+    {% if comparison.groups is not empty %}
+        {{ include('@dockerinventory/_environment_versions.html.twig', {groups: comparison.groups}) }}
+    {% endif %}
+</div>

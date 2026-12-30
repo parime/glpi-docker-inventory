@@ -21,6 +21,8 @@ namespace GlpiPlugin\Dockerinventory;
 
 use Appliance;
 use DbUtils;
+use GlpiPlugin\Dockerinventory\Drift\DriftComparator;
+use GlpiPlugin\Dockerinventory\Drift\StackDrift;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
 use GlpiPlugin\Dockerinventory\Version\VersionChange;
 
@@ -310,6 +312,12 @@ final class InventoryStore
         if (array_key_exists('hardening', $service)) {
             $values['hardening'] = (string) $service['hardening'];
         }
+        // Dérive et étiquette d'environnement (#87) : sources qui les ont lues (Portainer) seulement.
+        foreach (['drift_status', 'drift', 'environment_label'] as $field) {
+            if (array_key_exists($field, $service)) {
+                $values[$field] = (string) $service[$field];
+            }
+        }
         $existing = $DB->request([
             'SELECT' => ['id', 'image', 'tag', 'digest'],
             'FROM'   => $table,
@@ -336,6 +344,25 @@ final class InventoryStore
         VolumeBackup::refreshService($id);
 
         return $id;
+    }
+
+    /**
+     * Services déclarés dans le fichier d'une stack mais absents de ce qui est en place (#87) : noms
+     * seulement, recalculés à chaque import.
+     *
+     * @param array<string, array{id: int, appliances_id: int}> $stackRows Nom de la stack => ligne.
+     */
+    public function saveMissingServices(array $stackRows, StackDrift $drift): void
+    {
+        global $DB;
+
+        foreach ($stackRows as $name => $row) {
+            $DB->update(
+                self::STACKS_TABLE,
+                ['missing_services' => implode(', ', $drift->missing((string) $name))],
+                ['id' => $row['id']]
+            );
+        }
     }
 
     /**
@@ -429,6 +456,9 @@ final class InventoryStore
             // Plus aucune tâche connue : ni réplicas en cours, ni nœud.
             $values['date_retired'] = $this->now;
             $values['running_replicas'] = 0;
+            // #87 : la dérive relevée ne décrit plus rien.
+            $values['drift_status'] = DriftComparator::STATUS_UNVERIFIED;
+            $values['drift'] = null;
             $DB->delete(self::PLACEMENT_TABLE, ['plugin_dockerinventory_services_id' => $ids]);
         }
         $DB->update($table, $values, ['id' => $ids]);

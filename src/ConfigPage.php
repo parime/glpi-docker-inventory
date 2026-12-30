@@ -38,6 +38,11 @@ final class ConfigPage
      */
     public const TAB_SCORE = 'score';
     /**
+     * Environnements (#87) : à quel environnement appartient chaque stack. Écran hors de la barre
+     * d'onglets, ouvert depuis l'onglet des connexions et depuis la page des versions.
+     */
+    public const TAB_ENVIRONMENTS = 'environments';
+    /**
      * Gravité des écarts de namespace Kubernetes (#199) : écran hors de la barre d'onglets (elle doit
      * tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et depuis la
      * configuration à risque.
@@ -186,8 +191,9 @@ final class ConfigPage
      */
     public static function tab(string $requested): string
     {
-        return in_array($requested, [...self::TABS, self::TAB_SETUP, self::TAB_SEVERITIES, self::TAB_SCORE], true)
-            ? $requested : self::TAB_CONNECTIONS;
+        $screens = [self::TAB_SETUP, self::TAB_SEVERITIES, self::TAB_SCORE, self::TAB_ENVIRONMENTS];
+
+        return in_array($requested, [...self::TABS, ...$screens], true) ? $requested : self::TAB_CONNECTIONS;
     }
 
     /**

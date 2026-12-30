@@ -1,0 +1,22 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Badge de dérive (#87). info : ServiceDrift::statusInfos() ; reason (facultatif) : pourquoi. #}
+<span class="badge {{ tone.badge(info.color) }}" title="{{ reason|default('') ?: info.help }}"
+      data-dockerinventory-drift="{{ info.code }}">
+    <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
+</span>

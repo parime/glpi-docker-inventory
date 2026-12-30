@@ -99,6 +99,13 @@
                 </td>
                 <td class="text-nowrap">
                     {{ include('@dockerinventory/_status_badge.html.twig', {retired: service.is_retired}) }}
+                    {% if service.drift|default(null) %}
+                        <div class="mt-1">
+                            {{ include('@dockerinventory/_drift_badge.html.twig', {
+                                info: service.drift.info, reason: service.drift.reason
+                            }) }}
+                        </div>
+                    {% endif %}
                 </td>
                 <td class="text-nowrap">{{ service.last_seen|formatted_datetime }}</td>
             </tr>

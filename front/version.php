@@ -48,6 +48,7 @@ use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 
 // Sous-pages « Versions des images » (par défaut), « Images Harbor et vulnérabilités »
@@ -443,5 +444,9 @@ TemplateRenderer::getInstance()->display('@dockerinventory/versions.html.twig', 
     'age_old'        => ImageVersion::FILTER_AGE_OLD,
     'old_count'      => $data['old_count'],
     'image_max_age'  => Settings::imageMaxAge(),
+    // Même application à des versions différentes selon l'environnement (#87).
+    'comparison'     => ServiceDrift::environments(),
+    'environments_url' => Session::haveRight(Connection::RIGHTNAME, UPDATE)
+        ? ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS) : '',
 ]);
 Html::footer();

@@ -165,6 +165,16 @@ final class StackDrift
     }
 
     /**
+     * Nom d'un service Swarm dans le fichier : « docker stack deploy » le préfixe du nom de la stack.
+     */
+    public static function shortName(string $stackName, string $name): string
+    {
+        $prefix = $stackName . '_';
+
+        return $stackName !== '' && str_starts_with($name, $prefix) ? substr($name, strlen($prefix)) : $name;
+    }
+
+    /**
      * Images des tâches en cours, par service : pendant une mise à jour bloquée, elles diffèrent de
      * celle du service.
      *

@@ -68,6 +68,20 @@ final class PortainerClient
     }
 
     /**
+     * Fichier Compose d'une stack (#87, voir Drift\StackDrift). Il peut contenir des secrets : il reste en
+     * mémoire le temps de l'import, seuls l'image, l'étiquette et les réplicas en sont gardés.
+     */
+    public function stackFile(int $stackId): string
+    {
+        $content = $this->getObject(sprintf('/api/stacks/%d/file', $stackId))['StackFileContent'] ?? null;
+        if (!is_string($content)) {
+            throw new PortainerException(PortainerException::UNEXPECTED);
+        }
+
+        return $content;
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     public function services(int $endpointId): array

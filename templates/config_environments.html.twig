@@ -1,0 +1,127 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Écran « Environnements » de la page de configuration du plugin (#87) : à quel environnement
+   appartient chaque stack. Réglage seulement ; la comparaison se lit dans Parc > Inventaire Docker. #}
+<div class="container-fluid">
+    {{ include('@dockerinventory/_page_help.html.twig', {
+        page: 'environments',
+        purpose: __(
+            'Dire quelles stacks sont en production, en recette, etc. pour comparer leurs versions.',
+            'dockerinventory'
+        ),
+        expected: __(
+            'Vérifiez le tableau du bas ; ajoutez une règle pour chaque stack sans environnement.',
+            'dockerinventory'
+        ) ~ ' ' ~ __(
+            'Résultat : Parc > Inventaire Docker > Versions des images.',
+            'dockerinventory'
+        ),
+    }) }}
+    {{ include('@dockerinventory/_section_nav.html.twig') }}
+    {{ include('@dockerinventory/_setup_wizard_banner.html.twig') }}
+    <form method="post" action="{{ page_url }}" class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title mb-0">
+                <i class="ti ti-versions me-2" aria-hidden="true"></i>{{ __('Environnements', 'dockerinventory') }}
+            </h2>
+        </div>
+        <div class="card-body">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <p class="text-muted">
+                {{ __(
+                    'Ordre : étiquette Docker du service, puis première règle qui convient, puis application GLPI.',
+                    'dockerinventory'
+                ) }}
+            </p>
+            <div class="mb-3">
+                <label class="form-label" for="dockerinventory-environment-rules">
+                    {{ __('Règles, une par ligne : motif = environnement', 'dockerinventory') }}
+                </label>
+                <textarea class="form-control font-monospace" id="dockerinventory-environment-rules" rows="5"
+                          name="environment_rules" aria-describedby="dockerinventory-environment-rules-help"
+                          placeholder="*-prod = Production&#10;*-recette = Recette">{{ rules }}</textarea>
+                <div class="form-text" id="dockerinventory-environment-rules-help">
+                    {{ __(
+                        'Le motif est comparé au nom de la stack, de l’environnement Portainer et de la connexion.',
+                        'dockerinventory'
+                    ) }}
+                    {{ __('* remplace n’importe quel texte : *-prod couvre boutique-prod.', 'dockerinventory') }}
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="dockerinventory-environment-labels">
+                    {{ __('Étiquettes Docker lues, une par ligne', 'dockerinventory') }}
+                </label>
+                <textarea class="form-control font-monospace" id="dockerinventory-environment-labels" rows="4"
+                          name="environment_labels"
+                          aria-describedby="dockerinventory-environment-labels-help">{{ labels }}</textarea>
+                <div class="form-text" id="dockerinventory-environment-labels-help">
+                    {{ __('Pris en compte au prochain import.', 'dockerinventory') }}
+                    {{ __('Vide : valeurs par défaut (%s).', 'dockerinventory')|format(default_labels|join(', ')) }}
+                </div>
+            </div>
+            <button type="submit" name="save_environments" value="1" class="btn btn-primary">
+                <i class="ti ti-device-floppy me-1" aria-hidden="true"></i>{{ __('Enregistrer', 'dockerinventory') }}
+            </button>
+        </div>
+    </form>
+    <div class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title mb-0">
+                <i class="ti ti-list-check me-2" aria-hidden="true"></i>
+                {{- __('Environnement reconnu pour chaque stack', 'dockerinventory') -}}
+            </h2>
+        </div>
+        {% if detected is empty %}
+            <div class="card-body text-muted">
+                {{ __('Aucun service importé pour le moment.', 'dockerinventory') }}
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-sm card-table">
+                    <thead>
+                        <tr>
+                            <th>{{ __('Stack', 'dockerinventory') }}</th>
+                            <th>{{ __('Environnement Portainer', 'dockerinventory') }}</th>
+                            <th>{{ __('Connexion', 'dockerinventory') }}</th>
+                            <th>{{ __('Environnement', 'dockerinventory') }}</th>
+                            <th>{{ __('Reconnu par', 'dockerinventory') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in detected %}
+                            <tr>
+                                <td>{{ row.stack ?: '-' }}</td>
+                                <td>{{ row.endpoint ?: '-' }}</td>
+                                <td>{{ row.connection ?: '-' }}</td>
+                                <td>
+                                    {% if row.environment %}
+                                        {{ row.environment }}
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis">
+                                            {{- __('Inconnu', 'dockerinventory') -}}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ row.source ?: '-' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>

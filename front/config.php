@@ -19,6 +19,7 @@ use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Certificate;
 use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Drift\EnvironmentRules;
 use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
@@ -32,6 +33,7 @@ use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
 use GlpiPlugin\Dockerinventory\RiskCombination;
 use GlpiPlugin\Dockerinventory\Score\ScoreSettings;
+use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\ServiceScore;
 use GlpiPlugin\Dockerinventory\SetupWizard;
 
@@ -104,6 +106,22 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     ScoreSettings::restoreDefaults();
     Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     Html::redirect(ConfigPage::url(ConfigPage::TAB_SCORE));
+} elseif (isset($_POST['save_environments'])) {
+    // Environnements (#87) : règles et étiquettes Docker lues ; une règle mal écrite refuse le tout.
+    if (
+        EnvironmentRules::save(
+            (string) ($_POST['environment_rules'] ?? ''),
+            (string) ($_POST['environment_labels'] ?? '')
+        )
+    ) {
+        Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
+    } else {
+        Session::addMessageAfterRedirect(htmlescape(__(
+            'Réglages non enregistrés : une règle par ligne, sous la forme « *-prod = Production ».',
+            'dockerinventory'
+        )), false, ERROR);
+    }
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS));
 } elseif (isset($_POST['save_severities'])) {
     // Écarts de namespace Kubernetes (#199) : gravité de chacun.
     Hardening::saveSeverities(is_array($_POST['severity'] ?? null) ? $_POST['severity'] : []);
@@ -197,6 +215,7 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'add_url'   => Connection::getFormURL(),
         'severities_url' => ConfigPage::url(ConfigPage::TAB_SEVERITIES),
         'score_url'      => ConfigPage::url(ConfigPage::TAB_SCORE),
+        'environments_url' => ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS),
         // Encadré « Version du plugin » (#121), premier onglet seulement : un seul appel à GitHub.
         'plugin_version' => ConfigPage::pluginVersion(),
         'version_check'  => ConfigPage::versionCheck(),
@@ -248,6 +267,13 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'nav_title' => $navTitle,
         'page_url'  => ConfigPage::url(ConfigPage::TAB_SCORE),
     ] + ServiceScore::settingsView());
+} elseif ($tab === ConfigPage::TAB_ENVIRONMENTS) {
+    $renderer->display('@dockerinventory/config_environments.html.twig', [
+        'setup_wizard' => $setupWizard,
+        'tabs'      => $tabs,
+        'nav_title' => $navTitle,
+        'page_url'  => ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS),
+    ] + ServiceDrift::settingsView());
 } else {
     $checker = LifecycleChecker::current();
     $map = $checker->map();
