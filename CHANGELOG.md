@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-30
+
 ### Added
 
 - **Provenance et signature des images** (#76). Fiche du service et sous-page **Images Harbor et
