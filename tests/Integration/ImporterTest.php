@@ -177,6 +177,7 @@ final class ImporterTest extends TestCase
         );
         $this->assertTrue($this->connection()->update([
             'id' => $this->connectionId, 'url' => 'http://portainer.exemple.test', 'allow_http' => 1,
+            'api_key' => 'cle_fictive_http',
         ]));
         $_SESSION['MESSAGE_AFTER_REDIRECT'] = [];
     }
