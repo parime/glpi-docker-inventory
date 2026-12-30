@@ -7329,3 +7329,10 @@ msgstr ""
 #: src/VolumeBackup.php:268
 msgid "La déclaration n’a pas pu être enregistrée."
 msgstr ""
+
+#: src/Connection.php:546
+msgid ""
+"Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de "
+"nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert "
+"qu'au serveur pour lequel il a été saisi."
+msgstr ""

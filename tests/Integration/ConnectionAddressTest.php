@@ -132,6 +132,65 @@ final class ConnectionAddressTest extends TestCase
         $this->assertSame('https://kubernetes.exemple.test:6443', $this->connection($k8s)->fields['url']);
     }
 
+    /**
+     * Le secret enregistré reste lié à son serveur, pour chaque type de source.
+     */
+    public function testSavedSecretStaysWithItsServer(): void
+    {
+        $types = [Connection::TYPE_PORTAINER, Connection::TYPE_WUD, Connection::TYPE_HARBOR,
+            Connection::TYPE_KUBERNETES, Connection::TYPE_TRAEFIK];
+        foreach ($types as $type) {
+            $id = $this->add([
+                'type'    => $type,
+                'host'    => 'source.exemple.test',
+                'port'    => '8443',
+                'api_key' => 'cle_fictive_un',
+            ]);
+            $this->assertGreaterThan(0, $id, $type);
+            $same = ['id' => $id, 'host' => 'Source.exemple.test', 'port' => '8443', 'api_key' => ''];
+
+            // Même serveur : rien à saisir de nouveau, même avec un autre chemin.
+            $this->assertTrue($this->connection($id)->update($same + ['base_path' => '/base']), $type);
+            $this->assertTrue($this->connection($id)->update(['id' => $id, 'comment' => 'note']), $type);
+            $this->assertSame('cle_fictive_un', $this->connection($id)->getDecryptedApiKey(), $type);
+
+            // Autre hôte, autre port ou adresse complète, sans clé : rien n'est enregistré.
+            $others = [['host' => 'autre.exemple.test'], ['port' => '9443'], ['url' => 'https://autre.exemple.test']];
+            foreach ($others as $other) {
+                $this->assertFalse($this->connection($id)->update(['id' => $id] + $other), $type);
+                $saved = $this->connection($id);
+                $this->assertSame('https://source.exemple.test:8443/base', $saved->fields['url'], $type);
+                $this->assertSame('cle_fictive_un', $saved->getDecryptedApiKey(), $type);
+            }
+
+            // Clé saisie de nouveau : l'adresse change.
+            $this->assertTrue($this->connection($id)->update(
+                ['id' => $id, 'host' => 'autre.exemple.test', 'api_key' => 'cle_fictive_deux']
+            ), $type);
+            $saved = $this->connection($id);
+            $this->assertSame('autre.exemple.test', $saved->fields['host'], $type);
+            $this->assertSame('cle_fictive_deux', $saved->getDecryptedApiKey(), $type);
+        }
+    }
+
+    public function testProtocolChangeOrErasedSecret(): void
+    {
+        $id = $this->add([
+            'type'    => Connection::TYPE_WUD,
+            'host'    => 'wud.exemple.test',
+            'port'    => '3000',
+            'api_key' => 'cle_fictive_un',
+        ]);
+        $this->assertFalse($this->connection($id)->update(['id' => $id, 'allow_http' => 1]));
+        $this->assertSame('https://wud.exemple.test:3000', $this->connection($id)->fields['url']);
+
+        $this->assertTrue($this->connection($id)->update(['id' => $id, 'allow_http' => 1, '_clear_api_key' => 1]));
+        $this->assertSame('http://wud.exemple.test:3000', $this->connection($id)->fields['url']);
+        $this->assertSame('', $this->connection($id)->getDecryptedApiKey());
+        // Sans secret enregistré, l'adresse change librement.
+        $this->assertTrue($this->connection($id)->update(['id' => $id, 'host' => 'autre.exemple.test']));
+    }
+
     public function testInvalidFieldsAreRefused(): void
     {
         $base = ['type' => Connection::TYPE_HARBOR];

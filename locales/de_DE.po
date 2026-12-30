@@ -7003,3 +7003,6 @@ msgstr "Ein Bericht von Docker Bench oder kube-bench gehört zu einem Host oder 
 #, php-format
 msgid "Rapport importé : %1$s, %2$d contrôles en échec."
 msgstr "Bericht importiert: %1$s, %2$d fehlgeschlagene Prüfungen."
+
+msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
+msgstr "Verbindung nicht gespeichert: Die Serveradresse wurde geändert. Geben Sie den Schlüssel, das Token oder das Passwort erneut ein: Ein gespeichertes Geheimnis wird nur für den Server verwendet, für den es eingegeben wurde."

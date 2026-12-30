@@ -6919,3 +6919,6 @@ msgstr "Raport Docker Bench lub kube-bench przypisuje się do hosta lub węzła:
 #, php-format
 msgid "Rapport importé : %1$s, %2$d contrôles en échec."
 msgstr "Raport zaimportowany: %1$s, niezaliczone kontrole: %2$d."
+
+msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
+msgstr "Połączenie nie zostało zapisane: adres serwera uległ zmianie. Wprowadź ponownie klucz, token lub hasło: zapisany sekret jest używany tylko z serwerem, dla którego został wprowadzony."
