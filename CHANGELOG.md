@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [0.28.2] - 2026-12-30
 
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
 ### Changed
 
 - Connexions : le secret enregistré reste lié à son serveur ; le saisir de nouveau quand l'hôte, le port ou
