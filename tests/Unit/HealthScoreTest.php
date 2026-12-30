@@ -148,13 +148,14 @@ final class HealthScoreTest extends TestCase
         $unscanned = [HealthScore::VULNERABILITIES => ''] + self::PERFECT;
         $this->assertTrue(HealthScore::evaluate($unscanned, $settings)['capped']);
         // Critère connu, note déjà à B ou en dessous, ou pas de note : rien à limiter.
-        foreach ([
+        $unlimited = [
             self::PERFECT,
             [HealthScore::VULNERABILITIES => 'low'] + self::PERFECT,
             [HealthScore::VERSION => 'minor', HealthScore::REGISTRY => 'unmanaged'] + $unscanned,
             [HealthScore::EOL => 'eol'] + $unscanned,
             [],
-        ] as $levels) {
+        ];
+        foreach ($unlimited as $levels) {
             $this->assertFalse(HealthScore::evaluate($levels, $settings)['capped']);
         }
 
