@@ -6804,3 +6804,331 @@ msgstr "Report imported: %1$s, %2$d failed checks."
 
 msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
 msgstr "Connection not saved: the server address changed. Enter the key, token or password again: a saved secret is only used with the server it was entered for."
+
+#: templates/_nuclei_service.html.twig src/NucleiFinding.php:75
+msgid "Constats Nuclei"
+msgstr "Nuclei findings"
+
+#: templates/_nuclei_service.html.twig
+msgid "Tous les constats"
+msgstr "All findings"
+
+#: templates/_nuclei_service.html.twig templates/nuclei.html.twig
+msgid "Aucun fichier Nuclei importé."
+msgstr "No Nuclei file imported."
+
+#: templates/_nuclei_service.html.twig
+msgid "Aucun constat importé ne vise ce service."
+msgstr "No imported finding targets this service."
+
+#: templates/_nuclei_service.html.twig
+msgid "Cela ne prouve pas qu’il a été analysé ni qu’il est sans défaut."
+msgstr "This does not prove that it was scanned or that it has no flaw."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Constat"
+msgstr "Finding"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Observation"
+msgstr "Observation"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Détail et correction"
+msgstr "Details and fix"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Correction :"
+msgstr "Fix:"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Plus constaté"
+msgstr "No longer found"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Le dernier import ne montre pas ce constat, mais rien ne prouve qu’il a été vérifié."
+msgstr "The latest import does not show this finding, but nothing proves that it was checked."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Non revu dans le dernier import"
+msgstr "Not seen again in the latest import"
+
+#: templates/_nuclei_findings.html.twig
+#, php-format
+msgid "Vu le %s"
+msgstr "Seen on %s"
+
+#: templates/_nuclei_findings.html.twig
+#, php-format
+msgid "Première fois le %s"
+msgstr "First seen on %s"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Ajouté"
+msgstr "Added"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Crée un constat de test de sécurité dans GRC Manager."
+msgstr "Creates a security test finding in GRC Manager."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Ajouter à GRC"
+msgstr "Add to GRC"
+
+#: templates/_exposure_rows.html.twig
+#, php-format
+msgid "Gravité la plus haute : %s"
+msgstr "Highest severity: %s"
+
+#: templates/_exposure_rows.html.twig
+#, php-format
+msgid "Constats Nuclei : %d"
+msgstr "Nuclei findings: %d"
+
+#: templates/nuclei.html.twig
+msgid "Voir ce qu’un scan Nuclei, lancé par votre équipe, a trouvé sur les services exposés."
+msgstr "See what a Nuclei scan, run by your team, found on the exposed services."
+
+#: templates/nuclei.html.twig
+msgid "Déposez le fichier de résultats, puis traitez d’abord les constats critiques et hauts."
+msgstr "Upload the results file, then handle critical and high findings first."
+
+#: templates/nuclei.html.twig
+msgid "N’analysez que des services dont vous avez la charge, avec un accord écrit."
+msgstr "Only scan services you are responsible for, with a written agreement."
+
+#: templates/nuclei.html.twig
+msgid "Importer un fichier Nuclei"
+msgstr "Import a Nuclei file"
+
+#: templates/nuclei.html.twig
+msgid "Fichier de résultats (JSONL)"
+msgstr "Results file (JSONL)"
+
+#: templates/nuclei.html.twig
+msgid "Commande conseillée :"
+msgstr "Recommended command:"
+
+#: templates/nuclei.html.twig
+msgid "Fichier produit sans -matcher-status"
+msgstr "File produced without -matcher-status"
+
+#: templates/nuclei.html.twig
+msgid "Nuclei n’écrit alors que ce qu’il trouve : un constat absent reste ouvert."
+msgstr "Nuclei then only writes what it finds: a missing finding stays open."
+
+#: templates/nuclei.html.twig
+msgid "Pour clore les constats disparus, déclarez ici ce que le scan a vraiment couvert."
+msgstr "To close findings that disappeared, state here what the scan really covered."
+
+#: templates/nuclei.html.twig
+msgid "Cibles analysées, une par ligne"
+msgstr "Scanned targets, one per line"
+
+#: templates/nuclei.html.twig
+msgid "Date du scan (si le fichier est vide)"
+msgstr "Scan date (if the file is empty)"
+
+#: templates/nuclei.html.twig
+msgid "Ces cibles répondaient, et le scan a repris les mêmes modèles et filtres qu’avant."
+msgstr "These targets were responding, and the scan used the same templates and filters as before."
+
+#: templates/nuclei.html.twig
+msgid "Ouverts"
+msgstr "Open"
+
+#: templates/nuclei.html.twig
+msgid "Critiques et hauts"
+msgstr "Critical and high"
+
+#: templates/nuclei.html.twig
+msgid "Sans service"
+msgstr "No service"
+
+#: templates/nuclei.html.twig
+msgid "Non revus"
+msgstr "Not seen again"
+
+#: templates/nuclei.html.twig
+msgid "Plus constatés"
+msgstr "No longer found"
+
+#: templates/nuclei.html.twig
+msgid "Une cible sans constat n’est pas forcément saine : Nuclei n’écrit que ce qu’il trouve."
+msgstr "A target without findings is not necessarily healthy: Nuclei only writes what it finds."
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Constats non affichés, les moins graves : %d. Utilisez les filtres."
+msgstr "Findings not shown, the least severe: %d. Use the filters."
+
+#: templates/nuclei.html.twig
+msgid "Aucun constat ne correspond à ce filtre."
+msgstr "No finding matches this filter."
+
+#: templates/nuclei.html.twig
+msgid "Constats sans service rattaché"
+msgstr "Findings without a linked service"
+
+#: templates/nuclei.html.twig
+msgid "Aucune route ni aucun port publié de l’inventaire ne correspond à ces adresses."
+msgstr "No route or published port in the inventory matches these addresses."
+
+#: templates/nuclei.html.twig
+msgid "Vérifiez que la connexion est à jour ; le service peut aussi ne pas être un conteneur."
+msgstr "Check that the connection is up to date; the service may also not be a container."
+
+#: templates/nuclei.html.twig
+msgid "Imports"
+msgstr "Imports"
+
+#: templates/nuclei.html.twig
+msgid "Fichier"
+msgstr "File"
+
+#: templates/nuclei.html.twig
+msgid "Date du scan"
+msgstr "Scan date"
+
+#: templates/nuclei.html.twig
+msgid "Constats"
+msgstr "Findings"
+
+#: templates/nuclei.html.twig
+msgid "Nouveaux"
+msgstr "New"
+
+#: templates/nuclei.html.twig
+msgid "Couverture connue"
+msgstr "Known coverage"
+
+#: templates/nuclei.html.twig
+msgid "Lignes ignorées"
+msgstr "Ignored lines"
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Modèles relancés sans résultat : %d"
+msgstr "Templates run again without a match: %d"
+
+#: templates/nuclei.html.twig
+msgid "Cibles déclarées"
+msgstr "Declared targets"
+
+#: templates/nuclei.html.twig
+msgid "Inconnue"
+msgstr "Unknown"
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Cibles non analysées en entier : %d"
+msgstr "Targets not fully scanned: %d"
+
+#: templates/nuclei.html.twig
+msgid "Supprime aussi les constats que cet import est seul à montrer."
+msgstr "Also deletes the findings that only this import shows."
+
+#: front/nuclei.form.php:70
+msgid "Import supprimé."
+msgstr "Import deleted."
+
+#: src/NucleiFinding.php:76
+msgid "Constat Nuclei"
+msgstr "Nuclei finding"
+
+#: src/NucleiFinding.php:119
+msgid "Gravité donnée par le modèle Nuclei."
+msgstr "Severity given by the Nuclei template."
+
+#: src/NucleiFinding.php:127
+msgid "Information"
+msgstr "Information"
+
+#: src/NucleiFinding.php:131
+msgid "Simple information selon le modèle ; un panneau d’administration visible en fait souvent partie."
+msgstr "Information only according to the template; a visible administration panel is often one of these."
+
+#: src/NucleiFinding.php:145
+msgid "Rattaché par la route d’entrée (hôte et chemin)"
+msgstr "Linked by the ingress route (host and path)"
+
+#: src/NucleiFinding.php:146
+msgid "Rattaché par le port publié sur ce nœud"
+msgstr "Linked by the port published on this node"
+
+#: src/NucleiFinding.php:148
+msgid "Rattaché par le nom d’hôte seulement, sur un autre port : à vérifier"
+msgstr "Linked by the host name only, on another port: to be checked"
+
+#: src/NucleiFinding.php:161
+msgid "Le même modèle a été relancé sur la même cible sans rien trouver."
+msgstr "The same template was run again on the same target and found nothing."
+
+#: src/NucleiFinding.php:165
+msgid "Absent d’un scan dont les cibles et les modèles ont été déclarés identiques."
+msgstr "Missing from a scan whose targets and templates were declared identical."
+
+#: src/NucleiFinding.php:563
+msgid "Vous n’avez pas le droit d’ajouter ce constat."
+msgstr "You are not allowed to add this finding."
+
+#: src/NucleiFinding.php:570
+msgid "Placez-vous dans l’entité du constat avant de l’ajouter à GRC Manager."
+msgstr "Switch to the finding’s entity before adding it to GRC Manager."
+
+#: src/NucleiFinding.php:579
+msgid "Ce constat est déjà dans GRC Manager, n’est plus constaté ou n’a pas de gravité."
+msgstr "This finding is already in GRC Manager, is no longer found or has no severity."
+
+#: src/NucleiFinding.php:601
+msgid "GRC Manager a refusé ce constat."
+msgstr "GRC Manager refused this finding."
+
+#: src/NucleiFinding.php:605
+msgid "Constat ajouté à GRC Manager."
+msgstr "Finding added to GRC Manager."
+
+#: src/NucleiScan.php:53
+msgid "Imports Nuclei"
+msgstr "Nuclei imports"
+
+#: src/NucleiScan.php:54
+msgid "Import Nuclei"
+msgstr "Nuclei import"
+
+#: src/NucleiScan.php:101
+msgid "Format non reconnu : fichier JSONL de Nuclei attendu (options -jsonl -o)."
+msgstr "Unknown format: a Nuclei JSONL file is expected (options -jsonl -o)."
+
+#: src/NucleiScan.php:105
+msgid "Le fichier est vide : pour un scan sans constat, indiquez les cibles analysées et la date du scan."
+msgstr "The file is empty: for a scan without findings, enter the scanned targets and the scan date."
+
+#: src/NucleiScan.php:109
+#, php-format
+msgid "Le fichier compte plus de %1$d constats ou de %2$d lignes."
+msgstr "The file has more than %1$d findings or %2$d lines."
+
+#: src/NucleiScan.php:140
+#, php-format
+msgid "Cible analysée illisible : %s"
+msgstr "Unreadable scanned target: %s"
+
+#: src/NucleiScan.php:146
+msgid "Indiquez les cibles analysées et cochez la confirmation, ou laissez les deux vides."
+msgstr "Enter the scanned targets and tick the confirmation, or leave both empty."
+
+#: src/NucleiScan.php:195
+#, php-format
+msgid "Lignes illisibles ignorées : %1$d sur %2$d."
+msgstr "Unreadable lines ignored: %1$d of %2$d."
+
+#: src/NucleiScan.php:202
+#, php-format
+msgid "Cibles que Nuclei n’a pas pu analyser en entier : %d."
+msgstr "Targets that Nuclei could not fully scan: %d."
+
+#: src/NucleiScan.php:208
+#, php-format
+msgid "Import Nuclei : %1$d constats, dont %2$d nouveaux ; %3$d ne sont plus constatés."
+msgstr "Nuclei import: %1$d findings, %2$d of them new; %3$d are no longer found."

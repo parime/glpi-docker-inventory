@@ -6975,3 +6975,331 @@ msgstr "Rapporto importato: %1$s, %2$d controlli non superati."
 
 msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
 msgstr "Connessione non salvata: l'indirizzo del server è cambiato. Inserire di nuovo la chiave, il token o la password: un segreto salvato viene usato solo con il server per cui è stato inserito."
+
+#: templates/_nuclei_service.html.twig src/NucleiFinding.php:75
+msgid "Constats Nuclei"
+msgstr "Rilievi Nuclei"
+
+#: templates/_nuclei_service.html.twig
+msgid "Tous les constats"
+msgstr "Tutti i rilievi"
+
+#: templates/_nuclei_service.html.twig templates/nuclei.html.twig
+msgid "Aucun fichier Nuclei importé."
+msgstr "Nessun file Nuclei importato."
+
+#: templates/_nuclei_service.html.twig
+msgid "Aucun constat importé ne vise ce service."
+msgstr "Nessun rilievo importato riguarda questo servizio."
+
+#: templates/_nuclei_service.html.twig
+msgid "Cela ne prouve pas qu’il a été analysé ni qu’il est sans défaut."
+msgstr "Questo non prova che sia stato analizzato né che sia privo di difetti."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Constat"
+msgstr "Rilievo"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Observation"
+msgstr "Osservazione"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Détail et correction"
+msgstr "Dettaglio e correzione"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Correction :"
+msgstr "Correzione:"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Plus constaté"
+msgstr "Non più rilevato"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Le dernier import ne montre pas ce constat, mais rien ne prouve qu’il a été vérifié."
+msgstr "L’ultima importazione non mostra questo rilievo, ma nulla prova che sia stato verificato."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Non revu dans le dernier import"
+msgstr "Non rivisto nell’ultima importazione"
+
+#: templates/_nuclei_findings.html.twig
+#, php-format
+msgid "Vu le %s"
+msgstr "Visto il %s"
+
+#: templates/_nuclei_findings.html.twig
+#, php-format
+msgid "Première fois le %s"
+msgstr "Prima volta il %s"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Ajouté"
+msgstr "Aggiunto"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Crée un constat de test de sécurité dans GRC Manager."
+msgstr "Crea un rilievo di test di sicurezza in GRC Manager."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Ajouter à GRC"
+msgstr "Aggiungi a GRC"
+
+#: templates/_exposure_rows.html.twig
+#, php-format
+msgid "Gravité la plus haute : %s"
+msgstr "Gravità più alta: %s"
+
+#: templates/_exposure_rows.html.twig
+#, php-format
+msgid "Constats Nuclei : %d"
+msgstr "Rilievi Nuclei: %d"
+
+#: templates/nuclei.html.twig
+msgid "Voir ce qu’un scan Nuclei, lancé par votre équipe, a trouvé sur les services exposés."
+msgstr "Vedere cosa ha trovato sui servizi esposti una scansione Nuclei avviata dal vostro team."
+
+#: templates/nuclei.html.twig
+msgid "Déposez le fichier de résultats, puis traitez d’abord les constats critiques et hauts."
+msgstr "Caricate il file dei risultati, poi trattate prima i rilievi critici e alti."
+
+#: templates/nuclei.html.twig
+msgid "N’analysez que des services dont vous avez la charge, avec un accord écrit."
+msgstr "Analizzate solo servizi di cui siete responsabili, con un accordo scritto."
+
+#: templates/nuclei.html.twig
+msgid "Importer un fichier Nuclei"
+msgstr "Importa un file Nuclei"
+
+#: templates/nuclei.html.twig
+msgid "Fichier de résultats (JSONL)"
+msgstr "File dei risultati (JSONL)"
+
+#: templates/nuclei.html.twig
+msgid "Commande conseillée :"
+msgstr "Comando consigliato:"
+
+#: templates/nuclei.html.twig
+msgid "Fichier produit sans -matcher-status"
+msgstr "File prodotto senza -matcher-status"
+
+#: templates/nuclei.html.twig
+msgid "Nuclei n’écrit alors que ce qu’il trouve : un constat absent reste ouvert."
+msgstr "In tal caso Nuclei scrive solo ciò che trova: un rilievo assente resta aperto."
+
+#: templates/nuclei.html.twig
+msgid "Pour clore les constats disparus, déclarez ici ce que le scan a vraiment couvert."
+msgstr "Per chiudere i rilievi scomparsi, dichiarate qui ciò che la scansione ha realmente coperto."
+
+#: templates/nuclei.html.twig
+msgid "Cibles analysées, une par ligne"
+msgstr "Obiettivi analizzati, uno per riga"
+
+#: templates/nuclei.html.twig
+msgid "Date du scan (si le fichier est vide)"
+msgstr "Data della scansione (se il file è vuoto)"
+
+#: templates/nuclei.html.twig
+msgid "Ces cibles répondaient, et le scan a repris les mêmes modèles et filtres qu’avant."
+msgstr "Questi obiettivi rispondevano e la scansione ha usato gli stessi modelli e filtri di prima."
+
+#: templates/nuclei.html.twig
+msgid "Ouverts"
+msgstr "Aperti"
+
+#: templates/nuclei.html.twig
+msgid "Critiques et hauts"
+msgstr "Critici e alti"
+
+#: templates/nuclei.html.twig
+msgid "Sans service"
+msgstr "Senza servizio"
+
+#: templates/nuclei.html.twig
+msgid "Non revus"
+msgstr "Non rivisti"
+
+#: templates/nuclei.html.twig
+msgid "Plus constatés"
+msgstr "Non più rilevati"
+
+#: templates/nuclei.html.twig
+msgid "Une cible sans constat n’est pas forcément saine : Nuclei n’écrit que ce qu’il trouve."
+msgstr "Un obiettivo senza rilievi non è per forza sano: Nuclei scrive solo ciò che trova."
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Constats non affichés, les moins graves : %d. Utilisez les filtres."
+msgstr "Rilievi non mostrati, i meno gravi: %d. Usate i filtri."
+
+#: templates/nuclei.html.twig
+msgid "Aucun constat ne correspond à ce filtre."
+msgstr "Nessun rilievo corrisponde a questo filtro."
+
+#: templates/nuclei.html.twig
+msgid "Constats sans service rattaché"
+msgstr "Rilievi senza servizio collegato"
+
+#: templates/nuclei.html.twig
+msgid "Aucune route ni aucun port publié de l’inventaire ne correspond à ces adresses."
+msgstr "Nessuna route né porta pubblicata dell’inventario corrisponde a questi indirizzi."
+
+#: templates/nuclei.html.twig
+msgid "Vérifiez que la connexion est à jour ; le service peut aussi ne pas être un conteneur."
+msgstr "Verificate che la connessione sia aggiornata; il servizio potrebbe anche non essere un container."
+
+#: templates/nuclei.html.twig
+msgid "Imports"
+msgstr "Importazioni"
+
+#: templates/nuclei.html.twig
+msgid "Fichier"
+msgstr "File"
+
+#: templates/nuclei.html.twig
+msgid "Date du scan"
+msgstr "Data della scansione"
+
+#: templates/nuclei.html.twig
+msgid "Constats"
+msgstr "Rilievi"
+
+#: templates/nuclei.html.twig
+msgid "Nouveaux"
+msgstr "Nuovi"
+
+#: templates/nuclei.html.twig
+msgid "Couverture connue"
+msgstr "Copertura nota"
+
+#: templates/nuclei.html.twig
+msgid "Lignes ignorées"
+msgstr "Righe ignorate"
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Modèles relancés sans résultat : %d"
+msgstr "Modelli rieseguiti senza risultato: %d"
+
+#: templates/nuclei.html.twig
+msgid "Cibles déclarées"
+msgstr "Obiettivi dichiarati"
+
+#: templates/nuclei.html.twig
+msgid "Inconnue"
+msgstr "Sconosciuta"
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Cibles non analysées en entier : %d"
+msgstr "Obiettivi non analizzati per intero: %d"
+
+#: templates/nuclei.html.twig
+msgid "Supprime aussi les constats que cet import est seul à montrer."
+msgstr "Elimina anche i rilievi mostrati solo da questa importazione."
+
+#: front/nuclei.form.php:70
+msgid "Import supprimé."
+msgstr "Importazione eliminata."
+
+#: src/NucleiFinding.php:76
+msgid "Constat Nuclei"
+msgstr "Rilievo Nuclei"
+
+#: src/NucleiFinding.php:119
+msgid "Gravité donnée par le modèle Nuclei."
+msgstr "Gravità indicata dal modello Nuclei."
+
+#: src/NucleiFinding.php:127
+msgid "Information"
+msgstr "Informazione"
+
+#: src/NucleiFinding.php:131
+msgid "Simple information selon le modèle ; un panneau d’administration visible en fait souvent partie."
+msgstr "Semplice informazione secondo il modello; un pannello di amministrazione visibile ne fa spesso parte."
+
+#: src/NucleiFinding.php:145
+msgid "Rattaché par la route d’entrée (hôte et chemin)"
+msgstr "Collegato tramite la route di ingresso (host e percorso)"
+
+#: src/NucleiFinding.php:146
+msgid "Rattaché par le port publié sur ce nœud"
+msgstr "Collegato tramite la porta pubblicata su questo nodo"
+
+#: src/NucleiFinding.php:148
+msgid "Rattaché par le nom d’hôte seulement, sur un autre port : à vérifier"
+msgstr "Collegato solo tramite il nome host, su un’altra porta: da verificare"
+
+#: src/NucleiFinding.php:161
+msgid "Le même modèle a été relancé sur la même cible sans rien trouver."
+msgstr "Lo stesso modello è stato rieseguito sullo stesso obiettivo senza trovare nulla."
+
+#: src/NucleiFinding.php:165
+msgid "Absent d’un scan dont les cibles et les modèles ont été déclarés identiques."
+msgstr "Assente da una scansione i cui obiettivi e modelli sono stati dichiarati identici."
+
+#: src/NucleiFinding.php:563
+msgid "Vous n’avez pas le droit d’ajouter ce constat."
+msgstr "Non avete il diritto di aggiungere questo rilievo."
+
+#: src/NucleiFinding.php:570
+msgid "Placez-vous dans l’entité du constat avant de l’ajouter à GRC Manager."
+msgstr "Passate all’entità del rilievo prima di aggiungerlo a GRC Manager."
+
+#: src/NucleiFinding.php:579
+msgid "Ce constat est déjà dans GRC Manager, n’est plus constaté ou n’a pas de gravité."
+msgstr "Questo rilievo è già in GRC Manager, non è più rilevato o non ha gravità."
+
+#: src/NucleiFinding.php:601
+msgid "GRC Manager a refusé ce constat."
+msgstr "GRC Manager ha rifiutato questo rilievo."
+
+#: src/NucleiFinding.php:605
+msgid "Constat ajouté à GRC Manager."
+msgstr "Rilievo aggiunto a GRC Manager."
+
+#: src/NucleiScan.php:53
+msgid "Imports Nuclei"
+msgstr "Importazioni Nuclei"
+
+#: src/NucleiScan.php:54
+msgid "Import Nuclei"
+msgstr "Importazione Nuclei"
+
+#: src/NucleiScan.php:101
+msgid "Format non reconnu : fichier JSONL de Nuclei attendu (options -jsonl -o)."
+msgstr "Formato non riconosciuto: atteso un file JSONL di Nuclei (opzioni -jsonl -o)."
+
+#: src/NucleiScan.php:105
+msgid "Le fichier est vide : pour un scan sans constat, indiquez les cibles analysées et la date du scan."
+msgstr "Il file è vuoto: per una scansione senza rilievi, indicate gli obiettivi analizzati e la data della scansione."
+
+#: src/NucleiScan.php:109
+#, php-format
+msgid "Le fichier compte plus de %1$d constats ou de %2$d lignes."
+msgstr "Il file contiene più di %1$d rilievi o %2$d righe."
+
+#: src/NucleiScan.php:140
+#, php-format
+msgid "Cible analysée illisible : %s"
+msgstr "Obiettivo analizzato illeggibile: %s"
+
+#: src/NucleiScan.php:146
+msgid "Indiquez les cibles analysées et cochez la confirmation, ou laissez les deux vides."
+msgstr "Indicate gli obiettivi analizzati e spuntate la conferma, oppure lasciate entrambi vuoti."
+
+#: src/NucleiScan.php:195
+#, php-format
+msgid "Lignes illisibles ignorées : %1$d sur %2$d."
+msgstr "Righe illeggibili ignorate: %1$d su %2$d."
+
+#: src/NucleiScan.php:202
+#, php-format
+msgid "Cibles que Nuclei n’a pas pu analyser en entier : %d."
+msgstr "Obiettivi che Nuclei non ha potuto analizzare per intero: %d."
+
+#: src/NucleiScan.php:208
+#, php-format
+msgid "Import Nuclei : %1$d constats, dont %2$d nouveaux ; %3$d ne sont plus constatés."
+msgstr "Importazione Nuclei: %1$d rilievi, di cui %2$d nuovi; %3$d non sono più rilevati."

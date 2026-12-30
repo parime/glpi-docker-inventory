@@ -406,7 +406,8 @@ final class NucleiTest extends TestCase
     public function testRemovingAnImportRemovesOnlyItsOwnFindings(): void
     {
         $first = $this->import(
-            self::line('boutique.example.com', 'a', '2026-02-01') . self::line('boutique.example.com', 'b', '2026-02-01')
+            self::line('boutique.example.com', 'a', '2026-02-01')
+            . self::line('boutique.example.com', 'b', '2026-02-01')
         );
         $this->import(self::line('boutique.example.com', 'b', '2026-02-02'));
         $this->assertTrue(NucleiScan::remove($first));
@@ -460,22 +461,23 @@ final class NucleiTest extends TestCase
     {
         $this->import(self::fixture());
         $id = (int) $this->stored('CVE-2099-0001')['id'];
-        $received = [];
-        $add = static function (array $input) use (&$received): int {
-            $received[] = $input;
+        /** @var \ArrayObject<int, array<string, string>> $received */
+        $received = new \ArrayObject();
+        $add = static function (array $input) use ($received): int {
+            $received->append($input);
 
             return 42;
         };
         $this->assertFalse(NucleiFinding::sendToGrc($id, static fn (array $input): int => 0)['ok']);
-        $this->assertSame([], $received);
+        $this->assertCount(0, $received);
         $this->assertTrue(NucleiFinding::sendToGrc($id, $add)['ok']);
         $this->assertFalse(NucleiFinding::sendToGrc($id, $add)['ok']);
         $this->assertCount(1, $received);
+        $sent = $received[0] ?? [];
         $this->assertSame(
             ['boutique.example.com', '443', 'critical', '2026-05-04', 'CVE-2099-0001'],
             [
-                $received[0]['host'], $received[0]['port'], $received[0]['level'], $received[0]['date'],
-                $received[0]['cves'],
+                $sent['host'] ?? '', $sent['port'] ?? '', $sent['level'] ?? '', $sent['date'] ?? '', $sent['cves'] ?? '',
             ]
         );
         $this->assertSame(42, (int) $this->stored('CVE-2099-0001')['grc_finding']);

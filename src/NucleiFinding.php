@@ -515,13 +515,13 @@ class NucleiFinding extends NucleiFindingBase
      */
     public static function grcState(): array
     {
-        $findings = self::GRC_FINDINGS_CLASS;
         $page = self::GRC_PAGE_CLASS;
         if (
             !Plugin::isPluginActive(Exposure::GRC_PLUGIN)
-            || !class_exists($findings) || !method_exists($findings, 'addManual')
-            || !class_exists($page) || !method_exists($page, 'canManage') || !method_exists($page, 'canView')
-            || !method_exists($page, 'getSearchURL')
+            || !is_callable([self::GRC_FINDINGS_CLASS, 'addManual'])
+            || !is_callable([$page, 'canManage'])
+            || !is_callable([$page, 'canView'])
+            || !is_callable([$page, 'getSearchURL'])
         ) {
             return ['available' => false, 'can_add' => false, 'page_url' => ''];
         }
@@ -540,11 +540,10 @@ class NucleiFinding extends NucleiFindingBase
     private static function grcAdder(): ?\Closure
     {
         $class = self::GRC_FINDINGS_CLASS;
-        if (!self::grcState()['can_add'] || !method_exists($class, 'addManual')) {
-            return null;
-        }
 
-        return static fn (array $input): int => (int) $class::addManual($input);
+        return self::grcState()['can_add']
+            ? static fn (array $input): int => (int) $class::addManual($input)
+            : null;
     }
 
     /**

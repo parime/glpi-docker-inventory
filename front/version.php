@@ -54,8 +54,9 @@ use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 // (?view=harbor), « Bancs de conformité » (?view=benchmarks, #75, rangé sous Configuration à risque),
 // « Analyses importées » (?view=scans, #73), « Fin de support des images »
 // (?view=eol), « Exposition » (?view=exposure, #72), « Constats Nuclei » (?view=nuclei,
-// #74, rangé sous Exposition), « Configuration à risque » (?view=hardening, #71), « Accès et activité » (?view=access, #90) et « Utilisateurs Portainer » (?view=access_portainer,
-// #81, rangé sous Accès et activité) de l'entrée Parc > Inventaire Docker : lecture seule, droit de
+// #74, rangé sous Exposition), « Configuration à risque » (?view=hardening, #71), « Accès et activité »
+// (?view=access, #90) et « Utilisateurs Portainer » (?view=access_portainer, #81, rangé sous Accès et
+// activité) de l'entrée Parc > Inventaire Docker : lecture seule, droit de
 // lecture du plugin, entités actives.
 Session::checkRight(Service::RIGHTNAME, READ);
 
