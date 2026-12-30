@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-30
+
 ### Added
 
 - **Récapitulatif périodique par e-mail** (#86). Un message par entité (jour, semaine ou mois) avec les
