@@ -25,7 +25,12 @@ use GLPIKey;
 use GlpiPlugin\Dockerinventory\Agent\AgentInventoryImporter;
 use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
 use GlpiPlugin\Dockerinventory\Compat\Http;
+use GlpiPlugin\Dockerinventory\Falco\FalcoClient;
+use GlpiPlugin\Dockerinventory\Falco\FalcoContext;
+use GlpiPlugin\Dockerinventory\Falco\FalcoImporter;
+use GlpiPlugin\Dockerinventory\Falco\FalcoMapper;
 use GlpiPlugin\Dockerinventory\Harbor\ArtifactFindings;
+use GlpiPlugin\Dockerinventory\Harbor\ArtifactSboms;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Helm\ChartRepository;
@@ -87,6 +92,8 @@ use Session;
  *   jamais réaffiché ; lecture sur clic seulement des routes appliquées (#80).
  * - Proxmox VE : adresse d'un nœud (HTTPS), jeton d'API d'un compte au rôle PVEAuditor (identifiant dans
  *   `username`, secret chiffré, jamais réaffiché), certificat d'autorité facultatif ; conteneurs LXC (#82).
+ * - Falco : adresse de Falcosidekick-UI, utilisateur et mot de passe facultatifs (chiffré, jamais réaffiché),
+ *   priorité la moins grave lue, durée de conservation et priorité des tickets proposés (#202).
  * Le type se choisit à la création et ne change plus.
  *
  * Réservé aux administrateurs de la configuration de GLPI (droit « Configuration » en
@@ -121,6 +128,9 @@ class Connection extends ConnectionBase
     /** Conteneurs LXC de Proxmox VE (#82). */
     public const TYPE_PROXMOX = 'proxmox';
 
+    /** Alertes d'exécution de Falco, lues dans Falcosidekick-UI (#202). */
+    public const TYPE_FALCO = 'falco';
+
     /** Types dont l'import donne des services (applications, tickets réglés sur la connexion). */
     public const WORKLOAD_TYPES = [self::TYPE_PORTAINER, self::TYPE_KUBERNETES];
 
@@ -148,12 +158,18 @@ class Connection extends ConnectionBase
             self::TYPE_TRAEFIK => 'Traefik',
             self::TYPE_AGENT   => __("Inventaire de l'agent GLPI", 'dockerinventory'),
             self::TYPE_PROXMOX => 'Proxmox VE',
+            self::TYPE_FALCO   => 'Falco (Falcosidekick-UI)',
         ];
     }
 
     public function isProxmox(): bool
     {
         return ($this->fields['type'] ?? self::TYPE_PORTAINER) === self::TYPE_PROXMOX;
+    }
+
+    public function isFalco(): bool
+    {
+        return ($this->fields['type'] ?? self::TYPE_PORTAINER) === self::TYPE_FALCO;
     }
 
     public function isAgent(): bool
@@ -381,6 +397,10 @@ class Connection extends ConnectionBase
                 return true;
             }
             $this->fields['type'] = $type;
+            // Un objet neuf n'a pas les valeurs par défaut de la base : elles sont proposées ici.
+            $this->fields['falco_priority'] = FalcoMapper::WARNING;
+            $this->fields['falco_retention'] = FalcoImporter::DEFAULT_RETENTION;
+            $this->fields['falco_ticket_priority'] = -1;
         }
         $report = json_decode((string) ($this->fields['last_import_report'] ?? ''), true);
         $actions = match (true) {
@@ -390,6 +410,7 @@ class Connection extends ConnectionBase
             $this->isTraefik() => 'traefik_actions',
             $this->isAgent()   => 'agent_actions',
             $this->isProxmox() => 'proxmox_actions',
+            $this->isFalco()   => 'falco_actions',
             default           => 'connection_actions',
         };
 
@@ -402,6 +423,9 @@ class Connection extends ConnectionBase
             'is_traefik'  => $this->isTraefik(),
             'is_agent'    => $this->isAgent(),
             'is_proxmox'  => $this->isProxmox(),
+            'is_falco'    => $this->isFalco(),
+            'falco_priorities' => RuntimeAlert::priorityChoices(),
+            'falco_max_retention' => FalcoImporter::MAX_RETENTION,
             'excluded_default' => KubernetesMapper::DEFAULT_EXCLUDED,
             'type_label'  => self::typeLabels()[(string) $this->fields['type']] ?? '',
             'has_api_key' => trim((string) ($this->fields['api_key'] ?? '')) !== '',
@@ -418,6 +442,7 @@ class Connection extends ConnectionBase
                 'report'        => is_array($report) ? $report : null,
                 'error_labels'  => self::errorLabels(),
                 'metrics_message' => trim(ServiceSizing::metricsMessage(is_array($report) ? $report : [])),
+                'sbom_message'  => trim(self::harborSbomMessage($scanReport['sboms'] ?? [])),
                 'warning_labels' => self::warningLabels(),
                 'gaps'          => ImageVersion::gapInfos(),
                 'context_class' => match (true) {
@@ -426,6 +451,7 @@ class Connection extends ConnectionBase
                     $this->isKubernetes() => KubernetesContext::class,
                     $this->isTraefik() => TraefikContext::class,
                     $this->isProxmox() => ProxmoxContext::class,
+                    $this->isFalco() => FalcoContext::class,
                     default           => Portainer\PortainerContext::class,
                 },
                 'registry_host' => $this->isHarbor() ? RegistryResolver::harborHost(
@@ -569,10 +595,13 @@ class Connection extends ConnectionBase
             unset($input['k8s_excluded_namespaces'], $input['k8s_trivy_operator'], $input['helm_repositories']);
         }
         if ($type !== self::TYPE_HARBOR) {
-            unset($input['harbor_details']);
-        } elseif (array_key_exists('harbor_details', $input)) {
-            // Détail des vulnérabilités des images déployées (#92).
-            $input['harbor_details'] = (int) (bool) $input['harbor_details'];
+            unset($input['harbor_details'], $input['harbor_sbom']);
+        }
+        // Détail des vulnérabilités (#92) et SBOM (#77) des images déployées.
+        foreach (['harbor_details', 'harbor_sbom'] as $option) {
+            if (array_key_exists($option, $input)) {
+                $input[$option] = (int) (bool) $input[$option];
+            }
         }
         if ($type === self::TYPE_AGENT) {
             // Lecture dans la base de GLPI : ni adresse, ni compte, ni secret.
@@ -602,11 +631,14 @@ class Connection extends ConnectionBase
             $input['measure_usage'] = (int) (bool) $input['measure_usage'];
         }
 
+        $input = self::prepareFalco($input, $type);
+
         // Clé (ou mot de passe WUD) laissée vide en modification : celle enregistrée est conservée.
         // Case « Effacer le mot de passe » (WUD sans authentification) : vidée explicitement.
         // Elle reste liée à son serveur : autre adresse, clé à saisir de nouveau (ou à effacer).
         $key = trim((string) ($input['api_key'] ?? ''));
-        if (!empty($input['_clear_api_key']) && ($this->isWud() || $this->isHarbor() || $this->isTraefik())) {
+        $optional = [self::TYPE_WUD, self::TYPE_HARBOR, self::TYPE_TRAEFIK, self::TYPE_FALCO];
+        if (!empty($input['_clear_api_key']) && in_array($type, $optional, true)) {
             $input['api_key'] = '';
         } elseif ($type === self::TYPE_AGENT) {
             unset($input['api_key']);
@@ -658,8 +690,36 @@ class Connection extends ConnectionBase
         unset($input['last_import_date'], $input['last_import_status'], $input['last_import_report']);
         unset($input['last_scan_date'], $input['last_scan_status'], $input['last_scan_report']);
         unset($input['last_rbac_date'], $input['last_rbac_status'], $input['last_rbac_report']);
-        unset($input['pve_templates']);
+        unset($input['pve_templates'], $input['falco_cursor']);
         unset($input['last_trivy_date'], $input['last_trivy_status'], $input['last_trivy_report']);
+
+        return $input;
+    }
+
+    /**
+     * Réglages d'une connexion Falco (#202), ramenés aux valeurs possibles ; retirés des autres types.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    private static function prepareFalco(array $input, string $type): array
+    {
+        if ($type !== self::TYPE_FALCO) {
+            unset($input['falco_priority'], $input['falco_retention'], $input['falco_ticket_priority']);
+
+            return $input;
+        }
+        if (array_key_exists('falco_priority', $input)) {
+            $input['falco_priority'] = FalcoImporter::priority($input['falco_priority']);
+        }
+        if (array_key_exists('falco_retention', $input)) {
+            $input['falco_retention'] = FalcoImporter::retention((int) $input['falco_retention']);
+        }
+        if (array_key_exists('falco_ticket_priority', $input)) {
+            $rank = filter_var($input['falco_ticket_priority'], FILTER_VALIDATE_INT);
+            $input['falco_ticket_priority'] = isset(RuntimeAlert::priorityInfos()[$rank === false ? -1 : $rank])
+                ? $rank : RuntimeAlert::NO_TICKET;
+        }
 
         return $input;
     }
@@ -848,8 +908,15 @@ class Connection extends ConnectionBase
         if (in_array('harbor_details', $this->updates, true) && (int) $this->fields['harbor_details'] === 0) {
             ArtifactFindings::forget((int) $this->getID());
         }
+        if (in_array('harbor_sbom', $this->updates, true) && (int) $this->fields['harbor_sbom'] === 0) {
+            ArtifactSboms::forget((int) $this->getID());
+        }
         if (in_array('helm_repositories', $this->updates, true)) {
             HelmInventory::forgetChecks((int) $this->getID());
+        }
+        if (in_array('entities_id', $this->updates, true) && $this->isFalco()) {
+            // Autre entité : les alertes suivent aussitôt, avec les services de cette entité (#202).
+            FalcoImporter::link($this);
         }
     }
 
@@ -863,6 +930,7 @@ class Connection extends ConnectionBase
         $where = ['plugin_dockerinventory_connections_id' => (int) $this->getID()];
         $DB->delete(HarborArtifact::getTable(), $where);
         ArtifactFindings::forget((int) $this->getID());
+        ArtifactSboms::forget((int) $this->getID());
         $DB->delete(HarborImporter::PROJECTS_TABLE, $where);
         UsageStore::forget($where);
         // Revue des droits Kubernetes (#90) : lignes lues dans le cluster.
@@ -877,6 +945,8 @@ class Connection extends ConnectionBase
         $DB->delete(NamespaceInventory::TABLE, $where);
         // Releases Helm (#88).
         $DB->delete(HelmInventory::TABLE, $where);
+        // Alertes d'exécution (#202) ; les tickets restent.
+        $DB->delete(RuntimeAlert::getTable(), $where);
     }
 
     /**
@@ -962,6 +1032,18 @@ class Connection extends ConnectionBase
         );
     }
 
+    /**
+     * Client de lecture de ce Falcosidekick-UI (adresse enregistrée seulement).
+     */
+    public function getFalcoClient(): FalcoClient
+    {
+        return new FalcoClient(
+            (string) $this->fields['url'],
+            (string) ($this->fields['username'] ?? ''),
+            $this->getDecryptedApiKey()
+        );
+    }
+
     public function getRegistryClient(): RegistryClient
     {
         return RegistryClient::harbor(
@@ -1027,7 +1109,33 @@ class Connection extends ConnectionBase
             __('Tickets de vulnérabilité : %1$d créé(s), %2$d suivi(s) ajouté(s).', 'dockerinventory'),
             $created,
             $followups
-        )) . self::harborDetailsMessage($details);
+        )) . self::harborDetailsMessage($details)
+            . self::harborSbomMessage(is_array($report['sboms'] ?? null) ? $report['sboms'] : []);
+    }
+
+    /**
+     * Fin du message d'une lecture de Harbor : SBOM des images déployées (#77), si la connexion les lit.
+     *
+     * @param array<string, mixed> $sboms Voir ArtifactSboms::refresh().
+     */
+    public static function harborSbomMessage(array $sboms): string
+    {
+        if (empty($sboms['enabled'])) {
+            return '';
+        }
+        $failed = count(is_array($sboms['failed'] ?? null) ? $sboms['failed'] : []);
+        $error = (string) ($sboms['error'] ?? '');
+
+        return ' ' . sprintf(
+            __('SBOM : %1$d lu(s), %2$d à lire, %3$d image(s) déployée(s) sans SBOM dans Harbor.', 'dockerinventory'),
+            (int) ($sboms['read'] ?? 0),
+            (int) ($sboms['pending'] ?? 0),
+            (int) ($sboms['without'] ?? 0)
+        ) . ($failed === 0 ? '' : ' ' . sprintf(__('SBOM illisibles : %d.', 'dockerinventory'), $failed))
+            . ($error === '' ? '' : ' ' . sprintf(
+                __('Lecture des SBOM arrêtée : %s', 'dockerinventory'),
+                self::errorLabels()[$error] ?? $error
+            ));
     }
 
     /**
@@ -1076,6 +1184,7 @@ class Connection extends ConnectionBase
             $this->isTraefik() => (new TraefikReader())->read($this),
             $this->isAgent()   => (new AgentInventoryImporter())->import($this),
             $this->isProxmox() => (new ProxmoxImporter())->import($this),
+            $this->isFalco()   => (new FalcoImporter())->import($this),
             default           => (new Importer())->import($this),
         };
     }
@@ -1107,6 +1216,9 @@ class Connection extends ConnectionBase
         }
         if ($this->isProxmox()) {
             return ProxmoxImporter::message($report);
+        }
+        if ($this->isFalco()) {
+            return FalcoImporter::message($report);
         }
         if ($this->isWud()) {
             return sprintf(
@@ -1753,6 +1865,9 @@ class Connection extends ConnectionBase
         if ($this->isProxmox()) {
             return ProxmoxImporter::test($this->getProxmoxClient());
         }
+        if ($this->isFalco()) {
+            return FalcoImporter::test($this->getFalcoClient());
+        }
         $client ??= $this->getClient();
         try {
             $endpoints = $client->endpoints();
@@ -1934,7 +2049,8 @@ class Connection extends ConnectionBase
             WudException::UNEXPECTED => __("Réponse inattendue : est-ce bien What's Up Docker ?", 'dockerinventory'),
             WudException::UNREACHABLE => __('WUD injoignable (réseau, certificat, délai...).', 'dockerinventory'),
             Http::URL_NOT_ALLOWED => Http::urlNotAllowedLabel(),
-        ] + ProxmoxImporter::errorLabels() + self::kubernetesErrorLabels() + self::registryErrorLabels();
+        ] + ProxmoxImporter::errorLabels() + FalcoImporter::errorLabels() + self::kubernetesErrorLabels()
+            + self::registryErrorLabels();
     }
 
     /**
@@ -2046,6 +2162,7 @@ class Connection extends ConnectionBase
             $this->isKubernetes() => 'https://kubernetes.exemple.test:6443',
             $this->isTraefik() => 'https://traefik.exemple.test',
             $this->isProxmox() => 'https://proxmox.exemple.test:8006',
+            $this->isFalco() => 'https://falco.exemple.test:2802',
             default           => 'https://portainer.exemple.test:9443',
         };
     }
@@ -2087,6 +2204,9 @@ class Connection extends ConnectionBase
         }
         if ($name === Install\Installer::CRON_PROXMOX) {
             return ['description' => __('Lecture des conteneurs LXC de Proxmox VE', 'dockerinventory')];
+        }
+        if ($name === Install\Installer::CRON_FALCO) {
+            return ['description' => __('Lecture des alertes d’exécution de Falco', 'dockerinventory')];
         }
         if ($name === Install\Installer::CRON_WUD) {
             return ['description' => __("Lecture des versions des images depuis What's Up Docker", 'dockerinventory')];
@@ -2190,6 +2310,14 @@ class Connection extends ConnectionBase
     }
 
     /**
+     * Tâche automatique (toutes les heures) : alertes d'exécution de chaque connexion Falco active (#202).
+     */
+    public static function cronFalcoimport(CronTask $task): int
+    {
+        return self::cronImport($task, self::TYPE_FALCO);
+    }
+
+    /**
      * Import de chaque connexion active d'un type, avec son message dans le journal de la tâche.
      */
     private static function cronImport(CronTask $task, string $type): int
@@ -2204,7 +2332,7 @@ class Connection extends ConnectionBase
                 continue;
             }
             $report = $connection->runImport();
-            $task->addVolume((int) $report['services']);
+            $task->addVolume((int) ($report['new'] ?? $report['services'] ?? 0));
             $task->log($connection->fields['name'] . ' : ' . $connection->importMessage($report));
             $done++;
         }

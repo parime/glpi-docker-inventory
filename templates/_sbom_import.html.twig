@@ -1,0 +1,63 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Dépôt d'un SBOM (#77), pour qui peut importer une analyse : form_url, max_mb. #}
+{% if can_create %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title mb-0">
+                <i class="ti ti-upload me-2" aria-hidden="true"></i>
+                {{- __('Importer un SBOM', 'dockerinventory') -}}
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{{ form_url }}" enctype="multipart/form-data" class="row g-2 align-items-end">
+                <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                <div class="col-md-5">
+                    <label class="form-label" for="dockerinventory-sbom-report">
+                        {{ __('Fichier SPDX ou CycloneDX (JSON)', 'dockerinventory') }}
+                    </label>
+                    <input type="file" class="form-control" id="dockerinventory-sbom-report" name="report"
+                           accept=".json,application/json" required>
+                    <div class="form-hint">{{ __('%d Mo au plus.', 'dockerinventory')|format(max_mb) }}</div>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label" for="dockerinventory-sbom-reference">
+                        {{ __('Image décrite (facultatif)', 'dockerinventory') }}
+                    </label>
+                    <input type="text" class="form-control" id="dockerinventory-sbom-reference" name="reference"
+                           maxlength="300" placeholder="registre.exemple.test/boutique/web:2.4.1">
+                    <div class="form-hint">
+                        {{ __('Nécessaire si le fichier ne la nomme pas.', 'dockerinventory') }}
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" name="import_sbom" value="1" class="btn btn-primary w-100">
+                        <i class="ti ti-upload me-1" aria-hidden="true"></i>{{ __('Importer', 'dockerinventory') }}
+                    </button>
+                </div>
+            </form>
+            <p class="small text-muted mt-3 mb-1">
+                <i class="ti ti-terminal-2 me-1" aria-hidden="true"></i>
+                {{ __('Fichiers acceptés, produits par vos outils (en CI par exemple) :', 'dockerinventory') }}
+            </p>
+            <ul class="small text-muted mb-0">
+                <li><code>trivy image --format cyclonedx --output sbom.json IMAGE</code></li>
+                <li><code>trivy image --format spdx-json --output sbom.json IMAGE</code></li>
+                <li><code>syft IMAGE -o spdx-json=sbom.json</code></li>
+            </ul>
+        </div>
+    </div>
+{% endif %}

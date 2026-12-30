@@ -350,6 +350,7 @@ final class ServiceScoreTest extends TestCase
             HealthScore::VERSION         => 'major',
             HealthScore::REGISTRY        => 'managed',
             HealthScore::TAG             => HealthScore::LEVEL_VERSIONED,
+            HealthScore::RUNTIME         => '',
         ], self::levels($score));
 
         // Explication : le plus coûteux d'abord, avec un conseil pour chaque perte.

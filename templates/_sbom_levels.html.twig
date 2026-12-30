@@ -1,0 +1,24 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Composants d'un SBOM par niveau de la liste à surveiller (#77) : sbom (ImageSbom::present()). #}
+{% for license in sbom.licenses|filter(l => l.info) %}
+    {% if loop.first or license.level != previous %}
+        {{ include('@dockerinventory/_license_level.html.twig', {
+            info: license.info, count: sbom.levels[license.level],
+        }) }}
+    {% endif %}
+    {% set previous = license.level %}
+{% endfor %}

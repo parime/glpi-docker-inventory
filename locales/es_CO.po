@@ -9031,3 +9031,707 @@ msgstr "Corregibles ahora"
 #: templates/harbor_images.html.twig
 msgid "Fermer"
 msgstr "Cerrar"
+
+#: front/config.php:135
+#, php-format
+msgid "Réglages non enregistrés : %1$d lignes au plus, de %2$d caractères au plus."
+msgstr "Ajustes no guardados: %1$d líneas como máximo, de %2$d caracteres como máximo."
+
+#: front/sbom.form.php:41
+msgid "Choisissez un fichier de SBOM."
+msgstr "Elija un archivo SBOM."
+
+#: front/sbom.form.php:50
+msgid "SBOM supprimé."
+msgstr "SBOM eliminado."
+
+#: src/Connection.php:1125
+#, php-format
+msgid "SBOM : %1$d lu(s), %2$d à lire, %3$d image(s) déployée(s) sans SBOM dans Harbor."
+msgstr "SBOM: %1$d leído(s), %2$d por leer, %3$d imagen(es) desplegada(s) sin SBOM en Harbor."
+
+#: src/Connection.php:1129
+#, php-format
+msgid "SBOM illisibles : %d."
+msgstr "SBOM ilegibles: %d."
+
+#: src/Connection.php:1131
+#, php-format
+msgid "Lecture des SBOM arrêtée : %s"
+msgstr "Lectura de los SBOM detenida: %s"
+
+#: src/Connection.php:2204
+msgid "Lecture des alertes d’exécution de Falco"
+msgstr "Lectura de las alertas de ejecución de Falco"
+
+#: src/Falco/FalcoImporter.php:382
+#, php-format
+msgid "Connexion réussie : Falcosidekick-UI %1$s, %2$d alerte(s) sur un jour."
+msgstr "Conexión correcta: Falcosidekick-UI %1$s, %2$d alerta(s) en un día."
+
+#: src/Falco/FalcoImporter.php:398
+#, php-format
+msgid ""
+"Falco lu (%1$s) : %2$d nouvelle(s) alerte(s), %3$d service(s) concerné(s), %4$d sans service."
+msgstr ""
+"Falco leído (%1$s): %2$d alerta(s) nueva(s), %3$d servicio(s) afectado(s), %4$d sin servicio."
+
+#: src/Falco/FalcoImporter.php:424
+#, php-format
+msgid "Seules les %d alertes les plus récentes ont été lues."
+msgstr "Solo se han leído las %d alertas más recientes."
+
+#: src/Falco/FalcoImporter.php:430
+#, php-format
+msgid "Alertes non gardées, faute de place : %d. Relevez la priorité minimale."
+msgstr "Alertas no conservadas por falta de espacio: %d. Suba la prioridad mínima."
+
+#: src/Falco/FalcoImporter.php:435
+#, php-format
+msgid "Alertes illisibles ignorées : %d."
+msgstr "Alertas ilegibles ignoradas: %d."
+
+#: src/Falco/FalcoImporter.php:447
+msgid "Identifiants refusés par Falcosidekick-UI (401)."
+msgstr "Credenciales rechazadas por Falcosidekick-UI (401)."
+
+#: src/Falco/FalcoImporter.php:448
+msgid "Accès refusé par Falcosidekick-UI (403)."
+msgstr "Acceso denegado por Falcosidekick-UI (403)."
+
+#: src/Falco/FalcoImporter.php:450
+msgid "API introuvable (404) : est-ce bien l’adresse de Falcosidekick-UI ?"
+msgstr "API no encontrada (404): ¿es realmente la dirección de Falcosidekick-UI?"
+
+#: src/Falco/FalcoImporter.php:454
+msgid "Falcosidekick-UI a répondu par une erreur : vérifier sa base Redis."
+msgstr "Falcosidekick-UI ha respondido con un error: compruebe su base Redis."
+
+#: src/Falco/FalcoImporter.php:459
+msgid "Réponse inattendue : est-ce bien Falcosidekick-UI ?"
+msgstr "Respuesta inesperada: ¿es realmente Falcosidekick-UI?"
+
+#: src/Falco/FalcoImporter.php:463
+msgid "Falcosidekick-UI injoignable (réseau, certificat, délai...)."
+msgstr "Falcosidekick-UI inaccesible (red, certificado, tiempo de espera...)."
+
+#: src/Falco/FalcoImporter.php:466
+msgid "Une lecture de cette connexion est déjà en cours."
+msgstr "Ya hay una lectura de esta conexión en curso."
+
+#: src/ImageSbom.php:74
+msgid "Licences des composants"
+msgstr "Licencias de los componentes"
+
+#: src/ImageSbom.php:75
+msgid "SBOM d’image"
+msgstr "SBOM de imagen"
+
+#: src/ImageSbom.php:106
+msgid "Format non reconnu : SBOM en JSON attendu, SPDX 2 ou CycloneDX 1."
+msgstr "Formato no reconocido: se espera un SBOM en JSON, SPDX 2 o CycloneDX 1."
+
+#: src/ImageSbom.php:110
+msgid "Image décrite inconnue : indiquez-la (nom:tag) dans le formulaire."
+msgstr "Imagen descrita desconocida: indíquela (nombre:etiqueta) en el formulario."
+
+#: src/ImageSbom.php:114
+#, php-format
+msgid "Le fichier compte plus de %d licences différentes."
+msgstr "El archivo contiene más de %d licencias diferentes."
+
+#: src/ImageSbom.php:137
+msgid "Surveillée"
+msgstr "Vigilada"
+
+#: src/ImageSbom.php:140
+msgid "Une licence de votre liste est donnée pour ce composant."
+msgstr "Se indica una licencia de su lista para este componente."
+
+#: src/ImageSbom.php:143
+msgid "À vérifier"
+msgstr "Por comprobar"
+
+#: src/ImageSbom.php:147
+msgid ""
+"Une licence de votre liste est citée, sans que le SBOM dise comment les licences se combinent."
+msgstr "Se cita una licencia de su lista, sin que el SBOM diga cómo se combinan las licencias."
+
+#: src/ImageSbom.php:152
+msgid "Au choix"
+msgstr "A elegir"
+
+#: src/ImageSbom.php:156
+msgid "Une licence de votre liste est proposée au choix (OR) avec une autre qui n’y est pas."
+msgstr "Una licencia de su lista se ofrece a elegir (OR) con otra que no está en ella."
+
+#: src/ImageSbom.php:189
+#, php-format
+msgid "SBOM importé : %1$s, %2$d composants dont %3$d sans licence connue."
+msgstr "SBOM importado: %1$s, %2$d componentes, %3$d de ellos sin licencia conocida."
+
+#: src/ImageSbom.php:194
+msgid "Le SBOM n’a pas pu être enregistré."
+msgstr "No se ha podido guardar el SBOM."
+
+#: src/RiskCombination.php:107
+msgid "Exposé avec une alerte d’exécution grave"
+msgstr "Expuesto con una alerta de ejecución grave"
+
+#: src/RiskCombination.php:110
+#, php-format
+msgid "Falco a signalé, depuis moins de %d jours, un comportement anormal dans ce service joignable."
+msgstr ""
+"Falco ha señalado un comportamiento anómalo en este servicio accesible hace menos de %d días."
+
+#: src/RiskCombination.php:114
+msgid "Examiner l’alerte sans attendre ; en cas de doute, isoler le service."
+msgstr "Examinar la alerta sin demora; en caso de duda, aislar el servicio."
+
+#: src/RiskCombination.php:224
+msgid "Alerte d’exécution récente (Falco)"
+msgstr "Alerta de ejecución reciente (Falco)"
+
+#: src/RuntimeAlert.php:63
+msgid "Alerte d’exécution"
+msgstr "Alerta de ejecución"
+
+#: src/RuntimeAlert.php:63
+msgid "Alertes d’exécution"
+msgstr "Alertas de ejecución"
+
+#: src/RuntimeAlert.php:126
+msgid "Urgence"
+msgstr "Emergencia"
+
+#: src/RuntimeAlert.php:127
+msgid "Alerte"
+msgstr "Alerta"
+
+#: src/RuntimeAlert.php:129
+msgid "Erreur"
+msgstr "Error"
+
+#: src/RuntimeAlert.php:131
+msgid "Remarque"
+msgstr "Aviso"
+
+#: src/RuntimeAlert.php:133
+msgid "Débogage"
+msgstr "Depuración"
+
+#: src/RuntimeAlert.php:158
+msgid "Rattachée par le conteneur"
+msgstr "Vinculada por el contenedor"
+
+#: src/RuntimeAlert.php:159
+msgid "Rattachée par le nom de la tâche Swarm"
+msgstr "Vinculada por el nombre de la tarea Swarm"
+
+#: src/RuntimeAlert.php:160
+msgid "Rattachée par le pod et son namespace"
+msgstr "Vinculada por el pod y su namespace"
+
+#: src/RuntimeAlert.php:162
+msgid "Rattachée par l’image seulement (seul service qui l’utilise) : à vérifier"
+msgstr "Vinculada solo por la imagen (único servicio que la usa): por comprobar"
+
+#: src/RuntimeAlert.php:383
+msgid "Aucun ticket n’est proposé pour cette alerte."
+msgstr "No se propone ningún ticket para esta alerta."
+
+#: src/RuntimeAlert.php:386
+msgid "Un ticket existe déjà pour cette alerte."
+msgstr "Ya existe un ticket para esta alerta."
+
+#: src/RuntimeAlert.php:394
+#, php-format
+msgid "Alerte d’exécution : %s"
+msgstr "Alerta de ejecución: %s"
+
+#: src/RuntimeAlert.php:415
+msgid "Le ticket n’a pas pu être créé."
+msgstr "No se ha podido crear el ticket."
+
+#: src/RuntimeAlert.php:419
+#, php-format
+msgid "Ticket %d créé."
+msgstr "Ticket %d creado."
+
+#: src/ServiceScore.php:444
+msgid "Examiner les alertes de l’onglet « Alertes d’exécution »."
+msgstr "Examinar las alertas de la pestaña «Alertas de ejecución»."
+
+#: src/ServiceScore.php:445
+msgid "Vérifier que Falco surveille l’hôte de ce service."
+msgstr "Comprobar que Falco vigila el host de este servicio."
+
+#: src/ServiceScore.php:492
+#, php-format
+msgid "Aucune alerte depuis %d jours, ou service non surveillé."
+msgstr "Ninguna alerta desde hace %d días, o servicio no vigilado."
+
+#: templates/_image_sbom_service.html.twig
+#, php-format
+msgid "%1$d composants, dont %2$d sans licence connue."
+msgstr "%1$d componentes, %2$d de ellos sin licencia conocida."
+
+#: templates/_image_sbom_service.html.twig
+msgid "Licences des composants de l’image"
+msgstr "Licencias de los componentes de la imagen"
+
+#: templates/_image_sbom_service.html.twig
+msgid "Voir les composants"
+msgstr "Ver los componentes"
+
+#: templates/_image_sbom_service.html.twig
+#, php-format
+msgid "et %d autres"
+msgstr "y %d más"
+
+#: templates/_license_text.html.twig
+msgid "Texte libre, hors expression SPDX"
+msgstr "Texto libre, fuera de una expresión SPDX"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Aucune alerte dans cette liste."
+msgstr "Ninguna alerta en esta lista."
+
+#: templates/_runtime_alerts.html.twig
+msgid "Conteneur"
+msgstr "Contenedor"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Créer un ticket"
+msgstr "Crear un ticket"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Hôte"
+msgstr "Host"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Occurrences"
+msgstr "Apariciones"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Première et dernière vue"
+msgstr "Primera y última vez"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Priorité"
+msgstr "Prioridad"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Processus"
+msgstr "Proceso"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Processus de l’hôte, hors conteneur"
+msgstr "Proceso del host, fuera de un contenedor"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Règle"
+msgstr "Regla"
+
+#: templates/_runtime_alerts.html.twig
+msgid "Ticket"
+msgstr "Ticket"
+
+#: templates/_runtime_alerts.html.twig
+#, php-format
+msgid "Ticket %d"
+msgstr "Ticket %d"
+
+#: templates/_sbom_components.html.twig
+#, php-format
+msgid "%1$d composants, page %2$d sur %3$d"
+msgstr "%1$d componentes, página %2$d de %3$d"
+
+#: templates/_sbom_components.html.twig
+msgid "Aucun composant ne correspond."
+msgstr "Ningún componente coincide."
+
+#: templates/_sbom_components.html.twig
+msgid "Composant ou licence"
+msgstr "Componente o licencia"
+
+#: templates/_sbom_components.html.twig
+msgid "Conclue par l’outil"
+msgstr "Concluida por la herramienta"
+
+#: templates/_sbom_components.html.twig
+msgid "De la liste à surveiller"
+msgstr "De la lista de vigilancia"
+
+#: templates/_sbom_components.html.twig
+msgid "Déclarée par l’auteur"
+msgstr "Declarada por el autor"
+
+#: templates/_sbom_components.html.twig
+msgid "Licence"
+msgstr "Licencia"
+
+#: templates/_sbom_components.html.twig
+msgid "Liste à surveiller"
+msgstr "Lista de vigilancia"
+
+#: templates/_sbom_components.html.twig
+msgid "Page précédente"
+msgstr "Página anterior"
+
+#: templates/_sbom_components.html.twig
+msgid "Page suivante"
+msgstr "Página siguiente"
+
+#: templates/_sbom_components.html.twig
+msgid "SBOM très volumineux : tous les composants sont comptés, une partie seulement est listée."
+msgstr "SBOM muy voluminoso: se cuentan todos los componentes, solo se listan algunos."
+
+#: templates/_sbom_components.html.twig
+msgid "Toutes les images"
+msgstr "Todas las imágenes"
+
+#: templates/_sbom_components.html.twig
+msgid "Une licence absente du SBOM est « inconnue » : elle n’est jamais déduite."
+msgstr "Una licencia ausente del SBOM es «desconocida»: nunca se deduce."
+
+#: templates/_sbom_import.html.twig
+msgid "Fichier SPDX ou CycloneDX (JSON)"
+msgstr "Archivo SPDX o CycloneDX (JSON)"
+
+#: templates/_sbom_import.html.twig
+msgid "Fichiers acceptés, produits par vos outils (en CI par exemple) :"
+msgstr "Archivos aceptados, producidos por sus herramientas (en CI, por ejemplo):"
+
+#: templates/_sbom_import.html.twig
+msgid "Image décrite (facultatif)"
+msgstr "Imagen descrita (opcional)"
+
+#: templates/_sbom_import.html.twig
+msgid "Importer un SBOM"
+msgstr "Importar un SBOM"
+
+#: templates/_sbom_import.html.twig
+msgid "Nécessaire si le fichier ne la nomme pas."
+msgstr "Necesario si el archivo no la nombra."
+
+#: templates/_sbom_row.html.twig
+msgid "Aucun service"
+msgstr "Ningún servicio"
+
+#: templates/_sbom_row.html.twig
+msgid "Aucune trouvée"
+msgstr "Ninguna encontrada"
+
+#: templates/_sbom_row.html.twig
+#, php-format
+msgid "dont %d sans licence connue"
+msgstr "%d de ellos sin licencia conocida"
+
+#: templates/_sbom_row.html.twig
+msgid "lu dans Harbor"
+msgstr "leído en Harbor"
+
+#: templates/_watched_licenses.html.twig
+msgid "Aucune licence n’est surveillée."
+msgstr "No se vigila ninguna licencia."
+
+#: templates/_watched_licenses.html.twig
+msgid "Choisir la liste"
+msgstr "Elegir la lista"
+
+#: templates/_watched_licenses.html.twig
+#, php-format
+msgid "Licences surveillées : %s."
+msgstr "Licencias vigiladas: %s."
+
+#: templates/config_connections.html.twig
+msgid "Licences à surveiller"
+msgstr "Licencias a vigilar"
+
+#: templates/config_licenses.html.twig
+msgid "Choisir les licences que le plugin signale dans les composants des images."
+msgstr "Elegir las licencias que el plugin señala en los componentes de las imágenes."
+
+#: templates/config_licenses.html.twig
+#, php-format
+msgid "Identifiant SPDX (exemple : %s) ou nom libre écrit dans le SBOM."
+msgstr "Identificador SPDX (ejemplo: %s) o nombre libre escrito en el SBOM."
+
+#: templates/config_licenses.html.twig
+msgid "Identifiants SPDX"
+msgstr "Identificadores SPDX"
+
+#: templates/config_licenses.html.twig
+msgid "Le plugin compare des textes ; il ne donne aucun avis juridique."
+msgstr "El plugin compara textos; no da ningún consejo jurídico."
+
+#: templates/config_licenses.html.twig
+#, php-format
+msgid "Par défaut : %s. Liste vide : rien n’est signalé."
+msgstr "Por defecto: %s. Lista vacía: no se señala nada."
+
+#: templates/config_licenses.html.twig
+msgid "Une licence par ligne"
+msgstr "Una licencia por línea"
+
+#: templates/config_licenses.html.twig
+msgid "Résultat : Parc > Inventaire Docker > Analyses importées."
+msgstr "Resultado: Bienes > Inventario Docker > Análisis importados."
+
+#: templates/config_licenses.html.twig
+msgid "« * » remplace n’importe quels caractères ; la casse est ignorée."
+msgstr "«*» sustituye a cualquier carácter; no se distinguen mayúsculas y minúsculas."
+
+#: templates/config_licenses.html.twig
+msgid "Écrivez la liste convenue avec la personne compétente de votre organisme."
+msgstr "Escriba la lista acordada con la persona competente de su organización."
+
+#: templates/connection_form.html.twig
+msgid "Adresse de Falcosidekick-UI"
+msgstr "Dirección de Falcosidekick-UI"
+
+#: templates/connection_form.html.twig
+msgid "Celui de Falcosidekick-UI (FALCOSIDEKICK_UI_USER)."
+msgstr "La de Falcosidekick-UI (FALCOSIDEKICK_UI_USER)."
+
+#: templates/connection_form.html.twig
+msgid "Composants et licences des images déployées, si Harbor en a produit le SBOM."
+msgstr "Componentes y licencias de las imágenes desplegadas, si Harbor ha producido su SBOM."
+
+#: templates/connection_form.html.twig
+msgid "Compte de l’interface. Laisser vide si son authentification est désactivée."
+msgstr "Cuenta de la interfaz. Dejar vacío si su autenticación está desactivada."
+
+#: templates/connection_form.html.twig
+msgid "Conservation (jours)"
+msgstr "Conservación (días)"
+
+#: templates/connection_form.html.twig
+msgid "Les alertes moins graves ne sont pas lues."
+msgstr "Las alertas menos graves no se leen."
+
+#: templates/connection_form.html.twig
+msgid "Lire les SBOM des images déployées"
+msgstr "Leer los SBOM de las imágenes desplegadas"
+
+#: templates/connection_form.html.twig
+msgid ""
+"L’interface web qui garde les alertes de Falco, pas Falco lui-même. Seule cette adresse est "
+"appelée."
+msgstr ""
+"La interfaz web que guarda las alertas de Falco, no el propio Falco. Solo se llama a esta "
+"dirección."
+
+#: templates/connection_form.html.twig
+msgid "Nom libre, par exemple « Falco production »."
+msgstr "Nombre libre, por ejemplo «Falco producción»."
+
+#: templates/connection_form.html.twig
+msgid "Oui : le mot de passe enregistré est supprimé (interface sans authentification)."
+msgstr "Sí: se elimina la contraseña guardada (interfaz sin autenticación)."
+
+#: templates/connection_form.html.twig
+msgid "Priorité minimale"
+msgstr "Prioridad mínima"
+
+#: templates/connection_form.html.twig
+msgid "Proposer un ticket à partir de"
+msgstr "Proponer un ticket a partir de"
+
+#: templates/connection_form.html.twig
+msgid "Un bouton « Créer un ticket » apparaît sur l’alerte. Aucun ticket n’est créé tout seul."
+msgstr "Aparece un botón «Crear un ticket» en la alerta. No se crea ningún ticket automáticamente."
+
+#: templates/connection_form.html.twig
+msgid "Une alerte qui ne s’est plus produite depuis ce délai est supprimée de GLPI."
+msgstr "Una alerta que no se ha repetido durante este plazo se elimina de GLPI."
+
+#: templates/connection_type_choice.html.twig
+msgid "Alertes d’exécution des conteneurs, lues dans Falcosidekick-UI et reliées aux services."
+msgstr ""
+"Alertas de ejecución de los contenedores, leídas en Falcosidekick-UI y vinculadas a los servicios."
+
+#: templates/falco_actions.html.twig
+msgid "Alertes et lecture sur clic : Parc > Inventaire Docker > Exposition > Alertes d’exécution."
+msgstr ""
+"Alertas y lectura con un clic: Bienes > Inventario Docker > Exposición > Alertas de ejecución."
+
+#: templates/falco_actions.html.twig
+msgid "Falcosidekick-UI sur un réseau privé (GLPI 12)"
+msgstr "Falcosidekick-UI en una red privada (GLPI 12)"
+
+#: templates/falco_actions.html.twig
+msgid "GLPI ne reçoit rien : aucun point d’entrée n’est ouvert."
+msgstr "GLPI no recibe nada: no se abre ningún punto de entrada."
+
+#: templates/falco_actions.html.twig
+msgid "Lecture de Falco"
+msgstr "Lectura de Falco"
+
+#: templates/falco_actions.html.twig
+msgid ""
+"Les alertes sont lues dans Falcosidekick-UI, à l’adresse de la connexion, sans rien y modifier."
+msgstr ""
+"Las alertas se leen en Falcosidekick-UI, en la dirección de la conexión, sin modificar nada."
+
+#: templates/falco_actions.html.twig
+msgid "Pour cette source seulement, ajouter dans config/local_define.php :"
+msgstr "Solo para esta fuente, añadir en config/local_define.php:"
+
+#: templates/licenses.html.twig
+msgid "Aucun SBOM pour le moment."
+msgstr "Aún no hay ningún SBOM."
+
+#: templates/licenses.html.twig
+msgid "Aucune image ne correspond à ce filtre."
+msgstr "Ninguna imagen corresponde a este filtro."
+
+#: templates/licenses.html.twig
+msgid "Avec une licence inconnue"
+msgstr "Con una licencia desconocida"
+
+#: templates/licenses.html.twig
+msgid "Avec une licence surveillée"
+msgstr "Con una licencia vigilada"
+
+#: templates/licenses.html.twig
+msgid "Composants"
+msgstr "Componentes"
+
+#: templates/licenses.html.twig
+msgid "Droits de propriété intellectuelle (ISO 27001, mesure A.5.32)."
+msgstr "Derechos de propiedad intelectual (ISO 27001, control A.5.32)."
+
+#: templates/licenses.html.twig
+msgid "Déposez le SBOM de chaque image, ou activez sa lecture sur la connexion Harbor."
+msgstr "Suba el SBOM de cada imagen, o active su lectura en la conexión Harbor."
+
+#: templates/licenses.html.twig
+msgid "Faites examiner les licences signalées par la personne compétente de votre organisme."
+msgstr "Haga revisar las licencias señaladas por la persona competente de su organización."
+
+#: templates/licenses.html.twig
+msgid "Images"
+msgstr "Imágenes"
+
+#: templates/licenses.html.twig
+#, php-format
+msgid "Les %1$d premières sur %2$d."
+msgstr "Las %1$d primeras de %2$d."
+
+#: templates/licenses.html.twig
+msgid "Licences par image"
+msgstr "Licencias por imagen"
+
+#: templates/licenses.html.twig
+msgid "Licences rencontrées"
+msgstr "Licencias encontradas"
+
+#: templates/licenses.html.twig
+msgid "SBOM"
+msgstr "SBOM"
+
+#: templates/licenses.html.twig
+msgid "Savoir quelles licences accompagnent les composants des images déployées."
+msgstr "Saber qué licencias acompañan a los componentes de las imágenes desplegadas."
+
+#: templates/licenses.html.twig
+#, php-format
+msgid "Services avec un SBOM : %1$d sur %2$d."
+msgstr "Servicios con un SBOM: %1$d de %2$d."
+
+#: templates/runtime.html.twig
+msgid "Activités de surveillance (ISO 27001, mesure A.8.16)."
+msgstr "Actividades de seguimiento (ISO 27001, control A.8.16)."
+
+#: templates/runtime.html.twig
+msgid "Ajouter une connexion Falco"
+msgstr "Añadir una conexión Falco"
+
+#: templates/runtime.html.twig
+#, php-format
+msgid "Alertes du service %s"
+msgstr "Alertas del servicio %s"
+
+#: templates/runtime.html.twig
+msgid "Sans alerte, rien ne prouve qu’un service est sain : Falco doit surveiller son hôte."
+msgstr "La ausencia de alertas no prueba que un servicio esté sano: Falco debe vigilar su host."
+
+#: templates/runtime.html.twig
+msgid "Aucune connexion Falco."
+msgstr "Ninguna conexión Falco."
+
+#: templates/runtime.html.twig
+msgid "Connexions Falco"
+msgstr "Conexiones Falco"
+
+#: templates/runtime.html.twig
+msgid "Examinez d’abord les priorités les plus graves, puis créez un ticket si besoin."
+msgstr "Examine primero las prioridades más graves y cree un ticket si es necesario."
+
+#: templates/runtime.html.twig
+msgid ""
+"Falcosidekick-UI est lu toutes les heures par la tâche automatique, ou sur clic, sans "
+"modification."
+msgstr ""
+"Falcosidekick-UI se lee cada hora mediante la acción automática, o con un clic, sin modificar "
+"nada."
+
+#: templates/runtime.html.twig
+msgid "Les alertes sont lues dans Falcosidekick-UI, l’interface web qui garde celles de Falco."
+msgstr "Las alertas se leen en Falcosidekick-UI, la interfaz web que guarda las de Falco."
+
+#: templates/runtime.html.twig
+#, php-format
+msgid "Page %1$d sur %2$d"
+msgstr "Página %1$d de %2$d"
+
+#: templates/runtime.html.twig
+msgid "Précédente"
+msgstr "Anterior"
+
+#: templates/runtime.html.twig
+msgid "Suivante"
+msgstr "Siguiente"
+
+#: templates/runtime.html.twig
+msgid "Texte des alertes et lignes de commande ne sont pas repris : ils peuvent contenir un secret."
+msgstr ""
+"Los textos de las alertas y las líneas de comandos no se importan: pueden contener un secreto."
+
+#: templates/runtime.html.twig
+msgid "Un administrateur l’ajoute dans la configuration du plugin."
+msgstr "Un administrador la añade en la configuración del plugin."
+
+#: templates/runtime.html.twig
+msgid "Voir quels services ont eu un comportement anormal, d’après les alertes de Falco."
+msgstr "Ver qué servicios han tenido un comportamiento anómalo, según las alertas de Falco."
+
+#: templates/runtime_tab.html.twig
+msgid "Aucune connexion Falco active : ces alertes ne sont plus mises à jour."
+msgstr "Ninguna conexión Falco activa: estas alertas ya no se actualizan."
+
+#: templates/runtime_tab.html.twig
+msgid ""
+"Comportements signalés par Falco dans les conteneurs de ce service, lus dans Falcosidekick-UI."
+msgstr ""
+"Comportamientos señalados por Falco en los contenedores de este servicio, leídos en Falcosidekick-"
+"UI."
+
+#: templates/runtime_tab.html.twig
+#, php-format
+msgid "Voir les %d alertes du service"
+msgstr "Ver las %d alertas del servicio"
+
+#: templates/runtime_ticket_content.html.twig
+msgid "Falco a signalé un comportement anormal pendant l’exécution d’un conteneur."
+msgstr "Falco ha señalado un comportamiento anómalo durante la ejecución de un contenedor."
+
+#: templates/runtime_ticket_content.html.twig
+msgid "Le détail de l’alerte est dans Falcosidekick-UI."
+msgstr "El detalle de la alerta está en Falcosidekick-UI."
+
+#: templates/runtime_ticket_content.html.twig
+msgid "Pod"
+msgstr "Pod"

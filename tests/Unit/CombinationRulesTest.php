@@ -253,6 +253,22 @@ final class CombinationRulesTest extends TestCase
         $this->assertContains($secret, $triple[0]['reasons']);
     }
 
+    public function testRuntimeAlertOnAnExposedServiceIsAddedToTheOthers(): void
+    {
+        $internet = self::signals(ExposureMapper::SCOPE_INTERNET, 1) + ['runtime' => true];
+        $this->assertSame([
+            CombinationRules::RUNTIME_ALERT => HardeningMapper::SEVERITY_CRITICAL,
+            CombinationRules::KEV           => HardeningMapper::SEVERITY_CRITICAL,
+        ], self::codes(CombinationRules::evaluate($internet)));
+        $host = self::signals(ExposureMapper::SCOPE_HOST) + ['runtime' => true];
+        $this->assertSame([], CombinationRules::evaluate($host));
+        $this->assertSame(
+            [CombinationRules::RUNTIME_ALERT => HardeningMapper::SEVERITY_HIGH],
+            self::codes(CombinationRules::evaluate($host, CombinationRules::SCOPE_HOST))
+        );
+        $this->assertSame([], CombinationRules::evaluate(self::signals('') + ['runtime' => true]));
+    }
+
     public function testSettingIsReadDefensively(): void
     {
         $this->assertSame(CombinationRules::SCOPE_INTERNET, CombinationRules::normalizeSetting(''));

@@ -36,6 +36,7 @@ use GlpiPlugin\Dockerinventory\HardeningException;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\InventoryStore;
+use GlpiPlugin\Dockerinventory\License\LicenseSettings;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Portainer\ServerAddress;
@@ -94,6 +95,8 @@ final class Installer
         'glpi_plugin_dockerinventory_nucleiscans',
         'glpi_plugin_dockerinventory_nucleifindings',
         'glpi_plugin_dockerinventory_digests',
+        'glpi_plugin_dockerinventory_imagesboms',
+        'glpi_plugin_dockerinventory_runtimealerts',
     ];
 
     public const CRON_NAME = 'portainerimport';
@@ -103,6 +106,7 @@ final class Installer
     public const CRON_KUBERNETES = 'kubernetesimport';
     public const CRON_AGENT = 'agentimport';
     public const CRON_PROXMOX = 'proxmoximport';
+    public const CRON_FALCO = 'falcoimport';
 
     /** Colonnes affichées par défaut dans la liste des services (options de recherche de Service). */
     private const DEFAULT_COLUMNS = [8, ServiceScore::SEARCH_OPTION, ServiceDrift::SEARCH_OPTION, 3, 4, 6, 7, 10, 11];
@@ -176,7 +180,7 @@ final class Installer
     {
         $crons = [
             self::CRON_NAME, self::CRON_WUD, self::CRON_REGISTRY, self::CRON_HARBOR, self::CRON_KUBERNETES,
-            self::CRON_AGENT, self::CRON_PROXMOX,
+            self::CRON_AGENT, self::CRON_PROXMOX, self::CRON_FALCO,
         ];
         foreach ($crons as $cron) {
             CronTask::register(Connection::class, $cron, HOUR_TIMESTAMP, [
@@ -248,6 +252,8 @@ final class Installer
         ServiceDrift::uninstallSettings();
         // Dimensionnement (#93) : seuils.
         SizingSettings::uninstall();
+        // Licences à surveiller (#77).
+        LicenseSettings::uninstall();
         // Protections des namespaces (#199) : gravités choisies.
         Hardening::uninstallSettings();
         // Assistant de première configuration (#180) : étapes passées, assistant terminé.
@@ -288,6 +294,7 @@ final class Installer
                 `api_key` text,
                 `registry_host` varchar(255) NOT NULL DEFAULT '',
                 `harbor_details` tinyint NOT NULL DEFAULT '0',
+                `harbor_sbom` tinyint NOT NULL DEFAULT '0',
                 `ca_certificate` text,
                 `k8s_excluded_namespaces` text,
                 `allow_http` tinyint NOT NULL DEFAULT '0',
@@ -764,6 +771,76 @@ final class Installer
                 KEY `image_key` (`image_key`),
                 KEY `users_id` (`users_id`),
                 KEY `scan_date` (`scan_date`)",
+            // Alertes d'exécution de Falco (#202), regroupées. priority : rang de FalcoMapper::PRIORITIES (0 : la
+            // plus grave). Ni texte de l'alerte ni ligne de commande : ils peuvent contenir un secret.
+            'glpi_plugin_dockerinventory_runtimealerts' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `alert_key` char(64) NOT NULL DEFAULT '',
+                `entities_id` int {$sign} NOT NULL DEFAULT '0',
+                `is_recursive` tinyint NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_services_id` int {$sign} NOT NULL DEFAULT '0',
+                `link_method` varchar(16) NOT NULL DEFAULT '',
+                `rule` varchar(255) NOT NULL DEFAULT '',
+                `priority` tinyint NOT NULL DEFAULT '7',
+                `source` varchar(64) NOT NULL DEFAULT '',
+                `hostname` varchar(255) NOT NULL DEFAULT '',
+                `container_uid` varchar(64) NOT NULL DEFAULT '',
+                `container_name` varchar(255) NOT NULL DEFAULT '',
+                `image` varchar(255) NOT NULL DEFAULT '',
+                `namespace` varchar(255) NOT NULL DEFAULT '',
+                `pod` varchar(255) NOT NULL DEFAULT '',
+                `process` varchar(64) NOT NULL DEFAULT '',
+                `user_name` varchar(64) NOT NULL DEFAULT '',
+                `tags` varchar(255) NOT NULL DEFAULT '',
+                `occurrences` int {$sign} NOT NULL DEFAULT '0',
+                `first_date` timestamp NULL DEFAULT NULL,
+                `last_date` timestamp NULL DEFAULT NULL,
+                `tickets_id` int {$sign} NOT NULL DEFAULT '0',
+                `date_creation` timestamp NULL DEFAULT NULL,
+                `date_mod` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `alert` (`plugin_dockerinventory_connections_id`, `alert_key`),
+                KEY `entities_id` (`entities_id`),
+                KEY `is_recursive` (`is_recursive`),
+                KEY `plugin_dockerinventory_services_id` (`plugin_dockerinventory_services_id`),
+                KEY `priority` (`priority`),
+                KEY `last_date` (`last_date`),
+                KEY `tickets_id` (`tickets_id`),
+                KEY `date_creation` (`date_creation`),
+                KEY `date_mod` (`date_mod`)",
+            // SBOM des images (#77) : un par entité, image, tag et empreinte. licenses : licences distinctes
+            // et leur nombre, lues pour les listes ; components : composants, lus image par image.
+            'glpi_plugin_dockerinventory_imagesboms' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `name` varchar(255) NOT NULL DEFAULT '',
+                `entities_id` int {$sign} NOT NULL DEFAULT '0',
+                `is_recursive` tinyint NOT NULL DEFAULT '0',
+                `image` varchar(255) NOT NULL DEFAULT '',
+                `image_key` varchar(255) NOT NULL DEFAULT '',
+                `tag` varchar(128) NOT NULL DEFAULT '',
+                `digest` varchar(80) NOT NULL DEFAULT '',
+                `format` varchar(16) NOT NULL DEFAULT '',
+                `format_version` varchar(16) NOT NULL DEFAULT '',
+                `tool` varchar(64) NOT NULL DEFAULT '',
+                `sbom_date` timestamp NULL DEFAULT NULL,
+                `sbom_digest` varchar(80) NOT NULL DEFAULT '',
+                `total` int NOT NULL DEFAULT '0',
+                `unknown` int NOT NULL DEFAULT '0',
+                `licenses` mediumtext,
+                `components` mediumtext,
+                `is_truncated` tinyint NOT NULL DEFAULT '0',
+                `filename` varchar(255) NOT NULL DEFAULT '',
+                `users_id` int {$sign} NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `date_mod` timestamp NULL DEFAULT NULL,
+                `date_creation` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `unicity` (`entities_id`, `image_key`, `tag`, `digest`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`),
+                KEY `is_recursive` (`is_recursive`),
+                KEY `image_key` (`image_key`),
+                KEY `users_id` (`users_id`)",
             // 0.15.0 => exploitation connue (#84) : signaux CISA KEV et EPSS des CVE des analyses
             // importées, refaits depuis les fichiers en cache (ExploitSignal::rebuild()).
             'glpi_plugin_dockerinventory_exploitsignals' => "
@@ -1096,12 +1173,28 @@ final class Installer
         $migration->addField($table, 'helm_repositories', 'text', ['after' => 'pve_templates']);
         // 0.33.0 => détail des vulnérabilités de Harbor (#92), désactivé par défaut.
         $migration->addField($table, 'harbor_details', "tinyint NOT NULL DEFAULT '0'", ['after' => 'registry_host']);
+        // 0.34.0 => SBOM produits par Harbor (#77), désactivé par défaut.
+        $migration->addField($table, 'harbor_sbom', "tinyint NOT NULL DEFAULT '0'", ['after' => 'harbor_details']);
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
         // 0.33.0 => consommation comparée aux réservations (#93), désactivée par défaut.
         $migration->addField($table, 'measure_usage', "tinyint NOT NULL DEFAULT '0'", [
             'after' => 'check_env_variables',
         ]);
+        // 0.34.0 => alertes d'exécution de Falco (#202) : priorité la moins grave lue, durée de conservation,
+        // priorité à partir de laquelle un ticket est proposé (-1 : jamais), point de reprise.
+        $after = 'measure_usage';
+        foreach (
+            [
+                'falco_priority'        => "tinyint NOT NULL DEFAULT '4'",
+                'falco_retention'       => "smallint NOT NULL DEFAULT '30'",
+                'falco_ticket_priority' => "tinyint NOT NULL DEFAULT '-1'",
+                'falco_cursor'          => 'mediumtext',
+            ] as $field => $definition
+        ) {
+            $migration->addField($table, $field, $definition, ['after' => $after]);
+            $after = $field;
+        }
         $migration->addKey($table, 'type');
         $migration->migrationOneTable($table);
         if (!$hadSuccessDate) {

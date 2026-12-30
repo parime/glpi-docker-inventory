@@ -5,6 +5,25 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Licences des composants des images** (#77). Nouvel écran **Parc > Inventaire Docker > Analyses importées >
+  Licences des composants** : composants et licences de chaque image, d'après un SBOM SPDX 2 ou CycloneDX 1 (JSON)
+  déposé, ou produit par Harbor (option « Lire les SBOM des images déployées » de la connexion, désactivée par
+  défaut, droit « Artifact Addition : Read »). Licences de votre liste signalées, expressions composées comprises
+  (« au choix » pour un OR) ; une licence absente du SBOM reste « inconnue ». Liste dans **Configuration > Plugins >
+  Inventaire Docker > Connexions Docker**, bouton **Licences à surveiller** (`AGPL-*` par défaut). Aucun avis
+  juridique. Preuve A.5.32 lisible par GRC Manager (`Evidence::imageLicenses()`).
+- **Alertes d'exécution de Falco** (#202). Nouveau type de connexion **Falco (Falcosidekick-UI)** : les alertes sont
+  lues toutes les heures dans l'interface web qui les garde, GLPI ne reçoit rien et n'ouvre aucun point d'entrée.
+  Écran **Parc > Inventaire Docker > Exposition > Alertes d'exécution** et onglet du même nom sur la fiche du
+  service : priorité, règle, occurrences, première et dernière vue, filtre par priorité. Rattachement par
+  conteneur, tâche Swarm ou pod et namespace ; une alerte ambiguë reste sans service. Sur la connexion : priorité
+  minimale, conservation (30 jours), priorité à partir de laquelle un ticket est proposé (jamais par défaut, et
+  jamais créé tout seul). Combinaison à risque « Exposé avec une alerte d'exécution grave » ; critère du score de
+  santé de poids 0 par défaut. Le texte des alertes et les lignes de commande ne sont pas enregistrés. Preuve A.8.16
+  lisible par GRC Manager (`Evidence::runtimeAlerts()`).
+
 ## [0.33.0] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

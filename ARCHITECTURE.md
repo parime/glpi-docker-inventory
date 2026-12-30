@@ -60,6 +60,15 @@ dockerinventory/
 │   ├── NucleiScan.php         import Nuclei (#74) : constats ouverts, clos sur preuve, suppression
 │   ├── NucleiFinding.php      constat Nuclei : écran, onglet du service, ajout à GRC
 │   ├── Nuclei/                lecture du JSONL et rattachement aux services (fonctions pures)
+│   ├── ImageSbom.php          SBOM d'une image (#77) : import, licences, composants, écran, preuve
+│   ├── Scan/SbomParser.php    lecture de SPDX 2 et de CycloneDX 1 en JSON (fonctions pures)
+│   ├── License/               expressions SPDX (LicenseExpression, pur) et liste à surveiller (LicenseSettings)
+│   ├── Harbor/ArtifactSboms.php SBOM produits par Harbor pour les images déployées (option)
+│   ├── RuntimeAlert.php       alertes d'exécution (#202) : écran, onglet du service, ticket proposé
+│   ├── Falco/                 lecture de Falcosidekick-UI, GET seulement
+│   │   ├── FalcoClient.php, FalcoContext.php, FalcoException.php  appels, réseau privé, codes stables
+│   │   ├── FalcoMapper.php, FalcoLinker.php  champs gardés, regroupement, rattachement (fonctions pures)
+│   │   └── FalcoImporter.php  point de reprise, comptage, conservation, test, libellés
 │   ├── Benchmark/BenchmarkParser.php sorties JSON de Docker Bench, kube-bench et Kubescape (fonctions pures)
 │   ├── VolumeBackup.php       sauvegarde déclarée d'un volume (#78) : onglet « Volumes et sauvegarde »
 │   │                          des services, droit propre (CREATE, PURGE), compteur volumes_unbacked
@@ -226,7 +235,7 @@ dockerinventory/
 
 | Table | Contenu |
 | --- | --- |
-| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) ou Proxmox VE (jeton dans `username`, modèles dans `pve_templates`, #82) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
+| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes, Falco (`falco_*`, #202) ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) ou Proxmox VE (jeton dans `username`, modèles dans `pve_templates`, #82) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
 | `glpi_plugin_dockerinventory_stacks` | Stack Swarm ou Compose de Portainer (`stack_uid`), ou projet Compose hors Portainer (`stack_uid` 0, `compose_project`) ↔ Application GLPI, nature (`kind`), état « retiré » |
 | `glpi_plugin_dockerinventory_services` | Service Swarm, service Compose ou conteneur autonome (`kind`) : stack, Application, image, tag, empreinte, réplicas voulus et en cours (conteneurs et conteneurs en cours hors Swarm), ports, réseaux, volumes et secrets par leur nom, état des conteneurs, politique de redémarrage, identifiants et noms des conteneurs (rattachement WUD), état « retiré » ; conteneur LXC (`kind` = `lxc`, #82) : système (`os_name`, `os_version`, `os_product`), ordinateur du conteneur (`computers_id`), détail (`lxc`, JSON, jamais les notes ni les variables) |
 | `glpi_plugin_dockerinventory_nodes` | Nœud Swarm ou hôte autonome (rôle `standalone`) : nom d'hôte, rôle, état, version de Docker, ordinateur GLPI rattaché |
@@ -249,6 +258,8 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_imagescans` | Analyse d'image importée (#73) : entité, image et clé normalisée, tag, empreinte, outil, date d'analyse, compteurs par gravité, corrigeables, vulnérabilités détaillées (JSON, 500 au plus), nom du fichier, auteur |
 | `glpi_plugin_dockerinventory_nucleiscans` | Import Nuclei (#74) : entité, nom du fichier, auteur, date du scan, compteurs, lignes ignorées, modèles relancés sans résultat, cibles déclarées |
 | `glpi_plugin_dockerinventory_nucleifindings` | Constat Nuclei (#74) : entité, clé (cible, modèle, « matcher »), gravité, CVE, adresse sans paramètres, premier et dernier import, dates, preuve de clôture, identifiant du constat GRC ; ni requête, ni réponse, ni valeur extraite |
+| `glpi_plugin_dockerinventory_imagesboms` | SBOM d'une image (#77) : entité, image et clé normalisée, tag, empreinte, format, outil, licences distinctes et leur nombre (JSON, lu pour les listes), composants (JSON, lu image par image), empreinte du SBOM lu dans Harbor |
+| `glpi_plugin_dockerinventory_runtimealerts` | Alerte d'exécution de Falco (#202) : une ligne par connexion, règle, priorité et origine (hôte, conteneur, image, namespace, pod) ; processus, utilisateur, tags, occurrences, première et dernière vue, service et méthode de rattachement, ticket ; ni texte de l'alerte ni ligne de commande |
 | `glpi_plugin_dockerinventory_exploitsignals` | Exploitation connue (#84) : pour chaque CVE des analyses importées présente dans les fichiers en cache, présence au catalogue CISA KEV (date d'ajout, échéance, rançongiciel, nom) et score EPSS (probabilité, centile) ; refaite depuis le cache |
 | `glpi_plugin_dockerinventory_volumebackups` | Sauvegarde déclarée d'un volume (#78) : service, volume, « sauvegardé par », date de dernière vérification, auteur, entité du service ; une par service et par volume. La colonne `volumes_unbacked` des services (volumes sans déclaration) est recalculée à l'import et à chaque déclaration |
 | `glpi_plugin_dockerinventory_certificates` | Certificat TLS d'une route HTTPS (#78) : hôte, port, sujet, émetteur, noms alternatifs, numéro de série, dates de validité, auto-signé, code d'erreur de la dernière lecture, dates de lecture, date d'expiration déjà rappelée ; un par hôte et par port |
@@ -596,6 +607,35 @@ dockerinventory/
 - GRC : `NucleiFinding::sendToGrc()` appelle `PentestFindings::addManual()` (GRC 2.109.0 ou plus récent), sur
   clic, si `ScannerImport::canManage()` l'accorde ; l'identifiant rendu évite un second envoi.
 
+## Licences des composants (#77)
+
+- `SbomParser` (pur) lit [SPDX 2.x](https://github.com/spdx/spdx-spec/blob/support/2.3/schemas/spdx-schema.json) et
+  [CycloneDX 1.x](https://github.com/CycloneDX/specification/blob/master/schema/bom-1.6.schema.json) en JSON.
+  Licence conclue, sinon déclarée ; `NOASSERTION`, `NONE` ou rien : « inconnue ».
+- `LicenseExpression` (pur) analyse les
+  [expressions SPDX](https://spdx.github.io/spdx-spec/v2.3/SPDX-license-expressions/) : `applies` (licence de la liste
+  imposée), `choice` (l'une des branches d'un `OR`), `unclear` (texte libre qui la cite).
+- Les listes ne lisent que la colonne `licenses` ; les composants ne sont lus que pour l'image ouverte, en une requête.
+- Harbor : `additions/sbom` de l'accessoire `sbom.harbor`
+  ([sbom.go](https://github.com/goharbor/harbor/blob/main/src/controller/artifact/processor/sbom/sbom.go)), 25
+  lectures au plus par passage. Un SBOM déposé à la main n'est jamais remplacé.
+- Droits : `ImageScan::RIGHTNAME`.
+
+## Alertes d'exécution (#202)
+
+- Source unique : l'API de Falcosidekick-UI, `GET /api/v1/events/search` et `/api/v1/version`
+  ([swagger.yaml](https://github.com/falcosecurity/falcosidekick-ui/blob/v2.3.1/docs/swagger.yaml),
+  [models.go](https://github.com/falcosecurity/falcosidekick-ui/blob/v2.3.1/internal/models/models.go)). Écartés : la
+  sortie HTTP de Falco (point d'entrée dans GLPI), son fichier (chemin local, rotation non décrite) et Redis (schéma
+  interne). Champs : [sortie JSON de Falco](https://falco.org/docs/concepts/outputs/channels/).
+- `falco_cursor` (connexion) : date de la dernière lecture réussie et `uuid` déjà comptés. Chaque lecture reprend dix
+  minutes avant ; compteurs et point de reprise sont écrits dans la même transaction, sous un verrou MySQL.
+- Bornes : 20 pages de 500 alertes, 16 Mo par page, 5 000 lignes par connexion ; au-delà, lecture « partielle ».
+- `output` et `proc.cmdline` ne sortent pas de `FalcoMapper`.
+- `FalcoLinker` : conteneur, tâche Swarm, pod (suffixe selon la charge de travail), image d'un seul service ; ambigu :
+  aucun. Recalculé à chaque lecture ; un service perdu de vue est gardé.
+- Score : critère `runtime`, poids 0 par défaut ; sans alerte récente, donnée absente et non « bonne ».
+
 ## Exploitation connue (#84)
 
 - Fichiers publics complets lus à une adresse fixe (`ExploitSignal::KEV_URL`, `EPSS_URL`, ou
@@ -613,7 +653,7 @@ dockerinventory/
 
 ## Règles communes
 
-- Aucune action d'écriture vers Portainer, WUD, Harbor, Kubernetes ou un registre (uniquement des GET).
+- Aucune action d'écriture vers Portainer, WUD, Harbor, Kubernetes, Falcosidekick-UI ou un registre (uniquement des GET).
 - Aucun changement automatique de statut, priorité, affectation ou droits dans GLPI.
 - Pas de SQL brut hors de l'installateur ; Twig pour tout l'affichage.
 - Appels HTTP par le client de GLPI ; sous GLPI 12, les adresses privées ne sont joignables que si

@@ -39,12 +39,15 @@ msgstr ""
 msgid "Tag mobile : la version réelle est donnée par l’empreinte."
 msgstr ""
 
-#: templates/_service_rows.html.twig templates/_hardening_head.html.twig
-#: templates/vuln_ticket_content.html.twig
-#: templates/eol_ticket_content.html.twig templates/_version_rows.html.twig
-#: templates/ticket_content.html.twig templates/env_ticket_content.html.twig
-#: templates/harbor_images.html.twig templates/_exposure_head.html.twig
+#: src/NotificationTargetDigest.php:135
 #: src/NotificationTargetHardeningException.php:151
+#: templates/_environment_versions.html.twig templates/_exposure_head.html.twig
+#: templates/_hardening_head.html.twig templates/_runtime_alerts.html.twig
+#: templates/_service_rows.html.twig templates/_version_rows.html.twig
+#: templates/env_ticket_content.html.twig
+#: templates/eol_ticket_content.html.twig templates/harbor_images.html.twig
+#: templates/runtime_ticket_content.html.twig
+#: templates/ticket_content.html.twig templates/vuln_ticket_content.html.twig
 msgid "Service"
 msgstr ""
 
@@ -52,8 +55,8 @@ msgstr ""
 msgid "Image et tag"
 msgstr ""
 
+#: src/Service.php:138 src/ServiceDrift.php:97
 #: templates/_service_rows.html.twig templates/service_form.html.twig
-#: src/Service.php:107
 msgid "Empreinte (digest)"
 msgstr ""
 
@@ -79,13 +82,15 @@ msgstr ""
 msgid "Vu la dernière fois"
 msgstr ""
 
-#: templates/_service_rows.html.twig templates/vuln_ticket_content.html.twig
-#: templates/eol_ticket_content.html.twig templates/_version_rows.html.twig
-#: templates/ticket_content.html.twig templates/env_ticket_content.html.twig
-#: templates/harbor_images.html.twig src/HarborArtifact.php:603
-#: src/ImageVersion.php:241 src/ImageVersion.php:627
-#: src/NotificationTargetHardeningException.php:152 src/Service.php:110
-#: src/Service.php:367
+#: src/HarborArtifact.php:665 src/ImageVersion.php:241 src/ImageVersion.php:635
+#: src/NotificationTargetDigest.php:136
+#: src/NotificationTargetHardeningException.php:152 src/Service.php:141
+#: src/Service.php:533 templates/_drift_summary.html.twig
+#: templates/_service_rows.html.twig templates/_version_rows.html.twig
+#: templates/config_environments.html.twig
+#: templates/env_ticket_content.html.twig
+#: templates/eol_ticket_content.html.twig templates/harbor_images.html.twig
+#: templates/ticket_content.html.twig templates/vuln_ticket_content.html.twig
 msgid "Stack"
 msgstr ""
 
@@ -208,15 +213,17 @@ msgstr ""
 msgid "Version de Docker"
 msgstr ""
 
-#: templates/computer_nodes.html.twig templates/versions.html.twig
-#: templates/eol_ticket_content.html.twig templates/_version_rows.html.twig
-#: templates/eol_ticket_followup.html.twig templates/_platform.html.twig
-#: templates/version_tab.html.twig src/LifecycleProduct.php:201
+#: src/LifecycleProduct.php:201 src/ServiceScore.php:409
+#: templates/_platform.html.twig templates/_proxmox_eol.html.twig
+#: templates/_version_rows.html.twig templates/computer_nodes.html.twig
+#: templates/eol_ticket_content.html.twig
+#: templates/eol_ticket_followup.html.twig templates/version_tab.html.twig
+#: templates/versions.html.twig
 msgid "Fin de support"
 msgstr ""
 
-#: templates/computer_nodes.html.twig templates/_exploit_catalogs.html.twig
-#: src/Connection.php:244
+#: src/Connection.php:280 templates/_exploit_catalogs.html.twig
+#: templates/_nuclei_findings.html.twig templates/computer_nodes.html.twig
 msgid "Adresse"
 msgstr ""
 
@@ -304,8 +311,9 @@ msgstr ""
 msgid "Dernière lecture des droits"
 msgstr ""
 
-#: templates/access.html.twig templates/_trivy_operator.html.twig
-#: templates/_sources.html.twig templates/access_portainer.html.twig
+#: templates/_drift_detail.html.twig templates/_environment_versions.html.twig
+#: templates/_sources.html.twig templates/_trivy_operator.html.twig
+#: templates/access.html.twig templates/access_portainer.html.twig
 msgid "Résultat"
 msgstr ""
 
@@ -320,8 +328,8 @@ msgstr ""
 msgid "Inactive"
 msgstr ""
 
-#: templates/access.html.twig templates/_trivy_operator.html.twig
-#: templates/access_portainer.html.twig
+#: templates/_trivy_operator.html.twig templates/access.html.twig
+#: templates/access_portainer.html.twig templates/connection_form.html.twig
 msgid "Jamais"
 msgstr ""
 
@@ -407,11 +415,11 @@ msgid ""
 "Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant »."
 msgstr ""
 
-#: templates/access.html.twig templates/image_scans.html.twig
-#: templates/_hardening_head.html.twig templates/harbor_images.html.twig
-#: templates/access_portainer.html.twig
-#: templates/_image_scan_findings.html.twig
 #: src/NotificationTargetHardeningException.php:154
+#: templates/_hardening_head.html.twig templates/_image_scan_findings.html.twig
+#: templates/_nuclei_findings.html.twig templates/access.html.twig
+#: templates/access_portainer.html.twig templates/harbor_images.html.twig
+#: templates/image_scans.html.twig
 msgid "Gravité"
 msgstr ""
 
@@ -500,11 +508,12 @@ msgstr ""
 msgid "applications créées"
 msgstr ""
 
-#: templates/kubernetes_actions.html.twig templates/versions.html.twig
-#: templates/image_scans.html.twig templates/connection_actions.html.twig
-#: templates/eol.html.twig templates/_certificates.html.twig
-#: src/ManualRead.php:296 src/Menu.php:113
-#: src/NotificationTargetCertificate.php:114 src/Service.php:282
+#: src/ManualRead.php:296 src/Menu.php:116
+#: src/NotificationTargetCertificate.php:114 src/Service.php:437
+#: templates/_certificates.html.twig templates/connection_actions.html.twig
+#: templates/eol.html.twig templates/image_scans.html.twig
+#: templates/kubernetes_actions.html.twig templates/licenses.html.twig
+#: templates/versions.html.twig
 msgid "Services"
 msgstr ""
 
@@ -531,9 +540,10 @@ msgstr ""
 msgid "À vérifier dans le cluster"
 msgstr ""
 
-#: templates/kubernetes_actions.html.twig templates/traefik_actions.html.twig
-#: templates/connection_actions.html.twig templates/wud_actions.html.twig
-#: templates/harbor_actions.html.twig
+#: templates/connection_actions.html.twig templates/falco_actions.html.twig
+#: templates/harbor_actions.html.twig templates/kubernetes_actions.html.twig
+#: templates/proxmox_actions.html.twig templates/traefik_actions.html.twig
+#: templates/wud_actions.html.twig
 msgid "Tester la connexion"
 msgstr ""
 
@@ -550,9 +560,10 @@ msgstr ""
 msgid "Cluster sur un réseau privé (GLPI 12)"
 msgstr ""
 
-#: templates/kubernetes_actions.html.twig templates/traefik_actions.html.twig
-#: templates/connection_actions.html.twig templates/wud_actions.html.twig
-#: templates/harbor_actions.html.twig
+#: templates/connection_actions.html.twig templates/falco_actions.html.twig
+#: templates/harbor_actions.html.twig templates/kubernetes_actions.html.twig
+#: templates/proxmox_actions.html.twig templates/traefik_actions.html.twig
+#: templates/wud_actions.html.twig
 msgid "GLPI 12 refuse par défaut les appels vers un réseau privé."
 msgstr ""
 
@@ -576,7 +587,7 @@ msgstr ""
 msgid "Mis à jour le"
 msgstr ""
 
-#: templates/_exploit_catalogs.html.twig
+#: templates/_exploit_catalogs.html.twig templates/_sbom_components.html.twig
 msgid "Origine"
 msgstr ""
 
@@ -613,8 +624,9 @@ msgid ""
 "jour par jour."
 msgstr ""
 
-#: templates/_exploit_catalogs.html.twig templates/exploits.html.twig
-#: templates/config_certificates.html.twig
+#: templates/_exploit_catalogs.html.twig
+#: templates/config_certificates.html.twig templates/config_digest.html.twig
+#: templates/exploits.html.twig
 msgid "Ouvrir la tâche automatique"
 msgstr ""
 
@@ -632,14 +644,16 @@ msgstr ""
 msgid "Catalogue CISA KEV (JSON) ou scores EPSS (CSV, compressé ou non)"
 msgstr ""
 
-#: templates/_exploit_catalogs.html.twig templates/image_scans.html.twig
-#: templates/benchmarks.html.twig
+#: templates/_exploit_catalogs.html.twig templates/_sbom_import.html.twig
+#: templates/benchmarks.html.twig templates/image_scans.html.twig
+#: templates/nuclei.html.twig
 #, php-format
 msgid "%d Mo au plus."
 msgstr ""
 
-#: templates/_exploit_catalogs.html.twig templates/image_scans.html.twig
-#: templates/benchmarks.html.twig
+#: templates/_exploit_catalogs.html.twig templates/_sbom_import.html.twig
+#: templates/benchmarks.html.twig templates/image_scans.html.twig
+#: templates/nuclei.html.twig
 msgid "Importer"
 msgstr ""
 
@@ -850,13 +864,13 @@ msgstr ""
 msgid "Activer"
 msgstr ""
 
-#: templates/versions.html.twig templates/_version_rows.html.twig
-#: templates/ticket_content.html.twig src/ImageVersion.php:273
-#: src/NotificationTargetHardeningException.php:153
+#: src/ImageVersion.php:273 src/NotificationTargetHardeningException.php:153
+#: templates/_helm_releases.html.twig templates/_version_rows.html.twig
+#: templates/ticket_content.html.twig templates/versions.html.twig
 msgid "Écart"
 msgstr ""
 
-#: templates/versions.html.twig
+#: templates/config_environments.html.twig templates/versions.html.twig
 msgid "Environnement"
 msgstr ""
 
@@ -864,7 +878,8 @@ msgstr ""
 msgid "Sans environnement"
 msgstr ""
 
-#: templates/versions.html.twig templates/harbor_images.html.twig
+#: templates/_sbom_components.html.twig templates/harbor_images.html.twig
+#: templates/versions.html.twig
 msgid "Filtrer"
 msgstr ""
 
@@ -1001,10 +1016,12 @@ msgstr ""
 msgid "aucune connexion Harbor"
 msgstr ""
 
-#: templates/managed_registries.html.twig templates/_hardening_rows.html.twig
-#: templates/_plugin_version.html.twig templates/exploits.html.twig
-#: templates/config_severities.html.twig templates/lifecycle.html.twig
-#: templates/config_certificates.html.twig
+#: templates/_hardening_rows.html.twig templates/_plugin_version.html.twig
+#: templates/config_certificates.html.twig templates/config_digest.html.twig
+#: templates/config_environments.html.twig templates/config_licenses.html.twig
+#: templates/config_score.html.twig templates/config_severities.html.twig
+#: templates/config_sizing.html.twig templates/exploits.html.twig
+#: templates/lifecycle.html.twig templates/managed_registries.html.twig
 #: templates/volume_backups_tab.html.twig
 msgid "Enregistrer"
 msgstr ""
@@ -1068,8 +1085,9 @@ msgid ""
 "La couverture est calculée sur les étiquettes du modèle de pod des charges."
 msgstr ""
 
-#: templates/_k8s_namespaces.html.twig src/HarborArtifact.php:602
-#: src/ImageVersion.php:626 src/Service.php:367
+#: src/HarborArtifact.php:664 src/ImageVersion.php:634 src/Service.php:533
+#: templates/_helm_releases.html.twig templates/_k8s_namespaces.html.twig
+#: templates/runtime_ticket_content.html.twig
 msgid "Namespace"
 msgstr ""
 
@@ -1201,7 +1219,7 @@ msgstr ""
 msgid "Rapport lu dans le cluster par l’API Kubernetes."
 msgstr ""
 
-#: templates/_image_scan_age.html.twig
+#: templates/_image_scan_age.html.twig templates/_sbom_row.html.twig
 msgid "Date inconnue"
 msgstr ""
 
@@ -1358,7 +1376,7 @@ msgstr ""
 msgid "Middlewares"
 msgstr ""
 
-#: templates/_traefik_routes.html.twig
+#: templates/_lxc_detail.html.twig templates/_traefik_routes.html.twig
 msgid "Étiquettes"
 msgstr ""
 
@@ -1409,11 +1427,13 @@ msgstr ""
 msgid "Corrigez d’abord les vulnérabilités critiques et hautes."
 msgstr ""
 
-#: templates/image_scans.html.twig templates/benchmarks.html.twig
+#: templates/benchmarks.html.twig templates/image_scans.html.twig
+#: templates/nuclei.html.twig
 msgid "Le plugin ne lance aucune analyse."
 msgstr ""
 
-#: templates/image_scans.html.twig templates/exploits.html.twig
+#: templates/exploits.html.twig templates/image_scans.html.twig
+#: templates/nuclei.html.twig
 msgid "Gestion des vulnérabilités techniques (ISO 27001, mesure A.8.8)."
 msgstr ""
 
@@ -1476,7 +1496,9 @@ msgstr ""
 msgid "Vulnérabilités par image"
 msgstr ""
 
-#: templates/image_scans.html.twig templates/harbor_images.html.twig
+#: templates/_runtime_filters.html.twig templates/_sbom_components.html.twig
+#: templates/harbor_images.html.twig templates/image_scans.html.twig
+#: templates/licenses.html.twig
 msgid "Toutes"
 msgstr ""
 
@@ -1521,12 +1543,14 @@ msgid ""
 "vulnérabilités."
 msgstr ""
 
-#: templates/image_scans.html.twig templates/service_form.html.twig
+#: src/ImageVersion.php:276 src/NotificationTargetDigest.php:137
+#: src/Service.php:136 src/ServiceDrift.php:95
+#: templates/_version_rows.html.twig templates/eol_ticket_content.html.twig
+#: templates/harbor_images.html.twig templates/image_scans.html.twig
+#: templates/licenses.html.twig templates/lifecycle.html.twig
+#: templates/runtime_ticket_content.html.twig templates/service_form.html.twig
+#: templates/ticket_content.html.twig templates/version_tab.html.twig
 #: templates/vuln_ticket_content.html.twig
-#: templates/eol_ticket_content.html.twig templates/lifecycle.html.twig
-#: templates/_version_rows.html.twig templates/ticket_content.html.twig
-#: templates/harbor_images.html.twig templates/version_tab.html.twig
-#: src/ImageVersion.php:276 src/Service.php:105
 msgid "Image"
 msgstr ""
 
@@ -1618,8 +1642,8 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
-#: templates/_harbor_service.html.twig templates/vuln_ticket_content.html.twig
-#: templates/harbor_images.html.twig
+#: templates/_harbor_fix.html.twig templates/_harbor_service.html.twig
+#: templates/vuln_ticket_content.html.twig
 msgid "corrigibles"
 msgstr ""
 
@@ -1726,7 +1750,8 @@ msgstr ""
 msgid "Application (stack)"
 msgstr ""
 
-#: templates/service_form.html.twig src/Service.php:113
+#: src/Service.php:144 templates/config_environments.html.twig
+#: templates/service_form.html.twig
 msgid "Environnement Portainer"
 msgstr ""
 
@@ -1743,7 +1768,7 @@ msgstr ""
 msgid "Tâches"
 msgstr ""
 
-#: templates/service_form.html.twig
+#: src/ServiceDrift.php:98 templates/service_form.html.twig
 msgid "Réplicas"
 msgstr ""
 
@@ -1817,10 +1842,11 @@ msgid ""
 "Docker > Exposition."
 msgstr ""
 
-#: templates/traefik_actions.html.twig templates/_trivy_operator.html.twig
-#: templates/_sources.html.twig templates/wud_actions.html.twig
-#: templates/agent_actions.html.twig templates/harbor_actions.html.twig
-#: templates/_certificates.html.twig
+#: templates/_certificates.html.twig templates/_sources.html.twig
+#: templates/_trivy_operator.html.twig templates/agent_actions.html.twig
+#: templates/falco_actions.html.twig templates/harbor_actions.html.twig
+#: templates/proxmox_actions.html.twig templates/traefik_actions.html.twig
+#: templates/wud_actions.html.twig
 msgid "Dernière lecture"
 msgstr ""
 
@@ -1979,11 +2005,13 @@ msgid ""
 "Suivi ajouté par Inventaire Docker : le statut du ticket n’est pas modifié."
 msgstr ""
 
-#: templates/env_ticket_followup.html.twig
-#: templates/vuln_ticket_content.html.twig templates/ticket_followup.html.twig
-#: templates/eol_ticket_content.html.twig templates/ticket_content.html.twig
 #: templates/env_ticket_content.html.twig
+#: templates/env_ticket_followup.html.twig
+#: templates/eol_ticket_content.html.twig
 #: templates/eol_ticket_followup.html.twig
+#: templates/runtime_ticket_content.html.twig
+#: templates/ticket_content.html.twig templates/ticket_followup.html.twig
+#: templates/vuln_ticket_content.html.twig
 #: templates/vuln_ticket_followup.html.twig
 msgid "Voir le service dans GLPI"
 msgstr ""
@@ -2045,12 +2073,14 @@ msgid ""
 "puis la redéployer."
 msgstr ""
 
-#: templates/vuln_ticket_content.html.twig
+#: templates/_environment_versions.html.twig
 #: templates/eol_ticket_content.html.twig templates/ticket_content.html.twig
+#: templates/vuln_ticket_content.html.twig
 msgid "Application"
 msgstr ""
 
-#: templates/vuln_ticket_content.html.twig templates/harbor_images.html.twig
+#: src/ServiceScore.php:400 templates/harbor_images.html.twig
+#: templates/vuln_ticket_content.html.twig
 msgid "Vulnérabilités"
 msgstr ""
 
@@ -2080,7 +2110,8 @@ msgstr ""
 msgid "Configuration à risque"
 msgstr ""
 
-#: templates/hardening_tab.html.twig
+#: templates/hardening_tab.html.twig templates/runtime.html.twig
+#: templates/runtime_tab.html.twig
 msgid "Tous les services"
 msgstr ""
 
@@ -2608,7 +2639,8 @@ msgstr ""
 msgid "Cycles de vie"
 msgstr ""
 
-#: templates/lifecycle.html.twig templates/benchmarks.html.twig
+#: templates/benchmarks.html.twig templates/lifecycle.html.twig
+#: templates/nuclei.html.twig
 msgid "Supprimer"
 msgstr ""
 
@@ -2652,13 +2684,13 @@ msgstr ""
 msgid "Application et environnement"
 msgstr ""
 
+#: src/ImageVersion.php:271 templates/_helm_releases.html.twig
 #: templates/_version_rows.html.twig templates/ticket_content.html.twig
-#: src/ImageVersion.php:271
 msgid "Version déployée"
 msgstr ""
 
+#: src/ImageVersion.php:272 templates/_helm_releases.html.twig
 #: templates/_version_rows.html.twig templates/ticket_content.html.twig
-#: src/ImageVersion.php:272
 msgid "Dernière version"
 msgstr ""
 
@@ -2667,8 +2699,8 @@ msgstr ""
 msgid "Vérifié le"
 msgstr ""
 
+#: src/ImageVersion.php:282 src/ServiceScore.php:427
 #: templates/_version_rows.html.twig templates/version_tab.html.twig
-#: src/ImageVersion.php:282
 msgid "Registre"
 msgstr ""
 
@@ -2797,8 +2829,8 @@ msgid ""
 "applications existantes."
 msgstr ""
 
-#: templates/connection_form.html.twig templates/_sources.html.twig
-#: src/Connection.php:251
+#: src/Connection.php:287 templates/_sbom_components.html.twig
+#: templates/_sources.html.twig templates/connection_form.html.twig
 msgid "Type"
 msgstr ""
 
@@ -2966,8 +2998,9 @@ msgid ""
 "Nom ou adresse IP où répond /api/version. Seule cette adresse est appelée."
 msgstr ""
 
-#: templates/connection_form.html.twig templates/access_portainer.html.twig
-#: src/AccessReview.php:208
+#: src/AccessReview.php:208 templates/_runtime_alerts.html.twig
+#: templates/access_portainer.html.twig templates/connection_form.html.twig
+#: templates/runtime_ticket_content.html.twig
 msgid "Utilisateur"
 msgstr ""
 
@@ -3367,7 +3400,8 @@ msgid ""
 "configuration du plugin."
 msgstr ""
 
-#: templates/_sources.html.twig templates/_platform.html.twig
+#: templates/_platform.html.twig templates/_sources.html.twig
+#: templates/config_environments.html.twig
 msgid "Connexion"
 msgstr ""
 
@@ -3526,11 +3560,11 @@ msgstr ""
 msgid "Images déployées"
 msgstr ""
 
-#: templates/harbor_images.html.twig
+#: src/ImageProvenance.php:167
 msgid "Images qui ne viennent d’aucun registre maîtrisé."
 msgstr ""
 
-#: templates/harbor_images.html.twig src/HarborArtifact.php:234
+#: src/HarborArtifact.php:236
 msgid "Hors registre maîtrisé"
 msgstr ""
 
@@ -3748,7 +3782,8 @@ msgstr ""
 msgid "Rôle et équipes"
 msgstr ""
 
-#: templates/access_portainer.html.twig
+#: templates/access_portainer.html.twig templates/config_connections.html.twig
+#: templates/config_environments.html.twig
 msgid "Environnements"
 msgstr ""
 
@@ -3793,11 +3828,11 @@ msgid ""
 "désactivée."
 msgstr ""
 
-#: templates/_platform.html.twig
+#: templates/_platform.html.twig templates/_sbom_components.html.twig
 msgid "Composant"
 msgstr ""
 
-#: templates/_platform.html.twig
+#: templates/_platform.html.twig templates/_sbom_components.html.twig
 msgid "Version"
 msgstr ""
 
@@ -4588,6 +4623,7 @@ msgid "Arrêté"
 msgstr ""
 
 #: front/benchmark.form.php:31 front/imagescan.form.php:30
+#: front/nuclei.form.php:33
 msgid "Choisissez un fichier de rapport."
 msgstr ""
 
@@ -4678,7 +4714,8 @@ msgstr ""
 msgid "Accès et activité"
 msgstr ""
 
-#: src/AccessReview.php:86 src/HarborArtifact.php:107 src/Hardening.php:205
+#: src/AccessReview.php:86 src/HarborArtifact.php:109 src/Hardening.php:205
+#: src/RuntimeAlert.php:128
 msgid "Critique"
 msgstr ""
 
@@ -4722,7 +4759,7 @@ msgid ""
 "Aucun des pouvoirs relevés : rôle à vérifier seulement s’il est inattendu."
 msgstr ""
 
-#: src/AccessReview.php:144
+#: src/AccessReview.php:144 templates/config_environments.html.twig
 msgid "Inconnu"
 msgstr ""
 
@@ -4948,11 +4985,13 @@ msgstr ""
 msgid "Le rapport compte plus de %d contrôles."
 msgstr ""
 
-#: src/Benchmark.php:198 src/ImageScan.php:203
+#: src/Benchmark.php:180 src/ImageSbom.php:171 src/ImageScan.php:206
+#: src/NucleiScan.php:112
 msgid "Vous n’avez pas le droit d’importer une analyse."
 msgstr ""
 
-#: src/Benchmark.php:203 src/ImageScan.php:208
+#: src/Benchmark.php:185 src/ImageSbom.php:176 src/ImageScan.php:211
+#: src/NucleiScan.php:132
 msgid "Fichier refusé."
 msgstr ""
 
@@ -4973,7 +5012,7 @@ msgstr ""
 msgid "Rapport importé : %1$s, %2$d contrôles en échec."
 msgstr ""
 
-#: src/Benchmark.php:245 src/ImageScan.php:239
+#: src/Benchmark.php:231 src/ImageScan.php:242 src/NucleiScan.php:160
 msgid "L’analyse n’a pas pu être enregistrée."
 msgstr ""
 
@@ -5424,7 +5463,7 @@ msgstr ""
 msgid "Échec"
 msgstr ""
 
-#: src/Connection.php:1693
+#: src/Connection.php:2005 src/RuntimeAlert.php:130
 msgid "Avertissement"
 msgstr ""
 
@@ -5448,8 +5487,9 @@ msgstr ""
 msgid "Cet environnement n'est pas un cluster Swarm."
 msgstr ""
 
-#: src/Connection.php:1708 src/Connection.php:1719 src/Connection.php:1731
-#: src/Connection.php:1775 src/Connection.php:1809
+#: src/Connection.php:2020 src/Connection.php:2031 src/Connection.php:2043
+#: src/Connection.php:2088 src/Connection.php:2122
+#: src/Falco/FalcoImporter.php:457 src/Proxmox/ProxmoxImporter.php:529
 msgid "Réseau privé refusé par GLPI (voir README)."
 msgstr ""
 
@@ -5871,7 +5911,7 @@ msgstr ""
 msgid "Aucune vulnérabilité"
 msgstr ""
 
-#: src/HarborArtifact.php:134
+#: src/HarborArtifact.php:136 templates/_harbor_findings.html.twig
 msgid "Analyse réussie sans vulnérabilité connue."
 msgstr ""
 
@@ -6403,7 +6443,7 @@ msgid ""
 "l’image a changé."
 msgstr ""
 
-#: src/ImageVersion.php:172
+#: src/ImageVersion.php:172 src/ServiceDrift.php:71 src/ServiceDrift.php:355
 msgid "Non vérifié"
 msgstr ""
 
@@ -6500,7 +6540,7 @@ msgstr ""
 msgid "Bientôt en fin de support"
 msgstr ""
 
-#: src/LifecycleProduct.php:210
+#: src/LifecycleProduct.php:210 src/ServiceScore.php:411
 msgid "Prévoir le passage à une branche encore maintenue."
 msgstr ""
 
@@ -6913,7 +6953,7 @@ msgstr ""
 msgid "Le service joignable embarque une faille critique connue."
 msgstr ""
 
-#: src/RiskCombination.php:136
+#: src/RiskCombination.php:149 src/ServiceScore.php:402
 msgid "Mettre à jour l’image vers une version corrigée."
 msgstr ""
 
@@ -6990,7 +7030,7 @@ msgstr ""
 msgid "Port publié sur toutes les adresses de l’hôte"
 msgstr ""
 
-#: src/RiskCombination.php:209
+#: src/RiskCombination.php:222 src/ServiceScore.php:456
 msgid "Vulnérabilité exploitée activement (CISA KEV)"
 msgstr ""
 
@@ -7006,7 +7046,7 @@ msgstr ""
 msgid "Service de conteneur"
 msgstr ""
 
-#: src/Service.php:106
+#: src/Service.php:137 src/ServiceDrift.php:96
 msgid "Tag"
 msgstr ""
 
@@ -7318,231 +7358,298 @@ msgid ""
 "qu'au serveur pour lequel il a été saisi."
 msgstr ""
 
+#: src/ServiceScore.php:74 templates/_score_detail.html.twig
+#: templates/_score_summary.html.twig templates/_service_rows.html.twig
+#: templates/config_connections.html.twig templates/service_form.html.twig
 msgid "Score de santé"
 msgstr ""
 
+#: templates/_score_summary.html.twig
 #, php-format
 msgid "%d service"
 msgid_plural "%d services"
 msgstr[0] ""
 msgstr[1] ""
 
+#: templates/_score_summary.html.twig
 msgid ""
 "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour "
 "voir quoi corriger."
 msgstr ""
 
+#: templates/_score_summary.html.twig
 msgid "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
 msgstr ""
 
+#: templates/_score_summary.html.twig
 msgid "À traiter en premier"
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "Le score part de 100 et perd des points pour chaque problème relevé."
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "A est la meilleure note, F la moins bonne."
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "Pas assez de données pour donner une note sans risque de se tromper."
 msgstr ""
 
+#: templates/_score_detail.html.twig
 #, php-format
 msgid "Données connues : %1$d %% des critères (minimum pour noter : %2$d %%)."
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "Une donnée absente ne compte ni en bien ni en mal."
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "Critère"
 msgstr ""
 
+#: templates/_nuclei_findings.html.twig templates/_score_detail.html.twig
+#: templates/_sizing_detail.html.twig
 msgid "Constat"
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "Points perdus"
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "Que faire"
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "Critère désactivé"
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid "Donnée absente"
 msgstr ""
 
+#: templates/appliance_services.html.twig
 msgid "Score de santé de l’application"
 msgstr ""
 
+#: templates/appliance_services.html.twig
 msgid "Note de son service le moins bien noté :"
 msgstr ""
 
+#: templates/appliance_services.html.twig templates/config_score.html.twig
 msgid "Elle n’a un A que si tous ses services actifs sont évalués."
 msgstr ""
 
+#: templates/appliance_services.html.twig
 #, php-format
 msgid "Services évalués : %1$d sur %2$d."
 msgstr ""
 
+#: templates/appliance_services.html.twig
 msgid "Seuls les services actifs que vous pouvez lire comptent."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid ""
 "Choisir ce qui compte dans le score de santé, de A à F, des services et des "
 "applications."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid ""
 "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si "
 "vos priorités diffèrent."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid ""
 "Notes : Parc > Inventaire Docker > Services, et onglet Services des "
 "applications."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid "Comment la note est calculée"
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid ""
 "Un service part de 100 et perd des points pour chaque problème, selon le "
 "poids du critère."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid ""
 "Un critère sans donnée sort du calcul ; s’il en manque trop, le service "
 "n’est pas évalué."
 msgstr ""
 
+#: templates/config_score.html.twig
 #, php-format
 msgid ""
 "Une analyse de plus de %d jours ne compte que si elle montre une faille "
 "grave."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid "Une application a la note de son service le moins bien noté."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid ""
 "Seules les données déjà relevées par le plugin servent : aucun appel "
 "extérieur."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid "Poids des critères"
 msgstr ""
 
+#: templates/config_score.html.twig
 #, php-format
 msgid "De 0 (critère ignoré) à %d. Seules les proportions comptent."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid "Part du poids perdue :"
 msgstr ""
 
+#: templates/config_score.html.twig templates/config_sizing.html.twig
 #, php-format
 msgid "Par défaut : %d"
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid "Score minimal de chaque note"
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid "Valeurs décroissantes de A à E ; en dessous de E, la note est F."
 msgstr ""
 
+#: templates/config_score.html.twig
 #, php-format
 msgid "Note %s"
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid ""
 "Part minimale des critères connus pour noter, en pourcentage du poids total"
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid "Revenir aux valeurs par défaut"
 msgstr ""
 
+#: src/ServiceSizing.php:71 src/ServiceSizing.php:92
+#: templates/_score_badge.html.twig
 msgid "Non évalué"
 msgstr ""
 
+#: front/config.php:107
 msgid ""
 "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, "
 "seuils décroissants de A à E."
 msgstr ""
 
+#: templates/_score_summary.html.twig
 msgid "Poids et seuils"
 msgstr ""
 
+#: src/ServiceScore.php:404
 msgid ""
 "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans "
 "Harbor."
 msgstr ""
 
+#: src/ServiceScore.php:413
 msgid ""
 "Demander à l’administrateur de vérifier les réglages de fin de support du "
 "plugin."
 msgstr ""
 
+#: src/ServiceScore.php:418
 msgid "Écart de version"
 msgstr ""
 
+#: src/ServiceScore.php:420
 msgid "Prévoir la mise à jour vers la dernière version publiée."
 msgstr ""
 
+#: src/ServiceScore.php:422
 msgid ""
 "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la "
 "liste des services)."
 msgstr ""
 
+#: src/ServiceScore.php:429
 msgid "Copier l’image dans un registre maîtrisé et la déployer de là."
 msgstr ""
 
+#: src/ServiceScore.php:431
 msgid "Demander à l’administrateur de déclarer les registres maîtrisés."
 msgstr ""
 
+#: src/ServiceScore.php:436
 msgid "Tag de l’image"
 msgstr ""
 
+#: src/ServiceScore.php:438
 msgid "Déployer un numéro de version précis plutôt qu’un tag mobile."
 msgstr ""
 
+#: src/ServiceScore.php:439
 msgid "Relancer l’import de la source du service."
 msgstr ""
 
+#: src/ServiceScore.php:467
 msgid "Tag « latest »"
 msgstr ""
 
+#: src/ServiceScore.php:468
 msgid "Tag sans numéro de version"
 msgstr ""
 
+#: src/ServiceScore.php:469
 msgid "Version précise"
 msgstr ""
 
+#: src/ServiceScore.php:480
 msgid "Image du service inconnue."
 msgstr ""
 
+#: src/ServiceScore.php:481
 msgid "Aucune analyse réussie pour cette image."
 msgstr ""
 
+#: src/ServiceScore.php:483
 #, php-format
 msgid ""
 "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
 msgstr ""
 
+#: src/ServiceScore.php:490
 msgid "Tag non transmis par la source."
 msgstr ""
 
+#: templates/_score_badge.html.twig templates/appliance_services.html.twig
 msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid ""
 "Note limitée à B : sans analyse récente de l’image, une faille peut passer "
 "inaperçue."
 msgstr ""
 
+#: templates/_score_detail.html.twig
 msgid ""
 "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
 msgstr ""
 
+#: templates/config_score.html.twig
 msgid ""
 "Sans analyse récente, la note est au mieux B (sauf si le poids des "
 "vulnérabilités est 0)."
@@ -7625,7 +7732,6 @@ msgstr ""
 #: templates/service_form.html.twig
 msgid "Provenance de l’image"
 msgstr ""
-
 
 #: templates/_nuclei_service.html.twig src/NucleiFinding.php:75
 msgid "Constats Nuclei"
@@ -7771,6 +7877,7 @@ msgstr ""
 msgid "Critiques et hauts"
 msgstr ""
 
+#: templates/_runtime_alerts.html.twig templates/_runtime_filters.html.twig
 #: templates/nuclei.html.twig
 msgid "Sans service"
 msgstr ""
@@ -7851,7 +7958,8 @@ msgstr ""
 msgid "Cibles déclarées"
 msgstr ""
 
-#: templates/nuclei.html.twig
+#: templates/_helm_releases.html.twig templates/_license_text.html.twig
+#: templates/_sbom_components.html.twig templates/nuclei.html.twig
 msgid "Inconnue"
 msgstr ""
 
@@ -7876,7 +7984,7 @@ msgstr ""
 msgid "Gravité donnée par le modèle Nuclei."
 msgstr ""
 
-#: src/NucleiFinding.php:127
+#: src/NucleiFinding.php:105 src/RuntimeAlert.php:132
 msgid "Information"
 msgstr ""
 
@@ -8370,7 +8478,7 @@ msgstr ""
 msgid "Voir le détail dans GLPI"
 msgstr ""
 
-#: src/NotificationTargetDigest.php
+#: src/NotificationTargetDigest.php:138 templates/_harbor_fix.html.twig
 msgid "Détail"
 msgstr ""
 
@@ -8443,377 +8551,562 @@ msgstr ""
 msgid "Voir l’aperçu"
 msgstr ""
 
-msgid "Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs autonomes, Kubernetes et LXC."
+#: front/service.php:39
+msgid ""
+"Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs "
+"autonomes, Kubernetes et LXC."
 msgstr ""
 
+#: src/Connection.php:494
 msgid "Le secret du jeton d’API Proxmox VE est obligatoire."
 msgstr ""
 
+#: src/Connection.php:546
 #, php-format
-msgid "Identifiant du jeton invalide : utilisateur@domaine!jeton (exemple : %s)."
+msgid ""
+"Identifiant du jeton invalide : utilisateur@domaine!jeton (exemple : %s)."
 msgstr ""
 
+#: src/Connection.php:2201
 msgid "Lecture des conteneurs LXC de Proxmox VE"
 msgstr ""
 
+#: src/Hardening.php:273
 msgid "Conteneur LXC privilégié"
 msgstr ""
 
-msgid "Le compte root du conteneur est celui de l’hôte : une évasion donne la main sur l’hôte."
+#: src/Hardening.php:276
+msgid ""
+"Le compte root du conteneur est celui de l’hôte : une évasion donne la main "
+"sur l’hôte."
 msgstr ""
 
+#: src/Hardening.php:280
 msgid "Recréer le conteneur en mode non privilégié, à partir d’une sauvegarde."
 msgstr ""
 
+#: src/Hardening.php:285
 msgid "Répertoire de l’hôte monté"
 msgstr ""
 
-msgid "Le conteneur accède directement à un répertoire de l’hôte, non compris dans ses sauvegardes."
+#: src/Hardening.php:288
+msgid ""
+"Le conteneur accède directement à un répertoire de l’hôte, non compris dans "
+"ses sauvegardes."
 msgstr ""
 
-msgid "Utiliser un volume de stockage, ou limiter le montage au seul répertoire utile en lecture seule."
+#: src/Hardening.php:292
+msgid ""
+"Utiliser un volume de stockage, ou limiter le montage au seul répertoire "
+"utile en lecture seule."
 msgstr ""
 
+#: src/Hardening.php:297
 msgid "Imbrication activée (nesting)"
 msgstr ""
 
-msgid "Le conteneur voit le contenu de /proc et /sys de l’hôte ; utile pour Docker ou systemd dans LXC."
+#: src/Hardening.php:300
+msgid ""
+"Le conteneur voit le contenu de /proc et /sys de l’hôte ; utile pour Docker "
+"ou systemd dans LXC."
 msgstr ""
 
-msgid "La garder seulement si le conteneur en a besoin, et jamais avec un conteneur privilégié."
+#: src/Hardening.php:304
+msgid ""
+"La garder seulement si le conteneur en a besoin, et jamais avec un conteneur "
+"privilégié."
 msgstr ""
 
+#: src/Hardening.php:309
 msgid "Arrêté, mais démarré avec l’hôte"
 msgstr ""
 
-msgid "Vu arrêté depuis longtemps : il repartirait, sans mises à jour, avec l’hôte."
+#: src/Hardening.php:312
+msgid ""
+"Vu arrêté depuis longtemps : il repartirait, sans mises à jour, avec l’hôte."
 msgstr ""
 
-msgid "Désactiver son démarrage automatique, ou le supprimer s’il ne sert plus."
+#: src/Hardening.php:316
+msgid ""
+"Désactiver son démarrage automatique, ou le supprimer s’il ne sert plus."
 msgstr ""
 
+#: src/Proxmox/ProxmoxImporter.php:444
 #, php-format
-msgid "Connexion réussie : Proxmox VE %1$s, %2$d nœud(s), %3$d conteneur(s) LXC visible(s)."
+msgid ""
+"Connexion réussie : Proxmox VE %1$s, %2$d nœud(s), %3$d conteneur(s) LXC "
+"visible(s)."
 msgstr ""
 
+#: src/Proxmox/ProxmoxImporter.php:464
 #, php-format
-msgid "Import terminé (%1$s) : %2$d conteneurs LXC sur %3$d nœuds, %4$d rattachés à un ordinateur, %5$d retirés, %6$d modèles."
+msgid ""
+"Import terminé (%1$s) : %2$d conteneurs LXC sur %3$d nœuds, %4$d rattachés à "
+"un ordinateur, %5$d retirés, %6$d modèles."
 msgstr ""
 
-msgid "Nœud hors ligne : ses conteneurs sont gardés tels quels, rien n’est retiré."
+#: src/Proxmox/ProxmoxImporter.php:484
+msgid ""
+"Nœud hors ligne : ses conteneurs sont gardés tels quels, rien n’est retiré."
 msgstr ""
 
-msgid "Aucun conteneur LXC visible : vérifiez le rôle PVEAuditor du jeton sur /vms (voir README)."
+#: src/Proxmox/ProxmoxImporter.php:488
+msgid ""
+"Aucun conteneur LXC visible : vérifiez le rôle PVEAuditor du jeton sur /vms "
+"(voir README)."
 msgstr ""
 
-msgid "Des conteneurs ne sont plus visibles avec ce jeton : ils sont gardés. Vérifiez son rôle PVEAuditor sur /vms (voir README)."
+#: src/Proxmox/ProxmoxImporter.php:492
+msgid ""
+"Des conteneurs ne sont plus visibles avec ce jeton : ils sont gardés. "
+"Vérifiez son rôle PVEAuditor sur /vms (voir README)."
 msgstr ""
 
-msgid "Configuration de certains conteneurs non lue : leur analyse précédente est gardée."
+#: src/Proxmox/ProxmoxImporter.php:497
+msgid ""
+"Configuration de certains conteneurs non lue : leur analyse précédente est "
+"gardée."
 msgstr ""
 
+#: src/Proxmox/ProxmoxImporter.php:501
 msgid "Modèles de conteneurs non lus : liste précédente gardée."
 msgstr ""
 
+#: src/Proxmox/ProxmoxImporter.php:503
 msgid "Vérifiez le rôle PVEAuditor du jeton sur /storage (voir README)."
 msgstr ""
 
-msgid "Jeton refusé par Proxmox VE (401) : vérifiez son identifiant, son secret et son expiration."
+#: src/Proxmox/ProxmoxImporter.php:514
+msgid ""
+"Jeton refusé par Proxmox VE (401) : vérifiez son identifiant, son secret et "
+"son expiration."
 msgstr ""
 
-msgid "Lecture refusée au jeton (403) : vérifiez son rôle PVEAuditor (voir README)."
+#: src/Proxmox/ProxmoxImporter.php:518
+msgid ""
+"Lecture refusée au jeton (403) : vérifiez son rôle PVEAuditor (voir README)."
 msgstr ""
 
-msgid "Adresse introuvable (404) : indiquer un nœud Proxmox VE (port 8006 en général)."
+#: src/Proxmox/ProxmoxImporter.php:522
+msgid ""
+"Adresse introuvable (404) : indiquer un nœud Proxmox VE (port 8006 en "
+"général)."
 msgstr ""
 
+#: src/Proxmox/ProxmoxImporter.php:526
 msgid "Proxmox VE a répondu par une erreur interne (500)."
 msgstr ""
 
-msgid "Certificat de Proxmox VE non reconnu : coller le certificat d’autorité du cluster (voir README)."
+#: src/Proxmox/ProxmoxImporter.php:531
+msgid ""
+"Certificat de Proxmox VE non reconnu : coller le certificat d’autorité du "
+"cluster (voir README)."
 msgstr ""
 
+#: src/Proxmox/ProxmoxImporter.php:535
 msgid "Réponse inattendue : est-ce bien l’API de Proxmox VE ?"
 msgstr ""
 
+#: src/Proxmox/ProxmoxImporter.php:539
 msgid "Proxmox VE injoignable (réseau, nom, délai...)."
 msgstr ""
 
+#: src/Service.php:169 templates/_lxc_detail.html.twig
 msgid "Système du conteneur"
 msgstr ""
 
+#: src/Service.php:170
 msgid "Version du système"
 msgstr ""
 
+#: src/Service.php:173
 msgid "Conteneur dans GLPI"
 msgstr ""
 
+#: src/Service.php:242
 msgid "Conteneur LXC"
 msgstr ""
 
+#: src/Service.php:257 templates/_lxc_detail.html.twig
 msgid "Absent de GLPI"
 msgstr ""
 
+#: src/Service.php:257
 msgid "Rattaché à un ordinateur"
 msgstr ""
 
-msgid "Indispensable : au moins une connexion Portainer, Kubernetes, Proxmox VE ou agent GLPI."
+#: src/SetupWizard.php:134
+msgid ""
+"Indispensable : au moins une connexion Portainer, Kubernetes, Proxmox VE ou "
+"agent GLPI."
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 #, php-format
 msgid "%d cœur(s)"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Adresses IP"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Aucun ordinateur unique du même nom ou de la même adresse IP."
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Aucune sauvegarde réussie connue"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Configuration"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Configuration non lue : elle le sera au prochain import."
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Dernière sauvegarde connue"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Démarrage avec l’hôte"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Identifiant Proxmox VE (CT)"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Lue dans GRC Manager."
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Ordinateur du conteneur"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Rattaché à un ordinateur que vous ne pouvez pas voir"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Ressources"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Répertoires de l’hôte montés"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Tous les cœurs de l’hôte"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 msgid "Vu arrêté depuis"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 #, php-format
 msgid "disque : %s"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 #, php-format
 msgid "limite de processeur : %s"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 #, php-format
 msgid "mémoire : %d Mio"
 msgstr ""
 
+#: templates/_lxc_detail.html.twig
 #, php-format
 msgid "échange : %d Mio"
 msgstr ""
 
-msgid "La version vient de l’ordinateur GLPI du même nom ou de la même adresse IP : inventoriez le conteneur."
+#: templates/_lxc_os_help.html.twig
+msgid ""
+"La version vient de l’ordinateur GLPI du même nom ou de la même adresse IP : "
+"inventoriez le conteneur."
 msgstr ""
 
+#: templates/_lxc_os_help.html.twig
 msgid "Proxmox VE ne donne que la famille du système, pas sa version."
 msgstr ""
 
+#: templates/_lxc_summary.html.twig
 msgid "Absents de GLPI"
 msgstr ""
 
+#: templates/_lxc_summary.html.twig
 #, php-format
 msgid "Conteneurs LXC de Proxmox VE : %d"
 msgstr ""
 
+#: templates/_proxmox_eol.html.twig
 msgid "Conteneur ou modèle"
 msgstr ""
 
+#: templates/_proxmox_eol.html.twig
 msgid "Conteneurs LXC et modèles Proxmox VE"
 msgstr ""
 
+#: templates/_proxmox_eol.html.twig templates/_state_badges.html.twig
 msgid "Modèle"
 msgstr ""
 
+#: templates/_proxmox_eol.html.twig
 msgid "Nœud ou connexion"
 msgstr ""
 
+#: templates/_proxmox_eol.html.twig
 msgid "Système"
 msgstr ""
 
+#: templates/computer_nodes.html.twig templates/service_form.html.twig
 msgid "Nœud Proxmox VE"
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Adresse de Proxmox VE"
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Affiché une seule fois par Proxmox VE à la création du jeton."
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Conteneurs LXC seulement : les machines virtuelles ne sont pas lues."
 msgstr ""
 
-msgid "Contenu de /etc/pve/pve-root-ca.pem si le cluster garde son certificat d’origine ; sinon vide."
+#: templates/connection_form.html.twig
+msgid ""
+"Contenu de /etc/pve/pve-root-ca.pem si le cluster garde son certificat "
+"d’origine ; sinon vide."
 msgstr ""
 
-msgid "Droit minimal : un jeton d’API au rôle PVEAuditor (lecture seule) sur /vms et /storage."
+#: templates/connection_form.html.twig
+msgid ""
+"Droit minimal : un jeton d’API au rôle PVEAuditor (lecture seule) sur /vms "
+"et /storage."
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Forme : utilisateur@domaine!nom du jeton."
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Identifiant du jeton d’API"
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Les commandes à copier sont sous ce formulaire, une fois enregistré."
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Nom libre, par exemple « Proxmox VE production »."
 msgstr ""
 
-msgid "Nom ou adresse IP d’un nœud du cluster, toujours en HTTPS ; il répond pour tous les autres."
+#: templates/connection_form.html.twig
+msgid ""
+"Nom ou adresse IP d’un nœud du cluster, toujours en HTTPS ; il répond pour "
+"tous les autres."
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Secret du jeton"
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Un secret est enregistré (chiffré) : laisser vide pour le conserver."
 msgstr ""
 
-msgid "Conteneurs LXC de vos nœuds, réglages à risque et fin de support des systèmes."
+#: templates/connection_type_choice.html.twig
+msgid ""
+"Conteneurs LXC de vos nœuds, réglages à risque et fin de support des "
+"systèmes."
 msgstr ""
 
+#: templates/proxmox_actions.html.twig
 msgid "/storage ne sert qu’à lire la liste des modèles de conteneurs."
 msgstr ""
 
+#: templates/proxmox_actions.html.twig
 msgid "Créer le jeton en lecture seule"
 msgstr ""
 
+#: templates/proxmox_actions.html.twig
 msgid "Droits et jetons de Proxmox VE"
 msgstr ""
 
+#: templates/proxmox_actions.html.twig
 msgid "Lecture de Proxmox VE"
 msgstr ""
 
-msgid "Lecture toutes les heures, ou sur clic dans Parc > Inventaire Docker > Services, bloc Sources."
+#: templates/proxmox_actions.html.twig
+msgid ""
+"Lecture toutes les heures, ou sur clic dans Parc > Inventaire Docker > "
+"Services, bloc Sources."
 msgstr ""
 
+#: templates/proxmox_actions.html.twig
 msgid "Pour Proxmox VE seulement, ajouter dans config/local_define.php :"
 msgstr ""
 
+#: templates/proxmox_actions.html.twig
 msgid "Proxmox VE sur un réseau privé (GLPI 12)"
 msgstr ""
 
-msgid "Rien n’est modifié dans Proxmox VE : seules des lectures GET sont envoyées."
+#: templates/proxmox_actions.html.twig
+msgid ""
+"Rien n’est modifié dans Proxmox VE : seules des lectures GET sont envoyées."
 msgstr ""
 
+#: templates/proxmox_actions.html.twig
 msgid "Sur un nœud du cluster ; le secret s’affiche une seule fois :"
 msgstr ""
 
+#: templates/service_form.html.twig
 msgid "Ponts réseau"
 msgstr ""
 
+#: src/Connection.php:737
 #, php-format
-msgid "Dépôt de charts refusé : %s. Une adresse HTTPS sans identifiants par ligne."
+msgid ""
+"Dépôt de charts refusé : %s. Une adresse HTTPS sans identifiants par ligne."
 msgstr ""
 
+#: src/Connection.php:741
 #, php-format
 msgid "Dépôts de charts : %d au plus par connexion."
 msgstr ""
 
+#: src/Helm/HelmException.php:60
 msgid "Dépôt de charts : fichier index.yaml introuvable (404)."
 msgstr ""
 
-msgid "Dépôt de charts : accès refusé (401 ou 403) ; seuls les dépôts sans mot de passe sont lus."
+#: src/Helm/HelmException.php:62
+msgid ""
+"Dépôt de charts : accès refusé (401 ou 403) ; seuls les dépôts sans mot de "
+"passe sont lus."
 msgstr ""
 
-msgid "Dépôt de charts : redirection non suivie ; indiquer l’adresse finale du dépôt."
+#: src/Helm/HelmException.php:66
+msgid ""
+"Dépôt de charts : redirection non suivie ; indiquer l’adresse finale du "
+"dépôt."
 msgstr ""
 
-msgid "Dépôt de charts : réseau privé refusé par GLPI (contexte HelmContext à autoriser)."
+#: src/Helm/HelmException.php:70
+msgid ""
+"Dépôt de charts : réseau privé refusé par GLPI (contexte HelmContext à "
+"autoriser)."
 msgstr ""
 
+#: src/Helm/HelmException.php:74
 msgid "Dépôt de charts : certificat non reconnu par les autorités du système."
 msgstr ""
 
+#: src/Helm/HelmException.php:77
 msgid "Dépôt de charts : index trop volumineux, non lu."
 msgstr ""
 
+#: src/Helm/HelmException.php:78
 msgid "Dépôt de charts : contenu d’index.yaml inattendu."
 msgstr ""
 
+#: src/Helm/HelmException.php:79
 msgid "Dépôt de charts injoignable (réseau, nom, délai...)."
 msgstr ""
 
+#: src/Helm/HelmInventory.php:225
 msgid "Le chart ne donne pas sa version dans l’étiquette helm.sh/chart."
 msgstr ""
 
-msgid "Un dépôt de charts n’a pas pu être lu : nouvel essai au prochain import."
+#: src/Helm/HelmInventory.php:229
+msgid ""
+"Un dépôt de charts n’a pas pu être lu : nouvel essai au prochain import."
 msgstr ""
 
+#: src/Helm/HelmInventory.php:233
 msgid "Aucun des dépôts indiqués ne publie cette version de ce chart."
 msgstr ""
 
+#: src/Helm/HelmInventory.php:237
 msgid "Aucun dépôt de charts indiqué sur la connexion, ou import à venir."
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "Aucune release Helm trouvée au dernier import."
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "Chart"
 msgstr ""
 
-msgid "Charts déployés par Helm, reconnus par les étiquettes des objets Kubernetes : une ligne par chart."
+#: templates/_helm_releases.html.twig
+msgid ""
+"Charts déployés par Helm, reconnus par les étiquettes des objets "
+"Kubernetes : une ligne par chart."
 msgstr ""
 
-msgid "La révision n’est que dans les Secrets de Helm, jamais lus ici : ils peuvent contenir des mots de passe."
+#: templates/_helm_releases.html.twig
+msgid ""
+"La révision n’est que dans les Secrets de Helm, jamais lus ici : ils peuvent "
+"contenir des mots de passe."
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "Non disponible"
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "Non indiqué"
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "Non indiquée"
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "Release"
 msgstr ""
 
+#: templates/_helm_releases.html.twig templates/kubernetes_actions.html.twig
 msgid "Releases Helm"
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "Révision"
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "vue le"
 msgstr ""
 
+#: templates/connection_form.html.twig
 msgid "Dépôts de charts Helm"
 msgstr ""
 
-msgid "Facultatif : une adresse HTTPS par ligne (https://charts.exemple.test/stable)."
+#: templates/connection_form.html.twig
+msgid ""
+"Facultatif : une adresse HTTPS par ligne (https://charts.exemple.test/"
+"stable)."
 msgstr ""
 
-msgid "GLPI y lit index.yaml une fois par jour, sans rien envoyer, pour comparer les versions."
+#: templates/connection_form.html.twig
+msgid ""
+"GLPI y lit index.yaml une fois par jour, sans rien envoyer, pour comparer "
+"les versions."
 msgstr ""
 
+#: templates/versions.html.twig
 msgid "Releases Helm à mettre à jour"
 msgstr ""
 
+#: templates/_helm_releases.html.twig
 msgid "Version de l’application"
 msgstr ""
 
@@ -9176,4 +9469,749 @@ msgstr ""
 
 #: templates/harbor_images.html.twig
 msgid "Fermer"
+msgstr ""
+
+#: front/config.php:135
+#, php-format
+msgid ""
+"Réglages non enregistrés : %1$d lignes au plus, de %2$d caractères au plus."
+msgstr ""
+
+#: front/sbom.form.php:41
+msgid "Choisissez un fichier de SBOM."
+msgstr ""
+
+#: front/sbom.form.php:50
+msgid "SBOM supprimé."
+msgstr ""
+
+#: src/Connection.php:1125
+#, php-format
+msgid ""
+"SBOM : %1$d lu(s), %2$d à lire, %3$d image(s) déployée(s) sans SBOM dans "
+"Harbor."
+msgstr ""
+
+#: src/Connection.php:1129
+#, php-format
+msgid "SBOM illisibles : %d."
+msgstr ""
+
+#: src/Connection.php:1131
+#, php-format
+msgid "Lecture des SBOM arrêtée : %s"
+msgstr ""
+
+#: src/Connection.php:2204
+msgid "Lecture des alertes d’exécution de Falco"
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:382
+#, php-format
+msgid "Connexion réussie : Falcosidekick-UI %1$s, %2$d alerte(s) sur un jour."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:398
+#, php-format
+msgid ""
+"Falco lu (%1$s) : %2$d nouvelle(s) alerte(s), %3$d service(s) concerné(s), "
+"%4$d sans service."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:424
+#, php-format
+msgid "Seules les %d alertes les plus récentes ont été lues."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:430
+#, php-format
+msgid "Alertes non gardées, faute de place : %d. Relevez la priorité minimale."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:435
+#, php-format
+msgid "Alertes illisibles ignorées : %d."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:447
+msgid "Identifiants refusés par Falcosidekick-UI (401)."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:448
+msgid "Accès refusé par Falcosidekick-UI (403)."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:450
+msgid "API introuvable (404) : est-ce bien l’adresse de Falcosidekick-UI ?"
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:454
+msgid "Falcosidekick-UI a répondu par une erreur : vérifier sa base Redis."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:459
+msgid "Réponse inattendue : est-ce bien Falcosidekick-UI ?"
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:463
+msgid "Falcosidekick-UI injoignable (réseau, certificat, délai...)."
+msgstr ""
+
+#: src/Falco/FalcoImporter.php:466
+msgid "Une lecture de cette connexion est déjà en cours."
+msgstr ""
+
+#: src/ImageSbom.php:74
+msgid "Licences des composants"
+msgstr ""
+
+#: src/ImageSbom.php:75
+msgid "SBOM d’image"
+msgstr ""
+
+#: src/ImageSbom.php:106
+msgid "Format non reconnu : SBOM en JSON attendu, SPDX 2 ou CycloneDX 1."
+msgstr ""
+
+#: src/ImageSbom.php:110
+msgid "Image décrite inconnue : indiquez-la (nom:tag) dans le formulaire."
+msgstr ""
+
+#: src/ImageSbom.php:114
+#, php-format
+msgid "Le fichier compte plus de %d licences différentes."
+msgstr ""
+
+#: src/ImageSbom.php:137
+msgid "Surveillée"
+msgstr ""
+
+#: src/ImageSbom.php:140
+msgid "Une licence de votre liste est donnée pour ce composant."
+msgstr ""
+
+#: src/ImageSbom.php:143
+msgid "À vérifier"
+msgstr ""
+
+#: src/ImageSbom.php:147
+msgid ""
+"Une licence de votre liste est citée, sans que le SBOM dise comment les "
+"licences se combinent."
+msgstr ""
+
+#: src/ImageSbom.php:152
+msgid "Au choix"
+msgstr ""
+
+#: src/ImageSbom.php:156
+msgid ""
+"Une licence de votre liste est proposée au choix (OR) avec une autre qui n’y "
+"est pas."
+msgstr ""
+
+#: src/ImageSbom.php:189
+#, php-format
+msgid "SBOM importé : %1$s, %2$d composants dont %3$d sans licence connue."
+msgstr ""
+
+#: src/ImageSbom.php:194
+msgid "Le SBOM n’a pas pu être enregistré."
+msgstr ""
+
+#: src/RiskCombination.php:107
+msgid "Exposé avec une alerte d’exécution grave"
+msgstr ""
+
+#: src/RiskCombination.php:110
+#, php-format
+msgid ""
+"Falco a signalé, depuis moins de %d jours, un comportement anormal dans ce "
+"service joignable."
+msgstr ""
+
+#: src/RiskCombination.php:114
+msgid "Examiner l’alerte sans attendre ; en cas de doute, isoler le service."
+msgstr ""
+
+#: src/RiskCombination.php:224
+msgid "Alerte d’exécution récente (Falco)"
+msgstr ""
+
+#: src/RuntimeAlert.php:63
+msgid "Alerte d’exécution"
+msgstr ""
+
+#: src/RuntimeAlert.php:63 templates/connection_form.html.twig
+#: templates/runtime.html.twig templates/runtime_tab.html.twig
+msgid "Alertes d’exécution"
+msgstr ""
+
+#: src/RuntimeAlert.php:126
+msgid "Urgence"
+msgstr ""
+
+#: src/RuntimeAlert.php:127
+msgid "Alerte"
+msgstr ""
+
+#: src/RuntimeAlert.php:129
+msgid "Erreur"
+msgstr ""
+
+#: src/RuntimeAlert.php:131
+msgid "Remarque"
+msgstr ""
+
+#: src/RuntimeAlert.php:133
+msgid "Débogage"
+msgstr ""
+
+#: src/RuntimeAlert.php:158
+msgid "Rattachée par le conteneur"
+msgstr ""
+
+#: src/RuntimeAlert.php:159
+msgid "Rattachée par le nom de la tâche Swarm"
+msgstr ""
+
+#: src/RuntimeAlert.php:160
+msgid "Rattachée par le pod et son namespace"
+msgstr ""
+
+#: src/RuntimeAlert.php:162
+msgid ""
+"Rattachée par l’image seulement (seul service qui l’utilise) : à vérifier"
+msgstr ""
+
+#: src/RuntimeAlert.php:383
+msgid "Aucun ticket n’est proposé pour cette alerte."
+msgstr ""
+
+#: src/RuntimeAlert.php:386
+msgid "Un ticket existe déjà pour cette alerte."
+msgstr ""
+
+#: src/RuntimeAlert.php:394
+#, php-format
+msgid "Alerte d’exécution : %s"
+msgstr ""
+
+#: src/RuntimeAlert.php:415
+msgid "Le ticket n’a pas pu être créé."
+msgstr ""
+
+#: src/RuntimeAlert.php:419
+#, php-format
+msgid "Ticket %d créé."
+msgstr ""
+
+#: src/ServiceScore.php:444
+msgid "Examiner les alertes de l’onglet « Alertes d’exécution »."
+msgstr ""
+
+#: src/ServiceScore.php:445
+msgid "Vérifier que Falco surveille l’hôte de ce service."
+msgstr ""
+
+#: src/ServiceScore.php:492
+#, php-format
+msgid "Aucune alerte depuis %d jours, ou service non surveillé."
+msgstr ""
+
+#: templates/_image_sbom_service.html.twig templates/_sbom_components.html.twig
+#, php-format
+msgid "%1$d composants, dont %2$d sans licence connue."
+msgstr ""
+
+#: templates/_image_sbom_service.html.twig
+msgid "Licences des composants de l’image"
+msgstr ""
+
+#: templates/_image_sbom_service.html.twig
+msgid "Voir les composants"
+msgstr ""
+
+#: templates/_image_sbom_service.html.twig templates/_sbom_row.html.twig
+#, php-format
+msgid "et %d autres"
+msgstr ""
+
+#: templates/_license_text.html.twig
+msgid "Texte libre, hors expression SPDX"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+msgid "Aucune alerte dans cette liste."
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+#: templates/runtime_ticket_content.html.twig
+msgid "Conteneur"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+msgid "Créer un ticket"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+#: templates/runtime_ticket_content.html.twig
+msgid "Hôte"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+#: templates/runtime_ticket_content.html.twig
+msgid "Occurrences"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+#: templates/runtime_ticket_content.html.twig
+msgid "Première et dernière vue"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+#: templates/runtime_ticket_content.html.twig
+msgid "Priorité"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+#: templates/runtime_ticket_content.html.twig
+msgid "Processus"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+msgid "Processus de l’hôte, hors conteneur"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+#: templates/runtime_ticket_content.html.twig
+msgid "Règle"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+msgid "Ticket"
+msgstr ""
+
+#: templates/_runtime_alerts.html.twig
+#, php-format
+msgid "Ticket %d"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+#, php-format
+msgid "%1$d composants, page %2$d sur %3$d"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid "Aucun composant ne correspond."
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid "Composant ou licence"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid "Conclue par l’outil"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid "De la liste à surveiller"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid "Déclarée par l’auteur"
+msgstr ""
+
+#: templates/_sbom_components.html.twig templates/licenses.html.twig
+msgid "Licence"
+msgstr ""
+
+#: templates/_sbom_components.html.twig templates/licenses.html.twig
+msgid "Liste à surveiller"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid "Page précédente"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid "Page suivante"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid ""
+"SBOM très volumineux : tous les composants sont comptés, une partie "
+"seulement est listée."
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid "Toutes les images"
+msgstr ""
+
+#: templates/_sbom_components.html.twig
+msgid ""
+"Une licence absente du SBOM est « inconnue » : elle n’est jamais déduite."
+msgstr ""
+
+#: templates/_sbom_import.html.twig
+msgid "Fichier SPDX ou CycloneDX (JSON)"
+msgstr ""
+
+#: templates/_sbom_import.html.twig
+msgid "Fichiers acceptés, produits par vos outils (en CI par exemple) :"
+msgstr ""
+
+#: templates/_sbom_import.html.twig
+msgid "Image décrite (facultatif)"
+msgstr ""
+
+#: templates/_sbom_import.html.twig
+msgid "Importer un SBOM"
+msgstr ""
+
+#: templates/_sbom_import.html.twig
+msgid "Nécessaire si le fichier ne la nomme pas."
+msgstr ""
+
+#: templates/_sbom_row.html.twig
+msgid "Aucun service"
+msgstr ""
+
+#: templates/_sbom_row.html.twig
+msgid "Aucune trouvée"
+msgstr ""
+
+#: templates/_sbom_row.html.twig
+#, php-format
+msgid "dont %d sans licence connue"
+msgstr ""
+
+#: templates/_sbom_row.html.twig
+msgid "lu dans Harbor"
+msgstr ""
+
+#: templates/_watched_licenses.html.twig
+msgid "Aucune licence n’est surveillée."
+msgstr ""
+
+#: templates/_watched_licenses.html.twig
+msgid "Choisir la liste"
+msgstr ""
+
+#: templates/_watched_licenses.html.twig
+#, php-format
+msgid "Licences surveillées : %s."
+msgstr ""
+
+#: templates/config_connections.html.twig templates/config_licenses.html.twig
+#: templates/licenses.html.twig
+msgid "Licences à surveiller"
+msgstr ""
+
+#: templates/config_licenses.html.twig
+msgid ""
+"Choisir les licences que le plugin signale dans les composants des images."
+msgstr ""
+
+#: templates/config_licenses.html.twig
+#, php-format
+msgid "Identifiant SPDX (exemple : %s) ou nom libre écrit dans le SBOM."
+msgstr ""
+
+#: templates/config_licenses.html.twig
+msgid "Identifiants SPDX"
+msgstr ""
+
+#: templates/config_licenses.html.twig
+msgid "Le plugin compare des textes ; il ne donne aucun avis juridique."
+msgstr ""
+
+#: templates/config_licenses.html.twig
+#, php-format
+msgid "Par défaut : %s. Liste vide : rien n’est signalé."
+msgstr ""
+
+#: templates/config_licenses.html.twig
+msgid "Une licence par ligne"
+msgstr ""
+
+#: templates/config_licenses.html.twig
+msgid "Résultat : Parc > Inventaire Docker > Analyses importées."
+msgstr ""
+
+#: templates/config_licenses.html.twig
+msgid "« * » remplace n’importe quels caractères ; la casse est ignorée."
+msgstr ""
+
+#: templates/config_licenses.html.twig
+msgid ""
+"Écrivez la liste convenue avec la personne compétente de votre organisme."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Adresse de Falcosidekick-UI"
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Celui de Falcosidekick-UI (FALCOSIDEKICK_UI_USER)."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"Composants et licences des images déployées, si Harbor en a produit le SBOM."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"Compte de l’interface. Laisser vide si son authentification est désactivée."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Conservation (jours)"
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Les alertes moins graves ne sont pas lues."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Lire les SBOM des images déployées"
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"L’interface web qui garde les alertes de Falco, pas Falco lui-même. Seule "
+"cette adresse est appelée."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Nom libre, par exemple « Falco production »."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"Oui : le mot de passe enregistré est supprimé (interface sans "
+"authentification)."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Priorité minimale"
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid "Proposer un ticket à partir de"
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"Un bouton « Créer un ticket » apparaît sur l’alerte. Aucun ticket n’est créé "
+"tout seul."
+msgstr ""
+
+#: templates/connection_form.html.twig
+msgid ""
+"Une alerte qui ne s’est plus produite depuis ce délai est supprimée de GLPI."
+msgstr ""
+
+#: templates/connection_type_choice.html.twig
+msgid ""
+"Alertes d’exécution des conteneurs, lues dans Falcosidekick-UI et reliées "
+"aux services."
+msgstr ""
+
+#: templates/falco_actions.html.twig
+msgid ""
+"Alertes et lecture sur clic : Parc > Inventaire Docker > Exposition > "
+"Alertes d’exécution."
+msgstr ""
+
+#: templates/falco_actions.html.twig
+msgid "Falcosidekick-UI sur un réseau privé (GLPI 12)"
+msgstr ""
+
+#: templates/falco_actions.html.twig
+msgid "GLPI ne reçoit rien : aucun point d’entrée n’est ouvert."
+msgstr ""
+
+#: templates/falco_actions.html.twig
+msgid "Lecture de Falco"
+msgstr ""
+
+#: templates/falco_actions.html.twig
+msgid ""
+"Les alertes sont lues dans Falcosidekick-UI, à l’adresse de la connexion, "
+"sans rien y modifier."
+msgstr ""
+
+#: templates/falco_actions.html.twig
+msgid "Pour cette source seulement, ajouter dans config/local_define.php :"
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Aucun SBOM pour le moment."
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Aucune image ne correspond à ce filtre."
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Avec une licence inconnue"
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Avec une licence surveillée"
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Composants"
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Droits de propriété intellectuelle (ISO 27001, mesure A.5.32)."
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid ""
+"Déposez le SBOM de chaque image, ou activez sa lecture sur la connexion "
+"Harbor."
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid ""
+"Faites examiner les licences signalées par la personne compétente de votre "
+"organisme."
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Images"
+msgstr ""
+
+#: templates/licenses.html.twig
+#, php-format
+msgid "Les %1$d premières sur %2$d."
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Licences par image"
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "Licences rencontrées"
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid "SBOM"
+msgstr ""
+
+#: templates/licenses.html.twig
+msgid ""
+"Savoir quelles licences accompagnent les composants des images déployées."
+msgstr ""
+
+#: templates/licenses.html.twig
+#, php-format
+msgid "Services avec un SBOM : %1$d sur %2$d."
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid "Activités de surveillance (ISO 27001, mesure A.8.16)."
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid "Ajouter une connexion Falco"
+msgstr ""
+
+#: templates/runtime.html.twig
+#, php-format
+msgid "Alertes du service %s"
+msgstr ""
+
+#: templates/runtime.html.twig templates/runtime_tab.html.twig
+msgid ""
+"Sans alerte, rien ne prouve qu’un service est sain : Falco doit surveiller "
+"son hôte."
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid "Aucune connexion Falco."
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid "Connexions Falco"
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid ""
+"Examinez d’abord les priorités les plus graves, puis créez un ticket si "
+"besoin."
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid ""
+"Falcosidekick-UI est lu toutes les heures par la tâche automatique, ou sur "
+"clic, sans modification."
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid ""
+"Les alertes sont lues dans Falcosidekick-UI, l’interface web qui garde "
+"celles de Falco."
+msgstr ""
+
+#: templates/runtime.html.twig
+#, php-format
+msgid "Page %1$d sur %2$d"
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid "Précédente"
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid "Suivante"
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid ""
+"Texte des alertes et lignes de commande ne sont pas repris : ils peuvent "
+"contenir un secret."
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid "Un administrateur l’ajoute dans la configuration du plugin."
+msgstr ""
+
+#: templates/runtime.html.twig
+msgid ""
+"Voir quels services ont eu un comportement anormal, d’après les alertes de "
+"Falco."
+msgstr ""
+
+#: templates/runtime_tab.html.twig
+msgid "Aucune connexion Falco active : ces alertes ne sont plus mises à jour."
+msgstr ""
+
+#: templates/runtime_tab.html.twig
+msgid ""
+"Comportements signalés par Falco dans les conteneurs de ce service, lus dans "
+"Falcosidekick-UI."
+msgstr ""
+
+#: templates/runtime_tab.html.twig
+#, php-format
+msgid "Voir les %d alertes du service"
+msgstr ""
+
+#: templates/runtime_ticket_content.html.twig
+msgid ""
+"Falco a signalé un comportement anormal pendant l’exécution d’un conteneur."
+msgstr ""
+
+#: templates/runtime_ticket_content.html.twig
+msgid "Le détail de l’alerte est dans Falcosidekick-UI."
+msgstr ""
+
+#: templates/runtime_ticket_content.html.twig
+msgid "Pod"
 msgstr ""

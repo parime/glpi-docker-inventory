@@ -76,7 +76,7 @@ Where things are (since version 0.9.0):
 
 | Screen | Path | Right |
 | --- | --- | --- |
-| Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans**, **Image end of support**, **Exposure** (with **Nuclei findings**), **Risky configuration** sub-pages | Read (profile, "Docker Inventory" tab) |
+| Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans** (with **Component licenses**), **Image end of support**, **Exposure** (with **Nuclei findings** and **Runtime alerts**), **Risky configuration** sub-pages | Read (profile, "Docker Inventory" tab) |
 | On-click readings | **Assets > Docker Inventory**: "Sources" block of **Services**, "Harbor reading", "Update now" (end of support), KEV and EPSS catalogues and Trivy Operator reports (**Imported scans**), "Read Traefik now" (**Exposure**) | GLPI setup, update |
 | Settings | **Setup > Plugins > Docker Inventory**: **Docker connections**, **Managed registries**, **End-of-support mappings**, **Known exploitation** tabs | GLPI setup, update |
 | Rights | **Administration > Profiles**, **Docker Inventory** tab | GLPI profiles |
@@ -94,6 +94,7 @@ The plugin only sends read requests (`GET`). Always use an account dedicated to 
 | Portainer CE | No read-only role: see below |
 | What's Up Docker | User and password only if WUD requires authentication |
 | Harbor | Read-only **robot account**: read projects, repositories and artifacts, *pull* for the tag list; no write, delete or scan right. For [vulnerability details](#harbor-connection-versions-and-vulnerabilities) (optional): read "Artifact Addition" too |
+| Falco | Falcosidekick-UI account; there is only one, without a read-only role: see [Falco connection](#falco-connection-runtime-alerts) |
 | Kubernetes | Service account limited to `get`, `list`, `watch` ([manifest](#kubernetes-connection)); one more rule to measure [usage](#sizing-reserved-and-used-resources) (optional) |
 
 Keys, passwords and tokens are encrypted with the GLPI key and never displayed again.
@@ -254,6 +255,13 @@ default. For deployed images only, it adds the fixed version and the CVSS score 
   has no v4 field, and the [official Trivy adapter](https://github.com/goharbor/harbor-scanner-trivy) does not
   pass it on today: most images will therefore show a v3 score. The plugin reads v4 from
   `vendor_attributes`, in the [Trivy](https://github.com/aquasecurity/trivy-db/blob/main/pkg/types/types.go) format.
+
+**Component licenses** (optional): "**Read the SBOMs of deployed images**" option of the connection, off by
+default. The plugin reads the SBOM Harbor has already generated (Harbor 2.11 and later) for deployed images, at most
+25 per reading, with the same "**Artifact Addition**" right. It never asks Harbor to generate one. Limit: for a
+multi-platform image, Harbor attaches the SBOM to the image of each platform, not to the index; it stays "without
+SBOM". The list of licenses to watch is set in the **Docker connections** tab, **Licenses to watch** button
+(`AGPL-*` by default).
 
 The "**Fixable now**" filter of the page does not need this option: it uses the number of fixable
 vulnerabilities of the scan overview.
@@ -553,6 +561,36 @@ stored nor displayed.
 > The reading follows the official Proxmox VE 9 documentation and a fake server
 > (`tests/mock-proxmox`); it remains to be validated on a real instance.
 
+## Falco connection (runtime alerts)
+
+[Falco](https://falco.org/docs/) reports abnormal behaviour while containers run: a shell opened, a sensitive file
+read, an unexpected connection. The plugin reads these alerts and receives none: no entry point is opened in GLPI.
+
+The only possible source is [Falcosidekick-UI](https://github.com/falcosecurity/falcosidekick-ui), the web interface
+that keeps Falco alerts and serves them through an API. Falco itself has no read API; its output file and the Redis
+database of the interface are not read.
+
+1. Install [Falcosidekick](https://github.com/falcosecurity/falcosidekick) with its web interface, if not already
+   done. Default port: 2802.
+2. **Docker connections** tab: "Add a connection", choose **Falco**, enter the address, user and password
+   (`FALCOSIDEKICK_UI_USER`).
+3. Set the **minimum priority** ("Warning" by default), the **retention** (30 days, 365 at most) and, if you want,
+   the priority from which to **suggest a ticket** (never by default).
+4. "Test the connection". Read every hour (`falcoimport`), or at once with "**Read now**" in **Assets > Docker
+   Inventory > Exposure > Runtime alerts**.
+
+- **Account.** Falcosidekick-UI has a single user, without a read-only role. The plugin only sends `GET` requests;
+  put the interface behind an HTTPS proxy that only accepts this method from GLPI if you want to enforce it.
+- **Volume.** At most 10,000 alerts per reading, latest first, and 5,000 grouped alerts kept per connection. Beyond
+  that the reading is "partial": raise the minimum priority.
+- **Duration.** Falcosidekick-UI deletes its alerts according to its own setting: an alert deleted before the next
+  reading is never seen.
+- **Secrets.** Alert texts and command lines may contain a password: they are ignored when reading and never stored.
+  Details stay in Falcosidekick-UI.
+
+> Written from the public documentation and code of Falco and Falcosidekick-UI 2.3, and a fake server
+> (`tests/mock-falco`); to be validated on a real instance.
+
 ## Managed registries
 
 **Setup > Plugins > Docker Inventory**, **Managed registries** tab: list of the hosts images must
@@ -665,6 +703,7 @@ has already collected: no external call, no action on the platforms.
 | Version gap | 15 | major 100%, minor 50%, patch or digest only 25% |
 | Registry | 10 | outside managed registry 100% |
 | Image tag | 10 | `latest` 100%, other tag without a version number 50% |
+| Runtime alerts (Falco) | 0 (ignored) | over 7 days: emergency, alert or critical 100%, error 70%, warning 40%, notice 10% |
 
 Why these weights: a known vulnerability is an immediate risk; an image without support will get no
 more fixes; version lag, registry and tag mostly tell whether the estate is under control.
@@ -840,6 +879,7 @@ versions, ends of support, retired services. **Disabled by default.**
 | `kubernetesimport` | every hour | Kubernetes import |
 | `agentimport` | every hour | Containers already inventoried by the GLPI agent (GLPI database only) |
 | `proxmoximport` | every hour | Proxmox VE LXC containers |
+| `falcoimport` | every hour | Falco runtime alerts |
 | `wudimport` | every hour | WUD read |
 | `registrycheck` | every hour | Versions from Docker Hub and Harbor (without WUD) |
 | `harborimport` | every hour | Harbor projects, artifacts and vulnerabilities |
@@ -965,6 +1005,7 @@ define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,
     \GlpiPlugin\Dockerinventory\Proxmox\ProxmoxContext::class,
+    \GlpiPlugin\Dockerinventory\Falco\FalcoContext::class,
     \GlpiPlugin\Dockerinventory\Helm\HelmContext::class,
     \GlpiPlugin\Dockerinventory\Lifecycle\LifecycleContext::class,
     \GlpiPlugin\Dockerinventory\ExploitSignal::class,

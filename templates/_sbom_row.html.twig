@@ -1,0 +1,78 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Ligne d'un SBOM (#77) : sbom (ImageSbom::present() et services), can_purge, form_url. #}
+<tr data-dockerinventory-sbom="{{ sbom.id }}">
+    <td>
+        <a href="{{ sbom.url }}"><strong>{{ sbom.name }}</strong></a>
+        {% if sbom.digest_short %}
+            <div class="small text-muted"><code title="{{ sbom.digest }}">{{ sbom.digest_short }}</code></div>
+        {% endif %}
+    </td>
+    <td>
+        {{ sbom.format }}
+        <div class="small text-muted">
+            {{ sbom.date ? sbom.date|formatted_datetime : __('Date inconnue', 'dockerinventory') }}
+            {% if sbom.from_harbor %}({{ __('lu dans Harbor', 'dockerinventory') }}){% endif %}
+        </div>
+    </td>
+    <td>
+        {{ sbom.total }}
+        {% if sbom.unknown > 0 %}
+            <div class="small text-muted">
+                {{ __('dont %d sans licence connue', 'dockerinventory')|format(sbom.unknown) }}
+            </div>
+        {% endif %}
+    </td>
+    <td>
+        {% if sbom.watched > 0 %}
+            {{ include('@dockerinventory/_sbom_levels.html.twig') }}
+        {% else %}
+            <span class="text-muted">{{ __('Aucune trouvée', 'dockerinventory') }}</span>
+        {% endif %}
+    </td>
+    <td>
+        {% for service in sbom.services|slice(0, 5) %}
+            <div>
+                <a href="{{ service.url }}">{{ service.stack ? service.stack ~ ' / ' : '' }}{{ service.name }}</a>
+                {% if not service.exact %}
+                    <i class="ti ti-help-circle text-muted" title="{{ service.method }}" data-bs-toggle="tooltip"
+                       role="img" aria-label="{{ service.method }}"></i>
+                {% endif %}
+            </div>
+        {% else %}
+            <span class="text-muted">{{ __('Aucun service', 'dockerinventory') }}</span>
+        {% endfor %}
+        {% if sbom.services|length > 5 %}
+            <span class="small text-muted">
+                {{ __('et %d autres', 'dockerinventory')|format(sbom.services|length - 5) }}
+            </span>
+        {% endif %}
+    </td>
+    {% if can_purge %}
+        <td class="text-end">
+            <form method="post" action="{{ form_url }}" class="d-inline">
+                <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="id" value="{{ sbom.id }}">
+                <button type="submit" name="purge_sbom" value="1" class="btn btn-sm btn-outline-danger"
+                        aria-label="{{ __('Supprimer') }} : {{ sbom.name }}">
+                    <i class="ti ti-trash" aria-hidden="true"></i>
+                </button>
+            </form>
+        </td>
+    {% endif %}
+</tr>

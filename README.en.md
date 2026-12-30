@@ -57,10 +57,11 @@ replicas or version.
 | Usage (optional) | Kubernetes metrics.k8s.io API, container statistics of a standalone Docker host | Services oversized, above their reservation or without a limit, with the period and the number of measurements; report only |
 | Registries (without WUD) | Docker Hub and Harbor v2 API | Same version table, computed by the plugin |
 | Lifecycles (endoflife.date, disabled by default) | End-of-support dates of the image products (explicit mapping) | End of support, soon, maintained or unknown per service; also for the platform (Kubernetes, kubelets, runtime, Docker Engine), with version skew and removed APIs; optional end-of-support tickets |
-| Harbor | Projects, repositories, artifacts, vulnerability scan overview (optional details: fixed version, CVSS score), cosign and Notation signatures | Vulnerabilities per image, "fixable now" filter; images outside the managed registry, with a moving tag or without a signature flagged |
+| Harbor | Projects, repositories, artifacts, vulnerability scan overview (optional details: fixed version, CVSS score), cosign and Notation signatures, SBOMs (optional) | Vulnerabilities per image, "fixable now" filter; images outside the managed registry, with a moving tag or without a signature flagged |
 | Kubernetes | Namespaces, Deployments, StatefulSets, DaemonSets and CronJobs (image, tag, digest, ready and desired replicas, state), nodes, NodePort and LoadBalancer services, ingresses, network policies and Pod Security levels, Helm releases (from labels, never the Secrets) | Namespace = native Appliance; Service record per container; nodes linked to computers (name or IP address); same versions and Harbor vulnerabilities |
 | Traefik (read on click) | Traefik API: applied HTTP and TCP routes, entry points, services, middlewares | Routes compared with labels (matching, different, outside labels, declared but not applied); findings: exposed dashboard, public route without TLS or security headers, administration without authentication |
 | GLPI agent inventory (no connection) | Docker containers the GLPI agent already reported as virtual machines of type "docker" (name, identifier, state) | Host linked to the computer, Service record per container, containers already known from another source not duplicated; computers created for containers reported with the native import rule that avoids it; no image or version (not kept by GLPI) |
+| Falco (through Falcosidekick-UI) | Container runtime alerts: priority, rule, container or pod, process; neither alert text nor command line | Alerts counted and linked to services, filter by priority, suggested ticket, risk combination; no entry point opened in GLPI |
 | Proxmox VE | LXC containers per node (state, resources, IP addresses, tags, settings) and container templates, with a read-only token (PVEAuditor) | Service record per container, linked to the computer with the same name or IP address; containers missing from GLPI, risky settings and end of support of systems flagged |
 
 ## Screenshots
@@ -109,7 +110,7 @@ Then **Setup > Plugins**, install and enable "Docker Inventory".
 
 | Screen | Path | Right |
 | --- | --- | --- |
-| Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans**, **Image end of support** (under the Versions tab), **Exposure** (with **Nuclei findings**), **Risky configuration**, **Access and activity** sub-pages | **Read** (Administration > Profiles, "Docker Inventory" tab) |
+| Viewing | **Assets > Docker Inventory**: **Services**, **Image versions**, **Harbor images and vulnerabilities**, **Imported scans** (with **Component licenses**), **Image end of support** (under the Versions tab), **Exposure** (with **Nuclei findings** and **Runtime alerts**), **Risky configuration**, **Access and activity** sub-pages | **Read** (Administration > Profiles, "Docker Inventory" tab) |
 | Settings | **Setup > Plugins > Docker Inventory**: **Docker connections** (Portainer, Kubernetes, WUD, Harbor), **Managed registries**, **Image end of support**, **Known exploitation** tabs | GLPI setup, update |
 
 The former addresses (*Setup > Docker connections*, *Setup > Image end of support*, up to version

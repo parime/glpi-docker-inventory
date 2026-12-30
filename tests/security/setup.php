@@ -27,6 +27,9 @@
  */
 
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Falco\FalcoClient;
+use GlpiPlugin\Dockerinventory\Falco\FalcoImporter;
+use GlpiPlugin\Dockerinventory\ImageSbom;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Importer;
@@ -35,6 +38,7 @@ use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryImporter;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\Tests\FalcoFixture;
 use GlpiPlugin\Dockerinventory\Wud\WudClient;
 use GlpiPlugin\Dockerinventory\Wud\WudImporter;
 
@@ -174,6 +178,15 @@ if (!$scan['ok']) {
 ");
 }
 
+// SBOM d'image (#77) : fichier fictif.
+$sbom = ImageSbom::import(
+    (string) file_get_contents(dirname(__DIR__) . '/fixtures/sbom/web.spdx.json'),
+    'web.spdx.json'
+);
+if (!$sbom['ok']) {
+    fwrite(STDERR, $sbom['message'] . PHP_EOL);
+}
+
 // Constats Nuclei (#74) : fichier d'exemple fictif.
 $nuclei = NucleiScan::import(
     (string) file_get_contents(dirname(__DIR__) . '/fixtures/scans/nuclei.jsonl'),
@@ -182,6 +195,27 @@ $nuclei = NucleiScan::import(
 if (!$nuclei['ok']) {
     fwrite(STDERR, $nuclei['message'] . PHP_EOL);
 }
+
+// Alertes d'exécution Falco (#202), servies en mémoire par le jeu du faux Falcosidekick-UI.
+require_once dirname(__DIR__) . '/FalcoFixture.php';
+$falco = new Connection();
+$falcoId = (int) $falco->add([
+    'name'          => 'Falco fictif (sécurité)',
+    'type'          => Connection::TYPE_FALCO,
+    'entities_id'   => 0,
+    'url'           => 'https://falco.exemple.test',
+    'falco_ticket_priority' => 4,
+    'is_active'     => 1,
+]);
+$falco->getFromDB($falcoId);
+$falcoNow = time();
+$falcoStatus = 0;
+$falcoEvents = FalcoFixture::dated(FalcoFixture::load()['events'], $falcoNow);
+(new FalcoImporter(
+    static function () use (&$falcoEvents, &$falcoNow, &$falcoStatus): FalcoClient {
+        return FalcoFixture::client($falcoEvents, $falcoNow, $falcoStatus);
+    }
+))->import($falco);
 
 echo sprintf(
     "connexion %d, %d services importés ; connexion WUD %d, %d versions de services ; "

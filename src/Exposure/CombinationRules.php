@@ -35,17 +35,20 @@ use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
  *   haute / moyenne ;
  * - exposé + secret en clair dans une variable d'environnement (#200) : haute / moyenne ;
  * - exposé + namespace Kubernetes sans aucune politique réseau (#199) : haute / moyenne ;
+ * - exposé + alerte d'exécution récente, de priorité critique ou plus grave (#202) : critique / haute ;
  * - exposé + exécution en root : moyenne / basse.
  * La combinaison triple remplace les autres ; sinon une combinaison « vulnérabilité », une
  * combinaison « configuration » (la plus grave de chaque famille), la combinaison « secret en
- * clair » et la combinaison « sans politique réseau » au plus. Les écarts du namespace (#199)
+ * clair » et la combinaison « sans politique réseau » au plus. L'alerte d'exécution s'ajoute
+ * toujours. Les écarts du namespace (#199)
  * n'entrent pas dans les familles « configuration » et « vulnérabilité mal configurée », quelle que
  * soit la gravité choisie pour eux.
  *
  * Les variables d'environnement ne sont examinées que si la connexion le demande (#200) : sinon, un
  * secret en clair n'entre pas dans le calcul. Seul le code de l'écart arrive ici.
  *
- * @phpstan-type Signals array{scope: string, kev: int, critical: int, hardening: list<string>}
+ * @phpstan-type Signals array{scope: string, kev: int, critical: int, hardening: list<string>,
+ *     runtime?: bool}
  * @phpstan-type Combination array{code: string, severity: string, scope: string, reasons: list<string>}
  */
 final class CombinationRules
@@ -57,11 +60,12 @@ final class CombinationRules
     public const WEAK_ISOLATION = 'exposed_weak_isolation';
     public const PLAINTEXT_SECRET = 'exposed_plaintext_secret';
     public const NO_NETWORK_POLICY = 'exposed_no_network_policy';
+    public const RUNTIME_ALERT = 'exposed_runtime_alert';
     public const ROOT = 'exposed_root';
 
     /** Combinaisons, dans l'ordre d'affichage. */
     public const CODES = [
-        self::VULNERABLE_MISCONFIGURED, self::KEV, self::CRITICAL_VULNERABILITY,
+        self::RUNTIME_ALERT, self::VULNERABLE_MISCONFIGURED, self::KEV, self::CRITICAL_VULNERABILITY,
         self::HOST_CONTROL, self::WEAK_ISOLATION, self::PLAINTEXT_SECRET, self::NO_NETWORK_POLICY, self::ROOT,
     ];
 
@@ -70,6 +74,7 @@ final class CombinationRules
     public const REASON_HOST = 'host';
     public const REASON_KEV = 'kev';
     public const REASON_CRITICAL = 'critical_vulnerability';
+    public const REASON_RUNTIME = 'runtime_alert';
 
     /** Réglage : exposition prise en compte. */
     public const SCOPE_INTERNET = 'internet';
@@ -78,6 +83,7 @@ final class CombinationRules
 
     /** Gravité de chaque combinaison : [sur Internet, sur le réseau de l'hôte]. */
     private const SEVERITIES = [
+        self::RUNTIME_ALERT            => [HardeningMapper::SEVERITY_CRITICAL, HardeningMapper::SEVERITY_HIGH],
         self::VULNERABLE_MISCONFIGURED => [HardeningMapper::SEVERITY_CRITICAL, HardeningMapper::SEVERITY_HIGH],
         self::KEV                      => [HardeningMapper::SEVERITY_CRITICAL, HardeningMapper::SEVERITY_HIGH],
         self::CRITICAL_VULNERABILITY   => [HardeningMapper::SEVERITY_HIGH, HardeningMapper::SEVERITY_MEDIUM],
@@ -93,7 +99,8 @@ final class CombinationRules
      *
      * @param Signals $signals `scope` : portée la plus large de ses expositions (ExposureMapper::SCOPES,
      *     '' s'il n'est pas exposé) ; `kev` et `critical` : vulnérabilités exploitées activement et
-     *     critiques de son image ; `hardening` : codes des écarts ouverts (sans exception en cours).
+     *     critiques de son image ; `hardening` : codes des écarts ouverts (sans exception en cours) ;
+     *     `runtime` : alerte d'exécution récente et grave (#202).
      * @param string $setting self::SCOPE_INTERNET (Internet seulement) ou self::SCOPE_HOST (aussi
      *     les ports publiés sur toutes les adresses de l'hôte).
      * @return list<Combination> Les plus graves d'abord.
@@ -166,6 +173,9 @@ final class CombinationRules
                 $internet,
                 [$exposure, HardeningMapper::NO_NETWORK_POLICY]
             );
+        }
+        if ($signals['runtime'] ?? false) {
+            $combinations[] = self::combination(self::RUNTIME_ALERT, $internet, [$exposure, self::REASON_RUNTIME]);
         }
         $rank = array_flip(HardeningMapper::SEVERITIES);
         $order = array_flip(self::CODES);

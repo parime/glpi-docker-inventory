@@ -37,6 +37,8 @@ use GlpiPlugin\Dockerinventory\Registry\RegistryException;
  * - GET .../artifacts/<empreinte>/additions/vulnerabilities : rapport détaillé d'un artefact (#92),
  *   seulement si la connexion le demande ; droit « Artifact Addition : Read » du compte robot
  *   (https://github.com/goharbor/harbor/blob/main/api/v2.0/swagger.yaml).
+ * - GET .../artifacts/<empreinte de l'accessoire>/additions/sbom : SBOM d'une image (#77), en SPDX,
+ *   même droit, seulement si la connexion le demande.
  *
  * Pagination de Harbor (page, page_size de 100) : une page incomplète est la dernière ; au plus
  * MAX_PAGES pages par liste (au-delà, la liste est marquée incomplète et rien n'en est retiré).
@@ -152,6 +154,20 @@ final class HarborClient
         return $this->get($path, [], ['X-Accept-Vulnerabilities' => self::REPORT_MIME_TYPES]);
     }
 
+    /**
+     * SBOM d'une image, tel que Harbor l'a produit (SPDX en JSON).
+     *
+     * @param string $repository Nom du dépôt dans le projet.
+     * @param string $digest Empreinte de l'accessoire « sbom.harbor », pas celle de l'image.
+     * @throws RegistryException
+     */
+    public function sbom(string $project, string $repository, string $digest): string
+    {
+        return $this->fetch(self::API . '/projects/' . self::encodeProject($project)
+            . '/repositories/' . self::encodeRepository($repository)
+            . '/artifacts/' . rawurlencode($digest) . '/additions/sbom', [], []);
+    }
+
     public static function encodeProject(string $project): string
     {
         return rawurlencode($project);
@@ -200,16 +216,7 @@ final class HarborClient
      */
     private function get(string $path, array $query, array $headers): array
     {
-        $headers['Accept'] = 'application/json';
-        if ($this->username !== '') {
-            $headers['Authorization'] = 'Basic ' . base64_encode($this->username . ':' . $this->password);
-        }
-        $this->requests++;
-        try {
-            $body = ($this->transport)(rtrim($this->baseUrl, '/') . $path, $query, $headers);
-        } catch (\Throwable $e) {
-            throw RegistryException::fromThrowable($e);
-        }
+        $body = $this->fetch($path, $query, $headers);
         $data = json_decode($body, true);
         if (!is_array($data)) {
             // Harbor répond « null » pour une liste vide dans certaines versions.
@@ -220,5 +227,24 @@ final class HarborClient
         }
 
         return $data;
+    }
+
+    /**
+     * @param array<string, scalar> $query
+     * @param array<string, string> $headers
+     * @throws RegistryException
+     */
+    private function fetch(string $path, array $query, array $headers): string
+    {
+        $headers['Accept'] = 'application/json';
+        if ($this->username !== '') {
+            $headers['Authorization'] = 'Basic ' . base64_encode($this->username . ':' . $this->password);
+        }
+        $this->requests++;
+        try {
+            return ($this->transport)(rtrim($this->baseUrl, '/') . $path, $query, $headers);
+        } catch (\Throwable $e) {
+            throw RegistryException::fromThrowable($e);
+        }
     }
 }

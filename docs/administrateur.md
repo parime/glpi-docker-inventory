@@ -79,7 +79,7 @@ Où se trouve quoi (depuis la version 0.9.0) :
 
 | Écran | Chemin | Droit |
 | --- | --- | --- |
-| Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées**, **Fin de support des images**, **Exposition** (avec les **Constats Nuclei**), **Configuration à risque** | Lire (profil, onglet « Inventaire Docker ») |
+| Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées** (avec les **Licences des composants**), **Fin de support des images**, **Exposition** (avec les **Constats Nuclei** et les **Alertes d'exécution**), **Configuration à risque** | Lire (profil, onglet « Inventaire Docker ») |
 | Lectures sur clic | **Parc > Inventaire Docker** : bloc « Sources » des **Services**, « Lecture de Harbor », « Mettre à jour maintenant » (fin de support), catalogues KEV et EPSS et rapports de Trivy Operator (**Analyses importées**), « Lire Traefik maintenant » (**Exposition**) | Configuration de GLPI en modification |
 | Réglages | **Configuration > Plugins > Inventaire Docker** : onglets **Connexions Docker**, **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**, **Certificats TLS** ; bouton **Score de santé** dans l'onglet des connexions | Configuration de GLPI en modification |
 | Droits | **Administration > Profils**, onglet **Inventaire Docker** | Profils de GLPI |
@@ -97,6 +97,7 @@ Le plugin n'envoie que des requêtes de lecture (`GET`). Utilisez toujours un co
 | Portainer CE | Pas de rôle en lecture seule : voir ci-dessous |
 | What's Up Docker | Utilisateur et mot de passe seulement si WUD demande une authentification |
 | Harbor | **Compte robot** en lecture seule : lecture des projets, dépôts et artefacts, *pull* pour la liste des tags ; aucun droit d'écriture, de suppression ni de lancement d'analyse. Pour le [détail des vulnérabilités](#connexion-harbor-versions-et-vulnérabilités) (facultatif) : lecture d'« Artifact Addition » en plus |
+| Falco | Compte de Falcosidekick-UI ; elle n'en a qu'un, sans rôle de lecture seule : voir [Connexion Falco](#connexion-falco-alertes-dexécution) |
 | Kubernetes | Compte de service limité à `get`, `list`, `watch` ([manifeste](#connexion-kubernetes)) ; une règle de plus pour mesurer la [consommation](#dimensionnement--ressources-réservées-et-consommées) (facultatif) |
 
 Les clés, mots de passe et jetons sont chiffrés avec la clé de GLPI et ne sont jamais réaffichés.
@@ -260,6 +261,13 @@ le score CVSS de chaque vulnérabilité.
   n'a pas de champ pour la v4, et l'[adaptateur Trivy officiel](https://github.com/goharbor/harbor-scanner-trivy)
   ne la transmet pas aujourd'hui : la plupart des images afficheront donc un score v3. Le plugin lit la v4
   dans `vendor_attributes`, au format de [Trivy](https://github.com/aquasecurity/trivy-db/blob/main/pkg/types/types.go).
+
+**Licences des composants** (facultatif) : option « **Lire les SBOM des images déployées** » de la connexion,
+désactivée par défaut. Le plugin lit le SBOM que Harbor a déjà produit (Harbor 2.11 et plus) pour les images
+déployées, 25 au plus par lecture, avec le même droit « **Artifact Addition** ». Il ne demande jamais à Harbor
+d'en produire un. Limite : pour une image multi-plateforme, Harbor attache le SBOM à l'image de chaque
+plateforme, pas à l'index ; elle reste « sans SBOM ». La liste des licences à surveiller se règle dans l'onglet
+**Connexions Docker**, bouton **Licences à surveiller** (`AGPL-*` par défaut).
 
 Le filtre « **Corrigibles maintenant** » de la page n'a pas besoin de cette option : il utilise le nombre de
 vulnérabilités corrigibles du résumé d'analyse.
@@ -569,6 +577,38 @@ d'environnement des conteneurs ne sont ni enregistrées ni affichées.
 > La lecture suit la documentation officielle de Proxmox VE 9 et un faux serveur
 > (`tests/mock-proxmox`) ; elle reste à valider sur une vraie instance.
 
+## Connexion Falco (alertes d'exécution)
+
+[Falco](https://falco.org/docs/) signale les comportements anormaux pendant l'exécution des conteneurs : un
+terminal ouvert, un fichier sensible lu, une connexion inattendue. Le plugin lit ces alertes, sans en recevoir :
+aucun point d'entrée n'est ouvert dans GLPI.
+
+La seule source possible est [Falcosidekick-UI](https://github.com/falcosecurity/falcosidekick-ui), l'interface
+web qui garde les alertes de Falco et les donne par une API. Falco lui-même n'a pas d'API de lecture ; son
+fichier de sortie et la base Redis de l'interface ne sont pas lus.
+
+1. Installer [Falcosidekick](https://github.com/falcosecurity/falcosidekick) avec son interface web, si ce n'est
+   pas déjà fait. Port par défaut : 2802.
+2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Falco**, saisir l'adresse, l'utilisateur et
+   le mot de passe (`FALCOSIDEKICK_UI_USER`).
+3. Régler la **priorité minimale** (« Avertissement » par défaut), la **conservation** (30 jours, 365 au plus)
+   et, si vous le voulez, la priorité à partir de laquelle **proposer un ticket** (jamais par défaut).
+4. « Tester la connexion ». Lecture toutes les heures (`falcoimport`), ou tout de suite par « **Lire
+   maintenant** » dans **Parc > Inventaire Docker > Exposition > Alertes d'exécution**.
+
+- **Compte.** Falcosidekick-UI n'a qu'un utilisateur, sans rôle de lecture seule. Le plugin n'envoie que des
+  `GET` ; placez l'interface derrière un proxy HTTPS qui n'accepte que cette méthode depuis GLPI si vous
+  voulez l'imposer.
+- **Volume.** 10 000 alertes au plus par lecture, les plus récentes d'abord, et 5 000 alertes regroupées gardées
+  par connexion. Au-delà, la lecture est « partielle » : relevez la priorité minimale.
+- **Durée.** Falcosidekick-UI efface ses alertes selon son propre réglage : une alerte effacée avant la lecture
+  suivante n'est jamais vue.
+- **Secrets.** Le texte des alertes et les lignes de commande peuvent contenir un mot de passe : ils sont ignorés à
+  la lecture, jamais enregistrés. Le détail reste dans Falcosidekick-UI.
+
+> Écrit d'après la documentation et le code publics de Falco et de Falcosidekick-UI 2.3, et un faux serveur
+> (`tests/mock-falco`) ; à valider sur une vraie instance.
+
 ## Registres maîtrisés
 
 **Configuration > Plugins > Inventaire Docker**, onglet **Registres maîtrisés** : liste des hôtes
@@ -687,6 +727,7 @@ de ce que le plugin a déjà relevé : aucun appel extérieur, aucune action sur
 | Écart de version | 15 | majeure 100 %, mineure 50 %, correctif ou empreinte seule 25 % |
 | Registre | 10 | hors registre maîtrisé 100 % |
 | Tag de l'image | 10 | `latest` 100 %, autre tag sans numéro de version 50 % |
+| Alertes d'exécution (Falco) | 0 (ignoré) | sur 7 jours : urgence, alerte ou critique 100 %, erreur 70 %, avertissement 40 %, remarque 10 % |
 
 Pourquoi ces poids : une faille connue est un risque immédiat ; une image sans support ne recevra
 plus de correctif ; le retard de version, le registre et le tag disent surtout si le parc est maîtrisé.
@@ -865,6 +906,7 @@ versions majeures disponibles, fins de support, services retirés. **Désactivé
 | `kubernetesimport` | toutes les heures | Import Kubernetes |
 | `agentimport` | toutes les heures | Conteneurs déjà inventoriés par l'agent GLPI (base de GLPI seulement) |
 | `proxmoximport` | toutes les heures | Conteneurs LXC de Proxmox VE |
+| `falcoimport` | toutes les heures | Alertes d'exécution de Falco |
 | `wudimport` | toutes les heures | Lecture de WUD |
 | `registrycheck` | toutes les heures | Versions par Docker Hub et Harbor (sans WUD) |
 | `harborimport` | toutes les heures | Projets, artefacts et vulnérabilités Harbor |
@@ -997,6 +1039,7 @@ define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,
     \GlpiPlugin\Dockerinventory\Proxmox\ProxmoxContext::class,
+    \GlpiPlugin\Dockerinventory\Falco\FalcoContext::class,
     \GlpiPlugin\Dockerinventory\Helm\HelmContext::class,
     \GlpiPlugin\Dockerinventory\Lifecycle\LifecycleContext::class,
     \GlpiPlugin\Dockerinventory\ExploitSignal::class,

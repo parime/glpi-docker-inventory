@@ -235,6 +235,43 @@ ne s'ajoute pas. Ensuite, chaque outil suit son constat : le clore dans GRC se f
 Manager sait aussi importer un fichier Nuclei : choisissez l'une des deux voies pour éviter les
 doublons.
 
+## Licences des composants
+
+**Parc > Inventaire Docker**, onglet **Analyses importées**, écran **Licences des composants** : les composants de
+chaque image et leur licence, d'après un SBOM (la liste des composants d'une image).
+
+1. Produisez le SBOM avec votre outil, au format JSON [SPDX 2](https://spdx.github.io/spdx-spec/v2.3/) ou
+   [CycloneDX 1](https://cyclonedx.org/docs/1.6/json/), par exemple `trivy image --format cyclonedx -o sbom.json
+   registre.example.com/web:1.4`. Ou laissez le plugin lire ceux de Harbor (option de la connexion).
+2. Déposez le fichier (20 Mo au plus, droit « Importer une analyse »). Si l'image n'y est pas nommée, indiquez-la.
+3. Ouvrez l'image pour voir ses composants, chercher un nom ou filtrer.
+
+| Affichage | Sens |
+| --- | --- |
+| Surveillée | une licence de la liste choisie par l'administrateur est donnée pour le composant |
+| Au choix | elle est l'une des licences proposées (`MIT OR AGPL-3.0-only`) |
+| À vérifier | le texte du SBOM n'est pas une expression SPDX complète et cite une licence de la liste |
+| Inconnue | le SBOM ne donne pas de licence ; le plugin ne la devine jamais |
+
+L'écran rapporte ce qu'écrit le SBOM, sans avis juridique. Les formats SPDX 3, SPDX « tag-value » et CycloneDX XML
+sont refusés.
+
+## Alertes d'exécution
+
+**Parc > Inventaire Docker**, onglet **Exposition**, écran **Alertes d'exécution**, et onglet du même nom sur la
+fiche d'un service : ce que [Falco](https://falco.org/docs/) a signalé pendant l'exécution des conteneurs. Les
+alertes de même règle, même priorité et même origine forment une seule ligne, avec leur nombre et leurs dates.
+
+1. Filtrez par priorité, en commençant par les plus graves.
+2. Lisez le détail dans Falcosidekick-UI : GLPI ne garde ni le texte de l'alerte ni la ligne de commande, qui
+   peuvent contenir un secret.
+3. Si l'administrateur l'a réglé, le bouton **Créer un ticket** ouvre un incident dans l'entité de l'alerte (droit de
+   créer un ticket). Un seul ticket par ligne ; aucun n'est créé tout seul.
+
+Une alerte est rattachée par le conteneur, la tâche Swarm, ou le pod et son namespace ; à défaut par l'image, si un
+seul service l'utilise (« à vérifier »). S'il reste plusieurs services possibles, elle est « **Sans service** ».
+L'absence d'alerte ne prouve rien : Falco ne surveille peut-être pas cet hôte.
+
 ## Onglets des applications, ordinateurs et services
 
 | Objet | Onglet | Contenu |
@@ -243,6 +280,7 @@ doublons.
 | Ordinateur (nœud Swarm, hôte Docker, nœud Kubernetes) | **Services du nœud** | services qui tournent sur la machine |
 | Service | **Versions** | versions, fin de support, carte « Vulnérabilités de l'image (Harbor) », liens vers les tickets |
 | Service | **Exposition** | ports, routes et portée, constats Nuclei du service |
+| Service | **Alertes d'exécution** | alertes de Falco du service, si une connexion Falco existe |
 | Service | **Volumes et sauvegarde** | volumes nommés ou persistants, sauvegarde déclarée (« sauvegardé par… », dernière vérification), volumes sans sauvegarde déclarée |
 | Service | **Configuration à risque** | écarts de sécurité (privilégié, root, socket Docker, réseau de l'hôte, limites, noms des variables qui contiennent un secret en clair si l'option est activée…), gravité, correction conseillée, exceptions en cours |
 

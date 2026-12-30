@@ -1,0 +1,24 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Pastille d'une licence de la liste à surveiller (#77) : info (ImageSbom::levelInfos()), count (facultatif). #}
+{% if info %}
+    <span class="badge {{ tone.badge(info.color) }}" title="{{ info.help }}" data-bs-toggle="tooltip">
+        <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
+        {%- if count is defined %} : {{ count }}{% endif -%}
+    </span>
+{% endif %}

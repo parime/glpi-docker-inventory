@@ -1,0 +1,57 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Onglet « Alertes d'exécution » d'un service (#202) : ses alertes, filtre par priorité sur l'écran général. #}
+{% set query = {view: 'runtime', service: service_id} %}
+{% set list_url = page_url|split('?')|first %}
+<div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <h2 class="card-title mb-0">
+            <i class="ti ti-urgent me-2" aria-hidden="true"></i>{{ __('Alertes d’exécution', 'dockerinventory') }}
+        </h2>
+        <a href="{{ page_url }}" class="btn btn-outline-secondary btn-sm ms-auto">
+            <i class="ti ti-list me-1" aria-hidden="true"></i>{{ __('Tous les services', 'dockerinventory') }}
+        </a>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">
+            {{ __(
+                'Comportements signalés par Falco dans les conteneurs de ce service, lus dans Falcosidekick-UI.',
+                'dockerinventory'
+            ) }}
+            {{ __(
+                'Sans alerte, rien ne prouve qu’un service est sain : Falco doit surveiller son hôte.',
+                'dockerinventory'
+            ) }}
+        </p>
+        {% if not connected %}
+            <p class="text-warning-emphasis">
+                <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
+                {{- __('Aucune connexion Falco active : ces alertes ne sont plus mises à jour.', 'dockerinventory') -}}
+            </p>
+        {% endif %}
+        {% if total > 0 %}
+            {{ include('@dockerinventory/_runtime_filters.html.twig') }}
+        {% endif %}
+    </div>
+    {{ include('@dockerinventory/_runtime_alerts.html.twig', {show_service: false}) }}
+    {% if pages > 1 %}
+        <div class="card-footer">
+            <a href="{{ list_url }}?{{ query|url_encode }}">
+                {{- __('Voir les %d alertes du service', 'dockerinventory')|format(total) -}}
+            </a>
+        </div>
+    {% endif %}
+</div>

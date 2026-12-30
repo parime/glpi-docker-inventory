@@ -23,6 +23,7 @@ use Appliance;
 use GlpiPlugin\Dockerinventory\Api\Evidence;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Harbor\ArtifactFindings;
+use GlpiPlugin\Dockerinventory\Harbor\ArtifactSboms;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Harbor\HarborLinker;
@@ -30,6 +31,7 @@ use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\Harbor\ImageSignature;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\ImageProvenance;
+use GlpiPlugin\Dockerinventory\ImageSbom;
 use GlpiPlugin\Dockerinventory\Importer;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryException;
@@ -532,6 +534,96 @@ final class HarborImporterTest extends TestCase
         $harbor->getFromDB($this->harborId);
         $this->assertTrue($harbor->update(['id' => $this->harborId, 'harbor_details' => 0]));
         $this->assertSame(0, $stored());
+    }
+
+    /**
+     * #77 : SBOM produits par Harbor, lus seulement si la connexion le demande, une fois par SBOM, pour
+     * les images déployées ; un SBOM déposé par une personne n'est jamais remplacé.
+     */
+    public function testSbomsAreOptionalAndReadOnce(): void
+    {
+        global $DB;
+
+        $isSbom = static fn (string $path): bool => str_ends_with($path, '/additions/sbom');
+        $where = ['plugin_dockerinventory_connections_id' => $this->harborId];
+        $log = [];
+        $report = $this->import([], $log);
+        $this->assertFalse($report['sboms']['enabled']);
+        $this->assertCount(0, array_filter($log, $isSbom), 'aucun appel de plus par défaut');
+        $this->assertSame('', Connection::harborSbomMessage($report['sboms']));
+
+        $harbor = new Connection();
+        $harbor->getFromDB($this->harborId);
+        $this->assertTrue($harbor->update(['id' => $this->harborId, 'harbor_sbom' => 1]));
+
+        // Droit manquant : signalé à part, la lecture reste réussie.
+        $sbom = $this->fixture['projects'][0]['repositories']['wiki'][0]['sbom'];
+        $path = '/api/v2.0/projects/outils/repositories/wiki/artifacts/' . rawurlencode($sbom['digest']);
+        $refused = $this->import([$path => 'HTTP 403 returned']);
+        $this->assertSame(Connection::STATUS_OK, $refused['status']);
+        $this->assertSame(RegistryException::FORBIDDEN, $refused['sboms']['error']);
+        $this->assertSame(1, $refused['sboms']['pending']);
+        $this->assertStringContainsString(
+            Connection::errorLabels()[RegistryException::FORBIDDEN],
+            Connection::harborMessage($refused)
+        );
+
+        $log = [];
+        $read = $this->import([], $log);
+        $this->assertSame([1, 0, ''], [$read['sboms']['read'], $read['sboms']['pending'], $read['sboms']['error']]);
+        $this->assertGreaterThan(0, $read['sboms']['without']);
+        $this->assertSame([$path . '/additions/sbom'], array_values(array_filter($log, $isSbom)));
+        \Session::changeActiveEntities($this->entityId, true);
+        $service = new Service();
+        $this->assertTrue($service->getFromDB($this->services['wiki']));
+        $card = ImageSbom::forService($service);
+        $this->assertNotNull($card);
+        $this->assertSame([3, 1, 1, true], [
+            $card['total'], $card['unknown'], $card['levels']['applies'], $card['from_harbor'],
+        ]);
+
+        // Inchangé : aucun appel. SBOM illisible : essayé une fois, l'ancien reste.
+        $log = [];
+        $this->import([], $log);
+        $this->assertCount(0, array_filter($log, $isSbom));
+        $this->fixture['projects'][0]['repositories']['wiki'][0]['sbom'] = [
+            'digest' => 'sha256:' . str_repeat('6', 64), 'document' => ['spdxVersion' => 'SPDX-3.0'],
+        ];
+        $this->assertCount(1, $this->import([])['sboms']['failed']);
+        $log = [];
+        $this->assertCount(1, $this->import([], $log)['sboms']['failed']);
+        $this->assertCount(0, array_filter($log, $isSbom));
+        $this->assertSame(1, countElementsInTable(ImageSbom::getTable(), $where));
+        // Trop gros d'après Harbor : pas téléchargé.
+        $this->fixture['projects'][0]['repositories']['wiki'][0]['sbom'] = [
+            'digest' => 'sha256:' . str_repeat('7', 64), 'size' => 999999999, 'document' => [],
+        ];
+        $log = [];
+        $this->assertCount(1, $this->import([], $log)['sboms']['failed']);
+        $this->assertCount(0, array_filter($log, $isSbom));
+
+        // Déposé par une personne : gardé, plus relu dans Harbor.
+        $this->fixture['projects'][0]['repositories']['wiki'][0]['sbom'] = $sbom;
+        $DB->update(ImageSbom::getTable(), ['plugin_dockerinventory_connections_id' => 0, 'total' => 42], $where);
+        $log = [];
+        $this->import([], $log);
+        $this->assertCount(0, array_filter($log, $isSbom));
+        $card = ImageSbom::forService($service);
+        $this->assertSame([42, false], [$card['total'] ?? 0, $card['from_harbor'] ?? null]);
+        $DB->update(ImageSbom::getTable(), $where, ['entities_id' => $this->entityId]);
+
+        // Image qui ne tourne plus : retiré ; option désactivée : tout est retiré.
+        $DB->update(Service::getTable(), ['is_retired' => 1], ['id' => $this->services['wiki']]);
+        $this->import([]);
+        $this->assertSame(0, countElementsInTable(ImageSbom::getTable(), $where));
+        $DB->update(Service::getTable(), ['is_retired' => 0], ['id' => $this->services['wiki']]);
+        $this->import([]);
+        $this->assertSame(1, countElementsInTable(ImageSbom::getTable(), $where));
+        $harbor->getFromDB($this->harborId);
+        $this->assertTrue($harbor->update(['id' => $this->harborId, 'harbor_sbom' => 0]));
+        $this->assertSame(0, countElementsInTable(ImageSbom::getTable(), $where));
+        ArtifactSboms::forget(0);
+        \Session::changeActiveEntities(0, true);
     }
 
     public function testVulnerabilityTicketsWithoutDuplicates(): void

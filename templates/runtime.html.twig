@@ -1,0 +1,131 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Écran « Alertes d'exécution » (#202), rangé sous « Exposition » : alertes de Falco lues dans
+   Falcosidekick-UI, filtrées par priorité, et connexions lues. Le plugin ne reçoit rien et n'agit sur
+   aucun conteneur. #}
+{% set query = {view: 'runtime'}|merge(service ? {service: service.id} : {}) %}
+{% set list_url = page_url|split('?')|first %}
+<div class="container-fluid">
+    {{ include('@dockerinventory/_page_help.html.twig', {
+        page: 'runtime',
+        purpose: __(
+            'Voir quels services ont eu un comportement anormal, d’après les alertes de Falco.',
+            'dockerinventory'
+        ),
+        expected: __(
+            'Examinez d’abord les priorités les plus graves, puis créez un ticket si besoin.',
+            'dockerinventory'
+        ) ~ ' ' ~ __(
+            'Sans alerte, rien ne prouve qu’un service est sain : Falco doit surveiller son hôte.',
+            'dockerinventory'
+        ),
+        reference: __('Activités de surveillance (ISO 27001, mesure A.8.16).', 'dockerinventory'),
+    }) }}
+    {{ include('@dockerinventory/_section_nav.html.twig') }}
+    {% for name, notes in source_notes %}
+        <div class="alert alert-warning">
+            <strong>{{ name }}</strong> : {{ notes|join(' ') }}
+        </div>
+    {% endfor %}
+    {% if sources is empty and total == 0 %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="empty">
+                    <div class="empty-icon"><i class="ti ti-urgent" aria-hidden="true"></i></div>
+                    <p class="empty-title">{{ __('Aucune connexion Falco.', 'dockerinventory') }}</p>
+                    <p class="empty-subtitle text-muted">
+                        {{ __(
+                            'Les alertes sont lues dans Falcosidekick-UI, l’interface web qui garde celles de Falco.',
+                            'dockerinventory'
+                        ) }}
+                        {% if not config_url %}
+                            {{ __(
+                                'Un administrateur l’ajoute dans la configuration du plugin.',
+                                'dockerinventory'
+                            ) }}
+                        {% endif %}
+                    </p>
+                    {% if config_url %}
+                        <div class="empty-action">
+                            <a href="{{ config_url }}" class="btn btn-primary">
+                                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
+                                {{- __('Ajouter une connexion Falco', 'dockerinventory') -}}
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card mb-3">
+            <div class="card-header d-flex flex-wrap align-items-center gap-2">
+                <h2 class="card-title mb-0">
+                    <i class="ti ti-urgent me-2" aria-hidden="true"></i>
+                    {{- service
+                        ? __('Alertes du service %s', 'dockerinventory')|format(service.name)
+                        : __('Alertes d’exécution', 'dockerinventory') -}}
+                </h2>
+                {% if service %}
+                    <a href="{{ page_url }}" class="btn btn-sm btn-outline-secondary ms-auto">
+                        <i class="ti ti-list me-1" aria-hidden="true"></i>
+                        {{- __('Tous les services', 'dockerinventory') -}}
+                    </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {{ include('@dockerinventory/_runtime_filters.html.twig') }}
+                <p class="small text-muted mt-2 mb-0">
+                    <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+                    {{ __(
+                        'Texte des alertes et lignes de commande ne sont pas repris : ils peuvent contenir un secret.',
+                        'dockerinventory'
+                    ) }}
+                </p>
+            </div>
+            {{ include('@dockerinventory/_runtime_alerts.html.twig', {show_service: service is null}) }}
+            {% if pages > 1 %}
+                <div class="card-footer d-flex align-items-center gap-2">
+                    <span class="text-muted me-auto">
+                        {{ __('Page %1$d sur %2$d', 'dockerinventory')|format(page, pages) }}
+                    </span>
+                    {% if page > 1 %}
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="{{ list_url }}?{{ query|merge({filter: filter, page: page - 1})|url_encode }}">
+                            <i class="ti ti-chevron-left me-1" aria-hidden="true"></i>
+                            {{- __('Précédente', 'dockerinventory') -}}
+                        </a>
+                    {% endif %}
+                    {% if page < pages %}
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="{{ list_url }}?{{ query|merge({filter: filter, page: page + 1})|url_encode }}">
+                            {{- __('Suivante', 'dockerinventory') -}}
+                            <i class="ti ti-chevron-right ms-1" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+        {{ include('@dockerinventory/_sources.html.twig', {
+            sources: sources,
+            title: __('Connexions Falco', 'dockerinventory'),
+            help: __(
+                'Falcosidekick-UI est lu toutes les heures par la tâche automatique, ou sur clic, sans modification.',
+                'dockerinventory'
+            ),
+            form_url: connection_url,
+        }) }}
+    {% endif %}
+</div>

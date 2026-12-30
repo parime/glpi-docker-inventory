@@ -1,0 +1,43 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "registre.exemple.test/boutique/web:2.4.1",
+  "documentNamespace": "https://exemple.test/spdx/web-2.4.1",
+  "creationInfo": {
+    "created": "2026-12-01T08:30:00Z",
+    "creators": ["Organization: Exemple", "Tool: trivy-0.57.0"]
+  },
+  "hasExtractedLicensingInfos": [
+    {"licenseId": "LicenseRef-maison", "extractedText": "Texte fictif.", "name": "Licence maison AGPL-like"},
+    {"licenseId": "LicenseRef-inutile", "extractedText": "Texte fictif.", "name": "NOASSERTION"}
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-ContainerImage", "name": "registre.exemple.test/boutique/web:2.4.1",
+      "downloadLocation": "NONE", "licenseConcluded": "AGPL-3.0-only", "licenseDeclared": "NOASSERTION",
+      "primaryPackagePurpose": "CONTAINER",
+      "externalRefs": [{
+        "referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl",
+        "referenceLocator": "pkg:oci/web@sha256%3Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa?arch=amd64&repository_url=registre.exemple.test%2Fboutique%2Fweb&tag=2.4.1"
+      }]
+    },
+    {"SPDXID": "SPDXRef-1", "name": "openssl", "versionInfo": "3.0.15-1", "downloadLocation": "NONE",
+     "licenseConcluded": "Apache-2.0", "licenseDeclared": "OpenSSL", "primaryPackagePurpose": "LIBRARY"},
+    {"SPDXID": "SPDXRef-2", "name": "rapport-pdf", "versionInfo": "1.2.0", "downloadLocation": "NONE",
+     "licenseConcluded": "NOASSERTION", "licenseDeclared": "MIT AND AGPL-3.0-or-later", "primaryPackagePurpose": "LIBRARY"},
+    {"SPDXID": "SPDXRef-3", "name": "double-licence", "versionInfo": "4.1", "downloadLocation": "NONE",
+     "licenseDeclared": "(AGPL-3.0-only OR MIT) AND BSD-3-Clause"},
+    {"SPDXID": "SPDXRef-4", "name": "sans-licence", "versionInfo": "0.1", "downloadLocation": "NONE",
+     "licenseConcluded": "NONE", "licenseDeclared": "NOASSERTION"},
+    {"SPDXID": "SPDXRef-5", "name": "outil-maison", "versionInfo": "7", "downloadLocation": "NONE",
+     "licenseConcluded": "LicenseRef-maison"},
+    {"SPDXID": "SPDXRef-6", "name": "openssl", "versionInfo": "3.0.15-1", "downloadLocation": "NONE",
+     "licenseConcluded": "Apache-2.0", "primaryPackagePurpose": "LIBRARY"},
+    {"SPDXID": "SPDXRef-7", "name": "notes.txt", "downloadLocation": "NONE", "primaryPackagePurpose": "FILE"}
+  ],
+  "relationships": [
+    {"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": "SPDXRef-ContainerImage"},
+    {"spdxElementId": "SPDXRef-ContainerImage", "relationshipType": "CONTAINS", "relatedSpdxElement": "SPDXRef-1"}
+  ]
+}

@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory;
 
 use DbUtils;
+use GlpiPlugin\Dockerinventory\Falco\FalcoMapper;
 use GlpiPlugin\Dockerinventory\Harbor\HarborLinker;
 use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
 use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
@@ -32,7 +33,8 @@ use GlpiPlugin\Dockerinventory\Version\VersionLinker;
 /**
  * Score de santé A à F des services et des applications (#83), calculé à chaque affichage à partir de
  * ce que le plugin a déjà relevé : analyses importées, catalogue KEV et vulnérabilités Harbor, fin de
- * support, écart de version, registres maîtrisés, tag. Aucun appel extérieur, aucune écriture. La
+ * support, écart de version, registres maîtrisés, tag, alertes
+ * d'exécution (#202). Aucun appel extérieur, aucune écriture. La
  * règle de calcul est dans Score\HealthScore.
  *
  * Rien n'est enregistré : une note dépend de données (analyses, versions) dont l'entité peut différer
@@ -62,6 +64,7 @@ final class ServiceScore
     private const REASON_UNTRACKABLE = 'untrackable';
     private const REASON_NO_MANAGED_REGISTRY = 'no_managed_registry';
     private const REASON_NO_TAG = 'no_tag';
+    private const REASON_NO_ALERT = 'no_alert';
 
     /** @var array<int, ServiceResult>|null Services visibles, lus une fois par requête. */
     private static ?array $all = null;
@@ -110,9 +113,10 @@ final class ServiceScore
         HarborArtifact::preload($services);
         $managed = HarborArtifact::managedHosts();
         $settings = ScoreSettings::get();
+        $runtime = RuntimeAlert::recentByService(array_keys($services));
         $results = [];
         foreach ($services as $id => $row) {
-            $facts = self::facts($row, $versions[$id] ?? [], $scans[$id] ?? null, $managed);
+            $facts = self::facts($row, $versions[$id] ?? [], $scans[$id] ?? null, $managed, $runtime[$id] ?? null);
             $results[$id] = HealthScore::evaluate($facts['levels'], $settings) + [
                 'values'     => $facts['values'],
                 'reasons'    => $facts['reasons'],
@@ -178,10 +182,16 @@ final class ServiceScore
      * @param list<array<string, mixed>> $versions
      * @param array{critical: int, high: int, medium: int, low: int, total: int, kev: int, date: string}|null $scan
      * @param list<string> $managed
+     * @param array{priority: int, date: string}|null $runtime Alerte d'exécution récente la plus grave.
      * @return Facts
      */
-    private static function facts(array $row, array $versions, ?array $scan, array $managed): array
-    {
+    private static function facts(
+        array $row,
+        array $versions,
+        ?array $scan,
+        array $managed,
+        ?array $runtime
+    ): array {
         $image = (string) ($row['image'] ?? '');
         if ($image === '') {
             return [
@@ -200,6 +210,11 @@ final class ServiceScore
                 ? ['', '', self::REASON_NO_MANAGED_REGISTRY]
                 : [$provenance, HarborLinker::imageHost($image), ''],
             HealthScore::TAG             => self::tag($tag, (string) ($row['digest'] ?? '')),
+            HealthScore::RUNTIME         => $runtime === null ? ['', '', self::REASON_NO_ALERT] : [
+                strtolower(FalcoMapper::PRIORITIES[$runtime['priority']] ?? ''),
+                \Html::convDateTime($runtime['date']),
+                '',
+            ],
         ];
 
         return [
@@ -423,6 +438,12 @@ final class ServiceScore
                 'fix'     => __('Déployer un numéro de version précis plutôt qu’un tag mobile.', 'dockerinventory'),
                 'missing' => __('Relancer l’import de la source du service.', 'dockerinventory'),
             ],
+            HealthScore::RUNTIME => [
+                'label'   => RuntimeAlert::getTypeName(2),
+                'icon'    => RuntimeAlert::getIcon(),
+                'fix'     => __('Examiner les alertes de l’onglet « Alertes d’exécution ».', 'dockerinventory'),
+                'missing' => __('Vérifier que Falco surveille l’hôte de ce service.', 'dockerinventory'),
+            ],
         ];
     }
 
@@ -440,6 +461,8 @@ final class ServiceScore
             HealthScore::EOL             => LifecycleProduct::statusInfo($level)['label'],
             HealthScore::VERSION         => ImageVersion::gapInfo($level)['label'],
             HealthScore::REGISTRY        => HarborArtifact::provenanceInfos()[$level]['label'] ?? $level,
+            HealthScore::RUNTIME         => RuntimeAlert::priorityInfos()[FalcoMapper::rank($level) ?? -1]['label']
+                ?? $level,
             default                      => [
                 HealthScore::LEVEL_LATEST      => __('Tag « latest »', 'dockerinventory'),
                 HealthScore::LEVEL_UNVERSIONED => __('Tag sans numéro de version', 'dockerinventory'),
@@ -465,6 +488,10 @@ final class ServiceScore
             self::REASON_NO_MANAGED_REGISTRY =>
                 HarborArtifact::provenanceInfos()[HarborLinker::PROVENANCE_UNKNOWN]['help'],
             self::REASON_NO_TAG      => __('Tag non transmis par la source.', 'dockerinventory'),
+            self::REASON_NO_ALERT    => sprintf(
+                __('Aucune alerte depuis %d jours, ou service non surveillé.', 'dockerinventory'),
+                RuntimeAlert::RECENT_DAYS
+            ),
         ][$reason] ?? LifecycleProduct::reasonLabels()[$reason] ?? '';
     }
 

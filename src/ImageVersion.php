@@ -391,6 +391,8 @@ class ImageVersion extends CommonDBTM
             'harbor'        => $item instanceof Service ? HarborArtifact::forService($item) : null,
             // Service : analyse importée de Trivy, Grype ou Docker Scout rattachée (#73).
             'image_scan'    => $item instanceof Service ? ImageScan::forService($item) : null,
+            // Licences des composants de l'image (#77), d'après son SBOM.
+            'image_sbom'    => $item instanceof Service ? ImageSbom::forService($item) : null,
         ]);
 
         return true;

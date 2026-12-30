@@ -121,6 +121,17 @@ final class HarborFixture
             }
         }
 
+        // SBOM (#77) : lu par l'empreinte de l'accessoire « sbom.harbor », comme Harbor.
+        $sbom = '#^/api/v2\.0/projects/([^/]+)/repositories/([^/]+)/artifacts/([^/]+)/additions/sbom$#';
+        if (preg_match($sbom, $path, $m) === 1) {
+            $artifacts = $projects[rawurldecode($m[1])]['repositories'][rawurldecode(rawurldecode($m[2]))] ?? [];
+            foreach ($artifacts as $artifact) {
+                if (($artifact['sbom']['digest'] ?? '') === rawurldecode($m[3])) {
+                    return (string) json_encode($artifact['sbom']['document']);
+                }
+            }
+        }
+
         throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
     }
 
@@ -194,16 +205,32 @@ final class HarborFixture
             ),
             'scan_overview' => $overview,
             // Accessoires (#76) : null sans accessoire ou sans with_accessory, comme Harbor.
-            'accessories'   => $withAccessory && isset($artifact['accessories']) ? array_map(
+            'accessories'   => $withAccessory && isset($artifact['accessories']) ? [...array_map(
                 static fn (string $type): array => [
                     'type'                    => $type,
                     'subject_artifact_digest' => $artifact['digest'],
                 ],
                 $artifact['accessories']
-            ) : null,
+            ), ...self::sbomAccessory($artifact)] : (($withAccessory ? self::sbomAccessory($artifact) : []) ?: null),
             // Date de construction de l'image (#91) : « created » de la configuration, recopié par Harbor.
             'extra_attrs'   => ['architecture' => 'amd64', 'os' => 'linux']
                 + (isset($artifact['created']) ? ['created' => $artifact['created']] : []),
         ];
+    }
+
+    /**
+     * Accessoire du SBOM (#77) : src/pkg/accessory/model/accessory.go, type « sbom.harbor ».
+     *
+     * @param array<string, mixed> $artifact
+     * @return list<array<string, mixed>>
+     */
+    private static function sbomAccessory(array $artifact): array
+    {
+        return isset($artifact['sbom']) ? [[
+            'type'                    => 'sbom.harbor',
+            'digest'                  => $artifact['sbom']['digest'],
+            'size'                    => $artifact['sbom']['size'] ?? 2048,
+            'subject_artifact_digest' => $artifact['digest'],
+        ]] : [];
     }
 }

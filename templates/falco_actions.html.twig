@@ -1,0 +1,93 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Sous le formulaire d'une connexion Falco enregistrée (#202) : test et état de la dernière lecture. Les alertes
+   sont dans Parc > Inventaire Docker > Exposition > Alertes d'exécution. #}
+{% set status_colors = {0: 'secondary', 1: 'success', 2: 'warning', 3: 'danger'} %}
+{% set status = item.fields['last_import_status']|default(0) %}
+
+<div class="card mt-3">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="ti ti-urgent me-2" aria-hidden="true"></i>
+            {{ __('Lecture de Falco', 'dockerinventory') }}
+        </h2>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">
+            {{ __(
+                'Les alertes sont lues dans Falcosidekick-UI, à l’adresse de la connexion, sans rien y modifier.',
+                'dockerinventory'
+            ) }}
+            {{ __(
+                'GLPI ne reçoit rien : aucun point d’entrée n’est ouvert.',
+                'dockerinventory'
+            ) }}
+        </p>
+
+        <div class="mb-3">
+            <span class="me-2">{{ __('Dernière lecture', 'dockerinventory') }} :</span>
+            <span class="badge {{ tone.badge(status_colors[status] ?? 'secondary') }}">{{ status_label }}</span>
+            {% if item.fields['last_import_date'] %}
+                <span class="ms-2 text-muted">{{ item.fields['last_import_date']|formatted_datetime }}</span>
+            {% endif %}
+            {% if report and report.version|default('') %}
+                <span class="badge bg-success-subtle text-success-emphasis ms-2">
+                    Falcosidekick-UI {{ report.version }}
+                </span>
+            {% endif %}
+        </div>
+
+        {% if report and report.errors is not empty %}
+            <div class="alert alert-warning">
+                <ul class="mb-0">
+                    {% for error in report.errors %}
+                        <li>{{ error_labels[error.code] ?? error.code }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <p class="small text-muted">
+            <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+            {{ __(
+                'Alertes et lecture sur clic : Parc > Inventaire Docker > Exposition > Alertes d’exécution.',
+                'dockerinventory'
+            ) }}
+        </p>
+
+        <form method="post" action="{{ item.getFormURL() }}" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="id" value="{{ item.getID() }}">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" name="test" value="1" class="btn btn-outline-secondary">
+                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
+                {{ __('Tester la connexion', 'dockerinventory') }}
+            </button>
+        </form>
+
+        <details class="mt-3 text-muted">
+            <summary>{{ __('Falcosidekick-UI sur un réseau privé (GLPI 12)', 'dockerinventory') }}</summary>
+            <p class="mt-2 mb-1">
+                {{ __('GLPI 12 refuse par défaut les appels vers un réseau privé.', 'dockerinventory') }}
+                {{ __('Pour cette source seulement, ajouter dans config/local_define.php :', 'dockerinventory') }}
+            </p>
+            <pre class="mb-0"><code>define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
+    '{{ context_class }}',
+]);</code></pre>
+        </details>
+    </div>
+</div>

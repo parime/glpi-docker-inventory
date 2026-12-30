@@ -32,9 +32,11 @@ use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\ImageProvenance;
+use GlpiPlugin\Dockerinventory\ImageSbom;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Kubernetes\NamespaceInventory;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
+use GlpiPlugin\Dockerinventory\License\LicenseSettings;
 use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
@@ -46,6 +48,7 @@ use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessMapper;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\RiskCombination;
+use GlpiPlugin\Dockerinventory\RuntimeAlert;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Version\VersionChange;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
@@ -56,7 +59,8 @@ use GlpiPlugin\Dockerinventory\VolumeBackup;
  * API de lecture publique et stable (#10), pour les autres plugins (preuves de GRC Manager :
  * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2 ;
  * combinaisons à risque, #85 ; provenance et signature des images, A.5.21 et A.8.30, #76 ;
- * réseaux et cloisonnement Kubernetes, A.8.20 et A.8.22, #199).
+ * réseaux et cloisonnement Kubernetes, A.8.20 et A.8.22, #199 ; licences des composants des images,
+ * A.5.32, #77 ; alertes d'exécution de Falco, A.8.16, #202).
  * Lecture seule : aucune méthode n'écrit.
  *
  * Contrat :
@@ -403,6 +407,64 @@ final class Evidence
     }
 
     /**
+     * Licences des composants des images déployées (#77, A.5.32), d'après leur SBOM : des faits, aucun avis
+     * juridique. `services` : ceux dont l'image a un composant de la liste à surveiller, avec le nombre de
+     * composants par niveau (applies : la licence s'applique ; unclear : à vérifier ; choice : au choix).
+     * Un service sans SBOM n'est pas compté comme conforme : voir `without_sbom`.
+     *
+     * @return array{watched: list<string>, active_services: int, without_sbom: int, with_unknown: int,
+     *     levels: array<string, array{label: string, color: string, icon: string, help: string}>,
+     *     services: list<array{service: string, url: string, stack: string, image: string, tag: string,
+     *     sbom_url: string, components: int, unknown: int, levels: array<string, int>, licenses: list<string>,
+     *     entities_id: int}>, services_total: int, page_url: string}|null
+     */
+    public static function imageLicenses(int $limit = 50): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $all = ImageSbom::byService();
+        $rows = [];
+        $without = 0;
+        $unknown = 0;
+        foreach ($all as ['service' => $service, 'sbom' => $sbom]) {
+            if ($sbom === null) {
+                $without++;
+                continue;
+            }
+            $unknown += $sbom['unknown'] > 0 ? 1 : 0;
+            if ($sbom['watched'] === 0) {
+                continue;
+            }
+            $flagged = array_filter($sbom['licenses'], static fn (array $license): bool => $license['level'] !== '');
+            $rows[] = [
+                'service'     => (string) $service['name'],
+                'url'         => Service::getFormURLWithID((int) $service['id']),
+                'stack'       => (string) $service['stack_name'],
+                'image'       => (string) $service['image'],
+                'tag'         => (string) $service['tag'],
+                'sbom_url'    => $sbom['url'],
+                'components'  => $sbom['total'],
+                'unknown'     => $sbom['unknown'],
+                'levels'      => $sbom['levels'],
+                'licenses'    => array_column($flagged, 'text'),
+                'entities_id' => (int) $service['entities_id'],
+            ];
+        }
+
+        return [
+            'watched'         => LicenseSettings::get(),
+            'active_services' => count($all),
+            'without_sbom'    => $without,
+            'with_unknown'    => $unknown,
+            'levels'          => ImageSbom::levelInfos(),
+            'services'        => array_slice($rows, 0, max(0, $limit)),
+            'services_total'  => count($rows),
+            'page_url'        => ImageSbom::getPageURL(),
+        ];
+    }
+
+    /**
      * Exposition des services actifs (#72, matrice des flux de GRC Manager) : ports publiés, routes
      * Traefik, ingress et services Kubernetes exposés, avec leur portée (internet, host, internal,
      * local). Seuls les services qui ont au moins une exposition sont renvoyés.
@@ -619,6 +681,67 @@ final class Evidence
             'resolved_total'   => $overview['counts'][NucleiFinding::FILTER_RESOLVED],
             'findings'         => array_slice($rows, 0, max(0, $limit)),
             'page_url'         => NucleiFinding::getPageURL(),
+        ];
+    }
+
+    /**
+     * Alertes d'exécution de Falco (#202, A.8.16) des RuntimeAlert::RECENT_DAYS derniers jours : occurrences
+     * regroupées par règle et par origine. `sources` : connexions Falco lues, avec leur dernière lecture ; vide,
+     * un compte à zéro ne prouve rien. `priority` et `by_priority` : rang de Falco, 0 pour la plus grave.
+     *
+     * @return array{sources: list<array{name: string, last_read: string, status: string}>, recent_days: int,
+     *     priorities: array<int, array{label: string, color: string, icon: string}>,
+     *     by_priority: array<int, int>, alerts_total: int, unlinked_total: int,
+     *     alerts: list<array{rule: string, priority: int, services_id: int, occurrences: int,
+     *     first_date: string, last_date: string, tickets_id: int, entities_id: int}>, page_url: string}|null
+     */
+    public static function runtimeAlerts(int $limit = 50): ?array
+    {
+        global $DB;
+
+        if (!self::canRead()) {
+            return null;
+        }
+        $counts = array_fill_keys(array_keys(RuntimeAlert::priorityInfos()), 0);
+        $unlinked = 0;
+        $alerts = [];
+        foreach (
+            $DB->request([
+                'FROM'  => RuntimeAlert::getTable(),
+                'WHERE' => ['last_date' => ['>=', RuntimeAlert::recentDate()]]
+                    + self::entityCriteria(RuntimeAlert::getTable()),
+                'ORDER' => ['priority ASC', 'last_date DESC', 'id DESC'],
+            ]) as $row
+        ) {
+            $counts[(int) $row['priority']] = ($counts[(int) $row['priority']] ?? 0) + 1;
+            $unlinked += (int) $row['plugin_dockerinventory_services_id'] === 0 ? 1 : 0;
+            if (count($alerts) < $limit) {
+                $alerts[] = [
+                    'rule'        => (string) $row['rule'],
+                    'priority'    => (int) $row['priority'],
+                    'services_id' => (int) $row['plugin_dockerinventory_services_id'],
+                    'occurrences' => (int) $row['occurrences'],
+                    'first_date'  => (string) $row['first_date'],
+                    'last_date'   => (string) $row['last_date'],
+                    'tickets_id'  => (int) $row['tickets_id'],
+                    'entities_id' => (int) $row['entities_id'],
+                ];
+            }
+        }
+
+        return [
+            'sources'        => array_map(static fn (array $source): array => [
+                'name'      => (string) $source['name'],
+                'last_read' => (string) $source['date'],
+                'status'    => (string) $source['status_label'],
+            ], Connection::sourceRows([Connection::TYPE_FALCO])),
+            'recent_days'    => RuntimeAlert::RECENT_DAYS,
+            'priorities'     => RuntimeAlert::priorityInfos(),
+            'by_priority'    => $counts,
+            'alerts_total'   => array_sum($counts),
+            'unlinked_total' => $unlinked,
+            'alerts'         => $alerts,
+            'page_url'       => RuntimeAlert::getPageURL(),
         ];
     }
 

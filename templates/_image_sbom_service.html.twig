@@ -1,0 +1,49 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Carte « Licences » de l'onglet Versions d'un service (#77) : sbom (ImageSbom::forService()). #}
+<div class="card mb-3" data-dockerinventory-sbom="{{ sbom.id }}">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <h2 class="card-title mb-0">
+            <i class="ti ti-license me-2" aria-hidden="true"></i>
+            {{- __('Licences des composants de l’image', 'dockerinventory') -}}
+        </h2>
+        {{ include('@dockerinventory/_sbom_levels.html.twig') }}
+        <a href="{{ sbom.url }}" class="ms-auto small">
+            <i class="ti ti-list-details me-1" aria-hidden="true"></i>
+            {{- __('Voir les composants', 'dockerinventory') -}}
+        </a>
+    </div>
+    <div class="card-body">
+        <p class="mb-2">
+            {{ __('%1$d composants, dont %2$d sans licence connue.', 'dockerinventory')
+                |format(sbom.total, sbom.unknown) }}
+            <span class="text-muted">{{ sbom.method_label }}</span>
+        </p>
+        {% for license in sbom.licenses|slice(0, 10) %}
+            <span class="badge {{ tone.badge(license.info ? license.info.color : 'secondary') }} text-wrap me-1 mb-1"
+                  title="{{ license.info ? license.info.help : '' }}">
+                {{- license.text }} : {{ license.count -}}
+            </span>
+        {% endfor %}
+        {% if sbom.licenses|length > 10 %}
+            <span class="small text-muted">
+                {{ __('et %d autres', 'dockerinventory')|format(sbom.licenses|length - 10) }}
+            </span>
+        {% endif %}
+    </div>
+</div>

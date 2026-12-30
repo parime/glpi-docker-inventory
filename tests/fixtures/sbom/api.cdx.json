@@ -1,0 +1,28 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-02T10:00:00+00:00",
+    "tools": {"components": [{"type": "application", "name": "syft", "version": "1.18.0"}]},
+    "component": {
+      "bom-ref": "racine", "type": "container", "name": "registre.exemple.test/boutique/api:1.9.0",
+      "version": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  },
+  "components": [
+    {"type": "library", "group": "org.exemple", "name": "noyau", "version": "5.0", "licenses": [{"license": {"id": "Apache-2.0"}}],
+     "components": [
+       {"type": "library", "name": "greffon", "version": "5.0", "licenses": [{"expression": "AGPL-3.0-only WITH Classpath-exception-2.0"}]}
+     ]},
+    {"type": "library", "name": "plusieurs", "version": "2", "licenses": [{"license": {"id": "MIT"}}, {"license": {"id": "AGPL-3.0-only"}}]},
+    {"type": "library", "name": "conclue", "version": "3", "licenses": [
+      {"license": {"id": "AGPL-3.0-only", "acknowledgement": "declared"}},
+      {"license": {"id": "BSD-2-Clause", "acknowledgement": "concluded"}}
+    ]},
+    {"type": "library", "name": "texte-libre", "version": "4", "licenses": [{"license": {"name": "Voir AGPL-3.0, fichier COPYING"}}]},
+    {"type": "library", "name": "inconnue", "version": "5"},
+    {"type": "library", "name": "vide", "version": "6", "licenses": []},
+    {"type": "file", "name": "/etc/passwd"}
+  ]
+}

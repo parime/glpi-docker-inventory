@@ -12,6 +12,15 @@
         "wiki": [
           {
             "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "accessories": ["signature.cosign"],
+            "sbom": {"digest": "sha256:5b035b035b035b035b035b035b035b035b035b035b035b035b035b035b035b03", "document": {
+              "spdxVersion": "SPDX-2.3", "SPDXID": "SPDXRef-DOCUMENT", "name": "wiki", "documentDescribes": ["SPDXRef-image"],
+              "creationInfo": {"created": "2026-11-14T03:05:00Z", "creators": ["Tool: trivy-0.57.0"]},
+              "packages": [
+                {"SPDXID": "SPDXRef-image", "name": "outils/wiki", "primaryPackagePurpose": "CONTAINER"},
+                {"SPDXID": "SPDXRef-1", "name": "openssl", "versionInfo": "3.0.11-1", "licenseConcluded": "Apache-2.0"},
+                {"SPDXID": "SPDXRef-2", "name": "wiki-export", "versionInfo": "3.2.0", "licenseDeclared": "AGPL-3.0-only"},
+                {"SPDXID": "SPDXRef-3", "name": "wiki-theme", "versionInfo": "1.0", "licenseConcluded": "NOASSERTION"}
+              ]}},
             "tags": ["3.2.0", "3.2"],
             "push_time": "2026-11-02T09:15:00.000Z",
             "created": "2026-10-30T14:00:00.000Z",

@@ -69,6 +69,8 @@ final class AccessControlTest extends TestCase
         'front/notificationtargetcertificate.form.php',
         'front/notificationtargetdigest.form.php',
         'front/nuclei.form.php',
+        'front/runtimealert.form.php',
+        'front/sbom.form.php',
         'front/service.form.php',
         'front/service.php',
         'front/source.form.php',
@@ -491,7 +493,7 @@ final class AccessControlTest extends TestCase
     {
         $tabs = [
             '', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'score', 'environments', 'setup',
-            'digest', 'sizing', 'inconnu',
+            'digest', 'sizing', 'licenses', 'inconnu',
         ];
         foreach ($tabs as $tab) {
             yield 'configuration : onglet ' . $tab => ['front/config.php', ['tab' => $tab], []];
@@ -502,7 +504,7 @@ final class AccessControlTest extends TestCase
         $actions = [
             'save_settings', 'refresh', 'save_mappings', 'save_exploits', 'download_exploits', 'import_exploits',
             'save_version_check', 'save_certificates', 'save_combinations', 'save_score', 'reset_score',
-            'save_environments', 'save_digest', 'save_sizing',
+            'save_environments', 'save_digest', 'save_sizing', 'save_licenses',
         ];
         foreach ($actions as $action) {
             yield 'configuration : ' . $action => ['front/config.php', [], [$action => 1, 'enabled' => 1]];
@@ -572,6 +574,14 @@ final class AccessControlTest extends TestCase
         yield 'exceptions : ajout' => ['front/hardening.form.php', [], ['add_exception' => 1, 'code' => 'root_user']];
         yield 'exceptions : suppression' => ['front/hardening.form.php', [], ['purge_exception' => 1, 'id' => 1]];
         yield 'bancs de conformité' => ['front/version.php', ['view' => 'benchmarks'], []];
+        yield 'alertes d’exécution' => ['front/version.php', ['view' => 'runtime'], []];
+        yield 'alertes d’exécution : page' => ['front/runtimealert.form.php', [], []];
+        yield 'alertes d’exécution : ticket' => ['front/runtimealert.form.php', [], ['create_ticket' => 1, 'id' => 1]];
+        yield 'licences' => ['front/version.php', ['view' => 'licenses'], []];
+        yield 'licences : composants' => ['front/version.php', ['view' => 'licenses', 'id' => 1], []];
+        yield 'licences : page' => ['front/sbom.form.php', [], []];
+        yield 'licences : import' => ['front/sbom.form.php', [], ['import_sbom' => 1]];
+        yield 'licences : suppression' => ['front/sbom.form.php', [], ['purge_sbom' => 1, 'id' => 1]];
         yield 'bancs : page' => ['front/benchmark.form.php', [], []];
         yield 'bancs : import' => ['front/benchmark.form.php', [], ['import_benchmark' => 1, 'target' => 'node:1']];
         yield 'bancs : suppression' => ['front/benchmark.form.php', [], ['purge_benchmark' => 1, 'id' => 1]];

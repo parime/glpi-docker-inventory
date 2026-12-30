@@ -75,6 +75,7 @@ final class SetupWizard
         'proxmox'    => 'proxmoximport',
         'wud'        => 'wudimport',
         'harbor'     => 'harborimport',
+        'falco'      => 'falcoimport',
     ];
 
     /** Lecture réussie, même en partie (Connection::SUCCESS_STATUSES), et lecture en échec. */

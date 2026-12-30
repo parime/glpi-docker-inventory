@@ -201,6 +201,11 @@
                     </div>
                 {% endif %}
             {% endif %}
+            {% if sbom_message %}
+                <p class="mb-3">
+                    <i class="ti ti-license me-1" aria-hidden="true"></i>{{ sbom_message }}
+                </p>
+            {% endif %}
             {% if scan_report.errors is not empty %}
                 <div class="alert alert-warning">
                     <ul class="mb-0">
