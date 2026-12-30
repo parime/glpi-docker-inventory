@@ -182,6 +182,7 @@ final class Http
      * @param string|null $caFile Fichier PEM des autorités acceptées (null : celles du système).
      * @param int $maxBytes Taille maximale de la réponse (0 : sans limite) ; au-delà, le téléchargement est
      *        interrompu. La réponse est alors demandée sans compression et sa durée totale est bornée.
+     * @param ClientIdentity|null $identity Certificat client et clé privée (TLS mutuel).
      * @return string Corps de la réponse.
      * @throws UrlNotAllowedException Adresse refusée par GLPI 11, avant tout accès réseau.
      * @throws \Throwable En cas d'échec de transport ou de réponse hors 2xx.
@@ -193,7 +194,9 @@ final class Http
         string $context,
         int $timeout = 15,
         ?string $caFile = null,
-        int $maxBytes = 0
+        int $maxBytes = 0,
+        #[\SensitiveParameter]
+        ?ClientIdentity $identity = null
     ): string {
         if ($maxBytes > 0) {
             $headers['Accept-Encoding'] = 'identity';
@@ -208,7 +211,7 @@ final class Http
             ] + ($caFile !== null ? ['cafile' => $caFile] : []) + ($maxBytes > 0 ? [
                 'max_duration' => $timeout,
                 'on_progress'  => static fn (int $now, int $size) => self::assertSize(max($now, $size), $maxBytes),
-            ] : []))->getContent();
+            ] : []) + ($identity !== null ? ['extra' => ['curl' => $identity->curlOptions()]] : []))->getContent();
         }
 
         $response = \Toolbox::getGuzzleClient()->request('GET', $url, [
@@ -220,7 +223,7 @@ final class Http
         ] + ($caFile !== null ? ['verify' => $caFile] : []) + ($maxBytes > 0 ? [
             'decode_content' => false,
             'progress'       => static fn ($size, $now) => self::assertSize((int) max($now, $size), $maxBytes),
-        ] : []));
+        ] : []) + ($identity !== null ? ['curl' => $identity->curlOptions()] : []));
         // Redirection non suivie : même refus qu'en GLPI 12 (RedirectionException).
         if ($response->getStatusCode() >= 300) {
             throw new \RuntimeException(

@@ -179,6 +179,7 @@ final class ConnectionMessagesTest extends TestCase
             [
                 Installer::CRON_REGISTRY, Installer::CRON_HARBOR, Installer::CRON_KUBERNETES, Installer::CRON_WUD,
                 Installer::CRON_NAME, Installer::CRON_PROXMOX, Installer::CRON_FALCO,
+                Installer::CRON_DOCKER,
             ] as $name
         ) {
             $info = Connection::cronInfo($name);
@@ -186,7 +187,7 @@ final class ConnectionMessagesTest extends TestCase
             $this->assertNotSame('', $info['description']);
             $descriptions[] = $info['description'];
         }
-        $this->assertCount(7, array_unique($descriptions));
+        $this->assertCount(8, array_unique($descriptions));
     }
 
     public function testEachTypeBuildsItsClientWithoutNetworkCall(): void

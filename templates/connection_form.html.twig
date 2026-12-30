@@ -25,6 +25,10 @@
         {% set key_helper = has_api_key
             ? __('Un jeton est enregistré (chiffré) : laisser vide pour le conserver.', 'dockerinventory')
             : __('Jeton du compte de service en lecture seule (voir README).', 'dockerinventory') %}
+    {% elseif is_docker %}
+        {% set key_helper = has_api_key
+            ? __('Une clé privée est enregistrée (chiffrée) : laisser vide pour la conserver.', 'dockerinventory')
+            : __('Contenu PEM (key.pem), sans phrase secrète. Chiffrée, puis jamais réaffichée.', 'dockerinventory') %}
     {% elseif is_proxmox %}
         {% set key_helper = has_api_key
             ? __('Un secret est enregistré (chiffré) : laisser vide pour le conserver.', 'dockerinventory')
@@ -73,6 +77,8 @@
         required: true,
         helper: is_agent
             ? __('Nom libre, par exemple « Conteneurs de l’agent GLPI ».', 'dockerinventory')
+            : is_docker
+            ? __('Nom libre, par exemple « Docker production ».', 'dockerinventory')
             : is_proxmox
             ? __('Nom libre, par exemple « Proxmox VE production ».', 'dockerinventory')
             : is_falco
@@ -108,6 +114,13 @@
                 </div>
             </div>
         </div>
+    {% elseif is_docker %}
+        {{ include('@dockerinventory/_docker_fields.html.twig', {
+            item: item,
+            has_api_key: has_api_key,
+            key_helper: key_helper,
+            environment_helper: environment_helper,
+        }, with_context = false) }}
     {% elseif is_proxmox %}
         <div class="col-12 mb-3">
             <div class="alert alert-info d-flex mb-0">

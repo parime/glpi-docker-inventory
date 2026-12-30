@@ -19,7 +19,8 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory\Drift;
 
-use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
+use GlpiPlugin\Dockerinventory\Docker\EngineException;
+use GlpiPlugin\Dockerinventory\Docker\EngineReader;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
 
@@ -70,7 +71,7 @@ final class StackDrift
     /** @var array<string, array{file: ComposeFile|null, reason: string, stopped: bool, seen: list<string>}> */
     private array $stacks = [];
 
-    public function __construct(private readonly PortainerClient $client, private readonly bool $swarm)
+    public function __construct(private readonly EngineReader $client, private readonly bool $swarm)
     {
     }
 
@@ -96,7 +97,7 @@ final class StackDrift
                     $this->swarm
                 );
                 $reason = $file === null ? ComposeFile::INVALID : '';
-            } catch (PortainerException $e) {
+            } catch (EngineException $e) {
                 $reason = $e->getMessage() === PortainerException::FORBIDDEN
                     ? self::FILE_FORBIDDEN : self::FILE_UNREADABLE;
             }

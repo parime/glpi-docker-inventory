@@ -149,6 +149,11 @@ dockerinventory/
 │   │   ├── PortainerException.php  codes d'erreur stables, jamais le texte d'origine ni la clé
 │   │   ├── PortainerMapper.php     réponse Docker → valeurs enregistrées (fonctions pures)
 │   │   └── UrlPolicy.php           HTTPS obligatoire sauf autorisation, ni identifiants ni requête
+│   ├── Docker/                moteur Docker joint directement (#79), GET seulement
+│   │   ├── EngineReader.php, EngineCalls.php  lectures communes à Portainer et au moteur direct
+│   │   ├── EngineClient.php, DockerContext.php, EngineException.php  appels, réseau privé, codes stables
+│   │   └── EngineConnection.php    adresse, certificat client et clé, test, libellés
+│   ├── Compat/ClientIdentity.php   certificat client donné à cURL en mémoire (GLPI 11 et 12)
 │   ├── Helm/                  releases Helm (#88), sans jamais lire les Secrets
 │   │   ├── HelmMapper.php          étiquettes des objets lus => releases et charts (fonctions pures)
 │   │   ├── HelmInventory.php       enregistrement, comparaison une fois par jour, affichage
@@ -235,7 +240,7 @@ dockerinventory/
 
 | Table | Contenu |
 | --- | --- |
-| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes, Falco (`falco_*`, #202) ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) ou Proxmox VE (jeton dans `username`, modèles dans `pve_templates`, #82) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
+| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes, Falco (`falco_*`, #202) ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) ou Proxmox VE (jeton dans `username`, modèles dans `pve_templates`, #82) : URL, clé, jeton ou mot de passe chiffré, certificat client (`client_certificate`, Docker Engine, #79), certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
 | `glpi_plugin_dockerinventory_stacks` | Stack Swarm ou Compose de Portainer (`stack_uid`), ou projet Compose hors Portainer (`stack_uid` 0, `compose_project`) ↔ Application GLPI, nature (`kind`), état « retiré » |
 | `glpi_plugin_dockerinventory_services` | Service Swarm, service Compose ou conteneur autonome (`kind`) : stack, Application, image, tag, empreinte, réplicas voulus et en cours (conteneurs et conteneurs en cours hors Swarm), ports, réseaux, volumes et secrets par leur nom, état des conteneurs, politique de redémarrage, identifiants et noms des conteneurs (rattachement WUD), état « retiré » ; conteneur LXC (`kind` = `lxc`, #82) : système (`os_name`, `os_version`, `os_product`), ordinateur du conteneur (`computers_id`), détail (`lxc`, JSON, jamais les notes ni les variables) |
 | `glpi_plugin_dockerinventory_nodes` | Nœud Swarm ou hôte autonome (rôle `standalone`) : nom d'hôte, rôle, état, version de Docker, ordinateur GLPI rattaché |
@@ -651,9 +656,17 @@ dockerinventory/
 - Ordre de priorité (`ExploitCatalog::imageKey()`, `findingKey()`) : exploitée activement, puis
   gravité, puis exposition la plus large des services rattachés (images) ou EPSS (vulnérabilités).
 
+## Moteur Docker joint directement (#79)
+
+- `EngineClient` présente le moteur à `Importer` comme l'unique environnement d'un Portainer (`EngineReader`) : même
+  lecture, mêmes tables, mêmes retraits. Pas de fichier de stack, donc pas de dérive.
+- `/info` d'abord : `/services` n'est appelé que sur un gestionnaire Swarm (un proxy d'hôte seul le refuserait).
+- Certificat client et clé passés à cURL en mémoire (`CURLOPT_SSLCERT_BLOB`, `CURLOPT_SSLKEY_BLOB`) : la clé n'est
+  jamais écrite sur disque. Elle est dans `api_key`, chiffrée ; `client_certificate` (0.35.0) est en clair.
+
 ## Règles communes
 
-- Aucune action d'écriture vers Portainer, WUD, Harbor, Kubernetes, Falcosidekick-UI ou un registre (uniquement des GET).
+- Aucune action d'écriture vers Portainer, Docker Engine, WUD, Harbor, Kubernetes, Falcosidekick-UI ou un registre (uniquement des GET).
 - Aucun changement automatique de statut, priorité, affectation ou droits dans GLPI.
 - Pas de SQL brut hors de l'installateur ; Twig pour tout l'affichage.
 - Appels HTTP par le client de GLPI ; sous GLPI 12, les adresses privées ne sont joignables que si

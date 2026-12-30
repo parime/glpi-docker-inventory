@@ -2,8 +2,8 @@
 
 [🇬🇧 English](en/administrator.md) · [Retour au README](../README.md)
 
-Pour la personne qui installe le plugin, déclare les sources (Portainer, What's Up Docker, Harbor,
-Kubernetes) et donne les droits. Tous les réglages sont dans **Configuration > Plugins >
+Pour la personne qui installe le plugin, déclare les sources (Portainer, Docker Engine, What's Up
+Docker, Harbor, Kubernetes) et donne les droits. Tous les réglages sont dans **Configuration > Plugins >
 Inventaire Docker** (droit de configuration de GLPI), en cinq onglets : **Connexions Docker**,
 **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**
 et **Certificats TLS**. Les poids du **score de santé** s'ouvrent depuis l'onglet des connexions. Il n'y a pas d'autre menu de réglage, et rien de l'exploitation :
@@ -16,6 +16,7 @@ accès à Internet).
 - [Installation](#installation)
 - [Droits minimaux dans les sources](#droits-minimaux-dans-les-sources)
 - [Connexion Portainer](#connexion-portainer)
+- [Connexion Docker Engine](#connexion-docker-engine)
 - [Connexion What's Up Docker](#connexion-whats-up-docker)
 - [Connexion Harbor (versions et vulnérabilités)](#connexion-harbor-versions-et-vulnérabilités)
 - [Connexion Kubernetes](#connexion-kubernetes)
@@ -95,6 +96,7 @@ Le plugin n'envoie que des requêtes de lecture (`GET`). Utilisez toujours un co
 | --- | --- |
 | Portainer BE | Rôle **Read-only user** sur chaque environnement à inventorier (*Environments > Manage access*), puis jeton d'accès (*My account > Access tokens*) |
 | Portainer CE | Pas de rôle en lecture seule : voir ci-dessous |
+| Docker Engine | Pas de compte en lecture seule : proxy limité aux lectures utiles, ou certificat client propre à GLPI ([Connexion Docker Engine](#connexion-docker-engine)) |
 | What's Up Docker | Utilisateur et mot de passe seulement si WUD demande une authentification |
 | Harbor | **Compte robot** en lecture seule : lecture des projets, dépôts et artefacts, *pull* pour la liste des tags ; aucun droit d'écriture, de suppression ni de lancement d'analyse. Pour le [détail des vulnérabilités](#connexion-harbor-versions-et-vulnérabilités) (facultatif) : lecture d'« Artifact Addition » en plus |
 | Falco | Compte de Falcosidekick-UI ; elle n'en a qu'un, sans rôle de lecture seule : voir [Connexion Falco](#connexion-falco-alertes-dexécution) |
@@ -175,6 +177,69 @@ long gardé au coffre, et lui créer un jeton d'API (**My account > Access token
 n'envoie que des GET. On peut garder une connexion avec le jeton d'un utilisateur standard pour
 l'inventaire et en ajouter une seconde, même adresse, avec ce jeton administrateur pour la revue.
 Avec un jeton insuffisant, l'écran le dit et garde la revue précédente.
+
+## Connexion Docker Engine
+
+Pour un hôte Docker sans Portainer, ou un gestionnaire Swarm : le plugin interroge directement l'API de
+[Docker Engine](https://docs.docker.com/reference/api/engine/) (#79). Mêmes données qu'avec Portainer (services
+Compose et Swarm, conteneurs, images, nœuds, configuration à risque, consommation), sauf ce que seul Portainer
+connaît : fichiers des stacks (dérive) et accès des utilisateurs.
+
+> **L'accès à cette API vaut un accès administrateur à l'hôte.** Qui peut l'appeler peut lancer un conteneur
+> privilégié et lire tout le disque ; Docker n'a pas de compte en lecture seule. Le plugin n'envoie que des `GET`,
+> mais le certificat qui lui est confié permettrait tout. Recommandé : un **proxy limité aux lectures utiles**
+> devant le moteur, et non l'ouverture du moteur lui-même. Voir
+> [Protéger l'accès au démon Docker](https://docs.docker.com/engine/security/protect-access/).
+
+**1. Sur l'hôte, un proxy en lecture (recommandé).** Exemple avec nginx, qui exige un certificat client et ne
+laisse passer que les chemins lus par le plugin :
+
+```nginx
+# Dans le bloc http de nginx, dont le compte peut lire le socket Docker
+upstream docker { server unix:/var/run/docker.sock; }
+server {
+    listen 2376 ssl;
+    ssl_certificate         /etc/nginx/tls/cert.pem;
+    ssl_certificate_key     /etc/nginx/tls/key.pem;
+    ssl_client_certificate  /etc/nginx/tls/ca-glpi.pem;   # autorité du certificat remis à GLPI
+    ssl_verify_client       on;
+
+    # Gestionnaire Swarm : ajouter services|nodes|tasks|networks à la liste
+    location ~ ^/(version|info|containers/json|images/json|containers/[0-9a-f]+/(json|stats))$ {
+        limit_except GET { deny all; }
+        proxy_pass http://docker;
+    }
+    location / { return 403; }
+}
+```
+
+Un proxy de socket prêt à l'emploi convient aussi, par exemple
+[docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) avec `CONTAINERS=1`, `IMAGES=1` et `INFO=1`
+(gestionnaire Swarm : `SERVICES=1`, `NODES=1`, `TASKS=1`, `NETWORKS=1` en plus), en gardant `POST=0`. Il parle HTTP
+sans chiffrement ni authentification et laisse lire, avec `CONTAINERS=1`, les journaux et les fichiers des
+conteneurs : ne l'exposer qu'à GLPI, sur un réseau isolé, ou derrière un proxy HTTPS.
+
+**2. Ou le moteur lui-même en TLS avec certificat client** (`dockerd --tlsverify`, port 2376) : suivre la
+[documentation de Docker](https://docs.docker.com/engine/security/protect-access/#use-tls-https-to-protect-the-docker-daemon-socket)
+et créer un certificat propre à GLPI. Sa clé est à protéger comme un mot de passe administrateur de l'hôte.
+
+**3. Dans GLPI** : **Configuration > Plugins > Inventaire Docker**, onglet **Connexions Docker**, « Ajouter une
+connexion », choisir **Docker Engine**.
+
+- **Adresse** : nom ou adresse IP et port ; pour un cluster Swarm, un gestionnaire.
+- **Certificat d'autorité** (`ca.pem`), **certificat client** (`cert.pem`) et **clé privée** (`key.pem`, sans phrase
+  secrète) : coller le contenu PEM. La clé est chiffrée avec la clé de GLPI, jamais réaffichée, jamais écrite sur
+  disque en clair, et oubliée si l'adresse de la connexion change.
+- **Utiliser HTTP** : refusé par défaut ; à n'activer que pour un proxy en lecture sur un réseau isolé.
+- « **Tester la connexion** » : version du moteur, conteneurs ou services vus. L'import tourne ensuite toutes les
+  heures (`dockerimport`), ou tout de suite par « **Lire maintenant** » dans **Parc > Inventaire Docker > Services**.
+
+Sous GLPI 12, une adresse privée est à autoriser avec `DockerContext`
+([réseaux privés](#réseaux-privés-sous-glpi-12-miroirs)).
+
+- **Un hôte, une source.** Ne pas déclarer ici un hôte déjà lu par Portainer : ses services apparaîtraient deux fois.
+- **Swarm.** Une connexion à un gestionnaire suffit pour tout le cluster ; ses conteneurs hors Swarm ne sont pas lus,
+  comme avec Portainer. Un nœud qui n'est pas gestionnaire ne donne que ses propres conteneurs.
 
 ## Connexion What's Up Docker
 
@@ -903,6 +968,7 @@ versions majeures disponibles, fins de support, services retirés. **Désactivé
 | Action | Fréquence | Rôle |
 | --- | --- | --- |
 | `portainerimport` | toutes les heures | Import Portainer |
+| `dockerimport` | toutes les heures | Import des moteurs Docker joints directement |
 | `kubernetesimport` | toutes les heures | Import Kubernetes |
 | `agentimport` | toutes les heures | Conteneurs déjà inventoriés par l'agent GLPI (base de GLPI seulement) |
 | `proxmoximport` | toutes les heures | Conteneurs LXC de Proxmox VE |
@@ -1035,6 +1101,7 @@ si la configuration est rangée ailleurs (`/etc/glpi`). Les tests automatisés d
 ```php
 define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Portainer\PortainerContext::class,
+    \GlpiPlugin\Dockerinventory\Docker\DockerContext::class,
     \GlpiPlugin\Dockerinventory\Wud\WudContext::class,
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,

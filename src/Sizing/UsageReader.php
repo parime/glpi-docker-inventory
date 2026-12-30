@@ -19,10 +19,10 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory\Sizing;
 
+use GlpiPlugin\Dockerinventory\Docker\EngineException;
+use GlpiPlugin\Dockerinventory\Docker\EngineReader;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesClient;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesException;
-use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
-use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 
 /**
  * Lecture de la consommation à la fin d'un import (#93), si la connexion le demande : une seule liste pour
@@ -108,7 +108,7 @@ final class UsageReader
      * @param array<int, Target> $services Service => conteneurs en marche.
      * @return Metrics
      */
-    public static function docker(PortainerClient $client, int $connectionId, array $services, string $now): array
+    public static function docker(EngineReader $client, int $connectionId, array $services, string $now): array
     {
         $metrics = ['enabled' => true] + self::DISABLED;
         $latest = UsageStore::latest($connectionId);
@@ -133,8 +133,8 @@ final class UsageReader
                 $count++;
                 try {
                     $sample = ResourceMapper::dockerSample($client->containerStats($service['endpoint'], $uid));
-                } catch (PortainerException $e) {
-                    if ($e->getMessage() !== PortainerException::NOT_FOUND) {
+                } catch (EngineException $e) {
+                    if ($e->getMessage() !== EngineException::NOT_FOUND) {
                         $metrics['error'] = $e->getMessage();
                         $metrics['skipped']++;
                         continue 2;

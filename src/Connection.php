@@ -24,7 +24,12 @@ use Glpi\Application\View\TemplateRenderer;
 use GLPIKey;
 use GlpiPlugin\Dockerinventory\Agent\AgentInventoryImporter;
 use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
+use GlpiPlugin\Dockerinventory\Compat\ClientIdentity;
 use GlpiPlugin\Dockerinventory\Compat\Http;
+use GlpiPlugin\Dockerinventory\Docker\DockerContext;
+use GlpiPlugin\Dockerinventory\Docker\EngineClient;
+use GlpiPlugin\Dockerinventory\Docker\EngineConnection;
+use GlpiPlugin\Dockerinventory\Docker\EngineException;
 use GlpiPlugin\Dockerinventory\Falco\FalcoClient;
 use GlpiPlugin\Dockerinventory\Falco\FalcoContext;
 use GlpiPlugin\Dockerinventory\Falco\FalcoImporter;
@@ -94,6 +99,8 @@ use Session;
  *   `username`, secret chiffré, jamais réaffiché), certificat d'autorité facultatif ; conteneurs LXC (#82).
  * - Falco : adresse de Falcosidekick-UI, utilisateur et mot de passe facultatifs (chiffré, jamais réaffiché),
  *   priorité la moins grave lue, durée de conservation et priorité des tickets proposés (#202).
+ * - Docker Engine : adresse du moteur ou de son proxy en lecture, certificat d'autorité, certificat client et
+ *   sa clé privée (chiffrée dans la même colonne que la clé Portainer, jamais réaffichée) (#79).
  * Le type se choisit à la création et ne change plus.
  *
  * Réservé aux administrateurs de la configuration de GLPI (droit « Configuration » en
@@ -131,8 +138,11 @@ class Connection extends ConnectionBase
     /** Alertes d'exécution de Falco, lues dans Falcosidekick-UI (#202). */
     public const TYPE_FALCO = 'falco';
 
+    /** Moteur Docker joint directement, sans Portainer (#79). */
+    public const TYPE_DOCKER = 'docker';
+
     /** Types dont l'import donne des services (applications, tickets réglés sur la connexion). */
-    public const WORKLOAD_TYPES = [self::TYPE_PORTAINER, self::TYPE_KUBERNETES];
+    public const WORKLOAD_TYPES = [self::TYPE_PORTAINER, self::TYPE_KUBERNETES, self::TYPE_DOCKER];
 
     /** Types lus en HTTPS seulement, avec un certificat d'autorité facultatif. */
     private const HTTPS_ONLY_TYPES = [self::TYPE_KUBERNETES, self::TYPE_PROXMOX];
@@ -152,6 +162,7 @@ class Connection extends ConnectionBase
     {
         return [
             self::TYPE_PORTAINER => 'Portainer',
+            self::TYPE_DOCKER    => 'Docker Engine',
             self::TYPE_WUD       => "What's Up Docker (WUD)",
             self::TYPE_HARBOR    => 'Harbor',
             self::TYPE_KUBERNETES => 'Kubernetes',
@@ -160,6 +171,11 @@ class Connection extends ConnectionBase
             self::TYPE_PROXMOX => 'Proxmox VE',
             self::TYPE_FALCO   => 'Falco (Falcosidekick-UI)',
         ];
+    }
+
+    public function isDocker(): bool
+    {
+        return ($this->fields['type'] ?? self::TYPE_PORTAINER) === self::TYPE_DOCKER;
     }
 
     public function isProxmox(): bool
@@ -424,6 +440,7 @@ class Connection extends ConnectionBase
             'is_agent'    => $this->isAgent(),
             'is_proxmox'  => $this->isProxmox(),
             'is_falco'    => $this->isFalco(),
+            'is_docker'   => $this->isDocker(),
             'falco_priorities' => RuntimeAlert::priorityChoices(),
             'falco_max_retention' => FalcoImporter::MAX_RETENTION,
             'excluded_default' => KubernetesMapper::DEFAULT_EXCLUDED,
@@ -452,6 +469,7 @@ class Connection extends ConnectionBase
                     $this->isTraefik() => TraefikContext::class,
                     $this->isProxmox() => ProxmoxContext::class,
                     $this->isFalco() => FalcoContext::class,
+                    $this->isDocker() => DockerContext::class,
                     default           => Portainer\PortainerContext::class,
                 },
                 'registry_host' => $this->isHarbor() ? RegistryResolver::harborHost(
@@ -574,8 +592,11 @@ class Connection extends ConnectionBase
                 }
                 $input['ca_certificate'] = $pem;
             }
-        } else {
+        } elseif ($type !== self::TYPE_DOCKER) {
             unset($input['ca_certificate']);
+        }
+        if ($type !== self::TYPE_DOCKER) {
+            unset($input['client_certificate']);
         }
         if ($type === self::TYPE_KUBERNETES) {
             if (array_key_exists('k8s_excluded_namespaces', $input)) {
@@ -616,6 +637,18 @@ class Connection extends ConnectionBase
                 return false;
             }
         }
+        if ($type === self::TYPE_DOCKER) {
+            $input = EngineConnection::prepare(
+                $input,
+                (string) ($this->fields['client_certificate'] ?? ''),
+                $isNew ? '' : $this->getDecryptedApiKey(),
+                (bool) ($input['allow_http'] ?? $this->fields['allow_http'] ?? false)
+            );
+            if (is_string($input)) {
+                Session::addMessageAfterRedirect(htmlescape($input), false, ERROR);
+                return false;
+            }
+        }
 
         // Secrets en clair dans les variables d'environnement (#200) : sources de services seulement.
         if (!in_array($type, self::WORKLOAD_TYPES, true)) {
@@ -637,7 +670,7 @@ class Connection extends ConnectionBase
         // Case « Effacer le mot de passe » (WUD sans authentification) : vidée explicitement.
         // Elle reste liée à son serveur : autre adresse, clé à saisir de nouveau (ou à effacer).
         $key = trim((string) ($input['api_key'] ?? ''));
-        $optional = [self::TYPE_WUD, self::TYPE_HARBOR, self::TYPE_TRAEFIK, self::TYPE_FALCO];
+        $optional = [self::TYPE_WUD, self::TYPE_HARBOR, self::TYPE_TRAEFIK, self::TYPE_FALCO, self::TYPE_DOCKER];
         if (!empty($input['_clear_api_key']) && in_array($type, $optional, true)) {
             $input['api_key'] = '';
         } elseif ($type === self::TYPE_AGENT) {
@@ -1162,6 +1195,21 @@ class Connection extends ConnectionBase
     }
 
     /**
+     * Client de lecture de ce moteur Docker (adresse enregistrée seulement).
+     */
+    public function getEngineClient(): EngineClient
+    {
+        $certificate = (string) ($this->fields['client_certificate'] ?? '');
+
+        return new EngineClient(
+            (string) $this->fields['url'],
+            (string) $this->fields['name'],
+            KubernetesClient::caFile((string) ($this->fields['ca_certificate'] ?? '')),
+            $certificate === '' ? null : new ClientIdentity($certificate, $this->getDecryptedApiKey())
+        );
+    }
+
+    /**
      * Client de lecture de ce serveur Portainer.
      */
     public function getClient(): PortainerClient
@@ -1473,6 +1521,10 @@ class Connection extends ConnectionBase
                 "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir README).",
                 'dockerinventory'
             ),
+            Importer::WARNING_ENGINE_EMPTY => __(
+                "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été retiré.",
+                'dockerinventory'
+            ) . ' ' . __('Vérifiez l’adresse du moteur et son proxy.', 'dockerinventory'),
             Importer::WARNING_EMPTY_KEPT => __(
                 "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été retiré.",
                 'dockerinventory'
@@ -1868,6 +1920,9 @@ class Connection extends ConnectionBase
         if ($this->isFalco()) {
             return FalcoImporter::test($this->getFalcoClient());
         }
+        if ($this->isDocker()) {
+            return EngineConnection::test($this->getEngineClient());
+        }
         $client ??= $this->getClient();
         try {
             $endpoints = $client->endpoints();
@@ -2049,7 +2104,8 @@ class Connection extends ConnectionBase
             WudException::UNEXPECTED => __("Réponse inattendue : est-ce bien What's Up Docker ?", 'dockerinventory'),
             WudException::UNREACHABLE => __('WUD injoignable (réseau, certificat, délai...).', 'dockerinventory'),
             Http::URL_NOT_ALLOWED => Http::urlNotAllowedLabel(),
-        ] + ProxmoxImporter::errorLabels() + FalcoImporter::errorLabels() + self::kubernetesErrorLabels()
+        ] + EngineException::labels()
+            + ProxmoxImporter::errorLabels() + FalcoImporter::errorLabels() + self::kubernetesErrorLabels()
             + self::registryErrorLabels();
     }
 
@@ -2163,6 +2219,7 @@ class Connection extends ConnectionBase
             $this->isTraefik() => 'https://traefik.exemple.test',
             $this->isProxmox() => 'https://proxmox.exemple.test:8006',
             $this->isFalco() => 'https://falco.exemple.test:2802',
+            $this->isDocker() => 'https://docker.exemple.test:2376',
             default           => 'https://portainer.exemple.test:9443',
         };
     }
@@ -2207,6 +2264,12 @@ class Connection extends ConnectionBase
         }
         if ($name === Install\Installer::CRON_FALCO) {
             return ['description' => __('Lecture des alertes d’exécution de Falco', 'dockerinventory')];
+        }
+        if ($name === Install\Installer::CRON_DOCKER) {
+            return ['description' => __(
+                'Import des stacks, services et conteneurs depuis les moteurs Docker joints directement',
+                'dockerinventory'
+            )];
         }
         if ($name === Install\Installer::CRON_WUD) {
             return ['description' => __("Lecture des versions des images depuis What's Up Docker", 'dockerinventory')];
@@ -2315,6 +2378,14 @@ class Connection extends ConnectionBase
     public static function cronFalcoimport(CronTask $task): int
     {
         return self::cronImport($task, self::TYPE_FALCO);
+    }
+
+    /**
+     * Tâche automatique (toutes les heures) : import de chaque connexion Docker Engine active (#79).
+     */
+    public static function cronDockerimport(CronTask $task): int
+    {
+        return self::cronImport($task, self::TYPE_DOCKER);
     }
 
     /**

@@ -12,6 +12,8 @@ Plugin GLPI qui donne une vue sur les applications en conteneurs, **en lecture s
 
 - **Portainer** : stacks et services Docker Swarm, nœuds du cluster ; hôtes Docker autonomes, leurs
   stacks Compose et leurs conteneurs ;
+- **Docker Engine**, sans Portainer : hôte seul ou gestionnaire Swarm, en TLS avec certificat client ou derrière un
+  proxy en lecture ;
 - **What's Up Docker (WUD)** : version déployée et dernière version disponible de chaque image ;
 - **Harbor** : projets, dépôts, artefacts et résumé d'analyse de vulnérabilités des images ;
 - **Kubernetes** : namespaces, charges de travail, nœuds, services exposés et ingress.
@@ -53,6 +55,7 @@ conteneurs isolés, sans stack, sans service, sans réplicas ni version.
 | Source | Import | Dans GLPI |
 | --- | --- | --- |
 | Portainer | Stacks Swarm et Compose, services Swarm, services Compose et conteneurs autonomes (image, tag, empreinte, réplicas ou conteneurs, état, politique de redémarrage, ports publiés, réseaux, volumes nommés, noms des secrets), nœuds Swarm et hôtes autonomes | Stack = Application native (analyse d'impact) ; fiche Service ; nœuds et hôtes rattachés aux ordinateurs inventoriés |
+| Docker Engine | API du moteur, sans Portainer (TLS avec certificat client, ou proxy en lecture) : services Compose et Swarm, conteneurs, images, nœuds | Comme Portainer, sauf la dérive des stacks et la revue des accès |
 | WUD | Conteneurs suivis : tag et empreinte locaux, dernière version, type d'écart | Version déployée, dernière version, écart (correctif, mineure, majeure, empreinte seule, non suivable) par service ; conteneurs sans service listés à part |
 | Consommation (facultatif) | API metrics.k8s.io de Kubernetes, statistiques des conteneurs d'un hôte Docker autonome | Services surdimensionnés, au-dessus de leur réservation ou sans limite, avec la période et le nombre de mesures ; rapport seulement |
 | Registres (sans WUD) | Docker Hub et API v2 de Harbor | Même tableau des versions, calculé par le plugin |

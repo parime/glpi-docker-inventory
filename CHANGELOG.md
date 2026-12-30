@@ -23,6 +23,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   jamais créé tout seul). Combinaison à risque « Exposé avec une alerte d'exécution grave » ; critère du score de
   santé de poids 0 par défaut. Le texte des alertes et les lignes de commande ne sont pas enregistrés. Preuve A.8.16
   lisible par GRC Manager (`Evidence::runtimeAlerts()`).
+- **Docker Engine sans Portainer** (#79). Nouveau type de connexion **Docker Engine** : hôte seul ou gestionnaire
+  Swarm, en TLS avec certificat client ou derrière un proxy en lecture. Mêmes services, images, nœuds, écarts de
+  configuration et consommation qu'avec Portainer ; uniquement des GET, toutes les heures (`dockerimport`). La clé
+  privée est chiffrée, jamais réaffichée ni écrite sur disque en clair, et liée à l'adresse de la connexion. HTTP
+  refusé sauf choix explicite. L'accès à cette API vaut un accès administrateur à l'hôte : le guide donne un exemple
+  de proxy limité aux lectures utiles.
 
 ## [0.33.0] - 2026-12-30
 

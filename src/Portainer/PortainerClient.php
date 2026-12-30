@@ -20,6 +20,8 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Portainer;
 
 use GlpiPlugin\Dockerinventory\Compat\Http;
+use GlpiPlugin\Dockerinventory\Docker\EngineCalls;
+use GlpiPlugin\Dockerinventory\Docker\EngineReader;
 
 /**
  * Lecture seule de l'API Portainer : uniquement des requêtes GET, authentifiées par l'en-tête
@@ -27,10 +29,12 @@ use GlpiPlugin\Dockerinventory\Compat\Http;
  *
  * Le transport est injectable (tests sans réseau) ; par défaut Compat\Http::get(), qui passe par
  * le client HTTP de GLPI (proxy, réseaux privés refusés en GLPI 12 sauf contexte autorisé) et ne
- * suit aucune redirection.
+ * suit aucune redirection. Les lectures de l'API Docker relayée sont dans Docker\EngineCalls.
  */
-final class PortainerClient
+final class PortainerClient implements EngineReader
 {
+    use EngineCalls;
+
     /** @var callable(string, array<string, scalar>, array<string, string>): string */
     private $transport;
 
@@ -79,107 +83,6 @@ final class PortainerClient
         }
 
         return $content;
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    public function services(int $endpointId): array
-    {
-        return $this->getList(sprintf('/api/endpoints/%d/docker/services', $endpointId));
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    public function nodes(int $endpointId): array
-    {
-        return $this->getList(sprintf('/api/endpoints/%d/docker/nodes', $endpointId));
-    }
-
-    /**
-     * Tâches dont l'état voulu est « running » (réplicas en cours et leur nœud).
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function tasks(int $endpointId): array
-    {
-        return $this->getList(
-            sprintf('/api/endpoints/%d/docker/tasks', $endpointId),
-            ['filters' => (string) json_encode(['desired-state' => ['running']])]
-        );
-    }
-
-    /**
-     * Réseaux, pour afficher leur nom plutôt que leur identifiant.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function networks(int $endpointId): array
-    {
-        return $this->getList(sprintf('/api/endpoints/%d/docker/networks', $endpointId));
-    }
-
-    /**
-     * Informations du moteur Docker d'un environnement autonome : nom d'hôte, version, identifiant.
-     *
-     * @return array<string, mixed>
-     */
-    public function info(int $endpointId): array
-    {
-        return $this->getObject(sprintf('/api/endpoints/%d/docker/info', $endpointId));
-    }
-
-    /**
-     * Conteneurs d'un hôte Docker autonome, arrêtés compris. La liste de l'API Docker ne contient
-     * pas les variables d'environnement.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function containers(int $endpointId): array
-    {
-        return $this->getList(sprintf('/api/endpoints/%d/docker/containers/json', $endpointId), ['all' => 1]);
-    }
-
-    /**
-     * Images de l'hôte : empreintes du dépôt (RepoDigests) des images des conteneurs.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function images(int $endpointId): array
-    {
-        return $this->getList(sprintf('/api/endpoints/%d/docker/images/json', $endpointId));
-    }
-
-    /**
-     * Détail d'un conteneur : politique de redémarrage (absente de la liste) et réglages de sécurité
-     * (#71). La réponse de Docker contient aussi les variables d'environnement : elle reste en
-     * mémoire le temps de l'import, n'est ni enregistrée ni journalisée, et les variables ne sont
-     * examinées que si la connexion le demande (#200, EnvironmentSecrets).
-     *
-     * @return array<string, mixed>
-     */
-    public function container(int $endpointId, string $containerId): array
-    {
-        return $this->getObject(sprintf(
-            '/api/endpoints/%d/docker/containers/%s/json',
-            $endpointId,
-            rawurlencode($containerId)
-        ));
-    }
-
-    /**
-     * Consommation d'un conteneur (#93) : un seul relevé, sans attendre le suivant (« one-shot »).
-     * https://docs.docker.com/reference/api/engine/version/v1.47/#tag/Container/operation/ContainerStats
-     *
-     * @return array<string, mixed>
-     */
-    public function containerStats(int $endpointId, string $containerId): array
-    {
-        return $this->getObject(
-            sprintf('/api/endpoints/%d/docker/containers/%s/stats', $endpointId, rawurlencode($containerId)),
-            ['stream' => 'false', 'one-shot' => 'true']
-        );
     }
 
     /**
@@ -258,37 +161,6 @@ final class PortainerClient
 
     /**
      * @param array<string, scalar> $query
-     * @return list<array<string, mixed>>
-     * @throws PortainerException
-     */
-    private function getList(string $path, array $query = []): array
-    {
-        $data = $this->get($path, $query);
-        if (!array_is_list($data)) {
-            throw new PortainerException(PortainerException::UNEXPECTED);
-        }
-
-        return array_values(array_filter($data, 'is_array'));
-    }
-
-    /**
-     * @param array<string, scalar> $query
-     * @return array<string, mixed>
-     * @throws PortainerException
-     */
-    private function getObject(string $path, array $query = []): array
-    {
-        $data = $this->get($path, $query);
-        if ($data !== [] && array_is_list($data)) {
-            throw new PortainerException(PortainerException::UNEXPECTED);
-        }
-
-        /** @var array<string, mixed> $data */
-        return $data;
-    }
-
-    /**
-     * @param array<string, scalar> $query
      * @return array<mixed>
      * @throws PortainerException
      */
@@ -308,5 +180,15 @@ final class PortainerClient
         }
 
         return $data;
+    }
+
+    private function enginePath(int $endpointId): string
+    {
+        return sprintf('/api/endpoints/%d/docker', $endpointId);
+    }
+
+    private function unexpected(): PortainerException
+    {
+        return new PortainerException(PortainerException::UNEXPECTED);
     }
 }

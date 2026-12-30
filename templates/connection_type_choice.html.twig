@@ -49,6 +49,25 @@
         </div>
         <div class="col-md-6 col-xl-3">
             <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
+               href="{{ form_url }}?type=docker">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="avatar bg-blue text-white me-3">
+                            <i class="ti ti-server-2 fs-2" aria-hidden="true"></i>
+                        </span>
+                        <h2 class="h4 card-title mb-0">Docker Engine</h2>
+                    </div>
+                    <p class="text-muted mb-0">
+                        {{ __(
+                            'Sans Portainer : l’API du moteur, en TLS ou derrière un proxy en lecture seule.',
+                            'dockerinventory'
+                        ) }}
+                    </p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
                href="{{ form_url }}?type=wud">
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2">
