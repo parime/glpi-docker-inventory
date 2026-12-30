@@ -1,0 +1,158 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Écran « Dimensionnement » de la page de configuration du plugin (#93) : seuils. La mesure s'active sur
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Écran « Licences des composants » (#77), rangé sous « Analyses importées » : SBOM par image, licences
+   rencontrées, ou composants d'une image (detail). Des faits lus dans les SBOM, aucun avis juridique. #}
+<div class="container-fluid">
+    {{ include('@dockerinventory/_page_help.html.twig', {
+        page: 'licenses',
+        purpose: __(
+            'Savoir quelles licences accompagnent les composants des images déployées.',
+            'dockerinventory'
+        ),
+        expected: __(
+            'Déposez le SBOM de chaque image, ou activez sa lecture sur la connexion Harbor.',
+            'dockerinventory'
+        ) ~ ' ' ~ __(
+            'Faites examiner les licences signalées par la personne compétente de votre organisme.',
+            'dockerinventory'
+        ),
+        reference: __('Droits de propriété intellectuelle (ISO 27001, mesure A.5.32).', 'dockerinventory'),
+    }) }}
+    {{ include('@dockerinventory/_section_nav.html.twig') }}
+    {% if detail %}
+        {{ include('@dockerinventory/_sbom_components.html.twig') }}
+    {% else %}
+        {{ include('@dockerinventory/_sbom_import.html.twig') }}
+        <div class="card mb-3">
+            <div class="card-header">
+                <h2 class="card-title mb-0">
+                    <i class="ti ti-license me-2" aria-hidden="true"></i>
+                    {{- __('Licences par image', 'dockerinventory') -}}
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-2">
+                    {% set buttons = {
+                        '': {label: __('Toutes', 'dockerinventory'), color: 'dark', icon: 'ti-list',
+                            count: counts.images},
+                        watched: {label: __('Avec une licence surveillée', 'dockerinventory'), color: 'warning',
+                            icon: 'ti-eye-exclamation', count: counts.watched},
+                        unknown: {label: __('Avec une licence inconnue', 'dockerinventory'), color: 'secondary',
+                            icon: 'ti-help-circle', count: counts.unknown},
+                    } %}
+                    {% for code, button in buttons %}
+                        <a href="{{ page_url }}{{ code ? '&filter=' ~ code : '' }}"
+                           class="btn btn-sm {{ filter == code ? 'btn-' : 'btn-outline-' }}{{ button.color }}"
+                           {% if filter == code %}aria-current="true"{% endif %}>
+                            <i class="ti {{ button.icon }} me-1" aria-hidden="true"></i>{{ button.label }}
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">
+                                {{- button.count -}}
+                            </span>
+                        </a>
+                    {% endfor %}
+                </div>
+                <p class="small text-muted mt-2 mb-0">
+                    <i class="ti ti-link me-1" aria-hidden="true"></i>
+                    {{ __('Services avec un SBOM : %1$d sur %2$d.', 'dockerinventory')
+                        |format(counts.covered, counts.services) }}
+                    {{ include('@dockerinventory/_watched_licenses.html.twig') }}
+                </p>
+            </div>
+            {% if sboms is empty %}
+                <div class="card-body">
+                    <div class="empty">
+                        <div class="empty-icon"><i class="ti ti-license text-muted" aria-hidden="true"></i></div>
+                        <p class="empty-title">
+                            {{ counts.images == 0
+                                ? __('Aucun SBOM pour le moment.', 'dockerinventory')
+                                : __('Aucune image ne correspond à ce filtre.', 'dockerinventory') }}
+                        </p>
+                    </div>
+                </div>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ __('Image', 'dockerinventory') }}</th>
+                                <th scope="col">{{ __('SBOM', 'dockerinventory') }}</th>
+                                <th scope="col">{{ __('Composants', 'dockerinventory') }}</th>
+                                <th scope="col">{{ __('Licences à surveiller', 'dockerinventory') }}</th>
+                                <th scope="col">{{ __('Services', 'dockerinventory') }}</th>
+                                {% if can_purge %}
+                                    <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sbom in sboms %}
+                                {{ include('@dockerinventory/_sbom_row.html.twig') }}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+        {% if licenses is not empty %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h2 class="card-title mb-0">
+                        <i class="ti ti-list me-2" aria-hidden="true"></i>
+                        {{- __('Licences rencontrées', 'dockerinventory') }}
+                        <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">
+                            {{- licenses_total -}}
+                        </span>
+                    </h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-vcenter card-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ __('Licence', 'dockerinventory') }}</th>
+                                <th scope="col">{{ __('Liste à surveiller', 'dockerinventory') }}</th>
+                                <th scope="col">{{ __('Images', 'dockerinventory') }}</th>
+                                <th scope="col">{{ __('Composants', 'dockerinventory') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for license in licenses %}
+                                <tr>
+                                    <td>{{ include('@dockerinventory/_license_text.html.twig') }}</td>
+                                    <td>
+                                        {{ include('@dockerinventory/_license_level.html.twig', {
+                                            info: license.info,
+                                        }) }}
+                                    </td>
+                                    <td>{{ license.images }}</td>
+                                    <td>{{ license.components }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if licenses_total > licenses|length %}
+                    <div class="card-footer small text-muted">
+                        {{ __('Les %1$d premières sur %2$d.', 'dockerinventory')
+                            |format(licenses|length, licenses_total) }}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endif %}
+</div>

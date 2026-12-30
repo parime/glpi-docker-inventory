@@ -40,12 +40,14 @@ use GlpiPlugin\Dockerinventory\Ticket\VulnTickets;
  * - liste des projets illisible : échec, rien n'est modifié ;
  * - détail des vulnérabilités des images déployées (#92), si la connexion le demande : son échec
  *   éventuel est noté à part et ne change pas l'état de la lecture ;
+ * - SBOM des images déployées (#77), même règle ;
  * - tickets de vulnérabilité ensuite, pour les connexions Portainer qui les ont activés.
  *
  * @phpstan-type HarborReport array{status: int, projects: int, repositories: int, artifacts: int,
  *     scanned: int, critical: int, high: int, retired: int, requests: int,
  *     errors: list<array{endpoint: string, code: string}>,
  *     details: array{enabled: bool, read: int, pending: int, error: string},
+ *     sboms: array{enabled: bool, read: int, pending: int, without: int, failed: list<string>, error: string},
  *     tickets: array{created: int, followups: int, unchanged: int, errors: int}}
  * @phpstan-type ReadState array{projects_complete: bool, projects: array<string, true>,
  *     complete_projects: array<string, list<string>>, complete_repositories: array<string, true>}
@@ -93,6 +95,7 @@ final class HarborImporter
             'requests'     => 0,
             'errors'       => [],
             'details'      => ['enabled' => false, 'read' => 0, 'pending' => 0, 'error' => ''],
+            'sboms'        => ArtifactSboms::emptyReport(),
             'tickets'      => UpdateTickets::emptyReport(),
         ];
     }
@@ -125,6 +128,7 @@ final class HarborImporter
         }
         $state['projects_complete'] = $projects['complete'];
         $seen = [];
+        $sboms = [];
         $stopped = false;
         foreach ($projects['items'] as $data) {
             $project = HarborMapper::project($data);
@@ -169,7 +173,9 @@ final class HarborImporter
                         continue;
                     }
                     $scan = HarborMapper::scan($artifactData['scan_overview'] ?? null);
-                    $seen[] = $this->upsertArtifact($connection, $project['name'], $full, $artifact, $scan);
+                    $artifactId = $this->upsertArtifact($connection, $project['name'], $full, $artifact, $scan);
+                    $seen[] = $artifactId;
+                    $sboms[$artifactId] = ArtifactSboms::accessory($artifactData);
                     $report['artifacts']++;
                     if ($scan['scan_status'] === HarborMapper::STATUS_SUCCESS) {
                         $report['scanned']++;
@@ -188,6 +194,7 @@ final class HarborImporter
         $report['retired'] = $this->retire($connectionId, $seen, $state);
         if (!$stopped) {
             $report['details'] = ArtifactFindings::refresh($connection, $client, $this->now);
+            $report['sboms'] = ArtifactSboms::refresh($connection, $client, $sboms);
         }
         $report['requests'] = $client->requests();
         if ($report['errors'] !== []) {

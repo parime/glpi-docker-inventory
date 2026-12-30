@@ -1,0 +1,26 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Écran « Dimensionnement » de la page de configuration du plugin (#93) : seuils. La mesure s'active sur
+
+{# Rappel de la liste à surveiller (#77) et lien vers son réglage : watched, config_url. #}
+{% if watched is empty %}
+    {{ __('Aucune licence n’est surveillée.', 'dockerinventory') }}
+{% else %}
+    {{ __('Licences surveillées : %s.', 'dockerinventory')|format(watched|join(', ')) }}
+{% endif %}
+{% if config_url %}
+    <a href="{{ config_url }}" class="text-decoration-underline">{{ __('Choisir la liste', 'dockerinventory') }}</a>
+{% endif %}

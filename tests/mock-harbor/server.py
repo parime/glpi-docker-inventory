@@ -52,6 +52,7 @@ REPOSITORIES = re.compile(r'^/api/v2\.0/projects/([^/]+)/repositories/?$')
 ARTIFACTS = re.compile(r'^/api/v2\.0/projects/([^/]+)/repositories/([^/]+)/artifacts/?$')
 DETAILS = re.compile(
     r'^/api/v2\.0/projects/([^/]+)/repositories/([^/]+)/artifacts/([^/]+)/additions/vulnerabilities$')
+SBOM = re.compile(r'^/api/v2\.0/projects/([^/]+)/repositories/([^/]+)/artifacts/([^/]+)/additions/sbom$')
 TAGS = re.compile(r'^/v2/(.+)/tags/list$')
 
 
@@ -88,7 +89,7 @@ def scan_overview(scan):
 
 def accessories_of(artifact, repository):
     """Accessoires (définition Accessory du swagger de Harbor) ; null quand il n'y en a pas, comme Harbor."""
-    return [{
+    accessories = [{
         'id': i + 1,
         'artifact_id': 9000 + i,
         'subject_artifact_id': 0,
@@ -99,7 +100,22 @@ def accessories_of(artifact, repository):
         'type': kind,
         'icon': '',
         'creation_time': artifact.get('push_time', ''),
-    } for i, kind in enumerate(artifact.get('accessories', []))] or None
+    } for i, kind in enumerate(artifact.get('accessories', []))]
+    if 'sbom' in artifact:
+        # SBOM produit par Harbor (#77) : accessoire de type « sbom.harbor ».
+        accessories.append({
+            'id': len(accessories) + 1,
+            'artifact_id': 9100,
+            'subject_artifact_id': 0,
+            'subject_artifact_digest': artifact['digest'],
+            'subject_artifact_repo': repository,
+            'size': len(json.dumps(artifact['sbom']['document'])),
+            'digest': artifact['sbom']['digest'],
+            'type': 'sbom.harbor',
+            'icon': '',
+            'creation_time': artifact.get('push_time', ''),
+        })
+    return accessories or None
 
 
 def expand_artifact(index, repository_id, artifact, accessories):
@@ -255,6 +271,16 @@ class Handler(BaseHTTPRequestHandler):
                         'vulnerabilities': artifact['vulnerabilities'],
                     }})
             return self.reply(404, {'errors': [{'code': 'NOT_FOUND', 'message': 'report'}]})
+        match = SBOM.match(path)
+        if match:
+            if simulate == '403:sbom':
+                return self.reply(403, {'errors': [{'code': 'FORBIDDEN', 'message': 'forbidden'}]})
+            project = by_name.get(unquote(match.group(1))) or {'repositories': {}}
+            for artifact in project['repositories'].get(unquote(unquote(match.group(2))), []):
+                # Empreinte de l'accessoire, pas celle de l'image (processor/sbom/sbom.go).
+                if artifact.get('sbom', {}).get('digest') == unquote(match.group(3)):
+                    return self.reply(200, artifact['sbom']['document'])
+            return self.reply(404, {'errors': [{'code': 'NOT_FOUND', 'message': 'sbom'}]})
         listing = TAGS.match(path)
         if listing:
             name, _, repo = listing.group(1).partition('/')

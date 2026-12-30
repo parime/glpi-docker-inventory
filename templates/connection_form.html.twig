@@ -272,6 +272,17 @@
                 'dockerinventory'
             ),
         }) }}
+        {# SBOM produits par Harbor (#77) : même droit, un appel par image. #}
+        {{ fields.dropdownYesNo('harbor_sbom', item.fields['harbor_sbom'] ?? 0,
+            __('Lire les SBOM des images déployées', 'dockerinventory'), {
+            helper: __(
+                'Composants et licences des images déployées, si Harbor en a produit le SBOM.',
+                'dockerinventory'
+            ) ~ ' ' ~ __(
+                'Désactivé par défaut : le compte robot doit aussi avoir le droit « Artifact Addition : Read ».',
+                'dockerinventory'
+            ),
+        }) }}
     {% elseif is_traefik %}
         {{ include('@dockerinventory/_address_fields.html.twig', {
             item: item,

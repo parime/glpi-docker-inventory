@@ -20,6 +20,9 @@
 {% if image_scan is defined and image_scan %}
     {{ include('@dockerinventory/_image_scan_service.html.twig') }}
 {% endif %}
+{% if image_sbom is defined and image_sbom %}
+    {{ include('@dockerinventory/_image_sbom_service.html.twig', {sbom: image_sbom}) }}
+{% endif %}
 {% if rows is empty %}
     <div class="alert alert-info">
         <i class="ti ti-info-circle me-2" aria-hidden="true"></i>

@@ -24,7 +24,6 @@ use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\Registry\RegistryException;
-use GlpiPlugin\Dockerinventory\Service;
 
 /**
  * Détail des vulnérabilités des artefacts Harbor déployés (#92) : version corrigée et score CVSS de
@@ -132,45 +131,10 @@ final class ArtifactFindings
      */
     private static function deployed(int $connectionId): array
     {
-        global $DB;
-
-        // Artefacts et connexions relus : l'import vient de les changer.
-        HarborArtifact::resetCache();
-        $entities = [];
-        foreach (HarborArtifact::harborTargets() as $target) {
-            if ($target['id'] === $connectionId) {
-                $entities = $target['entities'];
-            }
-        }
-        if ($entities === []) {
-            return [];
-        }
-        $services = [];
-        $rows = $DB->request([
-            'SELECT'   => ['image', 'tag', 'digest', 'entities_id'],
-            'DISTINCT' => true,
-            'FROM'     => Service::getTable(),
-            'WHERE'    => ['is_retired' => 0, 'entities_id' => $entities, ['NOT' => ['image' => '']]],
-        ]);
-        foreach ($rows as $row) {
-            $services[] = $row;
-        }
-        HarborArtifact::preload($services);
         $artifacts = [];
-        foreach ($services as $service) {
-            $artifact = HarborArtifact::linkService([
-                'image'       => (string) $service['image'],
-                'tag'         => (string) $service['tag'],
-                'digest'      => (string) $service['digest'],
-                'entities_id' => (int) $service['entities_id'],
-            ])['artifact'];
-            if (
-                $artifact !== null
-                && (int) $artifact['plugin_dockerinventory_connections_id'] === $connectionId
-                && $artifact['scan_status'] === HarborMapper::STATUS_SUCCESS
-                && (int) $artifact['total'] > 0
-            ) {
-                $artifacts[(int) $artifact['id']] = $artifact;
+        foreach (DeployedArtifacts::of($connectionId) as $id => ['artifact' => $artifact]) {
+            if ($artifact['scan_status'] === HarborMapper::STATUS_SUCCESS && (int) $artifact['total'] > 0) {
+                $artifacts[$id] = $artifact;
             }
         }
 

@@ -26,6 +26,8 @@ use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
+use GlpiPlugin\Dockerinventory\ImageSbom;
+use GlpiPlugin\Dockerinventory\License\LicenseSettings;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleClient;
 use GlpiPlugin\Dockerinventory\Lifecycle\ProductMap;
@@ -123,6 +125,21 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
         )), false, ERROR);
     }
     Html::redirect(ConfigPage::url(ConfigPage::TAB_SIZING));
+} elseif (isset($_POST['save_licenses'])) {
+    // Licences à surveiller (#77) : une par ligne ; une ligne refusée refuse le tout.
+    if (LicenseSettings::save((string) ($_POST['watched_licenses'] ?? ''))) {
+        Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
+    } else {
+        Session::addMessageAfterRedirect(htmlescape(sprintf(
+            __(
+                'Réglages non enregistrés : %1$d lignes au plus, de %2$d caractères au plus.',
+                'dockerinventory'
+            ),
+            LicenseSettings::MAX_PATTERNS,
+            LicenseSettings::MAX_LENGTH
+        )), false, ERROR);
+    }
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_LICENSES));
 } elseif (isset($_POST['save_environments'])) {
     // Environnements (#87) : règles et étiquettes Docker lues ; une règle mal écrite refuse le tout.
     if (
@@ -251,6 +268,7 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'score_url'      => ConfigPage::url(ConfigPage::TAB_SCORE),
         'environments_url' => ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS),
         'sizing_url'     => ConfigPage::url(ConfigPage::TAB_SIZING),
+        'licenses_url'   => ConfigPage::url(ConfigPage::TAB_LICENSES),
         'digest_url'     => ConfigPage::url(ConfigPage::TAB_DIGEST),
         // Encadré « Version du plugin » (#121), premier onglet seulement : un seul appel à GitHub.
         'plugin_version' => ConfigPage::pluginVersion(),
@@ -313,6 +331,16 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'defaults'     => SizingSettings::DEFAULTS,
         'ranges'       => SizingSettings::RANGES,
         'history_days' => UsageStore::HISTORY_DAYS,
+    ]);
+} elseif ($tab === ConfigPage::TAB_LICENSES) {
+    $renderer->display('@dockerinventory/config_licenses.html.twig', [
+        'setup_wizard' => $setupWizard,
+        'tabs'         => $tabs,
+        'nav_title'    => $navTitle,
+        'page_url'     => ConfigPage::url(ConfigPage::TAB_LICENSES),
+        'text'         => implode("\n", LicenseSettings::get()),
+        'defaults'     => implode(', ', LicenseSettings::DEFAULTS),
+        'usage_url'    => ImageSbom::canView() ? ImageSbom::getPageURL() : '',
     ]);
 } elseif ($tab === ConfigPage::TAB_ENVIRONMENTS) {
     $renderer->display('@dockerinventory/config_environments.html.twig', [

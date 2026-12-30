@@ -36,6 +36,7 @@ class Menu extends CommonGLPI
     public const TAB_VERSIONS = 'versions';
     public const TAB_HARBOR = 'harbor';
     public const TAB_SCANS = 'scans';
+    public const TAB_LICENSES = 'licenses';
     public const TAB_EOL = 'eol';
     public const TAB_EXPOSURE = 'exposure';
     public const TAB_HARDENING = 'hardening';
@@ -160,7 +161,8 @@ class Menu extends CommonGLPI
      * (?view=eol) est rangé sous « Versions » pour laisser la place à « Accès et activité » ; depuis
      * #81, « Utilisateurs Portainer » (?view=access_portainer) est rangé sous « Accès et activité ».
      * Depuis #75, « Bancs de conformité » (?view=benchmarks) est rangé sous « Configuration à risque » ;
-     * depuis #74, « Constats Nuclei » (?view=nuclei) est rangé sous « Exposition ».
+     * depuis #74, « Constats Nuclei » (?view=nuclei) est rangé sous « Exposition » ;
+     * depuis #77, « Licences des composants » (?view=licenses) est rangé sous « Analyses importées ».
      *
      * @return array<string, array{label: string, icon: string, url: string, group: string}>
      */
@@ -172,6 +174,12 @@ class Menu extends CommonGLPI
                 'icon'  => 'ti ti-calendar-x',
                 'url'   => ImageVersion::getEolURL(false),
                 'group' => self::TAB_VERSIONS,
+            ],
+            self::TAB_LICENSES => [
+                'label' => ImageSbom::getTypeName(2),
+                'icon'  => ImageSbom::getIcon(),
+                'url'   => ImageSbom::getPageURL(false),
+                'group' => self::TAB_SCANS,
             ],
             self::TAB_BENCHMARKS => [
                 'label' => Benchmark::getTypeName(2),

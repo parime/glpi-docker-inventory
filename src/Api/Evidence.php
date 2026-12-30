@@ -32,9 +32,11 @@ use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\ImageProvenance;
+use GlpiPlugin\Dockerinventory\ImageSbom;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Kubernetes\NamespaceInventory;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
+use GlpiPlugin\Dockerinventory\License\LicenseSettings;
 use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
@@ -56,7 +58,8 @@ use GlpiPlugin\Dockerinventory\VolumeBackup;
  * API de lecture publique et stable (#10), pour les autres plugins (preuves de GRC Manager :
  * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2 ;
  * combinaisons à risque, #85 ; provenance et signature des images, A.5.21 et A.8.30, #76 ;
- * réseaux et cloisonnement Kubernetes, A.8.20 et A.8.22, #199).
+ * réseaux et cloisonnement Kubernetes, A.8.20 et A.8.22, #199 ; licences des composants des images,
+ * A.5.32, #77).
  * Lecture seule : aucune méthode n'écrit.
  *
  * Contrat :
@@ -399,6 +402,64 @@ final class Evidence
             'services'          => array_slice($rows, 0, max(0, $limit)),
             'services_total'    => count($rows),
             'page_url'          => HarborArtifact::getPageURL(),
+        ];
+    }
+
+    /**
+     * Licences des composants des images déployées (#77, A.5.32), d'après leur SBOM : des faits, aucun avis
+     * juridique. `services` : ceux dont l'image a un composant de la liste à surveiller, avec le nombre de
+     * composants par niveau (applies : la licence s'applique ; unclear : à vérifier ; choice : au choix).
+     * Un service sans SBOM n'est pas compté comme conforme : voir `without_sbom`.
+     *
+     * @return array{watched: list<string>, active_services: int, without_sbom: int, with_unknown: int,
+     *     levels: array<string, array{label: string, color: string, icon: string, help: string}>,
+     *     services: list<array{service: string, url: string, stack: string, image: string, tag: string,
+     *     sbom_url: string, components: int, unknown: int, levels: array<string, int>, licenses: list<string>,
+     *     entities_id: int}>, services_total: int, page_url: string}|null
+     */
+    public static function imageLicenses(int $limit = 50): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $all = ImageSbom::byService();
+        $rows = [];
+        $without = 0;
+        $unknown = 0;
+        foreach ($all as ['service' => $service, 'sbom' => $sbom]) {
+            if ($sbom === null) {
+                $without++;
+                continue;
+            }
+            $unknown += $sbom['unknown'] > 0 ? 1 : 0;
+            if ($sbom['watched'] === 0) {
+                continue;
+            }
+            $flagged = array_filter($sbom['licenses'], static fn (array $license): bool => $license['level'] !== '');
+            $rows[] = [
+                'service'     => (string) $service['name'],
+                'url'         => Service::getFormURLWithID((int) $service['id']),
+                'stack'       => (string) $service['stack_name'],
+                'image'       => (string) $service['image'],
+                'tag'         => (string) $service['tag'],
+                'sbom_url'    => $sbom['url'],
+                'components'  => $sbom['total'],
+                'unknown'     => $sbom['unknown'],
+                'levels'      => $sbom['levels'],
+                'licenses'    => array_column($flagged, 'text'),
+                'entities_id' => (int) $service['entities_id'],
+            ];
+        }
+
+        return [
+            'watched'         => LicenseSettings::get(),
+            'active_services' => count($all),
+            'without_sbom'    => $without,
+            'with_unknown'    => $unknown,
+            'levels'          => ImageSbom::levelInfos(),
+            'services'        => array_slice($rows, 0, max(0, $limit)),
+            'services_total'  => count($rows),
+            'page_url'        => ImageSbom::getPageURL(),
         ];
     }
 

@@ -26,6 +26,7 @@ use GlpiPlugin\Dockerinventory\Agent\AgentInventoryImporter;
 use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
 use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Harbor\ArtifactFindings;
+use GlpiPlugin\Dockerinventory\Harbor\ArtifactSboms;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Helm\ChartRepository;
@@ -418,6 +419,7 @@ class Connection extends ConnectionBase
                 'report'        => is_array($report) ? $report : null,
                 'error_labels'  => self::errorLabels(),
                 'metrics_message' => trim(ServiceSizing::metricsMessage(is_array($report) ? $report : [])),
+                'sbom_message'  => trim(self::harborSbomMessage($scanReport['sboms'] ?? [])),
                 'warning_labels' => self::warningLabels(),
                 'gaps'          => ImageVersion::gapInfos(),
                 'context_class' => match (true) {
@@ -569,10 +571,13 @@ class Connection extends ConnectionBase
             unset($input['k8s_excluded_namespaces'], $input['k8s_trivy_operator'], $input['helm_repositories']);
         }
         if ($type !== self::TYPE_HARBOR) {
-            unset($input['harbor_details']);
-        } elseif (array_key_exists('harbor_details', $input)) {
-            // Détail des vulnérabilités des images déployées (#92).
-            $input['harbor_details'] = (int) (bool) $input['harbor_details'];
+            unset($input['harbor_details'], $input['harbor_sbom']);
+        }
+        // Détail des vulnérabilités (#92) et SBOM (#77) des images déployées.
+        foreach (['harbor_details', 'harbor_sbom'] as $option) {
+            if (array_key_exists($option, $input)) {
+                $input[$option] = (int) (bool) $input[$option];
+            }
         }
         if ($type === self::TYPE_AGENT) {
             // Lecture dans la base de GLPI : ni adresse, ni compte, ni secret.
@@ -848,6 +853,9 @@ class Connection extends ConnectionBase
         if (in_array('harbor_details', $this->updates, true) && (int) $this->fields['harbor_details'] === 0) {
             ArtifactFindings::forget((int) $this->getID());
         }
+        if (in_array('harbor_sbom', $this->updates, true) && (int) $this->fields['harbor_sbom'] === 0) {
+            ArtifactSboms::forget((int) $this->getID());
+        }
         if (in_array('helm_repositories', $this->updates, true)) {
             HelmInventory::forgetChecks((int) $this->getID());
         }
@@ -863,6 +871,7 @@ class Connection extends ConnectionBase
         $where = ['plugin_dockerinventory_connections_id' => (int) $this->getID()];
         $DB->delete(HarborArtifact::getTable(), $where);
         ArtifactFindings::forget((int) $this->getID());
+        ArtifactSboms::forget((int) $this->getID());
         $DB->delete(HarborImporter::PROJECTS_TABLE, $where);
         UsageStore::forget($where);
         // Revue des droits Kubernetes (#90) : lignes lues dans le cluster.
@@ -1027,7 +1036,33 @@ class Connection extends ConnectionBase
             __('Tickets de vulnérabilité : %1$d créé(s), %2$d suivi(s) ajouté(s).', 'dockerinventory'),
             $created,
             $followups
-        )) . self::harborDetailsMessage($details);
+        )) . self::harborDetailsMessage($details)
+            . self::harborSbomMessage(is_array($report['sboms'] ?? null) ? $report['sboms'] : []);
+    }
+
+    /**
+     * Fin du message d'une lecture de Harbor : SBOM des images déployées (#77), si la connexion les lit.
+     *
+     * @param array<string, mixed> $sboms Voir ArtifactSboms::refresh().
+     */
+    public static function harborSbomMessage(array $sboms): string
+    {
+        if (empty($sboms['enabled'])) {
+            return '';
+        }
+        $failed = count(is_array($sboms['failed'] ?? null) ? $sboms['failed'] : []);
+        $error = (string) ($sboms['error'] ?? '');
+
+        return ' ' . sprintf(
+            __('SBOM : %1$d lu(s), %2$d à lire, %3$d image(s) déployée(s) sans SBOM dans Harbor.', 'dockerinventory'),
+            (int) ($sboms['read'] ?? 0),
+            (int) ($sboms['pending'] ?? 0),
+            (int) ($sboms['without'] ?? 0)
+        ) . ($failed === 0 ? '' : ' ' . sprintf(__('SBOM illisibles : %d.', 'dockerinventory'), $failed))
+            . ($error === '' ? '' : ' ' . sprintf(
+                __('Lecture des SBOM arrêtée : %s', 'dockerinventory'),
+                self::errorLabels()[$error] ?? $error
+            ));
     }
 
     /**

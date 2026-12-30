@@ -13,6 +13,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   corrigée et score CVSS de chaque vulnérabilité, version de CVSS toujours indiquée. Le score v4 n'apparaît que
   si le rapport le donne, jamais déduit d'un score v3 ; Harbor et son adaptateur Trivy ne le transmettent pas
   aujourd'hui. Droit de plus pour le compte robot : lecture d'« Artifact Addition ».
+- **Licences des composants des images** (#77). Nouvel écran **Parc > Inventaire Docker > Analyses importées >
+  Licences des composants** : composants et licences de chaque image, d'après un SBOM SPDX 2 ou CycloneDX 1 (JSON)
+  déposé, ou produit par Harbor (option « Lire les SBOM des images déployées » de la connexion, désactivée par
+  défaut, droit « Artifact Addition : Read »). Licences de votre liste signalées, expressions composées comprises
+  (« au choix » pour un OR) ; une licence absente du SBOM reste « inconnue ». Liste dans **Configuration > Plugins >
+  Inventaire Docker > Connexions Docker**, bouton **Licences à surveiller** (`AGPL-*` par défaut). Aucun avis
+  juridique. Preuve A.5.32 lisible par GRC Manager (`Evidence::imageLicenses()`).
 - **Dimensionnement des services** (#93). **Parc > Inventaire Docker > Services** et fiche du service :
   réservations et limites de processeur et de mémoire comparées à la consommation mesurée (metrics.k8s.io pour
   Kubernetes, statistiques de Docker pour un hôte autonome). Option « Mesurer la consommation » de la connexion,

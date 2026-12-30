@@ -32,9 +32,11 @@ use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\HardeningException;
 use GlpiPlugin\Dockerinventory\Helm\HelmInventory;
 use GlpiPlugin\Dockerinventory\ImageProvenance;
+use GlpiPlugin\Dockerinventory\ImageSbom;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Kubernetes\NamespaceInventory;
+use GlpiPlugin\Dockerinventory\License\LicenseSettings;
 use GlpiPlugin\Dockerinventory\Lifecycle\CycleMatcher;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleClient;
@@ -49,13 +51,15 @@ use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
+use GlpiPlugin\Dockerinventory\Scan\SbomParser;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 
 // Sous-pages « Versions des images » (par défaut), « Images Harbor et vulnérabilités »
-// (?view=harbor), « Bancs de conformité » (?view=benchmarks, #75, rangé sous Configuration à risque),
+// (?view=harbor), « Licences des composants » (?view=licenses, #77, rangé sous Analyses importées),
+// « Bancs de conformité » (?view=benchmarks, #75, rangé sous Configuration à risque),
 // « Analyses importées » (?view=scans, #73), « Fin de support des images »
 // (?view=eol), « Exposition » (?view=exposure, #72), « Constats Nuclei » (?view=nuclei,
 // #74, rangé sous Exposition), « Configuration à risque » (?view=hardening, #71), « Accès et activité »
@@ -70,7 +74,7 @@ $activeView = in_array(
     $view,
     [
         Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING, Menu::TAB_ACCESS,
-        Menu::TAB_ACCESS_PORTAINER, Menu::TAB_BENCHMARKS, Menu::TAB_NUCLEI,
+        Menu::TAB_ACCESS_PORTAINER, Menu::TAB_BENCHMARKS, Menu::TAB_NUCLEI, Menu::TAB_LICENSES,
     ],
     true
 ) ? $view : Menu::TAB_VERSIONS;
@@ -177,6 +181,39 @@ if ($view === Menu::TAB_SCANS) {
             'config_url'  => Connection::canView() ? ConfigPage::url(ConfigPage::TAB_CONNECTIONS) : '',
         ],
     ]);
+    Html::footer();
+
+    return;
+}
+if ($view === Menu::TAB_LICENSES) {
+    // Licences des composants (#77) : SBOM déposés par front/sbom.form.php ou lus dans Harbor. Avec un
+    // identifiant (?id=), composants de cette image, filtrés et paginés.
+    $id = (int) ($_GET['id'] ?? 0);
+    $filter = (string) ($_GET['filter'] ?? '');
+    $filter = in_array($filter, ImageSbom::FILTERS, true) ? $filter : '';
+    $search = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 100);
+    $detail = $id > 0 ? ImageSbom::detail($id, $filter, $search, (int) ($_GET['page'] ?? 1)) : null;
+    if ($id > 0 && $detail === null) {
+        // Supprimé ou hors des entités actives : retour à la liste.
+        Html::redirect(ImageSbom::getPageURL());
+    }
+    Html::header(ImageSbom::getTypeName(2), '', 'assets', Menu::class, Menu::TAB_LICENSES);
+    TemplateRenderer::getInstance()->display('@dockerinventory/licenses.html.twig', $tabs + [
+        'detail'     => $detail,
+        'filter'     => $filter,
+        'search'     => $search,
+        'levels'     => ImageSbom::levelInfos(),
+        'max_mb'     => intdiv(SbomParser::MAX_BYTES, 1024 * 1024),
+        'page_url'   => ImageSbom::getPageURL(),
+        'base_url'   => ImageVersion::getOverviewURL(),
+        'view'       => Menu::TAB_LICENSES,
+        'form_url'   => ImageSbom::getFormURLForActions(),
+        'can_create' => ImageSbom::canCreate(),
+        'can_purge'  => ImageSbom::canPurge(),
+        'watched'    => LicenseSettings::get(),
+        'config_url' => (bool) Session::haveRight(Connection::RIGHTNAME, UPDATE)
+            ? ConfigPage::url(ConfigPage::TAB_LICENSES) : '',
+    ] + ($detail === null ? ImageSbom::overview($filter) : []));
     Html::footer();
 
     return;

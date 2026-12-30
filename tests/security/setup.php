@@ -27,6 +27,7 @@
  */
 
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\ImageSbom;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Importer;
@@ -172,6 +173,15 @@ $scan = ImageScan::import(
 if (!$scan['ok']) {
     fwrite(STDERR, $scan['message'] . "
 ");
+}
+
+// SBOM d'image (#77) : fichier fictif.
+$sbom = ImageSbom::import(
+    (string) file_get_contents(dirname(__DIR__) . '/fixtures/sbom/web.spdx.json'),
+    'web.spdx.json'
+);
+if (!$sbom['ok']) {
+    fwrite(STDERR, $sbom['message'] . PHP_EOL);
 }
 
 // Constats Nuclei (#74) : fichier d'exemple fictif.

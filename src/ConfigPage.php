@@ -53,6 +53,11 @@ final class ConfigPage
      */
     public const TAB_SIZING = 'sizing';
     /**
+     * Licences à surveiller (#77) : écran hors de la barre d'onglets, ouvert depuis l'onglet des
+     * connexions et depuis la liste des licences.
+     */
+    public const TAB_LICENSES = 'licenses';
+    /**
      * Gravité des écarts de namespace Kubernetes (#199) : écran hors de la barre d'onglets (elle doit
      * tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et depuis la
      * configuration à risque.
@@ -203,7 +208,7 @@ final class ConfigPage
     {
         $screens = [
             self::TAB_SETUP, self::TAB_SEVERITIES, self::TAB_SCORE, self::TAB_ENVIRONMENTS, self::TAB_DIGEST,
-            self::TAB_SIZING,
+            self::TAB_SIZING, self::TAB_LICENSES,
         ];
 
         return in_array($requested, [...self::TABS, ...$screens], true) ? $requested : self::TAB_CONNECTIONS;

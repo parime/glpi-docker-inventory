@@ -1,0 +1,140 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Écran « Dimensionnement » de la page de configuration du plugin (#93) : seuils. La mesure s'active sur
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Composants d'une image (#77) : detail (ImageSbom::detail()), filtre, recherche et pages. #}
+{% set sbom = detail.sbom %}
+{% set query = {view: view, id: sbom.id, filter: filter, q: search}|filter(v => v != '') %}
+<p>
+    <a href="{{ page_url }}">
+        <i class="ti ti-arrow-left me-1" aria-hidden="true"></i>{{ __('Toutes les images', 'dockerinventory') }}
+    </a>
+</p>
+<div class="card mb-3">
+    <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <h2 class="card-title mb-0"><i class="ti ti-license me-2" aria-hidden="true"></i>{{ sbom.name }}</h2>
+        {{ include('@dockerinventory/_sbom_levels.html.twig') }}
+    </div>
+    <div class="card-body">
+        <p>
+            {{ __('%1$d composants, dont %2$d sans licence connue.', 'dockerinventory')
+                |format(sbom.total, sbom.unknown) }}
+            <span class="text-muted">
+                {{ sbom.format }}{{ sbom.tool ? ', ' ~ sbom.tool : '' }}
+                {{- sbom.date ? ', ' ~ sbom.date|formatted_datetime : '' }}
+            </span>
+        </p>
+        {% if sbom.digest %}<p class="small text-break"><code>{{ sbom.digest }}</code></p>{% endif %}
+        <p class="small text-muted">
+            {{ include('@dockerinventory/_watched_licenses.html.twig') }}
+            {{ __('Une licence absente du SBOM est « inconnue » : elle n’est jamais déduite.', 'dockerinventory') }}
+        </p>
+        {% if sbom.truncated %}
+            <div class="alert alert-warning">
+                {{ __('SBOM très volumineux : tous les composants sont comptés, une partie seulement est listée.',
+                    'dockerinventory') }}
+            </div>
+        {% endif %}
+        <form method="get" action="{{ base_url }}" class="row g-2 align-items-end">
+            <input type="hidden" name="view" value="{{ view }}">
+            <input type="hidden" name="id" value="{{ sbom.id }}">
+            <div class="col-md-5">
+                <label class="form-label" for="dockerinventory-sbom-search">
+                    {{ __('Composant ou licence', 'dockerinventory') }}
+                </label>
+                <input type="search" class="form-control" id="dockerinventory-sbom-search" name="q" maxlength="100"
+                       value="{{ search }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="dockerinventory-sbom-filter">
+                    {{ __('Licence', 'dockerinventory') }}
+                </label>
+                <select class="form-select" id="dockerinventory-sbom-filter" name="filter">
+                    {% for code, label in {
+                        '': __('Toutes', 'dockerinventory'),
+                        watched: __('De la liste à surveiller', 'dockerinventory'),
+                        unknown: __('Inconnue', 'dockerinventory'),
+                    } %}
+                        <option value="{{ code }}" {{ filter == code ? 'selected' : '' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="ti ti-filter me-1" aria-hidden="true"></i>{{ __('Filtrer', 'dockerinventory') }}
+                </button>
+            </div>
+        </form>
+    </div>
+    {% if detail.components is empty %}
+        <div class="card-body text-muted">{{ __('Aucun composant ne correspond.', 'dockerinventory') }}</div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ __('Composant', 'dockerinventory') }}</th>
+                        <th scope="col">{{ __('Version', 'dockerinventory') }}</th>
+                        <th scope="col">{{ __('Type', 'dockerinventory') }}</th>
+                        <th scope="col">{{ __('Licence', 'dockerinventory') }}</th>
+                        <th scope="col">{{ __('Origine', 'dockerinventory') }}</th>
+                        <th scope="col">{{ __('Liste à surveiller', 'dockerinventory') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for component in detail.components %}
+                        {% set license = component.license %}
+                        <tr>
+                            <td class="text-break">{{ component.name }}</td>
+                            <td class="text-break">{{ component.version ?: '-' }}</td>
+                            <td>{{ component.type ?: '-' }}</td>
+                            <td>{{ include('@dockerinventory/_license_text.html.twig') }}</td>
+                            <td>
+                                {% if license and license.origin == 'concluded' %}
+                                    {{ __('Conclue par l’outil', 'dockerinventory') }}
+                                {% elseif license and license.origin == 'declared' %}
+                                    {{ __('Déclarée par l’auteur', 'dockerinventory') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ include('@dockerinventory/_license_level.html.twig', {
+                                    info: license ? license.info : null,
+                                }) }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer d-flex flex-wrap align-items-center gap-2">
+            <span class="text-muted">
+                {{ __('%1$d composants, page %2$d sur %3$d', 'dockerinventory')
+                    |format(detail.found, detail.page, detail.pages) }}
+            </span>
+            {% if detail.page > 1 %}
+                <a href="{{ base_url }}?{{ query|merge({page: detail.page - 1})|url_encode }}"
+                   class="btn btn-sm btn-outline-secondary">{{ __('Page précédente', 'dockerinventory') }}</a>
+            {% endif %}
+            {% if detail.page < detail.pages %}
+                <a href="{{ base_url }}?{{ query|merge({page: detail.page + 1})|url_encode }}"
+                   class="btn btn-sm btn-outline-secondary">{{ __('Page suivante', 'dockerinventory') }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
