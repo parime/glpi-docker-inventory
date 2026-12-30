@@ -344,6 +344,7 @@ final class ProxmoxImporterTest extends TestCase
         $this->import();
         $this->useDebianLifecycle();
         $this->assertContains('debian', LifecycleChecker::current()->productsInUse());
+        \Session::changeActiveEntities($this->entityId, false);
         $rows = ProxmoxInventory::endOfSupport(LifecycleChecker::current());
         $mine = array_column($rows['containers'], null, 'name');
         $this->assertSame(CycleMatcher::STATUS_EOL, $mine['ct-web-01']['eol']['status_code']);
