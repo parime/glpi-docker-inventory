@@ -21,6 +21,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   **Dimensionnement**. Rapport seulement ; une API de mesures absente ne fait pas échouer l'import. Services
   Swarm : consommation non mesurée.
 
+### Fixed
+
+- **Bibliothèque YAML chargée par le plugin** : la dérive (fichiers de stack) et la comparaison des charts Helm
+  lisent de nouveau leurs fichiers. Sans elle, une stack restait « Non vérifiée ».
+
 ## [0.32.0] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

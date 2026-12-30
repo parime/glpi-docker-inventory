@@ -27,6 +27,11 @@ use GlpiPlugin\Dockerinventory\Node;
 use GlpiPlugin\Dockerinventory\Profile;
 use GlpiPlugin\Dockerinventory\Service;
 
+// GLPI ne charge pas les dépendances des plugins : symfony/yaml (fichiers de stack, index Helm) l'est ici.
+if (is_readable(__DIR__ . '/vendor/autoload.php')) {
+    require_once __DIR__ . '/vendor/autoload.php';
+}
+
 define('PLUGIN_DOCKERINVENTORY_VERSION', '0.32.0');
 define('PLUGIN_DOCKERINVENTORY_MIN_GLPI', '11.0.0');
 // GLPI 11 et 12 depuis un seul code source (voir src/Compat/).
