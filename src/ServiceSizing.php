@@ -156,8 +156,9 @@ final class ServiceSizing
         ]);
         foreach ($rows as $row) {
             $reserved = ResourceMapper::decode((string) $row['resources']);
+            $verdict = SizingRules::assess($reserved, $usages[(int) $row['id']] ?? null, $settings);
             $values = [
-                'sizing_status' => SizingRules::assess($reserved, $usages[(int) $row['id']] ?? null, $settings)['status'],
+                'sizing_status' => $verdict['status'],
                 'limits_status' => SizingRules::limits($reserved),
             ];
             if ($values !== ['sizing_status' => $row['sizing_status'], 'limits_status' => $row['limits_status']]) {

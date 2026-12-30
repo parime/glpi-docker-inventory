@@ -1099,7 +1099,9 @@ final class Installer
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
         // 0.33.0 => consommation comparée aux réservations (#93), désactivée par défaut.
-        $migration->addField($table, 'measure_usage', "tinyint NOT NULL DEFAULT '0'", ['after' => 'check_env_variables']);
+        $migration->addField($table, 'measure_usage', "tinyint NOT NULL DEFAULT '0'", [
+            'after' => 'check_env_variables',
+        ]);
         $migration->addKey($table, 'type');
         $migration->migrationOneTable($table);
         if (!$hadSuccessDate) {

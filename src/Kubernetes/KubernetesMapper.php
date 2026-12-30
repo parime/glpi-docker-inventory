@@ -342,7 +342,7 @@ final class KubernetesMapper
             }
             [$replicas, $ready, $mode] = self::replicas($kind, $spec, $status);
             $state = self::state($kind, $metadata, $spec, $status, $replicas, $ready);
-            $index = $pods[$kind . '/' . $namespace . '/' . $name] ?? ['digests' => [], 'placement' => [], 'pods' => []];
+            $index = $pods[$kind . '/' . $namespace . '/' . $name] ?? ['digests' => [], 'placement' => []];
             $volumes = self::volumes($kind, $spec, $podSpec);
             foreach ($containers as $container) {
                 $containerName = self::str($container['name']);

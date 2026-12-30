@@ -38,6 +38,7 @@ use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
  */
 final class ScanReportParser
 {
+    use ReportDecodeTrait;
     use ReportValuesTrait;
 
     public const MAX_BYTES = 20 * 1024 * 1024;

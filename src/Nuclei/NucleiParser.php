@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory\Nuclei;
 
+use GlpiPlugin\Dockerinventory\Scan\ReportDecodeTrait;
 use GlpiPlugin\Dockerinventory\Scan\ReportValuesTrait;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportException;
 
@@ -50,6 +51,7 @@ use GlpiPlugin\Dockerinventory\Scan\ScanReportException;
  */
 final class NucleiParser
 {
+    use ReportDecodeTrait;
     use ReportValuesTrait;
 
     public const MAX_BYTES = 20 * 1024 * 1024;

@@ -239,7 +239,7 @@ final class ServiceSizingTest extends TestCase
             $this->services(Connection::TYPE_PORTAINER),
             static fn (array $row): bool => $row['service_uid'] === 'svc-boutique-api'
         );
-        $this->assertSame([SizingRules::NO_MEASURE], array_values(array_column($swarm, 'sizing_status')));
+        $this->assertSame([SizingRules::NO_MEASURE], array_column($swarm, 'sizing_status'));
     }
 
     public function testDockerFailureStopsReadingsOnly(): void
@@ -276,7 +276,8 @@ final class ServiceSizingTest extends TestCase
     {
         \Session::changeActiveEntities($this->entityId, false);
         $this->importKubernetes();
-        $this->assertNull(ServiceSizing::overview());
+        $before = ServiceSizing::overview();
+        $this->assertSame(null, $before);
 
         $this->measure(Connection::TYPE_KUBERNETES);
         $this->importKubernetes();
