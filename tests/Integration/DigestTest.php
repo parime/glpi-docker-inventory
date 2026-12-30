@@ -255,7 +255,9 @@ final class DigestTest extends TestCase
         $DB->insert(LifecycleChecker::MAP_TABLE, ['image' => 'exemple/fin-' . $this->suffix, 'product' => $product]);
         $DB->insert(LifecycleChecker::CACHE_TABLE, [
             'product'      => $product,
-            'cycles'       => json_encode([['cycle' => '1', 'codename' => '', 'eol' => '2020-01-01', 'latest' => '1.0.9']]),
+            'cycles'       => json_encode([
+                ['cycle' => '1', 'codename' => '', 'eol' => '2020-01-01', 'latest' => '1.0.9'],
+            ]),
             'date_success' => $_SESSION['glpi_currenttime'],
         ]);
         LifecycleChecker::reset();
