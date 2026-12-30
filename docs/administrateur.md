@@ -467,6 +467,54 @@ tag, ni empreinte : pas de suivi des versions, des vulnérabilités ni des ticke
 ajouter Portainer (ou l'API Docker directe, #79) : ses conteneurs remplacent ceux de l'agent sur le
 même hôte.
 
+## Connexion Proxmox VE (conteneurs LXC)
+
+Le plugin lit les conteneurs **LXC** d'un nœud ou d'un cluster
+[Proxmox VE](https://pve.proxmox.com/pve-docs/api-viewer/), **en lecture seule**. Les machines
+virtuelles et les hôtes eux-mêmes ne sont pas suivis ici.
+
+1. Créer un compte et un jeton au rôle **PVEAuditor** (lecture seule), sur un nœud du cluster. Les
+   droits d'un jeton séparé (`-privsep 1`) sont ceux que le compte **et** le jeton ont tous les deux :
+
+   ```sh
+   pveum user add glpi@pve
+   pveum user token add glpi@pve inventaire -privsep 1
+   pveum acl modify /vms -user glpi@pve -role PVEAuditor
+   pveum acl modify /vms -token 'glpi@pve!inventaire' -role PVEAuditor
+   pveum acl modify /storage -user glpi@pve -role PVEAuditor
+   pveum acl modify /storage -token 'glpi@pve!inventaire' -role PVEAuditor
+   ```
+
+   `/storage` ne sert qu'à lire la liste des modèles de conteneurs.
+2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Proxmox VE**, saisir un nœud du
+   cluster (port 8006, HTTPS seulement), l'identifiant du jeton (`glpi@pve!inventaire`) et son secret,
+   chiffré et jamais réaffiché. Une autre adresse demande de saisir le secret de nouveau.
+3. Certificat d'origine de Proxmox VE : coller `/etc/pve/pve-root-ca.pem` dans « Certificat d'autorité
+   du cluster ». Le certificat est toujours vérifié.
+4. « Tester la connexion » (version, nœuds, conteneurs visibles). Lecture toutes les heures
+   (`proxmoximport`), ou tout de suite par « **Lire maintenant** » dans **Parc > Inventaire Docker >
+   Services**, bloc « Sources ».
+
+Ce que donne la lecture :
+
+- chaque conteneur devient une fiche de service (nature **Conteneur LXC**) : nœud, état, ressources,
+  adresses IP, étiquettes, ponts réseau. Déplacé vers un autre nœud, il reste le même élément ;
+- il est rattaché à l'ordinateur GLPI du même nom, sinon de la même adresse IP, s'il est unique. Le
+  bouton **Absents de GLPI**, au-dessus de la liste des services, donne les autres ;
+- réglages à risque dans **Configuration à risque** : conteneur privilégié, répertoire de l'hôte monté,
+  imbrication, démarrage automatique d'un conteneur vu arrêté depuis 30 jours ;
+- fin de support des systèmes et des modèles dans **Fin de support des images**. Proxmox VE ne donne pas
+  la version du système : elle vient de l'ordinateur GLPI rattaché, sinon elle reste « inconnue » ;
+- avec GRC Manager, la dernière sauvegarde connue de l'ordinateur rattaché est sur la fiche.
+
+Proxmox VE ne liste que les conteneurs que le jeton peut lire, sans signaler les autres. Un nœud hors
+ligne ou un droit perdu ne retire donc aucun conteneur : un conteneur absent est relu un par un, et
+marqué « retiré » seulement si Proxmox VE ne le connaît plus. Les notes et les variables
+d'environnement des conteneurs ne sont ni enregistrées ni affichées.
+
+> La lecture suit la documentation officielle de Proxmox VE 9 et un faux serveur
+> (`tests/mock-proxmox`) ; elle reste à valider sur une vraie instance.
+
 ## Registres maîtrisés
 
 **Configuration > Plugins > Inventaire Docker**, onglet **Registres maîtrisés** : liste des hôtes
@@ -715,6 +763,7 @@ versions majeures disponibles, fins de support, services retirés. **Désactivé
 | `portainerimport` | toutes les heures | Import Portainer |
 | `kubernetesimport` | toutes les heures | Import Kubernetes |
 | `agentimport` | toutes les heures | Conteneurs déjà inventoriés par l'agent GLPI (base de GLPI seulement) |
+| `proxmoximport` | toutes les heures | Conteneurs LXC de Proxmox VE |
 | `wudimport` | toutes les heures | Lecture de WUD |
 | `registrycheck` | toutes les heures | Versions par Docker Hub et Harbor (sans WUD) |
 | `harborimport` | toutes les heures | Projets, artefacts et vulnérabilités Harbor |
@@ -846,6 +895,7 @@ define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Wud\WudContext::class,
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,
+    \GlpiPlugin\Dockerinventory\Proxmox\ProxmoxContext::class,
     \GlpiPlugin\Dockerinventory\Lifecycle\LifecycleContext::class,
     \GlpiPlugin\Dockerinventory\ExploitSignal::class,
 ]);

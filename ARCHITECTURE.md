@@ -123,6 +123,11 @@ dockerinventory/
 │   │   └── Settings.php            réglages (configuration de GLPI, désactivé par défaut)
 │   ├── Kubernetes/NamespacePosture.php   Pod Security et NetworkPolicy par namespace (#199, fonctions pures)
 │   ├── Kubernetes/NamespaceInventory.php protections relevées par l'import
+│   ├── Proxmox/               conteneurs LXC de Proxmox VE (#82), GET sous /api2/json seulement
+│   │   ├── ProxmoxClient.php, ProxmoxContext.php, ProxmoxException.php  appels, réseau privé, codes stables
+│   │   ├── ProxmoxMapper.php       réponses => service, écarts, système, modèle (fonctions pures)
+│   │   ├── ProxmoxImporter.php     import, retrait prudent (relecture un par un), test, libellés
+│   │   └── ProxmoxInventory.php    fiche, fin de support, absents de GLPI, sauvegarde lue par GRC
 │   ├── Platform/              fin de support de la plateforme et API retirées (#201)
 │   │   ├── PlatformRules.php       versions, décalage kubelet, table des API retirées (fonctions pures)
 │   │   └── PlatformInventory.php   versions relevées par les imports, objets à migrer
@@ -212,9 +217,9 @@ dockerinventory/
 
 | Table | Contenu |
 | --- | --- |
-| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
+| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) ou Proxmox VE (jeton dans `username`, modèles dans `pve_templates`, #82) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
 | `glpi_plugin_dockerinventory_stacks` | Stack Swarm ou Compose de Portainer (`stack_uid`), ou projet Compose hors Portainer (`stack_uid` 0, `compose_project`) ↔ Application GLPI, nature (`kind`), état « retiré » |
-| `glpi_plugin_dockerinventory_services` | Service Swarm, service Compose ou conteneur autonome (`kind`) : stack, Application, image, tag, empreinte, réplicas voulus et en cours (conteneurs et conteneurs en cours hors Swarm), ports, réseaux, volumes et secrets par leur nom, état des conteneurs, politique de redémarrage, identifiants et noms des conteneurs (rattachement WUD), état « retiré » |
+| `glpi_plugin_dockerinventory_services` | Service Swarm, service Compose ou conteneur autonome (`kind`) : stack, Application, image, tag, empreinte, réplicas voulus et en cours (conteneurs et conteneurs en cours hors Swarm), ports, réseaux, volumes et secrets par leur nom, état des conteneurs, politique de redémarrage, identifiants et noms des conteneurs (rattachement WUD), état « retiré » ; conteneur LXC (`kind` = `lxc`, #82) : système (`os_name`, `os_version`, `os_product`), ordinateur du conteneur (`computers_id`), détail (`lxc`, JSON, jamais les notes ni les variables) |
 | `glpi_plugin_dockerinventory_nodes` | Nœud Swarm ou hôte autonome (rôle `standalone`) : nom d'hôte, rôle, état, version de Docker, ordinateur GLPI rattaché |
 | `glpi_plugin_dockerinventory_services_nodes` | Tâches en cours d'un service sur chaque nœud (recalculé à chaque import) |
 | `glpi_plugin_dockerinventory_imageversions` | Une ligne par service suivi (ou par conteneur sans service, `plugin_dockerinventory_services_id` = 0) et par connexion WUD : conteneurs, image et registre, tag et empreinte déployés, dernière version, écart, réplicas désynchronisés, méthode de rattachement (ou raison de l'absence), source (`wud` ou `registry`), raison d'une version non vérifiée, date de vérification. Recalculée à chaque lecture de WUD ; repli sans WUD : une ligne par service, connexion Harbor ou 0 (Docker Hub, registre inconnu) |

@@ -2797,13 +2797,6 @@ msgid "Ce qui est attendu :"
 msgstr "O que se espera:"
 
 msgid ""
-"Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs "
-"autonomes et Kubernetes."
-msgstr ""
-"Todos os serviços de contêineres inventariados: Swarm, Compose, contêineres "
-"autônomos e Kubernetes."
-
-msgid ""
 "Recherchez ou filtrez, puis ouvrez un service pour voir son image, sa "
 "version et son état."
 msgstr ""
@@ -6306,11 +6299,6 @@ msgstr "Configurar > Plug-ins > Inventário Docker"
 msgid "Connecter un moteur de conteneurs"
 msgstr "Conectar um mecanismo de contêineres"
 
-msgid ""
-"Indispensable : au moins une connexion Portainer, Kubernetes ou agent GLPI."
-msgstr ""
-"Indispensável: pelo menos uma conexão Portainer, Kubernetes ou agente GLPI."
-
 msgid "C’est elle qui fournit les services inventoriés."
 msgstr "É ela que fornece os serviços inventariados."
 
@@ -8258,3 +8246,285 @@ msgstr "Uma mensagem por entidade, enviada só às contas que podem ler os servi
 #: templates/config_digest.html.twig
 msgid "Voir l’aperçu"
 msgstr "Ver a prévia"
+
+msgid "Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs autonomes, Kubernetes et LXC."
+msgstr "Todos os serviços de contêineres inventariados: Swarm, Compose, contêineres autônomos, Kubernetes e LXC."
+
+msgid "Le secret du jeton d’API Proxmox VE est obligatoire."
+msgstr "O segredo do token de API do Proxmox VE é obrigatório."
+
+#, php-format
+msgid "Identifiant du jeton invalide : utilisateur@domaine!jeton (exemple : %s)."
+msgstr "Identificador do token inválido: usuário@domínio!token (exemplo: %s)."
+
+msgid "Lecture des conteneurs LXC de Proxmox VE"
+msgstr "Leitura dos contêineres LXC do Proxmox VE"
+
+msgid "Conteneur LXC privilégié"
+msgstr "Contêiner LXC privilegiado"
+
+msgid "Le compte root du conteneur est celui de l’hôte : une évasion donne la main sur l’hôte."
+msgstr "A conta root do contêiner é a do host: uma fuga dá o controle do host."
+
+msgid "Recréer le conteneur en mode non privilégié, à partir d’une sauvegarde."
+msgstr "Recriar o contêiner em modo não privilegiado, a partir de um backup."
+
+msgid "Répertoire de l’hôte monté"
+msgstr "Diretório do host montado"
+
+msgid "Le conteneur accède directement à un répertoire de l’hôte, non compris dans ses sauvegardes."
+msgstr "O contêiner acessa diretamente um diretório do host, não incluído em seus backups."
+
+msgid "Utiliser un volume de stockage, ou limiter le montage au seul répertoire utile en lecture seule."
+msgstr "Usar um volume de armazenamento, ou limitar a montagem ao único diretório útil, somente leitura."
+
+msgid "Imbrication activée (nesting)"
+msgstr "Aninhamento ativado (nesting)"
+
+msgid "Le conteneur voit le contenu de /proc et /sys de l’hôte ; utile pour Docker ou systemd dans LXC."
+msgstr "O contêiner vê o conteúdo de /proc e /sys do host; útil para Docker ou systemd em LXC."
+
+msgid "La garder seulement si le conteneur en a besoin, et jamais avec un conteneur privilégié."
+msgstr "Mantê-lo somente se o contêiner precisar, e nunca com um contêiner privilegiado."
+
+msgid "Arrêté, mais démarré avec l’hôte"
+msgstr "Parado, mas iniciado com o host"
+
+msgid "Vu arrêté depuis longtemps : il repartirait, sans mises à jour, avec l’hôte."
+msgstr "Visto parado há muito tempo: voltaria a iniciar com o host, sem atualizações."
+
+msgid "Désactiver son démarrage automatique, ou le supprimer s’il ne sert plus."
+msgstr "Desativar o início automático, ou excluí-lo se não for mais usado."
+
+#, php-format
+msgid "Connexion réussie : Proxmox VE %1$s, %2$d nœud(s), %3$d conteneur(s) LXC visible(s)."
+msgstr "Conexão bem-sucedida: Proxmox VE %1$s, %2$d nó(s), %3$d contêiner(es) LXC visível(is)."
+
+#, php-format
+msgid "Import terminé (%1$s) : %2$d conteneurs LXC sur %3$d nœuds, %4$d rattachés à un ordinateur, %5$d retirés, %6$d modèles."
+msgstr "Importação concluída (%1$s): %2$d contêineres LXC em %3$d nós, %4$d vinculados a um computador, %5$d retirados, %6$d modelos."
+
+msgid "Nœud hors ligne : ses conteneurs sont gardés tels quels, rien n’est retiré."
+msgstr "Nó offline: seus contêineres são mantidos como estão, nada é retirado."
+
+msgid "Aucun conteneur LXC visible : vérifiez le rôle PVEAuditor du jeton sur /vms (voir README)."
+msgstr "Nenhum contêiner LXC visível: verifique a função PVEAuditor do token em /vms (ver README)."
+
+msgid "Des conteneurs ne sont plus visibles avec ce jeton : ils sont gardés. Vérifiez son rôle PVEAuditor sur /vms (voir README)."
+msgstr "Alguns contêineres não são mais visíveis com este token: eles são mantidos. Verifique a função PVEAuditor em /vms (ver README)."
+
+msgid "Configuration de certains conteneurs non lue : leur analyse précédente est gardée."
+msgstr "Configuração de alguns contêineres não lida: a análise anterior é mantida."
+
+msgid "Modèles de conteneurs non lus : liste précédente gardée."
+msgstr "Modelos de contêineres não lidos: lista anterior mantida."
+
+msgid "Vérifiez le rôle PVEAuditor du jeton sur /storage (voir README)."
+msgstr "Verifique a função PVEAuditor do token em /storage (ver README)."
+
+msgid "Jeton refusé par Proxmox VE (401) : vérifiez son identifiant, son secret et son expiration."
+msgstr "Token recusado pelo Proxmox VE (401): verifique o identificador, o segredo e a expiração."
+
+msgid "Lecture refusée au jeton (403) : vérifiez son rôle PVEAuditor (voir README)."
+msgstr "Leitura negada ao token (403): verifique a função PVEAuditor (ver README)."
+
+msgid "Adresse introuvable (404) : indiquer un nœud Proxmox VE (port 8006 en général)."
+msgstr "Endereço não encontrado (404): indique um nó Proxmox VE (geralmente porta 8006)."
+
+msgid "Proxmox VE a répondu par une erreur interne (500)."
+msgstr "O Proxmox VE respondeu com um erro interno (500)."
+
+msgid "Certificat de Proxmox VE non reconnu : coller le certificat d’autorité du cluster (voir README)."
+msgstr "Certificado do Proxmox VE não reconhecido: cole o certificado da autoridade do cluster (ver README)."
+
+msgid "Réponse inattendue : est-ce bien l’API de Proxmox VE ?"
+msgstr "Resposta inesperada: é mesmo a API do Proxmox VE?"
+
+msgid "Proxmox VE injoignable (réseau, nom, délai...)."
+msgstr "Proxmox VE inacessível (rede, nome, tempo limite...)."
+
+msgid "Système du conteneur"
+msgstr "Sistema do contêiner"
+
+msgid "Version du système"
+msgstr "Versão do sistema"
+
+msgid "Conteneur dans GLPI"
+msgstr "Contêiner no GLPI"
+
+msgid "Conteneur LXC"
+msgstr "Contêiner LXC"
+
+msgid "Absent de GLPI"
+msgstr "Ausente do GLPI"
+
+msgid "Rattaché à un ordinateur"
+msgstr "Vinculado a um computador"
+
+msgid "Indispensable : au moins une connexion Portainer, Kubernetes, Proxmox VE ou agent GLPI."
+msgstr "Indispensável: ao menos uma conexão Portainer, Kubernetes, Proxmox VE ou agente GLPI."
+
+#, php-format
+msgid "%d cœur(s)"
+msgstr "%d núcleo(s)"
+
+msgid "Adresses IP"
+msgstr "Endereços IP"
+
+msgid "Aucun ordinateur unique du même nom ou de la même adresse IP."
+msgstr "Nenhum computador único com o mesmo nome ou endereço IP."
+
+msgid "Aucune sauvegarde réussie connue"
+msgstr "Nenhum backup bem-sucedido conhecido"
+
+msgid "Configuration"
+msgstr "Configuração"
+
+msgid "Configuration non lue : elle le sera au prochain import."
+msgstr "Configuração não lida: será lida na próxima importação."
+
+msgid "Dernière sauvegarde connue"
+msgstr "Último backup conhecido"
+
+msgid "Démarrage avec l’hôte"
+msgstr "Início com o host"
+
+msgid "Identifiant Proxmox VE (CT)"
+msgstr "Identificador Proxmox VE (CT)"
+
+msgid "Lue dans GRC Manager."
+msgstr "Lido no GRC Manager."
+
+msgid "Ordinateur du conteneur"
+msgstr "Computador do contêiner"
+
+msgid "Rattaché à un ordinateur que vous ne pouvez pas voir"
+msgstr "Vinculado a um computador que você não pode ver"
+
+msgid "Ressources"
+msgstr "Recursos"
+
+msgid "Répertoires de l’hôte montés"
+msgstr "Diretórios do host montados"
+
+msgid "Tous les cœurs de l’hôte"
+msgstr "Todos os núcleos do host"
+
+msgid "Vu arrêté depuis"
+msgstr "Visto parado desde"
+
+#, php-format
+msgid "disque : %s"
+msgstr "disco: %s"
+
+#, php-format
+msgid "limite de processeur : %s"
+msgstr "limite de processador: %s"
+
+#, php-format
+msgid "mémoire : %d Mio"
+msgstr "memória: %d MiB"
+
+#, php-format
+msgid "échange : %d Mio"
+msgstr "swap: %d MiB"
+
+msgid "La version vient de l’ordinateur GLPI du même nom ou de la même adresse IP : inventoriez le conteneur."
+msgstr "A versão vem do computador GLPI com o mesmo nome ou endereço IP: inventarie o contêiner."
+
+msgid "Proxmox VE ne donne que la famille du système, pas sa version."
+msgstr "O Proxmox VE informa apenas a família do sistema, não a versão."
+
+msgid "Absents de GLPI"
+msgstr "Ausentes do GLPI"
+
+#, php-format
+msgid "Conteneurs LXC de Proxmox VE : %d"
+msgstr "Contêineres LXC do Proxmox VE: %d"
+
+msgid "Conteneur ou modèle"
+msgstr "Contêiner ou modelo"
+
+msgid "Conteneurs LXC et modèles Proxmox VE"
+msgstr "Contêineres LXC e modelos do Proxmox VE"
+
+msgid "Modèle"
+msgstr "Modelo"
+
+msgid "Nœud ou connexion"
+msgstr "Nó ou conexão"
+
+msgid "Système"
+msgstr "Sistema"
+
+msgid "Nœud Proxmox VE"
+msgstr "Nó Proxmox VE"
+
+msgid "Adresse de Proxmox VE"
+msgstr "Endereço do Proxmox VE"
+
+msgid "Affiché une seule fois par Proxmox VE à la création du jeton."
+msgstr "Exibido uma única vez pelo Proxmox VE na criação do token."
+
+msgid "Conteneurs LXC seulement : les machines virtuelles ne sont pas lues."
+msgstr "Somente contêineres LXC: as máquinas virtuais não são lidas."
+
+msgid "Contenu de /etc/pve/pve-root-ca.pem si le cluster garde son certificat d’origine ; sinon vide."
+msgstr "Conteúdo de /etc/pve/pve-root-ca.pem se o cluster mantiver o certificado original; caso contrário, vazio."
+
+msgid "Droit minimal : un jeton d’API au rôle PVEAuditor (lecture seule) sur /vms et /storage."
+msgstr "Direito mínimo: um token de API com a função PVEAuditor (somente leitura) em /vms e /storage."
+
+msgid "Forme : utilisateur@domaine!nom du jeton."
+msgstr "Formato: usuário@domínio!nome do token."
+
+msgid "Identifiant du jeton d’API"
+msgstr "Identificador do token de API"
+
+msgid "Les commandes à copier sont sous ce formulaire, une fois enregistré."
+msgstr "Os comandos a copiar ficam abaixo deste formulário, depois de salvo."
+
+msgid "Nom libre, par exemple « Proxmox VE production »."
+msgstr "Nome livre, por exemplo \"Proxmox VE produção\"."
+
+msgid "Nom ou adresse IP d’un nœud du cluster, toujours en HTTPS ; il répond pour tous les autres."
+msgstr "Nome ou endereço IP de um nó do cluster, sempre em HTTPS; ele responde por todos os outros."
+
+msgid "Secret du jeton"
+msgstr "Segredo do token"
+
+msgid "Un secret est enregistré (chiffré) : laisser vide pour le conserver."
+msgstr "Um segredo está salvo (criptografado): deixe vazio para mantê-lo."
+
+msgid "Conteneurs LXC de vos nœuds, réglages à risque et fin de support des systèmes."
+msgstr "Contêineres LXC dos seus nós, configurações de risco e fim de suporte dos sistemas."
+
+msgid "/storage ne sert qu’à lire la liste des modèles de conteneurs."
+msgstr "/storage serve apenas para ler a lista de modelos de contêineres."
+
+msgid "Créer le jeton en lecture seule"
+msgstr "Criar o token somente leitura"
+
+msgid "Droits et jetons de Proxmox VE"
+msgstr "Permissões e tokens do Proxmox VE"
+
+msgid "Lecture de Proxmox VE"
+msgstr "Leitura do Proxmox VE"
+
+msgid "Lecture toutes les heures, ou sur clic dans Parc > Inventaire Docker > Services, bloc Sources."
+msgstr "Leitura a cada hora, ou com um clique em Ativos > Inventário Docker > Serviços, bloco Fontes."
+
+msgid "Pour Proxmox VE seulement, ajouter dans config/local_define.php :"
+msgstr "Somente para o Proxmox VE, adicionar em config/local_define.php:"
+
+msgid "Proxmox VE sur un réseau privé (GLPI 12)"
+msgstr "Proxmox VE em uma rede privada (GLPI 12)"
+
+msgid "Rien n’est modifié dans Proxmox VE : seules des lectures GET sont envoyées."
+msgstr "Nada é alterado no Proxmox VE: somente leituras GET são enviadas."
+
+msgid "Sur un nœud du cluster ; le secret s’affiche une seule fois :"
+msgstr "Em um nó do cluster; o segredo é exibido uma única vez:"
+
+msgid "Ponts réseau"
+msgstr "Pontes de rede"

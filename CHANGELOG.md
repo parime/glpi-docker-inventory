@@ -13,6 +13,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   aperçu dans la configuration du plugin (bouton **Récapitulatif périodique**), destinataires et modèle
   dans **Configuration > Notifications**. Seuls les comptes qui peuvent lire les services de l'entité le
   reçoivent ; rien n'est envoyé sans nouveauté ni en double.
+- **Conteneurs LXC de Proxmox VE** (#82). Nouveau type de connexion, en lecture seule avec un jeton au rôle
+  PVEAuditor : nœud, état, ressources, adresses IP et étiquettes de chaque conteneur dans **Parc >
+  Inventaire Docker > Services**, conteneurs absents de GLPI, réglages à risque (privilégié, répertoire de
+  l'hôte monté, imbrication, arrêté mais démarré avec l'hôte), fin de support des systèmes et des modèles,
+  dernière sauvegarde connue de GRC Manager. Un nœud hors ligne ou un droit manquant ne retire aucun
+  conteneur. Les machines virtuelles ne sont pas lues.
 
 ## [0.31.0] - 2026-12-30
 

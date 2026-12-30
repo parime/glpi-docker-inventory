@@ -90,7 +90,8 @@ final class ProxmoxTest extends TestCase
         yield 'réseau privé' => [new \RuntimeException('IP is blocked for "x".'), ProxmoxException::PRIVATE_NETWORK];
         yield 'certificat' => [new \RuntimeException('SSL certificate problem'), ProxmoxException::CERTIFICATE];
         yield 'liste GLPI' => [new UrlNotAllowedException(), ProxmoxException::URL_NOT_ALLOWED];
-        yield 'délai' => [new \RuntimeException('Idle timeout ' . ProxmoxFixture::SECRET), ProxmoxException::UNREACHABLE];
+        $timeout = new \RuntimeException('Idle timeout ' . ProxmoxFixture::SECRET);
+        yield 'délai' => [$timeout, ProxmoxException::UNREACHABLE];
     }
 
     #[DataProvider('errorProvider')]

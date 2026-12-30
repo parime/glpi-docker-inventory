@@ -200,9 +200,8 @@ final class ProxmoxImporterTest extends TestCase
         $this->assertSame($this->computers['ct-web-01'], (int) $web['computers_id']);
         $this->assertSame(['debian', '10'], [$web['os_product'], $web['os_version']]);
         $this->assertSame('[]', $web['hardening']);
-        $this->assertSame(['alpine', '', 0], [
-            $services['pve:102']['os_name'], $services['pve:102']['os_product'], (int) $services['pve:102']['computers_id'],
-        ]);
+        $old = $services['pve:102'];
+        $this->assertSame(['alpine', '', 0], [$old['os_name'], $old['os_product'], (int) $old['computers_id']]);
         $this->assertStringContainsString(HardeningMapper::LXC_PRIVILEGED, (string) $services['pve:102']['hardening']);
         $this->assertStringNotContainsString('secret_dans', (string) json_encode($services));
         $this->assertStringNotContainsString(ProxmoxFixture::SECRET, (string) json_encode($this->connection()->fields));
@@ -331,7 +330,8 @@ final class ProxmoxImporterTest extends TestCase
         $this->assertFalse((new Connection())->add(['api_key' => ''] + $base));
         $this->assertFalse((new Connection())->add(['username' => 'glpi@pve'] + $base));
         $this->assertFalse((new Connection())->add(array_diff_key($base, ['username' => 1])));
-        $this->assertFalse((new Connection())->add(['url' => 'http://proxmox.exemple.test', 'allow_http' => 1] + $base));
+        $http = ['url' => 'http://proxmox.exemple.test', 'allow_http' => 1];
+        $this->assertFalse((new Connection())->add($http + $base));
         $this->assertFalse((new Connection())->add(['ca_certificate' => 'pas un certificat'] + $base));
 
         // Autre serveur sans ressaisir le secret : refusé, rien n'est enregistré.

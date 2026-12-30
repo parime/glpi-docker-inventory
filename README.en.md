@@ -60,6 +60,7 @@ replicas or version.
 | Kubernetes | Namespaces, Deployments, StatefulSets, DaemonSets and CronJobs (image, tag, digest, ready and desired replicas, state), nodes, NodePort and LoadBalancer services, ingresses, network policies and Pod Security levels | Namespace = native Appliance; Service record per container; nodes linked to computers (name or IP address); same versions and Harbor vulnerabilities |
 | Traefik (read on click) | Traefik API: applied HTTP and TCP routes, entry points, services, middlewares | Routes compared with labels (matching, different, outside labels, declared but not applied); findings: exposed dashboard, public route without TLS or security headers, administration without authentication |
 | GLPI agent inventory (no connection) | Docker containers the GLPI agent already reported as virtual machines of type "docker" (name, identifier, state) | Host linked to the computer, Service record per container, containers already known from another source not duplicated; computers created for containers reported with the native import rule that avoids it; no image or version (not kept by GLPI) |
+| Proxmox VE | LXC containers per node (state, resources, IP addresses, tags, settings) and container templates, with a read-only token (PVEAuditor) | Service record per container, linked to the computer with the same name or IP address; containers missing from GLPI, risky settings and end of support of systems flagged |
 
 ## Screenshots
 

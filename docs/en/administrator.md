@@ -454,6 +454,53 @@ Limits: GLPI core does not keep the image sent by the agent. These services have
 digest: no version, vulnerability or ticket tracking. For this tracking, add Portainer (or the
 direct Docker API, #79): its containers replace the agent's on the same host.
 
+## Proxmox VE connection (LXC containers)
+
+The plugin reads the **LXC** containers of a
+[Proxmox VE](https://pve.proxmox.com/pve-docs/api-viewer/) node or cluster, **read-only**. Virtual
+machines and the hosts themselves are not tracked here.
+
+1. Create an account and a token with the **PVEAuditor** role (read-only), on a cluster node. A
+   separated token (`-privsep 1`) only has the rights that both the account **and** the token have:
+
+   ```sh
+   pveum user add glpi@pve
+   pveum user token add glpi@pve inventaire -privsep 1
+   pveum acl modify /vms -user glpi@pve -role PVEAuditor
+   pveum acl modify /vms -token 'glpi@pve!inventaire' -role PVEAuditor
+   pveum acl modify /storage -user glpi@pve -role PVEAuditor
+   pveum acl modify /storage -token 'glpi@pve!inventaire' -role PVEAuditor
+   ```
+
+   `/storage` is only used to read the list of container templates.
+2. **Docker connections** tab: "Add a connection", choose **Proxmox VE**, enter a cluster node (port
+   8006, HTTPS only), the token identifier (`glpi@pve!inventaire`) and its secret, encrypted and never
+   displayed again. Another address requires entering the secret again.
+3. Original Proxmox VE certificate: paste `/etc/pve/pve-root-ca.pem` into "Cluster CA certificate". The
+   certificate is always verified.
+4. "Test the connection" (version, nodes, visible containers). Read every hour (`proxmoximport`), or at
+   once with "**Read now**" in **Assets > Docker Inventory > Services**, "Sources" block.
+
+What the reading gives:
+
+- each container becomes a service record (**LXC container** kind): node, state, resources, IP
+  addresses, tags, network bridges. Moved to another node, it stays the same item;
+- it is linked to the GLPI computer with the same name, otherwise the same IP address, if there is only
+  one. The **Missing from GLPI** button, above the list of services, gives the others;
+- risky settings in **Risky configuration**: privileged container, mounted host directory, nesting,
+  automatic start of a container seen stopped for 30 days;
+- end of support of systems and templates in **Image end of support**. Proxmox VE does not give the
+  system version: it comes from the linked GLPI computer, otherwise it stays "unknown";
+- with GRC Manager, the last known backup of the linked computer is on the record.
+
+Proxmox VE only lists the containers the token can read, without reporting the others. An offline node
+or a lost right therefore retires no container: a missing container is read again on its own, and marked
+"retired" only if Proxmox VE no longer knows it. Container notes and environment variables are neither
+stored nor displayed.
+
+> The reading follows the official Proxmox VE 9 documentation and a fake server
+> (`tests/mock-proxmox`); it remains to be validated on a real instance.
+
 ## Managed registries
 
 **Setup > Plugins > Docker Inventory**, **Managed registries** tab: list of the hosts images must
@@ -693,6 +740,7 @@ versions, ends of support, retired services. **Disabled by default.**
 | `portainerimport` | every hour | Portainer import |
 | `kubernetesimport` | every hour | Kubernetes import |
 | `agentimport` | every hour | Containers already inventoried by the GLPI agent (GLPI database only) |
+| `proxmoximport` | every hour | Proxmox VE LXC containers |
 | `wudimport` | every hour | WUD read |
 | `registrycheck` | every hour | Versions from Docker Hub and Harbor (without WUD) |
 | `harborimport` | every hour | Harbor projects, artifacts and vulnerabilities |
@@ -817,6 +865,7 @@ define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Wud\WudContext::class,
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,
+    \GlpiPlugin\Dockerinventory\Proxmox\ProxmoxContext::class,
     \GlpiPlugin\Dockerinventory\Lifecycle\LifecycleContext::class,
     \GlpiPlugin\Dockerinventory\ExploitSignal::class,
 ]);
