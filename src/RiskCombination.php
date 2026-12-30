@@ -107,7 +107,7 @@ final class RiskCombination
                 'label' => __('Exposé avec une alerte d’exécution grave', 'dockerinventory'),
                 'icon'  => RuntimeAlert::getIcon(),
                 'help'  => sprintf(__(
-                    'Falco a signalé un comportement anormal dans ce service joignable depuis moins de %d jours.',
+                    'Falco a signalé, depuis moins de %d jours, un comportement anormal dans ce service joignable.',
                     'dockerinventory'
                 ), RuntimeAlert::RECENT_DAYS),
                 'fix'   => __(
