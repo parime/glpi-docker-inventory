@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.28.2] - 2026-12-30
+
 ### Changed
 
 - Connexions : le secret enregistré reste lié à son serveur ; le saisir de nouveau quand l'hôte, le port ou
