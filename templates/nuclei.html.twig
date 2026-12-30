@@ -28,7 +28,7 @@
             'Déposez le fichier de résultats, puis traitez d’abord les constats critiques et hauts.',
             'dockerinventory'
         ) ~ ' ' ~ __('Le plugin ne lance aucune analyse.', 'dockerinventory')
-            ~ ' ' ~ __('N’analysez que des services dont vous avez la charge, avec un accord écrit.', 'dockerinventory'),
+        ~ ' ' ~ __('N’analysez que des services dont vous avez la charge, avec un accord écrit.', 'dockerinventory'),
         reference: __('Gestion des vulnérabilités techniques (ISO 27001, mesure A.8.8).', 'dockerinventory'),
     }) }}
     {{ include('@dockerinventory/_section_nav.html.twig') }}
@@ -275,7 +275,7 @@
                                             <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="id" value="{{ scan.id }}">
                                             <button type="submit" name="purge_nuclei" value="1" title="{{ __(
-                                                        'Supprime aussi les constats que cet import est seul à montrer.',
+                                                    'Supprime aussi les constats que cet import est seul à montrer.',
                                                         'dockerinventory'
                                                     ) }}"
                                                     class="btn btn-sm btn-outline-danger">
