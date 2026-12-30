@@ -56,6 +56,9 @@ final class EnvironmentRules
     private static ?array $cache = null;
 
     /**
+     * Lit la configuration, que save() modifie : PHPStan ne doit pas mémoriser la valeur.
+     *
+     * @phpstan-impure
      * @return array{labels: list<string>, rules: list<Rule>}
      */
     public static function get(): array
