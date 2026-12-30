@@ -7100,8 +7100,8 @@ msgstr "Non évalué"
 msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
 msgstr "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
 
-msgid "Score"
-msgstr "Score"
+msgid "Poids et seuils"
+msgstr "Poids et seuils"
 
 msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
 msgstr "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."

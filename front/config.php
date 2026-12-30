@@ -196,6 +196,7 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'nav_title' => $navTitle,
         'add_url'   => Connection::getFormURL(),
         'severities_url' => ConfigPage::url(ConfigPage::TAB_SEVERITIES),
+        'score_url'      => ConfigPage::url(ConfigPage::TAB_SCORE),
         // Encadré « Version du plugin » (#121), premier onglet seulement : un seul appel à GitHub.
         'plugin_version' => ConfigPage::pluginVersion(),
         'version_check'  => ConfigPage::versionCheck(),

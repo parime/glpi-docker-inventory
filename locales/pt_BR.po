@@ -7068,8 +7068,8 @@ msgstr "Não avaliado"
 msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
 msgstr "Configurações não salvas: números inteiros de 0 a 100, pelo menos um peso, limites decrescentes de A a E."
 
-msgid "Score"
-msgstr "Pontuação"
+msgid "Poids et seuils"
+msgstr "Pesos e limites"
 
 msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
 msgstr "Importar uma análise recente da imagem (Trivy, Grype...) ou lê-la no Harbor."

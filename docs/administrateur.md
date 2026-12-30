@@ -4,9 +4,9 @@
 
 Pour la personne qui installe le plugin, déclare les sources (Portainer, What's Up Docker, Harbor,
 Kubernetes) et donne les droits. Tous les réglages sont dans **Configuration > Plugins >
-Inventaire Docker** (droit de configuration de GLPI), en six onglets : **Connexions Docker**,
-**Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**,
-**Certificats TLS** et **Score**. Il n'y a pas d'autre menu de réglage, et rien de l'exploitation :
+Inventaire Docker** (droit de configuration de GLPI), en cinq onglets : **Connexions Docker**,
+**Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**
+et **Certificats TLS**. Les poids du **score de santé** s'ouvrent depuis l'onglet des connexions. Il n'y a pas d'autre menu de réglage, et rien de l'exploitation :
 les lectures sur clic (« Lire maintenant », « Mettre à jour maintenant »,
 « Télécharger maintenant ») sont dans **Parc > Inventaire Docker**, à côté de leur résultat.
 En tête de la page, l'encadré **Version du plugin** indique la version installée et la dernière version publiée sur GitHub (vérification désactivable pour un serveur sans
@@ -78,7 +78,7 @@ Où se trouve quoi (depuis la version 0.9.0) :
 | --- | --- | --- |
 | Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées**, **Fin de support des images**, **Exposition**, **Configuration à risque** | Lire (profil, onglet « Inventaire Docker ») |
 | Lectures sur clic | **Parc > Inventaire Docker** : bloc « Sources » des **Services**, « Lecture de Harbor », « Mettre à jour maintenant » (fin de support), catalogues KEV et EPSS et rapports de Trivy Operator (**Analyses importées**), « Lire Traefik maintenant » (**Exposition**) | Configuration de GLPI en modification |
-| Réglages | **Configuration > Plugins > Inventaire Docker** : onglets **Connexions Docker**, **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**, **Certificats TLS**, **Score** | Configuration de GLPI en modification |
+| Réglages | **Configuration > Plugins > Inventaire Docker** : onglets **Connexions Docker**, **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**, **Certificats TLS** ; bouton **Score de santé** dans l'onglet des connexions | Configuration de GLPI en modification |
 | Droits | **Administration > Profils**, onglet **Inventaire Docker** | Profils de GLPI |
 
 Les anciennes adresses (*Configuration > Connexions Docker*, *Configuration > Fin de support des
@@ -598,7 +598,7 @@ s'applique pas si le poids du critère Vulnérabilités est 0.
 services actifs sont évalués ; sinon elle est « Non évaluée ». Seuls les services que la personne
 connectée peut lire comptent : deux personnes de droits différents peuvent donc voir deux notes.
 
-**Réglages.** Onglet **Score** de la page de configuration : poids (0 pour ignorer un critère), score
+**Réglages.** Bouton **Score de santé** de l'onglet **Connexions Docker** (page de configuration), ou **Poids et seuils** au-dessus de la liste des services : poids (0 pour ignorer un critère), score
 minimal de chaque note, part minimale des critères connus, retour aux valeurs par défaut.
 
 La colonne **Score de santé** est ajoutée une fois à l'affichage par défaut de la liste ; une personne

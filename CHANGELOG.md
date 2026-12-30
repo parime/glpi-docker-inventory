@@ -13,7 +13,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   perdus et quoi faire), note de l'application (celle de son service le moins bien noté) dans son onglet
   **Services**. Une donnée absente sort du calcul ; sans données suffisantes, « Non évalué », jamais A.
   Sans analyse de vulnérabilités récente, la note est au mieux B, et la fiche dit pourquoi.
-  Poids et seuils réglables dans l'onglet **Score** de la configuration.
+  Poids et seuils réglables depuis la configuration (bouton **Score de santé**).
 
 ## [0.28.2] - 2026-12-30
 

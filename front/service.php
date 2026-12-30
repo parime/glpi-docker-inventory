@@ -16,6 +16,7 @@
  */
 
 use Glpi\Application\View\TemplateRenderer;
+use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
@@ -50,7 +51,8 @@ TemplateRenderer::getInstance()->display('@dockerinventory/_backup_filter.html.t
 ]);
 // Score de santé (#83) : nombre de services par note, et les moins bien notés.
 TemplateRenderer::getInstance()->display('@dockerinventory/_score_summary.html.twig', [
-    'summary' => ServiceScore::overview(),
+    'summary'      => ServiceScore::overview(),
+    'settings_url' => Session::haveRight(Connection::RIGHTNAME, UPDATE) ? ConfigPage::url(ConfigPage::TAB_SCORE) : '',
 ]);
 Search::show(Service::class);
 // Bloc « Sources » sous la liste (#118) : état de chaque connexion et « Lire maintenant » (avant sur la fiche de

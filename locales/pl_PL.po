@@ -7056,8 +7056,8 @@ msgstr "Nieocenione"
 msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
 msgstr "Ustawienia nie zostały zapisane: liczby całkowite od 0 do 100, co najmniej jedna waga, progi malejące od A do E."
 
-msgid "Score"
-msgstr "Ocena"
+msgid "Poids et seuils"
+msgstr "Wagi i progi"
 
 msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
 msgstr "Zaimportuj aktualną analizę obrazu (Trivy, Grype...) lub odczytaj ją z Harbor."

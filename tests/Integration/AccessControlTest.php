@@ -605,7 +605,7 @@ final class AccessControlTest extends TestCase
         $this->assertRefused('front/connection.form.php', ['type' => 'kubernetes']);
         $this->assertFalse(Connection::canView());
         $this->assertFalse(LifecycleProduct::canView());
-        foreach (ConfigPage::TABS as $tab) {
+        foreach ([...ConfigPage::TABS, ConfigPage::TAB_SCORE] as $tab) {
             $this->assertRefused('front/config.php', ['tab' => $tab]);
         }
         // Ancien favori de la fin de support : la sous-page de lecture, sans aucune action (#35).
@@ -954,7 +954,7 @@ final class AccessControlTest extends TestCase
             'source.form.php', 'front/service.form.php', 'filter=kev', 'rbac_read',
         ];
         $pages = [];
-        foreach (ConfigPage::TABS as $tab) {
+        foreach ([...ConfigPage::TABS, ConfigPage::TAB_SCORE] as $tab) {
             $pages['onglet ' . $tab] = $this->open('front/config.php', ['tab' => $tab]);
         }
         // Fiche d'une connexion : son contenu est chargé par l'onglet principal, rendu ici directement.
