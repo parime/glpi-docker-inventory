@@ -416,7 +416,7 @@ final class ProxmoxImporterTest extends TestCase
             $values
         ), [['computers_id' => 0] + $kind, ['computers_id' => 5] + $kind, ['computers_id' => 0, 'kind' => 'swarm']]);
         $this->assertCount(3, array_unique($labels));
-        $this->assertNotSame('', (string) Service::getSpecificValueToSelect('computers_id', 'x', 0));
+        $this->assertNotSame('', (string) Service::getSpecificValueToSelect('computers_id', 'x', '0'));
     }
 
     public function testAutomaticAction(): void

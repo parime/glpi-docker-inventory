@@ -164,7 +164,7 @@ final class ServiceDrift
     }
 
     /**
-     * Dérive d'un service, prête à afficher (échappée par Twig). Null pour un service retiré.
+     * Dérive d'un service, prête à afficher (échappée par Twig). Null pour un service retiré ou un conteneur LXC.
      *
      * @param array<string, mixed> $row Ligne de la table des services.
      * @return array{info: array<string, string>, reason: string, items: list<array<string, mixed>>}|null
@@ -174,12 +174,15 @@ final class ServiceDrift
         if ((bool) ($row['is_retired'] ?? false) || !array_key_exists('drift_status', $row)) {
             return null;
         }
+        if (($row['kind'] ?? '') === ProxmoxMapper::KIND) {
+            // Conteneur LXC (#82) : pas de stack déclarée à comparer.
+            return null;
+        }
         $infos = self::statusInfos();
         $reasons = self::reasonLabels();
         $detail = json_decode((string) $row['drift'], true);
         if (!is_array($detail)) {
             $hasSource = !in_array((string) $row['kind'], KubernetesMapper::workloadKinds(), true)
-                && $row['kind'] !== ProxmoxMapper::KIND
                 && !str_starts_with((string) $row['service_uid'], AgentMapper::UID_PREFIX . ':');
             $detail = ['reason' => $hasSource ? self::NOT_COMPARED : self::NO_SOURCE, 'items' => []];
         }

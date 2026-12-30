@@ -350,7 +350,10 @@ class Service extends ServiceBase
     {
         $this->initForm($ID, $options);
         // #83 : score de santé et ce qui fait perdre des points ; aucun pour un service retiré.
-        $score = ServiceScore::forServices([(int) $ID => $this->fields])[(int) $ID] ?? null;
+        // Ni pour un conteneur LXC (#82) : les critères portent sur une image.
+        $score = $this->fields['kind'] === ProxmoxMapper::KIND
+            ? null
+            : (ServiceScore::forServices([(int) $ID => $this->fields])[(int) $ID] ?? null);
         $image = [
             'image'       => (string) $this->fields['image'],
             'tag'         => (string) $this->fields['tag'],
