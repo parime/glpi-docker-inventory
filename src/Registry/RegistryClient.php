@@ -26,14 +26,20 @@ use GlpiPlugin\Dockerinventory\Compat\Http;
  * - Docker Hub : GET /v2/repositories/<espace>/<dépôt>/tags (anonyme ; empreinte de chaque tag),
  *   au plus MAX_HUB_PAGES pages de 100 tags, les plus récents d'abord ;
  * - Harbor (API v2 des registres) : GET /v2/<projet>/<dépôt>/tags/list, authentification basique
- *   facultative (compte robot en lecture seule), et GET /v2/ pour « Tester la connexion ».
+ *   facultative (compte robot en lecture seule), et GET /v2/ pour « Tester la connexion » ;
+ * - GitLab Container Registry et GitHub Container Registry (GHCR) (#79) : même API v2, lue par pages
+ *   de PAGE_SIZE tags (https://github.com/opencontainers/distribution-spec/blob/main/spec.md#listing-tags).
+ *   Le registre est toujours interrogé sans compte ; le jeton est délivré par GitLab lui-même
+ *   (« /jwt/auth », https://docs.gitlab.com/api/container_registry/#obtain-token-from-gitlab), souvent sur un
+ *   autre serveur que le registre, ou par « /token » de GHCR.
  *
  * Authentification par jeton du registre (https://distribution.github.io/distribution/spec/auth/token/) :
  * sur un 401 portant le défi « WWW-Authenticate: Bearer realm=…,service=…,scope=… », un jeton est
  * demandé au « realm » (GET avec service et scope, « repository:<dépôt>:pull » si le défi n'en donne
  * pas), anonymement sans compte (projets publics de Harbor), avec le compte robot sinon, puis la
  * requête est rejouée une seule fois avec « Authorization: Bearer <jeton> ». Le compte n'est envoyé
- * au « realm » que s'il est sur le même serveur (schéma, hôte, port) que le registre.
+ * au « realm » que s'il est sur le même serveur (schéma, hôte, port) que le registre ; pour GitLab,
+ * que l'adresse de GitLab saisie sur la connexion.
  *
  * L'adresse de Docker Hub se change par la constante PLUGIN_DOCKERINVENTORY_DOCKER_HUB_URL
  * (config/local_define.php : miroir, tests). Le transport est injectable (tests sans réseau) ; par
@@ -45,10 +51,17 @@ final class RegistryClient
     public const KIND_DOCKER_HUB = 'dockerhub';
     public const KIND_HARBOR = 'harbor';
 
+    public const KIND_GITLAB = 'gitlab';
+    public const KIND_GHCR = 'ghcr';
+
     public const DOCKER_HUB_URL = 'https://hub.docker.com';
 
     /** Pages de 100 tags lues au plus par image sur Docker Hub (limite de requêtes anonymes). */
     public const MAX_HUB_PAGES = 3;
+
+    /** Tags demandés par page (GitLab, GHCR), et pages lues au plus par image. */
+    public const PAGE_SIZE = 1000;
+    public const MAX_PAGES = 10;
 
     /** @var callable(string, array<string, scalar>, array<string, string>): string */
     private $transport;
@@ -70,7 +83,8 @@ final class RegistryClient
         private readonly string $username = '',
         #[\SensitiveParameter]
         private readonly string $password = '',
-        ?callable $transport = null
+        ?callable $transport = null,
+        private readonly string $authority = ''
     ) {
         $this->transport = $transport ?? static fn (string $url, array $query, array $headers): string
             => Http::get($url, $query, $headers, RegistryContext::class);
@@ -95,6 +109,37 @@ final class RegistryClient
         ?callable $transport = null
     ): self {
         return new self(self::KIND_HARBOR, rtrim($baseUrl, '/'), $username, $password, $transport);
+    }
+
+    /**
+     * Registre d'un GitLab : adresse du registre, et de GitLab, seul à recevoir le compte.
+     *
+     * @param (callable(string, array<string, scalar>, array<string, string>): string)|null $transport
+     */
+    public static function gitlab(
+        string $registryUrl,
+        string $gitlabUrl,
+        string $username = '',
+        #[\SensitiveParameter]
+        string $password = '',
+        ?callable $transport = null
+    ): self {
+        return new self(self::KIND_GITLAB, rtrim($registryUrl, '/'), $username, $password, $transport, $gitlabUrl);
+    }
+
+    /**
+     * GitHub Container Registry (https://ghcr.io, ou celui d'un GitHub Enterprise).
+     *
+     * @param (callable(string, array<string, scalar>, array<string, string>): string)|null $transport
+     */
+    public static function ghcr(
+        string $baseUrl,
+        string $username = '',
+        #[\SensitiveParameter]
+        string $password = '',
+        ?callable $transport = null
+    ): self {
+        return new self(self::KIND_GHCR, rtrim($baseUrl, '/'), $username, $password, $transport);
     }
 
     /**
@@ -127,17 +172,27 @@ final class RegistryClient
     }
 
     /**
-     * Harbor : GET /v2/ (le registre répond 200 si le compte est accepté, 401 sinon).
+     * Refus dû à l'absence de compte : 401, et aussi 403 de GitLab et de GHCR pour une image privée.
+     */
+    public function isMissingCredentials(string $code): bool
+    {
+        return !$this->hasCredentials() && ($code === RegistryException::UNAUTHORIZED
+            || ($code === RegistryException::FORBIDDEN && $this->usesTokenOnly()));
+    }
+
+    /**
+     * GET /v2/ : le registre répond 200 si le compte est accepté, 401 sinon.
      */
     public function ping(): void
     {
         try {
             $this->get('/v2/', []);
         } catch (RegistryException $e) {
-            // Harbor ne délivre aucun jeton anonyme sans portée de dépôt (401 au « realm ») : sans
-            // compte, son défi Bearer suffit à prouver un registre v2 joignable (projets publics).
+            // Aucun jeton anonyme sans portée de dépôt (« realm » : 401 pour Harbor, 403 pour GitLab et
+            // GHCR) : sans compte, le défi Bearer suffit à prouver un registre v2 joignable.
             $anonymous = $this->username === '' && $this->challenged;
-            if (!$anonymous || $e->getMessage() !== RegistryException::UNAUTHORIZED) {
+            $refused = [RegistryException::UNAUTHORIZED, RegistryException::FORBIDDEN];
+            if (!$anonymous || !in_array($e->getMessage(), $refused, true)) {
                 throw $e;
             }
         }
@@ -157,7 +212,35 @@ final class RegistryClient
             throw new RegistryException(RegistryException::NOT_FOUND);
         }
 
-        return $this->kind === self::KIND_DOCKER_HUB ? $this->hubTags($path) : $this->harborTags($path);
+        return match ($this->kind) {
+            self::KIND_DOCKER_HUB => $this->hubTags($path),
+            self::KIND_HARBOR     => $this->listTags($path, []),
+            default               => $this->pagedTags($path),
+        };
+    }
+
+    /**
+     * Sans pagination, ces registres ne donnent que le début de la liste (100 tags pour GitLab), dans
+     * l'ordre alphabétique : la dernière version peut manquer. Liste plus longue que MAX_PAGES pages :
+     * refusée, plutôt qu'une dernière version fausse.
+     *
+     * @return list<array{name: string, digest: string}>
+     */
+    private function pagedTags(string $path): array
+    {
+        $tags = [];
+        $query = ['n' => self::PAGE_SIZE];
+        for ($page = 1; $page <= self::MAX_PAGES; $page++) {
+            $list = $this->listTags($path, $query);
+            $tags = array_merge($tags, $list);
+            $last = $list === [] ? '' : $list[count($list) - 1]['name'];
+            if (count($list) < self::PAGE_SIZE || $last === ($query['last'] ?? '')) {
+                return $tags;
+            }
+            $query['last'] = $last;
+        }
+
+        throw new RegistryException(RegistryException::TOO_MANY_TAGS);
     }
 
     /**
@@ -192,11 +275,12 @@ final class RegistryClient
     }
 
     /**
+     * @param array<string, scalar> $query
      * @return list<array{name: string, digest: string}>
      */
-    private function harborTags(string $path): array
+    private function listTags(string $path, array $query): array
     {
-        $data = $this->get('/v2/' . $path . '/tags/list', [], $path);
+        $data = $this->get('/v2/' . $path . '/tags/list', $query, $path);
         $list = $data['tags'] ?? null;
         if ($list === null) {
             // Dépôt sans tag : la spécification autorise « tags: null ».
@@ -239,13 +323,13 @@ final class RegistryClient
     {
         $url = $this->baseUrl . $path;
         $headers = ['Accept' => 'application/json'];
-        if ($this->username !== '') {
+        if ($this->username !== '' && !$this->usesTokenOnly()) {
             $headers['Authorization'] = 'Basic ' . base64_encode($this->username . ':' . $this->password);
         }
         try {
             $body = $this->send($url, $query, $headers);
         } catch (\Throwable $e) {
-            $challenge = $this->kind === self::KIND_HARBOR
+            $challenge = $this->kind !== self::KIND_DOCKER_HUB
                 ? self::bearerChallenge(Http::errorHeader($e, 'WWW-Authenticate'))
                 : null;
             if ($challenge === null) {
@@ -314,9 +398,14 @@ final class RegistryClient
      */
     private function token(array $challenge, string $repository): string
     {
-        $scope = $challenge['scope'] !== '' || $repository === ''
-            ? $challenge['scope']
-            : 'repository:' . $repository . ':pull';
+        $pull = $repository === '' ? '' : 'repository:' . $repository . ':pull';
+        // GitLab, GHCR : lecture seule quoi que demande le registre ; test du compte sans portée, comme
+        // « docker login » (GHCR annonce alors une portée d'exemple).
+        $scope = $challenge['scope'] === '' || $this->usesTokenOnly() ? $pull : $challenge['scope'];
+        $trusted = self::sameOrigin($challenge['realm'], $this->authority !== '' ? $this->authority : $this->baseUrl);
+        if (!$trusted && $this->username !== '' && $this->usesTokenOnly()) {
+            throw new RegistryException(RegistryException::OTHER_AUTHORITY);
+        }
         $key = $challenge['realm'] . "
 " . $challenge['service'] . "
 " . $scope;
@@ -326,7 +415,7 @@ final class RegistryClient
         $query = array_filter(['service' => $challenge['service'], 'scope' => $scope], static fn (string $v): bool
             => $v !== '');
         $headers = ['Accept' => 'application/json'];
-        if ($this->username !== '' && self::sameOrigin($challenge['realm'], $this->baseUrl)) {
+        if ($this->username !== '' && $trusted) {
             $headers['Authorization'] = 'Basic ' . base64_encode($this->username . ':' . $this->password);
         }
         try {
@@ -341,6 +430,14 @@ final class RegistryClient
         }
 
         return $this->tokens[$key] = $token;
+    }
+
+    /**
+     * GitLab et GHCR : le compte ne va qu'au serveur de jetons, jamais au registre.
+     */
+    private function usesTokenOnly(): bool
+    {
+        return in_array($this->kind, [self::KIND_GITLAB, self::KIND_GHCR], true);
     }
 
     private static function sameOrigin(string $a, string $b): bool

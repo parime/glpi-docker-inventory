@@ -1,0 +1,75 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Champs d'une connexion à un registre lu pour ses tags (#79) : GitLab Container Registry ou GHCR.
+   Variables : item, has_api_key, key_helper. #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+{% set is_gitlab = item.fields['type'] == 'gitlab' %}
+{% if is_gitlab %}
+    {{ include('@dockerinventory/_address_fields.html.twig', {
+        item: item,
+        label: __('Adresse de GitLab', 'dockerinventory'),
+        helper: __(
+            'Nom ou adresse IP de GitLab lui-même : il délivre les jetons du registre et reçoit seul le compte.',
+            'dockerinventory'
+        ),
+        host_placeholder: 'gitlab.exemple.test',
+        port_placeholder: '443',
+    }, with_context = false) }}
+    {{ fields.textField(
+        'registry_host',
+        item.fields['registry_host'] ?? '',
+        __('Hôte dans les images', 'dockerinventory'),
+        {
+            required: true,
+            placeholder: 'registry.exemple.test',
+            helper: __(
+                'Hôte du registre, tel qu’il commence les images ; avec son port s’il en a un (gitlab.exemple.test:5050).',
+                'dockerinventory'
+            ),
+        }
+    ) }}
+{% else %}
+    {{ include('@dockerinventory/_address_fields.html.twig', {
+        item: item,
+        label: __('Adresse du registre', 'dockerinventory'),
+        helper: __(
+            'ghcr.io, ou « containers. » suivi du nom de votre GitHub Enterprise.',
+            'dockerinventory'
+        ),
+        host_placeholder: 'ghcr.io',
+        port_placeholder: '443',
+    }, with_context = false) }}
+{% endif %}
+{{ fields.textField('username', item.fields['username'] ?? '', __('Utilisateur', 'dockerinventory'), {
+    helper: is_gitlab
+        ? __('Nom du jeton de déploiement ou du compte ; vide pour les projets publics.', 'dockerinventory')
+        : __('Compte GitHub du jeton ; vide pour les images publiques.', 'dockerinventory'),
+}) }}
+{{ fields.passwordField('api_key', '', __('Jeton', 'dockerinventory'), {
+    clearable: false,
+    helper: key_helper,
+}) }}
+{% if has_api_key %}
+    {{ fields.dropdownYesNo('_clear_api_key', 0, __('Effacer le jeton', 'dockerinventory'), {
+        helper: __('Oui : le jeton enregistré est supprimé (images publiques seulement).', 'dockerinventory'),
+    }) }}
+{% endif %}
+{% if is_gitlab %}
+    {{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0,
+        __('Utiliser HTTP (sans chiffrement)', 'dockerinventory'), {
+        helper: __('Déconseillé : le jeton circule alors en clair.', 'dockerinventory'),
+    }) }}
+{% endif %}

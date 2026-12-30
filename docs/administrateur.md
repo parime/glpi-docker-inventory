@@ -3,7 +3,7 @@
 [🇬🇧 English](en/administrator.md) · [Retour au README](../README.md)
 
 Pour la personne qui installe le plugin, déclare les sources (Portainer, Docker Engine, What's Up
-Docker, Harbor, Kubernetes) et donne les droits. Tous les réglages sont dans **Configuration > Plugins >
+Docker, Harbor, GitLab, GHCR, Kubernetes) et donne les droits. Tous les réglages sont dans **Configuration > Plugins >
 Inventaire Docker** (droit de configuration de GLPI), en cinq onglets : **Connexions Docker**,
 **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**
 et **Certificats TLS**. Les poids du **score de santé** s'ouvrent depuis l'onglet des connexions. Il n'y a pas d'autre menu de réglage, et rien de l'exploitation :
@@ -19,6 +19,7 @@ accès à Internet).
 - [Connexion Docker Engine](#connexion-docker-engine)
 - [Connexion What's Up Docker](#connexion-whats-up-docker)
 - [Connexion Harbor (versions et vulnérabilités)](#connexion-harbor-versions-et-vulnérabilités)
+- [Connexions GitLab Container Registry et GHCR](#connexions-gitlab-container-registry-et-ghcr)
 - [Connexion Kubernetes](#connexion-kubernetes)
 - [Registres maîtrisés](#registres-maîtrisés)
 - [Fin de support des images](#fin-de-support-des-images)
@@ -99,6 +100,7 @@ Le plugin n'envoie que des requêtes de lecture (`GET`). Utilisez toujours un co
 | Docker Engine | Pas de compte en lecture seule : proxy limité aux lectures utiles, ou certificat client propre à GLPI ([Connexion Docker Engine](#connexion-docker-engine)) |
 | What's Up Docker | Utilisateur et mot de passe seulement si WUD demande une authentification |
 | Harbor | **Compte robot** en lecture seule : lecture des projets, dépôts et artefacts, *pull* pour la liste des tags ; aucun droit d'écriture, de suppression ni de lancement d'analyse. Pour le [détail des vulnérabilités](#connexion-harbor-versions-et-vulnérabilités) (facultatif) : lecture d'« Artifact Addition » en plus |
+| GitLab, GHCR | Jeton de portée `read_registry` (GitLab) ou `read:packages` (GHCR) ; aucun pour des images publiques |
 | Falco | Compte de Falcosidekick-UI ; elle n'en a qu'un, sans rôle de lecture seule : voir [Connexion Falco](#connexion-falco-alertes-dexécution) |
 | Kubernetes | Compte de service limité à `get`, `list`, `watch` ([manifeste](#connexion-kubernetes)) ; une règle de plus pour mesurer la [consommation](#dimensionnement--ressources-réservées-et-consommées) (facultatif) |
 
@@ -357,6 +359,33 @@ vulnérabilités corrigibles du résumé d'analyse.
 
 > Écrit d'après la documentation publique de l'API de Harbor 2.x et un faux Harbor
 > (`tests/mock-harbor`) ; à valider sur un vrai Harbor 2.x.
+
+## Connexions GitLab Container Registry et GHCR
+
+Dernières versions des images de vos projets GitLab ou de GitHub, sans What's Up Docker (#79) : le plugin lit la liste
+des tags des images qui tournent, par la même API que les autres registres, et remplit **Versions des images**.
+
+1. **Un jeton en lecture**, inutile si les images sont publiques :
+   - **GitLab** : un [jeton de déploiement](https://docs.gitlab.com/user/project/deploy_tokens/), de projet ou de groupe,
+     de seule portée `read_registry`
+     ([authentification](https://docs.gitlab.com/user/packages/container_registry/authenticate_with_container_registry/)) ;
+   - **GHCR** : un jeton personnel « classic » de seule portée `read:packages`
+     ([documentation de GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)).
+2. **Configuration > Plugins > Inventaire Docker**, onglet **Connexions Docker**, « Ajouter une connexion », choisir
+   **GitLab Container Registry** ou **GitHub Container Registry**.
+   - GitLab : **Adresse de GitLab** (`gitlab.example.org`) et **Hôte dans les images** (`registry.example.org`, ou
+     `gitlab.example.org:5050`). GitLab.com : `gitlab.com` et `registry.gitlab.com`.
+   - GHCR : `ghcr.io`, ou `containers.` suivi du nom de votre GitHub Enterprise.
+   - **Utilisateur** (nom du jeton de déploiement, ou compte GitHub) et **jeton**, chiffré et jamais réaffiché.
+3. « **Tester la connexion** ». Lecture toutes les heures (`registrycheck`), ou tout de suite par « **Lire maintenant** »
+   dans **Parc > Inventaire Docker > Services**.
+
+- Le compte n'est envoyé qu'à GitLab (ou à GHCR), qui délivre un jeton court de lecture ; il n'est jamais envoyé au
+  registre lui-même, ni à un autre serveur que l'adresse saisie.
+- Rien n'est lu sur `ghcr.io` ou GitLab.com tant qu'aucune connexion n'est déclarée, même pour une image publique.
+- Non lus, car ces registres ne les donnent pas par cette API ou demandent un jeton bien plus large : dates de
+  publication, vulnérabilités, signatures, empreinte de la dernière version.
+- Une image de plus de 10 000 tags n'est pas comparée : la liste serait incomplète, et la dernière version fausse.
 
 ## Connexion Kubernetes
 
@@ -992,7 +1021,7 @@ versions majeures disponibles, fins de support, services retirés. **Désactivé
 | `proxmoximport` | toutes les heures | Conteneurs LXC de Proxmox VE |
 | `falcoimport` | toutes les heures | Alertes d'exécution de Falco |
 | `wudimport` | toutes les heures | Lecture de WUD |
-| `registrycheck` | toutes les heures | Versions par Docker Hub et Harbor (sans WUD) |
+| `registrycheck` | toutes les heures | Versions par Docker Hub, Harbor, GitLab et GHCR (sans WUD) |
 | `harborimport` | toutes les heures | Projets, artefacts et vulnérabilités Harbor |
 | `lifecyclecheck` | une fois par jour | Fin de support (si activée) |
 | `exploitsignals` | une fois par jour | Catalogue CISA KEV et scores EPSS (désactivée par défaut) |

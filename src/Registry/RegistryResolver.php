@@ -22,8 +22,8 @@ namespace GlpiPlugin\Dockerinventory\Registry;
 use GlpiPlugin\Dockerinventory\Wud\WudMapper;
 
 /**
- * Registre d'une image de service : Docker Hub, l'un des Harbor déclarés (par l'hôte du registre
- * dans la référence de l'image), ou inconnu. Fonctions pures, sans GLPI.
+ * Registre d'une image de service : Docker Hub, l'un des registres déclarés (Harbor, GitLab, GHCR), par
+ * l'hôte du registre dans la référence de l'image, ou inconnu. Fonctions pures, sans GLPI.
  *
  * @phpstan-type HarborTarget array{id: int, host: string, entities: list<int>}
  * @phpstan-type Resolved array{kind: string, host: string, repository: string, connection_id: int}

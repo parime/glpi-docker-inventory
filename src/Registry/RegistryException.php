@@ -23,7 +23,7 @@ use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Compat\HttpFailureCodes;
 
 /**
- * Échec d'un appel à un registre (Docker Hub, Harbor). Le message est un code stable (constantes
+ * Échec d'un appel à un registre (Docker Hub, Harbor, GitLab, GHCR). Le message est un code stable (constantes
  * ci-dessous), jamais le texte de l'exception d'origine : il ne peut contenir ni le mot de passe
  * du compte robot ni une réponse arbitraire du serveur.
  */
@@ -42,13 +42,19 @@ final class RegistryException extends \RuntimeException
     public const UNEXPECTED = 'registry_unexpected';
     public const UNREACHABLE = 'registry_unreachable';
 
-    /** Pas une erreur d'appel : registre de l'image inconnu du plugin (ni Docker Hub ni Harbor). */
+    /** Pas une erreur d'appel : registre de l'image inconnu du plugin (ni Docker Hub, ni une connexion). */
     public const UNKNOWN_REGISTRY = 'registry_unknown';
 
-    /** Pas une erreur d'appel : registre privé (401) sans identifiants sur la connexion Harbor. */
+    /** Pas une erreur d'appel : registre privé (401) sans identifiants sur la connexion. */
     public const NO_CREDENTIALS = 'registry_no_credentials';
 
-    /** Pas une erreur d'appel : Docker Hub non interrogé (limite atteinte ou injoignable). */
+    /** Le registre renvoie vers un autre serveur de jetons que celui de la connexion : compte non envoyé. */
+    public const OTHER_AUTHORITY = 'registry_other_authority';
+
+    /** Liste de tags trop longue pour en tirer une dernière version sûre. */
+    public const TOO_MANY_TAGS = 'registry_too_many_tags';
+
+    /** Pas une erreur d'appel : registre non interrogé (limite atteinte, ou Docker Hub injoignable). */
     public const SKIPPED = 'registry_skipped';
 
     /** Codes HTTP lus dans le message du client, dans l'ordre d'examen (voir Http::failureCode()). */

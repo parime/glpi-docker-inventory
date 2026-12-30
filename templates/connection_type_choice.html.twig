@@ -100,6 +100,38 @@
         </div>
         <div class="col-md-6 col-xl-3">
             <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
+               href="{{ form_url }}?type=gitlab">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="avatar bg-orange text-white me-3">
+                            <i class="ti ti-brand-gitlab fs-2" aria-hidden="true"></i>
+                        </span>
+                        <h2 class="h4 card-title mb-0">GitLab Container Registry</h2>
+                    </div>
+                    <p class="text-muted mb-0">
+                        {{ __('Dernières versions des images de vos projets GitLab, sans WUD.', 'dockerinventory') }}
+                    </p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
+               href="{{ form_url }}?type=ghcr">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="avatar bg-dark text-white me-3">
+                            <i class="ti ti-brand-github fs-2" aria-hidden="true"></i>
+                        </span>
+                        <h2 class="h4 card-title mb-0">GitHub Container Registry</h2>
+                    </div>
+                    <p class="text-muted mb-0">
+                        {{ __('Dernières versions des images de ghcr.io, publiques ou privées.', 'dockerinventory') }}
+                    </p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
                href="{{ form_url }}?type=kubernetes">
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2">

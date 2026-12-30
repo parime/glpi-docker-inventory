@@ -3,7 +3,7 @@
 [🇫🇷 Français](../administrateur.md) · [Back to the README](../../README.en.md)
 
 For the person who installs the plugin, declares the sources (Portainer, Docker Engine, What's Up
-Docker, Harbor, Kubernetes) and grants the rights. All settings are in **Setup > Plugins > Docker Inventory** (GLPI
+Docker, Harbor, GitLab, GHCR, Kubernetes) and grants the rights. All settings are in **Setup > Plugins > Docker Inventory** (GLPI
 setup right), in six tabs: **Docker connections**, **Managed registries**, **End-of-support
 mappings**, **Known exploitation**, **TLS certificates** and **Score**. There is no other settings menu, and nothing operational:
 on-click readings ("Read now", "Update now", "Download now") are in **Assets > Docker Inventory**,
@@ -17,6 +17,7 @@ and the latest release on GitHub (the check can be turned off on a server withou
 - [Docker Engine connection](#docker-engine-connection)
 - [What's Up Docker connection](#whats-up-docker-connection)
 - [Harbor connection (versions and vulnerabilities)](#harbor-connection-versions-and-vulnerabilities)
+- [GitLab Container Registry and GHCR connections](#gitlab-container-registry-and-ghcr-connections)
 - [Kubernetes connection](#kubernetes-connection)
 - [Managed registries](#managed-registries)
 - [Image end of support](#image-end-of-support)
@@ -96,6 +97,7 @@ The plugin only sends read requests (`GET`). Always use an account dedicated to 
 | Docker Engine | No read-only account: proxy limited to the useful reads, or a client certificate dedicated to GLPI ([Docker Engine connection](#docker-engine-connection)) |
 | What's Up Docker | User and password only if WUD requires authentication |
 | Harbor | Read-only **robot account**: read projects, repositories and artifacts, *pull* for the tag list; no write, delete or scan right. For [vulnerability details](#harbor-connection-versions-and-vulnerabilities) (optional): read "Artifact Addition" too |
+| GitLab, GHCR | Token with the `read_registry` (GitLab) or `read:packages` (GHCR) scope; none for public images |
 | Falco | Falcosidekick-UI account; there is only one, without a read-only role: see [Falco connection](#falco-connection-runtime-alerts) |
 | Kubernetes | Service account limited to `get`, `list`, `watch` ([manifest](#kubernetes-connection)); one more rule to measure [usage](#sizing-reserved-and-used-resources) (optional) |
 
@@ -351,6 +353,33 @@ vulnerabilities of the scan overview.
 
 > Written from the public Harbor 2.x API documentation and a fake Harbor (`tests/mock-harbor`);
 > to be validated on a real Harbor 2.x.
+
+## GitLab Container Registry and GHCR connections
+
+Latest versions of the images of your GitLab projects or from GitHub, without What's Up Docker (#79): the plugin reads
+the tag list of the running images, through the same API as the other registries, and fills **Image versions**.
+
+1. **A read token**, not needed if the images are public:
+   - **GitLab**: a [deploy token](https://docs.gitlab.com/user/project/deploy_tokens/), of a project or a group, with the
+     `read_registry` scope only
+     ([authentication](https://docs.gitlab.com/user/packages/container_registry/authenticate_with_container_registry/));
+   - **GHCR**: a personal access token (classic) with the `read:packages` scope only
+     ([GitHub documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)).
+2. **Setup > Plugins > Docker Inventory**, **Docker connections** tab, "Add a connection", choose **GitLab Container
+   Registry** or **GitHub Container Registry**.
+   - GitLab: **GitLab address** (`gitlab.example.org`) and **Host in images** (`registry.example.org`, or
+     `gitlab.example.org:5050`). GitLab.com: `gitlab.com` and `registry.gitlab.com`.
+   - GHCR: `ghcr.io`, or `containers.` followed by the name of your GitHub Enterprise.
+   - **User** (deploy token name, or GitHub account) and **token**, encrypted and never displayed again.
+3. "**Test the connection**". Read every hour (`registrycheck`), or at once with "**Read now**" in **Assets > Docker
+   Inventory > Services**.
+
+- The account is only sent to GitLab (or GHCR), which issues a short-lived read token; it is never sent to the registry
+  itself, nor to any server other than the address entered.
+- Nothing is read from `ghcr.io` or GitLab.com until a connection is declared, even for a public image.
+- Not read, because these registries do not give them through this API or require a much broader token: publication
+  dates, vulnerabilities, signatures, digest of the latest version.
+- An image with more than 10,000 tags is not compared: the list would be incomplete, and the latest version wrong.
 
 ## Kubernetes connection
 
@@ -965,7 +994,7 @@ versions, ends of support, retired services. **Disabled by default.**
 | `proxmoximport` | every hour | Proxmox VE LXC containers |
 | `falcoimport` | every hour | Falco runtime alerts |
 | `wudimport` | every hour | WUD read |
-| `registrycheck` | every hour | Versions from Docker Hub and Harbor (without WUD) |
+| `registrycheck` | every hour | Versions from Docker Hub, Harbor, GitLab and GHCR (without WUD) |
 | `harborimport` | every hour | Harbor projects, artifacts and vulnerabilities |
 | `lifecyclecheck` | once a day | End of support (if enabled) |
 | `exploitsignals` | once a day | CISA KEV catalog and EPSS scores (disabled by default) |

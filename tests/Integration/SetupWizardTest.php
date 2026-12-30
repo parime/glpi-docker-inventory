@@ -240,7 +240,7 @@ final class SetupWizardTest extends TestCase
             ],
             SetupWizard::ENGINE_TYPES
         );
-        $this->assertSame([Connection::TYPE_HARBOR, Connection::TYPE_WUD], SetupWizard::REGISTRY_TYPES);
+        $this->assertSame([...Connection::REGISTRY_TYPES, Connection::TYPE_WUD], SetupWizard::REGISTRY_TYPES);
         $this->assertSame([
             Connection::TYPE_PORTAINER  => Installer::CRON_NAME,
             Connection::TYPE_DOCKER     => Installer::CRON_DOCKER,
@@ -249,6 +249,8 @@ final class SetupWizardTest extends TestCase
             Connection::TYPE_PROXMOX    => Installer::CRON_PROXMOX,
             Connection::TYPE_WUD        => Installer::CRON_WUD,
             Connection::TYPE_HARBOR     => Installer::CRON_HARBOR,
+            Connection::TYPE_GITLAB     => Installer::CRON_REGISTRY,
+            Connection::TYPE_GHCR       => Installer::CRON_REGISTRY,
             Connection::TYPE_FALCO      => Installer::CRON_FALCO,
         ], SetupWizard::IMPORT_TASKS);
         $this->assertSame(Connection::SUCCESS_STATUSES, SetupWizard::IMPORT_SUCCESS);

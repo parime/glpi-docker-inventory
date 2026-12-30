@@ -229,7 +229,7 @@ dockerinventory/
     ├── security/setup.php     jeu de données des contrôles de sécurité communs
     ├── mock-portainer/        faux Portainer (Python) et jeu de données fictif
     ├── mock-wud/              faux WUD (Python, format WUD 8.x) et jeu de données fictif
-    ├── mock-registry/         faux registre (Python) : tags façon Docker Hub, /v2/.../tags/list façon Harbor
+    ├── mock-registry/         faux registre (Python) : tags façon Docker Hub, /v2/.../tags/list façon Harbor, GitLab et GHCR
     ├── mock-harbor/           faux Harbor 2.x (Python) : projets, dépôts, artefacts, analyses, tags
     ├── mock-kubernetes/       faux API Kubernetes (Python, HTTPS facultatif) : listes paginées, 403, 429
     └── mock-lifecycle/        fausse source des cycles de vie (Python, API v1 et ancienne API), dates
@@ -655,6 +655,13 @@ dockerinventory/
   d'analyse.
 - Ordre de priorité (`ExploitCatalog::imageKey()`, `findingKey()`) : exploitée activement, puis
   gravité, puis exposition la plus large des services rattachés (images) ou EPSS (vulnérabilités).
+
+## GitLab Container Registry et GHCR (#79)
+
+- Lus par `RegistryImporter`, comme Harbor, mais pour leurs tags seulement (`Connection::REGISTRY_TYPES`).
+- Le registre est interrogé sans compte ; son défi `Bearer` donne le serveur de jetons, qui reçoit le compte seulement
+  s'il est de même origine que l'adresse saisie. Portée demandée : toujours `repository:<dépôt>:pull`.
+- Pages de 1 000 tags (`n`, `last`), 10 au plus ; au-delà, « non vérifiée » plutôt qu'une dernière version fausse.
 
 ## Moteur Docker joint directement (#79)
 

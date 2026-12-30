@@ -92,7 +92,7 @@ final class RegistryImporterTest extends TestCase
         // place de celle du test (rétablies dans tearDown()).
         foreach (
             $DB->request(['SELECT' => ['id'], 'FROM' => Connection::getTable(), 'WHERE' => [
-                'type' => Connection::TYPE_HARBOR, 'is_active' => 1, ['NOT' => ['id' => $this->harborId]],
+                'type' => Connection::REGISTRY_TYPES, 'is_active' => 1, ['NOT' => ['id' => $this->harborId]],
             ]]) as $row
         ) {
             $this->otherHarbors[] = (int) $row['id'];
@@ -452,6 +452,85 @@ final class RegistryImporterTest extends TestCase
         $this->assertSame([], Connection::unusedHarborHosts($report, $this->harborId + 1));
         $message = $this->connection($this->harborId)->importMessage($report);
         $this->assertStringContainsString('autre.exemple.test/', $message);
+    }
+
+    public function testGitlabConnectionGivesTheVersions(): void
+    {
+        $this->connection($this->harborId)->update(['id' => $this->harborId, 'is_active' => 0]);
+        $input = [
+            'name'        => 'GitLab PHPUnit',
+            'type'        => Connection::TYPE_GITLAB,
+            'entities_id' => $this->entityId,
+            'host'        => 'gitlab.exemple.test',
+            'username'    => 'lecture',
+            'api_key'     => self::PASSWORD,
+        ];
+        $this->assertFalse((new Connection())->add($input), 'hôte du registre obligatoire');
+        $id = (int) (new Connection())->add($input + ['registry_host' => 'registry.exemple.test:5000']);
+        $this->assertGreaterThan(0, $id);
+        try {
+            $gitlab = $this->connection($id);
+            $this->assertSame(RegistryClient::KIND_GITLAB, $gitlab->getRegistryClient()->kind());
+            // Autre registre : le jeton est à saisir de nouveau, comme pour une autre adresse.
+            $other = ['id' => $id, 'registry_host' => 'ailleurs.exemple.test', 'api_key' => ''];
+            $this->assertFalse($gitlab->update($other));
+            $this->assertFalse($gitlab->update(['id' => $id, 'registry_host' => '']));
+
+            $calls = 0;
+            $transport = function () use (&$calls): string {
+                $calls++;
+
+                return $this->hubFailure === null
+                    ? '{"tags": ["1.9.0", "1.10.0"]}'
+                    : throw new \RuntimeException($this->hubFailure);
+            };
+            $importer = static fn (): RegistryImporter => new RegistryImporter(
+                static fn (?Connection $registry): RegistryClient => $registry === null
+                    ? RegistryClient::dockerHub('https://hub.exemple.test', static fn (): string => '{"results": []}')
+                    : RegistryClient::gitlab(
+                        'https://registry.exemple.test:5000',
+                        'https://gitlab.exemple.test',
+                        '',
+                        '',
+                        $transport
+                    )
+            );
+            $report = $importer()->run();
+            $api = $this->versions()['boutique_api'];
+            $this->assertSame('1.10.0', $api['latest_tag']);
+            $this->assertSame($id, (int) $api['plugin_dockerinventory_connections_id']);
+            $saved = $this->connection($id);
+            $this->assertSame(Connection::STATUS_OK, (int) $saved->fields['last_import_status']);
+            $this->assertStringContainsString((string) $report['checked'], $saved->importMessage($report));
+            $this->assertGreaterThan(1, $calls);
+
+            // Limite atteinte : plus d'appel à ce registre pendant la vérification.
+            $calls = 0;
+            $this->hubFailure = 'HTTP 429 returned';
+            $importer()->run();
+            $this->assertSame(1, $calls);
+
+            ob_start();
+            $this->connection($id)->showForm($id);
+            $html = (string) ob_get_clean();
+            $this->assertStringContainsString('registry.exemple.test:5000/', $html);
+            $this->assertStringNotContainsString(self::PASSWORD, $html);
+        } finally {
+            (new Connection())->delete(['id' => $id], true);
+        }
+    }
+
+    public function testGhcrConnectionForm(): void
+    {
+        ob_start();
+        (new Connection())->showForm(-1, ['type' => Connection::TYPE_GHCR]);
+        $html = (string) ob_get_clean();
+        $this->assertStringContainsString('ghcr.io', $html);
+        $this->assertDoesNotMatchRegularExpression('/name=[\'"](allow_http|registry_host|ticket_enabled)[\'"]/', $html);
+        $ghcr = new Connection();
+        $ghcr->fields = ['type' => Connection::TYPE_GHCR, 'url' => 'https://ghcr.io', 'api_key' => ''];
+        $this->assertSame(RegistryClient::KIND_GHCR, $ghcr->getRegistryClient()->kind());
+        $this->assertTrue($ghcr->isTagRegistry());
     }
 
     public function testHarborTestConnection(): void

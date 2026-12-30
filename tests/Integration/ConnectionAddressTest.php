@@ -90,6 +90,7 @@ final class ConnectionAddressTest extends TestCase
                 'https://portainer.exemple.test:9443/portainer'],
             Connection::TYPE_WUD        => ['192.0.2.20', '3000', '', 'https://192.0.2.20:3000'],
             Connection::TYPE_TRAEFIK    => ['traefik.exemple.test', '', '', 'https://traefik.exemple.test'],
+            Connection::TYPE_GHCR       => ['ghcr.io', '', '', 'https://ghcr.io'],
             Connection::TYPE_FALCO      => ['falco.exemple.test', '2802', '', 'https://falco.exemple.test:2802'],
             Connection::TYPE_KUBERNETES => ['2001:db8::6', '6443', '/k8s/clusters/c-ab12',
                 'https://[2001:db8::6]:6443/k8s/clusters/c-ab12'],
@@ -139,7 +140,7 @@ final class ConnectionAddressTest extends TestCase
     public function testSavedSecretStaysWithItsServer(): void
     {
         $types = [Connection::TYPE_PORTAINER, Connection::TYPE_WUD, Connection::TYPE_HARBOR,
-            Connection::TYPE_KUBERNETES, Connection::TYPE_TRAEFIK, Connection::TYPE_FALCO];
+            Connection::TYPE_KUBERNETES, Connection::TYPE_TRAEFIK, Connection::TYPE_FALCO, Connection::TYPE_GHCR];
         foreach ($types as $type) {
             $id = $this->add([
                 'type'    => $type,

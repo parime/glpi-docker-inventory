@@ -112,7 +112,7 @@ final class EngineClientTest extends TestCase
         yield 'certificat client absent' => [$curl, EngineException::CERTIFICATE];
         yield '403' => ['HTTP 403 returned for "https://x/info".', EngineException::FORBIDDEN];
         yield '401' => ['HTTP 401 returned for "https://x/info".', EngineException::UNAUTHORIZED];
-        yield 'conteneur sans cgroup' => ['HTTP 409 returned for "https://x/containers/a/stats".', EngineException::NOT_FOUND];
+        yield 'conteneur sans cgroup' => ['HTTP 409 returned for "https://x/stats".', EngineException::NOT_FOUND];
         yield 'réseau' => ['Connection refused', EngineException::UNREACHABLE];
         yield 'réseau privé' => ['IP "192.0.2.1" is blocked for "https://x".', EngineException::PRIVATE_NETWORK];
     }

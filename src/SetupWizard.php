@@ -65,7 +65,7 @@ final class SetupWizard
     public const ENGINE_TYPES = ['portainer', 'docker', 'kubernetes', 'glpi_agent', 'proxmox'];
 
     /** Types de connexion des registres d'images (facultatifs). */
-    public const REGISTRY_TYPES = ['harbor', 'wud'];
+    public const REGISTRY_TYPES = ['harbor', 'gitlab', 'ghcr', 'wud'];
 
     /** Tâche planifiée qui lit chaque type de connexion (toutes horaires). */
     public const IMPORT_TASKS = [
@@ -76,6 +76,8 @@ final class SetupWizard
         'proxmox'    => 'proxmoximport',
         'wud'        => 'wudimport',
         'harbor'     => 'harborimport',
+        'gitlab'     => 'registrycheck',
+        'ghcr'       => 'registrycheck',
         'falco'      => 'falcoimport',
     ];
 
