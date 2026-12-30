@@ -477,11 +477,11 @@ msgstr "Hôte dans les images"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
-"test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images "
+"(registry.exemple.test:5000/...)."
 msgstr ""
-"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
-"test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images "
+"(registry.exemple.test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2198,11 +2198,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
-"test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, "
+"registry.exemple.test/outils/api)."
 msgstr ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
-"test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, "
+"registry.exemple.test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -6457,7 +6457,9 @@ msgstr "« Ouvrir » mène à la première tâche à régler."
 msgid ""
 "Secrets en clair dans les variables d’environnement : recherchés sur %1$d "
 "connexion(s) sur %2$d."
-msgstr "Secrets en clair dans les variables d’environnement : recherchés sur %1$d connexion(s) sur %2$d."
+msgstr ""
+"Secrets en clair dans les variables d’environnement : recherchés sur %1$d "
+"connexion(s) sur %2$d."
 
 #: templates/hardening.html.twig
 msgid "Choisir dans les connexions"
@@ -6479,13 +6481,17 @@ msgstr "Variables qui ne sont plus signalées"
 msgid ""
 "Variables d’environnement examinées à chaque import : noms seulement, jamais "
 "les valeurs."
-msgstr "Variables d’environnement examinées à chaque import : noms seulement, jamais les valeurs."
+msgstr ""
+"Variables d’environnement examinées à chaque import : noms seulement, jamais "
+"les valeurs."
 
 #: templates/hardening_tab.html.twig
 msgid ""
 "Variables d’environnement non examinées : l’option de la connexion est "
 "désactivée."
-msgstr "Variables d’environnement non examinées : l’option de la connexion est désactivée."
+msgstr ""
+"Variables d’environnement non examinées : l’option de la connexion est "
+"désactivée."
 
 #: templates/hardening_tab.html.twig
 msgid "Ticket « secret en clair »"
@@ -6499,19 +6505,25 @@ msgstr "Secrets en clair"
 msgid ""
 "Avec cette option, chaque import lit en mémoire les variables "
 "d’environnement des services."
-msgstr "Avec cette option, chaque import lit en mémoire les variables d’environnement des services."
+msgstr ""
+"Avec cette option, chaque import lit en mémoire les variables "
+"d’environnement des services."
 
 #: templates/connection_form.html.twig
 msgid ""
 "Seuls le nom des variables suspectes et la raison sont enregistrés, jamais "
 "une valeur."
-msgstr "Seuls le nom des variables suspectes et la raison sont enregistrés, jamais une valeur."
+msgstr ""
+"Seuls le nom des variables suspectes et la raison sont enregistrés, jamais "
+"une valeur."
 
 #: templates/connection_form.html.twig
 msgid ""
 "Ces noms sont visibles des personnes qui voient les services. La désactiver "
 "retire les constats."
-msgstr "Ces noms sont visibles des personnes qui voient les services. La désactiver retire les constats."
+msgstr ""
+"Ces noms sont visibles des personnes qui voient les services. La désactiver "
+"retire les constats."
 
 #: templates/connection_form.html.twig
 msgid "Signaler les secrets en clair dans les variables"
@@ -6521,7 +6533,9 @@ msgstr "Signaler les secrets en clair dans les variables"
 msgid ""
 "Désactivé par défaut. Aucun droit de plus : le contenu des secrets n’est "
 "jamais lu."
-msgstr "Désactivé par défaut. Aucun droit de plus : le contenu des secrets n’est jamais lu."
+msgstr ""
+"Désactivé par défaut. Aucun droit de plus : le contenu des secrets n’est "
+"jamais lu."
 
 #: templates/connection_form.html.twig
 msgid "Avant d’activer"
@@ -6530,13 +6544,16 @@ msgstr "Avant d’activer"
 #: templates/connection_form.html.twig
 msgid ""
 "Avec « haute », un secret en clair signalé donne aussi un ticket par service."
-msgstr "Avec « haute », un secret en clair signalé donne aussi un ticket par service."
+msgstr ""
+"Avec « haute », un secret en clair signalé donne aussi un ticket par service."
 
 #: templates/env_ticket_content.html.twig
 msgid ""
 "Des variables d’environnement de ce service semblent contenir un secret "
 "écrit en clair."
-msgstr "Des variables d’environnement de ce service semblent contenir un secret écrit en clair."
+msgstr ""
+"Des variables d’environnement de ce service semblent contenir un secret "
+"écrit en clair."
 
 #: templates/env_ticket_content.html.twig
 msgid "Toute personne qui lit la configuration du service peut le voir."
@@ -6546,12 +6563,15 @@ msgstr "Toute personne qui lit la configuration du service peut le voir."
 msgid ""
 "Déplacer chaque secret dans un secret Docker ou Kubernetes, puis le "
 "renouveler : il a pu être lu."
-msgstr "Déplacer chaque secret dans un secret Docker ou Kubernetes, puis le renouveler : il a pu être lu."
+msgstr ""
+"Déplacer chaque secret dans un secret Docker ou Kubernetes, puis le "
+"renouveler : il a pu être lu."
 
 #: templates/env_ticket_content.html.twig
 msgid ""
 "Le plugin ne conserve jamais la valeur, seulement le nom de la variable."
-msgstr "Le plugin ne conserve jamais la valeur, seulement le nom de la variable."
+msgstr ""
+"Le plugin ne conserve jamais la valeur, seulement le nom de la variable."
 
 #: src/Connection.php:295
 msgid "Secrets en clair signalés"
@@ -6570,13 +6590,17 @@ msgstr "Secret en clair dans une variable d’environnement"
 msgid ""
 "Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais "
 "conservée ici."
-msgstr "Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais conservée ici."
+msgstr ""
+"Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais "
+"conservée ici."
 
 #: src/Hardening.php:241 src/RiskCombination.php:170
 msgid ""
 "Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), "
 "puis changer le secret."
-msgstr "Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), puis changer le secret."
+msgstr ""
+"Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), "
+"puis changer le secret."
 
 #: src/Hardening.php:301
 msgid "nom évocateur, valeur écrite en clair"
@@ -6594,7 +6618,9 @@ msgstr "mot de passe dans une adresse de connexion"
 msgid ""
 "Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé "
 "aggrave l’intrusion."
-msgstr "Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé aggrave l’intrusion."
+msgstr ""
+"Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé "
+"aggrave l’intrusion."
 
 #: src/RiskCombination.php:163
 msgid "Exposé avec un secret en clair"
@@ -6604,7 +6630,9 @@ msgstr "Exposé avec un secret en clair"
 msgid ""
 "Une intrusion dans ce service joignable donnerait aussitôt les secrets de "
 "ses variables."
-msgstr "Une intrusion dans ce service joignable donnerait aussitôt les secrets de ses variables."
+msgstr ""
+"Une intrusion dans ce service joignable donnerait aussitôt les secrets de "
+"ses variables."
 
 #: src/Ticket/EnvTickets.php:185
 #, php-format
@@ -6641,17 +6669,27 @@ msgstr "depuis la version %s"
 msgid "Voir la plateforme dans GLPI"
 msgstr "Voir la plateforme dans GLPI"
 
-msgid "Kubernetes, containerd et Docker Engine sont aussi lus pour les versions importées."
-msgstr "Kubernetes, containerd et Docker Engine sont aussi lus pour les versions importées."
+msgid ""
+"Kubernetes, containerd et Docker Engine sont aussi lus pour les versions "
+"importées."
+msgstr ""
+"Kubernetes, containerd et Docker Engine sont aussi lus pour les versions "
+"importées."
 
-msgid "Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs."
-msgstr "Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs."
+msgid ""
+"Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs."
+msgstr ""
+"Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs."
 
 msgid "Conforme"
 msgstr "Conforme"
 
-msgid "Aussi un ticket par connexion pour la plateforme (versions, décalage, API retirées)."
-msgstr "Aussi un ticket par connexion pour la plateforme (versions, décalage, API retirées)."
+msgid ""
+"Aussi un ticket par connexion pour la plateforme (versions, décalage, API "
+"retirées)."
+msgstr ""
+"Aussi un ticket par connexion pour la plateforme (versions, décalage, API "
+"retirées)."
 
 msgid "Plateforme"
 msgstr "Plateforme"
@@ -6665,11 +6703,17 @@ msgstr "Runtime de conteneurs"
 msgid "Plateforme : Kubernetes, runtime et Docker Engine"
 msgstr "Plateforme : Kubernetes, runtime et Docker Engine"
 
-msgid "Aucune version de plateforme relevée : elles le sont au prochain import."
-msgstr "Aucune version de plateforme relevée : elles le sont au prochain import."
+msgid ""
+"Aucune version de plateforme relevée : elles le sont au prochain import."
+msgstr ""
+"Aucune version de plateforme relevée : elles le sont au prochain import."
 
-msgid "Dates de fin de support non lues : la source des cycles de vie est désactivée."
-msgstr "Dates de fin de support non lues : la source des cycles de vie est désactivée."
+msgid ""
+"Dates de fin de support non lues : la source des cycles de vie est "
+"désactivée."
+msgstr ""
+"Dates de fin de support non lues : la source des cycles de vie est "
+"désactivée."
 
 msgid "Composant"
 msgstr "Composant"
@@ -6683,8 +6727,12 @@ msgstr "Décalage de version"
 msgid "Règle officielle : le kubelet n’est jamais plus récent que le serveur."
 msgstr "Règle officielle : le kubelet n’est jamais plus récent que le serveur."
 
-msgid "Retard admis : trois versions mineures (deux pour un kubelet antérieur à la 1.25)."
-msgstr "Retard admis : trois versions mineures (deux pour un kubelet antérieur à la 1.25)."
+msgid ""
+"Retard admis : trois versions mineures (deux pour un kubelet antérieur à la "
+"1.25)."
+msgstr ""
+"Retard admis : trois versions mineures (deux pour un kubelet antérieur à la "
+"1.25)."
 
 msgid "Politique de décalage de version de Kubernetes"
 msgstr "Politique de décalage de version de Kubernetes"
@@ -6710,11 +6758,19 @@ msgstr "champs gérés par un client"
 msgid "Aucune API retirée repérée dans les objets lus."
 msgstr "Aucune API retirée repérée dans les objets lus."
 
-msgid "Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les réappliquer."
-msgstr "Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les réappliquer."
+msgid ""
+"Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les "
+"réappliquer."
+msgstr ""
+"Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les "
+"réappliquer."
 
-msgid "Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas visible."
-msgstr "Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas visible."
+msgid ""
+"Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas "
+"visible."
+msgstr ""
+"Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas "
+"visible."
 
 msgid "Guide officiel de migration des API dépréciées"
 msgstr "Guide officiel de migration des API dépréciées"
@@ -6729,17 +6785,27 @@ msgstr "Plateforme à mettre à jour : %s"
 msgid "Namespaces Kubernetes : réseau et Pod Security"
 msgstr "Namespaces Kubernetes : réseau et Pod Security"
 
-msgid "L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est pas vérifié par ce plugin."
-msgstr "L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est pas vérifié par ce plugin."
+msgid ""
+"L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est "
+"pas vérifié par ce plugin."
+msgstr ""
+"L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est "
+"pas vérifié par ce plugin."
 
 msgid "Documentation Kubernetes"
 msgstr "Documentation Kubernetes"
 
-msgid "Refus par défaut : une politique vise tous les pods et ne permet rien, sans autre politique qui ouvre tout."
-msgstr "Refus par défaut : une politique vise tous les pods et ne permet rien, sans autre politique qui ouvre tout."
+msgid ""
+"Refus par défaut : une politique vise tous les pods et ne permet rien, sans "
+"autre politique qui ouvre tout."
+msgstr ""
+"Refus par défaut : une politique vise tous les pods et ne permet rien, sans "
+"autre politique qui ouvre tout."
 
-msgid "La couverture est calculée sur les étiquettes du modèle de pod des charges."
-msgstr "La couverture est calculée sur les étiquettes du modèle de pod des charges."
+msgid ""
+"La couverture est calculée sur les étiquettes du modèle de pod des charges."
+msgstr ""
+"La couverture est calculée sur les étiquettes du modèle de pod des charges."
 
 msgid "Pod Security"
 msgstr "Pod Security"
@@ -6760,7 +6826,8 @@ msgid "Non lu"
 msgstr "Non lu"
 
 msgid "Le compte ne peut pas lire les NetworkPolicy, ou leur lecture a échoué."
-msgstr "Le compte ne peut pas lire les NetworkPolicy, ou leur lecture a échoué."
+msgstr ""
+"Le compte ne peut pas lire les NetworkPolicy, ou leur lecture a échoué."
 
 msgid "Aucune"
 msgstr "Aucune"
@@ -6780,14 +6847,24 @@ msgstr "non"
 msgid "Aucune charge"
 msgstr "Aucune charge"
 
-msgid "Choisir la gravité des écarts liés au réseau et à Pod Security d’un namespace Kubernetes."
-msgstr "Choisir la gravité des écarts liés au réseau et à Pod Security d’un namespace Kubernetes."
+msgid ""
+"Choisir la gravité des écarts liés au réseau et à Pod Security d’un "
+"namespace Kubernetes."
+msgstr ""
+"Choisir la gravité des écarts liés au réseau et à Pod Security d’un "
+"namespace Kubernetes."
 
-msgid "Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à risque."
-msgstr "Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à risque."
+msgid ""
+"Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à "
+"risque."
+msgstr ""
+"Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à "
+"risque."
 
-msgid "Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
-msgstr "Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
+msgid ""
+"Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
+msgstr ""
+"Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
 
 msgid "Gravité des écarts de namespace"
 msgstr "Gravité des écarts de namespace"
@@ -6801,17 +6878,29 @@ msgstr "Gravités"
 msgid "Namespace sans politique réseau"
 msgstr "Namespace sans politique réseau"
 
-msgid "Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en entrée comme en sortie."
-msgstr "Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en entrée comme en sortie."
+msgid ""
+"Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en "
+"entrée comme en sortie."
+msgstr ""
+"Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en "
+"entrée comme en sortie."
 
-msgid "Créer une politique « refus par défaut », puis autoriser seulement les flux utiles."
-msgstr "Créer une politique « refus par défaut », puis autoriser seulement les flux utiles."
+msgid ""
+"Créer une politique « refus par défaut », puis autoriser seulement les flux "
+"utiles."
+msgstr ""
+"Créer une politique « refus par défaut », puis autoriser seulement les flux "
+"utiles."
 
 msgid "Trafic entrant non restreint"
 msgstr "Trafic entrant non restreint"
 
-msgid "Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les joindre."
-msgstr "Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les joindre."
+msgid ""
+"Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les "
+"joindre."
+msgstr ""
+"Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les "
+"joindre."
 
 msgid "Ajouter une politique d’entrée qui vise ces pods."
 msgstr "Ajouter une politique d’entrée qui vise ces pods."
@@ -6819,8 +6908,12 @@ msgstr "Ajouter une politique d’entrée qui vise ces pods."
 msgid "Trafic sortant non restreint"
 msgstr "Trafic sortant non restreint"
 
-msgid "Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent joindre tout."
-msgstr "Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent joindre tout."
+msgid ""
+"Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent "
+"joindre tout."
+msgstr ""
+"Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent "
+"joindre tout."
 
 msgid "Ajouter une politique de sortie qui vise ces pods."
 msgstr "Ajouter une politique de sortie qui vise ces pods."
@@ -6828,20 +6921,36 @@ msgstr "Ajouter une politique de sortie qui vise ces pods."
 msgid "Pod Security non imposé sur le namespace"
 msgstr "Pod Security non imposé sur le namespace"
 
-msgid "Aucun niveau baseline ou restricted imposé par étiquette : un réglage du cluster, non lu, peut s’appliquer."
-msgstr "Aucun niveau baseline ou restricted imposé par étiquette : un réglage du cluster, non lu, peut s’appliquer."
+msgid ""
+"Aucun niveau baseline ou restricted imposé par étiquette : un réglage du "
+"cluster, non lu, peut s’appliquer."
+msgstr ""
+"Aucun niveau baseline ou restricted imposé par étiquette : un réglage du "
+"cluster, non lu, peut s’appliquer."
 
-msgid "Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou restricted) sur le namespace."
-msgstr "Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou restricted) sur le namespace."
+msgid ""
+"Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou "
+"restricted) sur le namespace."
+msgstr ""
+"Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou "
+"restricted) sur le namespace."
 
 msgid "Exposé dans un namespace sans politique réseau"
 msgstr "Exposé dans un namespace sans politique réseau"
 
-msgid "Une intrusion dans ce service joignable pourrait atteindre librement les autres pods."
-msgstr "Une intrusion dans ce service joignable pourrait atteindre librement les autres pods."
+msgid ""
+"Une intrusion dans ce service joignable pourrait atteindre librement les "
+"autres pods."
+msgstr ""
+"Une intrusion dans ce service joignable pourrait atteindre librement les "
+"autres pods."
 
-msgid "Créer des politiques réseau dans le namespace, en commençant par un refus par défaut."
-msgstr "Créer des politiques réseau dans le namespace, en commençant par un refus par défaut."
+msgid ""
+"Créer des politiques réseau dans le namespace, en commençant par un refus "
+"par défaut."
+msgstr ""
+"Créer des politiques réseau dans le namespace, en commençant par un refus "
+"par défaut."
 
 msgid "Bancs de conformité"
 msgstr "Bancs de conformité"
@@ -6856,8 +6965,10 @@ msgstr "En échec : %d"
 msgid "Voir le détail des contrôles"
 msgstr "Voir le détail des contrôles"
 
-msgid "Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
-msgstr "Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
+msgid ""
+"Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
+msgstr ""
+"Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
 
 msgid "Lancez l’outil sur l’hôte ou le cluster, puis déposez son rapport ici."
 msgstr "Lancez l’outil sur l’hôte ou le cluster, puis déposez son rapport ici."
@@ -6865,8 +6976,10 @@ msgstr "Lancez l’outil sur l’hôte ou le cluster, puis déposez son rapport 
 msgid "Corrigez les contrôles en échec, puis importez un nouveau rapport."
 msgstr "Corrigez les contrôles en échec, puis importez un nouveau rapport."
 
-msgid "Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
-msgstr "Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
+msgid ""
+"Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
+msgstr ""
+"Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
 
 msgid "Rapport (JSON)"
 msgstr "Rapport (JSON)"
@@ -6883,8 +6996,12 @@ msgstr "Kubescape : un cluster. Les deux autres : un hôte ou un nœud."
 msgid "Taux : contrôles conformes parmi les conformes et les en échec."
 msgstr "Taux : contrôles conformes parmi les conformes et les en échec."
 
-msgid "Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en échec."
-msgstr "Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en échec."
+msgid ""
+"Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en "
+"échec."
+msgstr ""
+"Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en "
+"échec."
 
 msgid "Aucun rapport importé."
 msgstr "Aucun rapport importé."
@@ -6948,25 +7065,43 @@ msgstr "Historique des imports (%d)"
 msgid "Rapport supprimé."
 msgstr "Rapport supprimé."
 
-msgid "Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench ou de Kubescape attendue."
-msgstr "Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench ou de Kubescape attendue."
+msgid ""
+"Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench "
+"ou de Kubescape attendue."
+msgstr ""
+"Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench "
+"ou de Kubescape attendue."
 
 #, php-format
 msgid "Le rapport compte plus de %d contrôles."
 msgstr "Le rapport compte plus de %d contrôles."
 
-msgid "Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en un."
-msgstr "Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en un."
+msgid ""
+"Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en "
+"un."
+msgstr ""
+"Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en "
+"un."
 
-msgid "Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un nœud : choisissez-en un."
-msgstr "Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un nœud : choisissez-en un."
+msgid ""
+"Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un "
+"nœud : choisissez-en un."
+msgstr ""
+"Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un "
+"nœud : choisissez-en un."
 
 #, php-format
 msgid "Rapport importé : %1$s, %2$d contrôles en échec."
 msgstr "Rapport importé : %1$s, %2$d contrôles en échec."
 
-msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
-msgstr "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
+msgid ""
+"Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de "
+"nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert "
+"qu'au serveur pour lequel il a été saisi."
+msgstr ""
+"Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de "
+"nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert "
+"qu'au serveur pour lequel il a été saisi."
 
 msgid "Score de santé"
 msgstr "Score de santé"
@@ -6977,8 +7112,12 @@ msgid_plural "%d services"
 msgstr[0] "%d service"
 msgstr[1] "%d services"
 
-msgid "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
-msgstr "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
+msgid ""
+"De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour "
+"voir quoi corriger."
+msgstr ""
+"De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour "
+"voir quoi corriger."
 
 msgid "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
 msgstr "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
@@ -7036,33 +7175,61 @@ msgstr "Services évalués : %1$d sur %2$d."
 msgid "Seuls les services actifs que vous pouvez lire comptent."
 msgstr "Seuls les services actifs que vous pouvez lire comptent."
 
-msgid "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
-msgstr "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
+msgid ""
+"Choisir ce qui compte dans le score de santé, de A à F, des services et des "
+"applications."
+msgstr ""
+"Choisir ce qui compte dans le score de santé, de A à F, des services et des "
+"applications."
 
-msgid "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
-msgstr "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
+msgid ""
+"Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si "
+"vos priorités diffèrent."
+msgstr ""
+"Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si "
+"vos priorités diffèrent."
 
-msgid "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
-msgstr "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
+msgid ""
+"Notes : Parc > Inventaire Docker > Services, et onglet Services des "
+"applications."
+msgstr ""
+"Notes : Parc > Inventaire Docker > Services, et onglet Services des "
+"applications."
 
 msgid "Comment la note est calculée"
 msgstr "Comment la note est calculée"
 
-msgid "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
-msgstr "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
+msgid ""
+"Un service part de 100 et perd des points pour chaque problème, selon le "
+"poids du critère."
+msgstr ""
+"Un service part de 100 et perd des points pour chaque problème, selon le "
+"poids du critère."
 
-msgid "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
-msgstr "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
+msgid ""
+"Un critère sans donnée sort du calcul ; s’il en manque trop, le service "
+"n’est pas évalué."
+msgstr ""
+"Un critère sans donnée sort du calcul ; s’il en manque trop, le service "
+"n’est pas évalué."
 
 #, php-format
-msgid "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
-msgstr "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
+msgid ""
+"Une analyse de plus de %d jours ne compte que si elle montre une faille "
+"grave."
+msgstr ""
+"Une analyse de plus de %d jours ne compte que si elle montre une faille "
+"grave."
 
 msgid "Une application a la note de son service le moins bien noté."
 msgstr "Une application a la note de son service le moins bien noté."
 
-msgid "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
-msgstr "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
+msgid ""
+"Seules les données déjà relevées par le plugin servent : aucun appel "
+"extérieur."
+msgstr ""
+"Seules les données déjà relevées par le plugin servent : aucun appel "
+"extérieur."
 
 msgid "Poids des critères"
 msgstr "Poids des critères"
@@ -7088,8 +7255,10 @@ msgstr "Valeurs décroissantes de A à E ; en dessous de E, la note est F."
 msgid "Note %s"
 msgstr "Note %s"
 
-msgid "Part minimale des critères connus pour noter, en pourcentage du poids total"
-msgstr "Part minimale des critères connus pour noter, en pourcentage du poids total"
+msgid ""
+"Part minimale des critères connus pour noter, en pourcentage du poids total"
+msgstr ""
+"Part minimale des critères connus pour noter, en pourcentage du poids total"
 
 msgid "Revenir aux valeurs par défaut"
 msgstr "Revenir aux valeurs par défaut"
@@ -7097,17 +7266,29 @@ msgstr "Revenir aux valeurs par défaut"
 msgid "Non évalué"
 msgstr "Non évalué"
 
-msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
-msgstr "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
+msgid ""
+"Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, "
+"seuils décroissants de A à E."
+msgstr ""
+"Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, "
+"seuils décroissants de A à E."
 
 msgid "Poids et seuils"
 msgstr "Poids et seuils"
 
-msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
-msgstr "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
+msgid ""
+"Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans "
+"Harbor."
+msgstr ""
+"Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans "
+"Harbor."
 
-msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
-msgstr "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgid ""
+"Demander à l’administrateur de vérifier les réglages de fin de support du "
+"plugin."
+msgstr ""
+"Demander à l’administrateur de vérifier les réglages de fin de support du "
+"plugin."
 
 msgid "Écart de version"
 msgstr "Écart de version"
@@ -7115,8 +7296,12 @@ msgstr "Écart de version"
 msgid "Prévoir la mise à jour vers la dernière version publiée."
 msgstr "Prévoir la mise à jour vers la dernière version publiée."
 
-msgid "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
-msgstr "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
+msgid ""
+"Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la "
+"liste des services)."
+msgstr ""
+"Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la "
+"liste des services)."
 
 msgid "Copier l’image dans un registre maîtrisé et la déployer de là."
 msgstr "Copier l’image dans un registre maîtrisé et la déployer de là."
@@ -7149,8 +7334,10 @@ msgid "Aucune analyse réussie pour cette image."
 msgstr "Aucune analyse réussie pour cette image."
 
 #, php-format
-msgid "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
-msgstr "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+msgid ""
+"Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+msgstr ""
+"Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
 
 msgid "Tag non transmis par la source."
 msgstr "Tag non transmis par la source."
@@ -7158,11 +7345,405 @@ msgstr "Tag non transmis par la source."
 msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
 msgstr "Limitée à B : pas d’analyse de vulnérabilités récente"
 
-msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
-msgstr "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgid ""
+"Note limitée à B : sans analyse récente de l’image, une faille peut passer "
+"inaperçue."
+msgstr ""
+"Note limitée à B : sans analyse récente de l’image, une faille peut passer "
+"inaperçue."
 
-msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
-msgstr "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgid ""
+"Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr ""
+"Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
 
-msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
-msgstr "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgid ""
+"Sans analyse récente, la note est au mieux B (sauf si le poids des "
+"vulnérabilités est 0)."
+msgstr ""
+"Sans analyse récente, la note est au mieux B (sauf si le poids des "
+"vulnérabilités est 0)."
+
+#: templates/_nuclei_service.html.twig src/NucleiFinding.php:75
+msgid "Constats Nuclei"
+msgstr "Constats Nuclei"
+
+#: templates/_nuclei_service.html.twig
+msgid "Tous les constats"
+msgstr "Tous les constats"
+
+#: templates/_nuclei_service.html.twig templates/nuclei.html.twig
+msgid "Aucun fichier Nuclei importé."
+msgstr "Aucun fichier Nuclei importé."
+
+#: templates/_nuclei_service.html.twig
+msgid "Aucun constat importé ne vise ce service."
+msgstr "Aucun constat importé ne vise ce service."
+
+#: templates/_nuclei_service.html.twig
+msgid "Cela ne prouve pas qu’il a été analysé ni qu’il est sans défaut."
+msgstr "Cela ne prouve pas qu’il a été analysé ni qu’il est sans défaut."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Observation"
+msgstr "Observation"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Détail et correction"
+msgstr "Détail et correction"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Correction :"
+msgstr "Correction :"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Plus constaté"
+msgstr "Plus constaté"
+
+#: templates/_nuclei_findings.html.twig
+msgid ""
+"Le dernier import ne montre pas ce constat, mais rien ne prouve qu’il a été "
+"vérifié."
+msgstr ""
+"Le dernier import ne montre pas ce constat, mais rien ne prouve qu’il a été "
+"vérifié."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Non revu dans le dernier import"
+msgstr "Non revu dans le dernier import"
+
+#: templates/_nuclei_findings.html.twig
+#, php-format
+msgid "Vu le %s"
+msgstr "Vu le %s"
+
+#: templates/_nuclei_findings.html.twig
+#, php-format
+msgid "Première fois le %s"
+msgstr "Première fois le %s"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Ajouté"
+msgstr "Ajouté"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Crée un constat de test de sécurité dans GRC Manager."
+msgstr "Crée un constat de test de sécurité dans GRC Manager."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Ajouter à GRC"
+msgstr "Ajouter à GRC"
+
+#: templates/_exposure_rows.html.twig
+#, php-format
+msgid "Gravité la plus haute : %s"
+msgstr "Gravité la plus haute : %s"
+
+#: templates/_exposure_rows.html.twig
+#, php-format
+msgid "Constats Nuclei : %d"
+msgstr "Constats Nuclei : %d"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Voir ce qu’un scan Nuclei, lancé par votre équipe, a trouvé sur les services "
+"exposés."
+msgstr ""
+"Voir ce qu’un scan Nuclei, lancé par votre équipe, a trouvé sur les services "
+"exposés."
+
+#: templates/nuclei.html.twig
+msgid ""
+"Déposez le fichier de résultats, puis traitez d’abord les constats critiques "
+"et hauts."
+msgstr ""
+"Déposez le fichier de résultats, puis traitez d’abord les constats critiques "
+"et hauts."
+
+#: templates/nuclei.html.twig
+msgid ""
+"N’analysez que des services dont vous avez la charge, avec un accord écrit."
+msgstr ""
+"N’analysez que des services dont vous avez la charge, avec un accord écrit."
+
+#: templates/nuclei.html.twig
+msgid "Importer un fichier Nuclei"
+msgstr "Importer un fichier Nuclei"
+
+#: templates/nuclei.html.twig
+msgid "Fichier de résultats (JSONL)"
+msgstr "Fichier de résultats (JSONL)"
+
+#: templates/nuclei.html.twig
+msgid "Commande conseillée :"
+msgstr "Commande conseillée :"
+
+#: templates/nuclei.html.twig
+msgid "Fichier produit sans -matcher-status"
+msgstr "Fichier produit sans -matcher-status"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Nuclei n’écrit alors que ce qu’il trouve : un constat absent reste ouvert."
+msgstr ""
+"Nuclei n’écrit alors que ce qu’il trouve : un constat absent reste ouvert."
+
+#: templates/nuclei.html.twig
+msgid ""
+"Pour clore les constats disparus, déclarez ici ce que le scan a vraiment "
+"couvert."
+msgstr ""
+"Pour clore les constats disparus, déclarez ici ce que le scan a vraiment "
+"couvert."
+
+#: templates/nuclei.html.twig
+msgid "Cibles analysées, une par ligne"
+msgstr "Cibles analysées, une par ligne"
+
+#: templates/nuclei.html.twig
+msgid "Date du scan (si le fichier est vide)"
+msgstr "Date du scan (si le fichier est vide)"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Ces cibles répondaient, et le scan a repris les mêmes modèles et filtres "
+"qu’avant."
+msgstr ""
+"Ces cibles répondaient, et le scan a repris les mêmes modèles et filtres "
+"qu’avant."
+
+#: templates/nuclei.html.twig
+msgid "Ouverts"
+msgstr "Ouverts"
+
+#: templates/nuclei.html.twig
+msgid "Critiques et hauts"
+msgstr "Critiques et hauts"
+
+#: templates/nuclei.html.twig
+msgid "Sans service"
+msgstr "Sans service"
+
+#: templates/nuclei.html.twig
+msgid "Non revus"
+msgstr "Non revus"
+
+#: templates/nuclei.html.twig
+msgid "Plus constatés"
+msgstr "Plus constatés"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Une cible sans constat n’est pas forcément saine : Nuclei n’écrit que ce "
+"qu’il trouve."
+msgstr ""
+"Une cible sans constat n’est pas forcément saine : Nuclei n’écrit que ce "
+"qu’il trouve."
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Constats non affichés, les moins graves : %d. Utilisez les filtres."
+msgstr "Constats non affichés, les moins graves : %d. Utilisez les filtres."
+
+#: templates/nuclei.html.twig
+msgid "Aucun constat ne correspond à ce filtre."
+msgstr "Aucun constat ne correspond à ce filtre."
+
+#: templates/nuclei.html.twig
+msgid "Constats sans service rattaché"
+msgstr "Constats sans service rattaché"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Aucune route ni aucun port publié de l’inventaire ne correspond à ces "
+"adresses."
+msgstr ""
+"Aucune route ni aucun port publié de l’inventaire ne correspond à ces "
+"adresses."
+
+#: templates/nuclei.html.twig
+msgid ""
+"Vérifiez que la connexion est à jour ; le service peut aussi ne pas être un "
+"conteneur."
+msgstr ""
+"Vérifiez que la connexion est à jour ; le service peut aussi ne pas être un "
+"conteneur."
+
+#: templates/nuclei.html.twig
+msgid "Imports"
+msgstr "Imports"
+
+#: templates/nuclei.html.twig
+msgid "Fichier"
+msgstr "Fichier"
+
+#: templates/nuclei.html.twig
+msgid "Date du scan"
+msgstr "Date du scan"
+
+#: templates/nuclei.html.twig
+msgid "Constats"
+msgstr "Constats"
+
+#: templates/nuclei.html.twig
+msgid "Nouveaux"
+msgstr "Nouveaux"
+
+#: templates/nuclei.html.twig
+msgid "Couverture connue"
+msgstr "Couverture connue"
+
+#: templates/nuclei.html.twig
+msgid "Lignes ignorées"
+msgstr "Lignes ignorées"
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Modèles relancés sans résultat : %d"
+msgstr "Modèles relancés sans résultat : %d"
+
+#: templates/nuclei.html.twig
+msgid "Cibles déclarées"
+msgstr "Cibles déclarées"
+
+#: templates/nuclei.html.twig
+msgid "Inconnue"
+msgstr "Inconnue"
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Cibles non analysées en entier : %d"
+msgstr "Cibles non analysées en entier : %d"
+
+#: templates/nuclei.html.twig
+msgid "Supprime aussi les constats que cet import est seul à montrer."
+msgstr "Supprime aussi les constats que cet import est seul à montrer."
+
+#: front/nuclei.form.php:70
+msgid "Import supprimé."
+msgstr "Import supprimé."
+
+#: src/NucleiFinding.php:76
+msgid "Constat Nuclei"
+msgstr "Constat Nuclei"
+
+#: src/NucleiFinding.php:119
+msgid "Gravité donnée par le modèle Nuclei."
+msgstr "Gravité donnée par le modèle Nuclei."
+
+#: src/NucleiFinding.php:127
+msgid "Information"
+msgstr "Information"
+
+#: src/NucleiFinding.php:131
+msgid ""
+"Simple information selon le modèle ; un panneau d’administration visible en "
+"fait souvent partie."
+msgstr ""
+"Simple information selon le modèle ; un panneau d’administration visible en "
+"fait souvent partie."
+
+#: src/NucleiFinding.php:145
+msgid "Rattaché par la route d’entrée (hôte et chemin)"
+msgstr "Rattaché par la route d’entrée (hôte et chemin)"
+
+#: src/NucleiFinding.php:146
+msgid "Rattaché par le port publié sur ce nœud"
+msgstr "Rattaché par le port publié sur ce nœud"
+
+#: src/NucleiFinding.php:148
+msgid "Rattaché par le nom d’hôte seulement, sur un autre port : à vérifier"
+msgstr "Rattaché par le nom d’hôte seulement, sur un autre port : à vérifier"
+
+#: src/NucleiFinding.php:161
+msgid "Le même modèle a été relancé sur la même cible sans rien trouver."
+msgstr "Le même modèle a été relancé sur la même cible sans rien trouver."
+
+#: src/NucleiFinding.php:165
+msgid ""
+"Absent d’un scan dont les cibles et les modèles ont été déclarés identiques."
+msgstr ""
+"Absent d’un scan dont les cibles et les modèles ont été déclarés identiques."
+
+#: src/NucleiFinding.php:563
+msgid "Vous n’avez pas le droit d’ajouter ce constat."
+msgstr "Vous n’avez pas le droit d’ajouter ce constat."
+
+#: src/NucleiFinding.php:570
+msgid "Placez-vous dans l’entité du constat avant de l’ajouter à GRC Manager."
+msgstr "Placez-vous dans l’entité du constat avant de l’ajouter à GRC Manager."
+
+#: src/NucleiFinding.php:579
+msgid ""
+"Ce constat est déjà dans GRC Manager, n’est plus constaté ou n’a pas de "
+"gravité."
+msgstr ""
+"Ce constat est déjà dans GRC Manager, n’est plus constaté ou n’a pas de "
+"gravité."
+
+#: src/NucleiFinding.php:601
+msgid "GRC Manager a refusé ce constat."
+msgstr "GRC Manager a refusé ce constat."
+
+#: src/NucleiFinding.php:605
+msgid "Constat ajouté à GRC Manager."
+msgstr "Constat ajouté à GRC Manager."
+
+#: src/NucleiScan.php:53
+msgid "Imports Nuclei"
+msgstr "Imports Nuclei"
+
+#: src/NucleiScan.php:54
+msgid "Import Nuclei"
+msgstr "Import Nuclei"
+
+#: src/NucleiScan.php:101
+msgid ""
+"Format non reconnu : fichier JSONL de Nuclei attendu (options -jsonl -o)."
+msgstr ""
+"Format non reconnu : fichier JSONL de Nuclei attendu (options -jsonl -o)."
+
+#: src/NucleiScan.php:105
+msgid ""
+"Le fichier est vide : pour un scan sans constat, indiquez les cibles "
+"analysées et la date du scan."
+msgstr ""
+"Le fichier est vide : pour un scan sans constat, indiquez les cibles "
+"analysées et la date du scan."
+
+#: src/NucleiScan.php:109
+#, php-format
+msgid "Le fichier compte plus de %1$d constats ou de %2$d lignes."
+msgstr "Le fichier compte plus de %1$d constats ou de %2$d lignes."
+
+#: src/NucleiScan.php:140
+#, php-format
+msgid "Cible analysée illisible : %s"
+msgstr "Cible analysée illisible : %s"
+
+#: src/NucleiScan.php:146
+msgid ""
+"Indiquez les cibles analysées et cochez la confirmation, ou laissez les deux "
+"vides."
+msgstr ""
+"Indiquez les cibles analysées et cochez la confirmation, ou laissez les deux "
+"vides."
+
+#: src/NucleiScan.php:195
+#, php-format
+msgid "Lignes illisibles ignorées : %1$d sur %2$d."
+msgstr "Lignes illisibles ignorées : %1$d sur %2$d."
+
+#: src/NucleiScan.php:202
+#, php-format
+msgid "Cibles que Nuclei n’a pas pu analyser en entier : %d."
+msgstr "Cibles que Nuclei n’a pas pu analyser en entier : %d."
+
+#: src/NucleiScan.php:208
+#, php-format
+msgid ""
+"Import Nuclei : %1$d constats, dont %2$d nouveaux ; %3$d ne sont plus "
+"constatés."
+msgstr ""
+"Import Nuclei : %1$d constats, dont %2$d nouveaux ; %3$d ne sont plus "
+"constatés."

@@ -37,6 +37,18 @@
                         }) }}
                     </div>
                 {% endif %}
+                {% if nuclei_open is defined and nuclei_open[service.id] is defined %}
+                    {# #74 : constats Nuclei ouverts du service, gravité la plus haute. #}
+                    {% set open = nuclei_open[service.id] %}
+                    <div class="mt-1">
+                        <span class="badge {{ tone.badge(open.severity.color) }}"
+                              title="{{ __('Gravité la plus haute : %s', 'dockerinventory')
+                                  |format(open.severity.label) }}">
+                            <i class="ti ti-radar-2 me-1" aria-hidden="true"></i>
+                            {{- __('Constats Nuclei : %d', 'dockerinventory')|format(open.count) -}}
+                        </span>
+                    </div>
+                {% endif %}
             </td>
         {% endif %}
         <td>

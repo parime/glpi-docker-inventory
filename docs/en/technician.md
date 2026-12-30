@@ -128,6 +128,65 @@ a failure. A report in any other format is refused and nothing is stored. Check 
 the imported report. The **Node services** tab of the linked computer recalls the latest results of
 the host.
 
+## Nuclei findings
+
+**Assets > Docker Inventory**, tab **Exposure**, screen **Nuclei findings**: what a
+[Nuclei](https://github.com/projectdiscovery/nuclei) scan found on the exposed services. You run the scan yourself;
+the plugin runs nothing and contacts no target.
+
+### Run the scan, with an agreement
+
+Only scan your own perimeter: addresses you are responsible for, with the written agreement of their
+owner (and of the hosting provider if required), at an agreed time. Scanning someone else's system
+without an agreement is illegal. Warn the monitoring team, and limit the rate (`-rate-limit`) on a
+fragile service.
+
+```sh
+# targets.txt: one address per line, for example https://boutique.example.com
+nuclei -list targets.txt -jsonl -omit-raw -matcher-status -o results.jsonl
+```
+
+- `-jsonl -o`: the expected format, one result per line ([fictitious example](https://github.com/parime/glpi-docker-inventory/blob/main/tests/fixtures/scans/nuclei.jsonl)).
+- `-omit-raw`: does not write HTTP requests and responses, which may hold secrets. The plugin never
+  stores them, but the file itself would stay on your computer.
+- `-matcher-status`: also writes the templates run again without a match. This is what makes it
+  possible to close a fixed finding. The file is larger: 20 MB and 200,000 lines at most; beyond
+  that, split the list of targets.
+
+### Import and handle
+
+1. Choose the file, then **Import** (right "Import a scan"). Findings go to the active entity. An
+   unreadable line is ignored and counted.
+2. Each finding is listed under the service that answers at this address: by the **route** (host and
+   path), by the **published port** on a node, or by the **host name** only ("to be checked").
+3. Addresses unknown to the inventory stay visible under **Findings without a linked service**:
+   update the connection, or look for a machine outside containers.
+4. Fix, run the same scan again and import the new file.
+
+### When is a finding closed?
+
+Nuclei only writes what it finds: a missing finding proves nothing by itself.
+
+| Situation | Displayed state |
+| --- | --- |
+| The same template was run again later on the same target, without a match (`-matcher-status`) | **No longer found** |
+| You declared the targets and confirmed identical templates and filters | **No longer found** |
+| Missing from the latest import, without one of these proofs | stays open, **Not seen again in the latest import** |
+| The target did not answer | stays open |
+| Found again | reopened |
+
+The declaration is under **File produced without -matcher-status**. It is also used for a scan
+without any finding: Nuclei then leaves an empty file, and the scan date must be entered. A service
+without findings is never shown as healthy. Deleting an import deletes the findings that only it
+shows and reopens those it had closed.
+
+### With GRC Manager
+
+The **Add to GRC** button (GRC Manager 2.109.0 or later) creates a security test finding, only once and
+only on click. Switch to the finding's entity first. Information-only findings cannot be added. Each
+tool then follows its own finding: closing it in GRC is done in GRC. GRC Manager can also import a
+Nuclei file itself: choose one of the two ways to avoid duplicates.
+
 ## Tabs of appliances, computers and services
 
 | Object | Tab | Content |
@@ -135,6 +194,7 @@ the host.
 | Appliance (stack or namespace) | **Services**, **Versions** | health score of the appliance (that of its lowest-rated service) and services of the stack, their versions |
 | Computer (Swarm node, Docker host, Kubernetes node) | **Node services** | services running on the machine |
 | Service | **Versions** | versions, end of support, "Image vulnerabilities (Harbor)" card, links to tickets |
+| Service | **Exposure** | ports, routes and reach, Nuclei findings of the service |
 | Service | **Volumes and backup** | named or persistent volumes, declared backup ("backed up by…", last check), volumes without a declared backup |
 | Service | **Risky configuration** | security findings (privileged, root, Docker socket, host network, limits, names of variables holding a plaintext secret if the option is enabled…), severity, advised fix, current exceptions |
 

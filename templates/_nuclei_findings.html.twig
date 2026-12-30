@@ -1,0 +1,131 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Constats Nuclei d'un service ou non rattachés (#74) : findings (NucleiFinding::findings()), grc
+   (NucleiFinding::grcState()), form_url. Les textes viennent du fichier importé : échappés par Twig. #}
+<div class="table-responsive">
+    <table class="table table-vcenter card-table">
+        <thead>
+            <tr>
+                <th>{{ __('Gravité', 'dockerinventory') }}</th>
+                <th>{{ __('Constat', 'dockerinventory') }}</th>
+                <th>{{ __('Adresse', 'dockerinventory') }}</th>
+                <th>{{ __('Observation', 'dockerinventory') }}</th>
+                {% if grc.available %}<th>GRC Manager</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for finding in findings %}
+                <tr data-dockerinventory-nuclei="{{ finding.id }}">
+                    <td>
+                        {{ include('@dockerinventory/_severity_badge.html.twig', {severity: finding.severity}) }}
+                    </td>
+                    <td class="text-break">
+                        <strong>{{ finding.name }}</strong>
+                        <div class="small text-muted">
+                            {% if finding.template_url %}
+                                <a href="{{ finding.template_url }}" target="_blank" rel="noopener noreferrer">
+                                    {{- finding.template_id -}}
+                                </a>
+                            {% else %}
+                                {{ finding.template_id }}
+                            {% endif %}
+                            {%- if finding.matcher %} ({{ finding.matcher }}){% endif %}
+                        </div>
+                        {% for cve in finding.cves %}
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ cve }}</span>
+                        {% endfor %}
+                        {% if finding.description or finding.remediation %}
+                            <details class="small">
+                                <summary>{{ __('Détail et correction', 'dockerinventory') }}</summary>
+                                {% if finding.description %}<p class="mb-1">{{ finding.description }}</p>{% endif %}
+                                {% if finding.remediation %}
+                                    <p class="mb-1">
+                                        <strong>{{ __('Correction :', 'dockerinventory') }}</strong>
+                                        {{ finding.remediation }}
+                                    </p>
+                                {% endif %}
+                            </details>
+                        {% endif %}
+                    </td>
+                    <td class="text-break">
+                        <code>{{ finding.location }}</code>
+                        {% if finding.method|default('') %}
+                            <div class="small text-muted">
+                                <i class="ti {{ finding.method == 'host' ? 'ti-help-circle' : 'ti-link' }} me-1"
+                                   aria-hidden="true"></i>
+                                {{- methods[finding.method] -}}
+                            </div>
+                        {% endif %}
+                    </td>
+                    <td class="small">
+                        {% if finding.resolved %}
+                            <span class="badge bg-success-subtle text-success-emphasis">
+                                <i class="ti ti-circle-check me-1" aria-hidden="true"></i>
+                                {{- __('Plus constaté', 'dockerinventory') -}}
+                            </span>
+                            <div>{{ finding.date_resolved|formatted_datetime }}</div>
+                            <div class="text-muted">{{ finding.proof }}</div>
+                        {% elseif finding.unverified %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis" title="{{ __(
+                                'Le dernier import ne montre pas ce constat, mais rien ne prouve qu’il a été vérifié.',
+                                'dockerinventory'
+                            ) }}" data-bs-toggle="tooltip">
+                                <i class="ti ti-help-circle me-1" aria-hidden="true"></i>
+                                {{- __('Non revu dans le dernier import', 'dockerinventory') -}}
+                            </span>
+                        {% endif %}
+                        <div>{{ __('Vu le %s', 'dockerinventory')|format(finding.date_last|formatted_datetime) }}</div>
+                        {% if finding.date_first != finding.date_last %}
+                            <div class="text-muted">
+                                {{ __('Première fois le %s', 'dockerinventory')|format(
+                                    finding.date_first|formatted_datetime
+                                ) }}
+                            </div>
+                        {% endif %}
+                    </td>
+                    {% if grc.available %}
+                        <td>
+                            {% if finding.in_grc %}
+                                <a href="{{ grc.page_url }}" class="text-nowrap">
+                                    <i class="ti ti-circle-check me-1" aria-hidden="true"></i>
+                                    {{- __('Ajouté', 'dockerinventory') -}}
+                                </a>
+                            {% elseif finding.can_send %}
+                                <form method="post" action="{{ form_url }}">
+                                    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="id" value="{{ finding.id }}">
+                                    <button type="submit" name="send_grc" value="1" title="{{ __(
+                                                'Crée un constat de test de sécurité dans GRC Manager.',
+                                                'dockerinventory'
+                                            ) }}"
+                                            class="btn btn-sm btn-outline-primary">
+                                        <i class="ti ti-plus me-1" aria-hidden="true"></i>
+                                        {{- __('Ajouter à GRC', 'dockerinventory') -}}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    {% endif %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

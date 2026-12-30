@@ -106,6 +106,12 @@ class Exposure extends CommonGLPI
             'infos'   => self::infos(),
             'grc'     => self::grcState(),
             'page_url' => self::getPageURL(),
+            // Constats d'un scan Nuclei importé (#74).
+            'nuclei'  => NucleiFinding::forService($item) + [
+                'grc'      => NucleiFinding::grcState(),
+                'methods'  => NucleiFinding::methodLabels(),
+                'form_url' => NucleiScan::getFormURLForActions(),
+            ],
         ]);
 
         return true;

@@ -30,6 +30,7 @@ use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Importer;
+use GlpiPlugin\Dockerinventory\NucleiScan;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryImporter;
@@ -168,6 +169,15 @@ $scan = ImageScan::import(
 if (!$scan['ok']) {
     fwrite(STDERR, $scan['message'] . "
 ");
+}
+
+// Constats Nuclei (#74) : fichier d'exemple fictif.
+$nuclei = NucleiScan::import(
+    (string) file_get_contents(dirname(__DIR__) . '/fixtures/scans/nuclei.jsonl'),
+    'nuclei.jsonl'
+);
+if (!$nuclei['ok']) {
+    fwrite(STDERR, $nuclei['message'] . PHP_EOL);
 }
 
 echo sprintf(

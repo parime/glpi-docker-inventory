@@ -67,6 +67,7 @@ final class AccessControlTest extends TestCase
         'front/imageversion.php',
         'front/lifecycle.php',
         'front/notificationtargetcertificate.form.php',
+        'front/nuclei.form.php',
         'front/service.form.php',
         'front/service.php',
         'front/source.form.php',
@@ -564,6 +565,12 @@ final class AccessControlTest extends TestCase
         yield 'bancs : page' => ['front/benchmark.form.php', [], []];
         yield 'bancs : import' => ['front/benchmark.form.php', [], ['import_benchmark' => 1, 'target' => 'node:1']];
         yield 'bancs : suppression' => ['front/benchmark.form.php', [], ['purge_benchmark' => 1, 'id' => 1]];
+        // Constats Nuclei (#74), rangé sous Exposition.
+        yield 'constats Nuclei' => ['front/version.php', ['view' => 'nuclei'], []];
+        yield 'constats Nuclei : page' => ['front/nuclei.form.php', [], []];
+        yield 'constats Nuclei : import' => ['front/nuclei.form.php', [], ['import_nuclei' => 1]];
+        yield 'constats Nuclei : suppression' => ['front/nuclei.form.php', [], ['purge_nuclei' => 1, 'id' => 1]];
+        yield 'constats Nuclei : GRC' => ['front/nuclei.form.php', [], ['send_grc' => 1, 'id' => 1]];
         yield 'analyses importées' => ['front/version.php', ['view' => 'scans'], []];
         yield 'analyses importées critiques' => [
             'front/version.php', ['view' => 'scans', 'filter' => 'critical_high'], [],

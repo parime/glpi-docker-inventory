@@ -478,11 +478,11 @@ msgstr "Host w obrazach"
 
 #: templates/connection_form.html.twig
 msgid ""
-"Seulement s’il diffère de l’adresse : début des images (registry.exemple."
-"test:5000/...)."
+"Seulement s’il diffère de l’adresse : début des images "
+"(registry.exemple.test:5000/...)."
 msgstr ""
-"Tylko jeśli różni się od adresu: początek obrazów (registry.exemple."
-"test:5000/...)."
+"Tylko jeśli różni się od adresu: początek obrazów "
+"(registry.exemple.test:5000/...)."
 
 #: templates/connection_form.html.twig
 msgid "Compte robot"
@@ -2182,11 +2182,11 @@ msgstr ""
 
 #: src/LifecycleProduct.php
 msgid ""
-"Nom d’image invalide (exemples : postgres, bitnami/redis, registry.exemple."
-"test/outils/api)."
+"Nom d’image invalide (exemples : postgres, bitnami/redis, "
+"registry.exemple.test/outils/api)."
 msgstr ""
-"Nieprawidłowa nazwa obrazu (przykłady: postgres, bitnami/redis, registry."
-"exemple.test/outils/api)."
+"Nieprawidłowa nazwa obrazu (przykłady: postgres, bitnami/redis, "
+"registry.exemple.test/outils/api)."
 
 #: src/LifecycleProduct.php
 #, php-format
@@ -6412,7 +6412,8 @@ msgstr "„Otwórz” prowadzi do pierwszego zadania do ustawienia."
 msgid ""
 "Secrets en clair dans les variables d’environnement : recherchés sur %1$d "
 "connexion(s) sur %2$d."
-msgstr "Jawne sekrety w zmiennych środowiskowych: sprawdzane w %1$d z %2$d połączeń."
+msgstr ""
+"Jawne sekrety w zmiennych środowiskowych: sprawdzane w %1$d z %2$d połączeń."
 
 #: templates/hardening.html.twig
 msgid "Choisir dans les connexions"
@@ -6434,13 +6435,16 @@ msgstr "Zmienne, które nie są już zgłaszane"
 msgid ""
 "Variables d’environnement examinées à chaque import : noms seulement, jamais "
 "les valeurs."
-msgstr "Zmienne środowiskowe sprawdzane przy każdym imporcie: tylko nazwy, nigdy wartości."
+msgstr ""
+"Zmienne środowiskowe sprawdzane przy każdym imporcie: tylko nazwy, nigdy "
+"wartości."
 
 #: templates/hardening_tab.html.twig
 msgid ""
 "Variables d’environnement non examinées : l’option de la connexion est "
 "désactivée."
-msgstr "Zmienne środowiskowe nie są sprawdzane: opcja połączenia jest wyłączona."
+msgstr ""
+"Zmienne środowiskowe nie są sprawdzane: opcja połączenia jest wyłączona."
 
 #: templates/hardening_tab.html.twig
 msgid "Ticket « secret en clair »"
@@ -6454,19 +6458,22 @@ msgstr "Jawne sekrety"
 msgid ""
 "Avec cette option, chaque import lit en mémoire les variables "
 "d’environnement des services."
-msgstr "Z tą opcją każdy import odczytuje w pamięci zmienne środowiskowe usług."
+msgstr ""
+"Z tą opcją każdy import odczytuje w pamięci zmienne środowiskowe usług."
 
 #: templates/connection_form.html.twig
 msgid ""
 "Seuls le nom des variables suspectes et la raison sont enregistrés, jamais "
 "une valeur."
-msgstr "Zapisywane są tylko nazwy podejrzanych zmiennych i powód, nigdy wartość."
+msgstr ""
+"Zapisywane są tylko nazwy podejrzanych zmiennych i powód, nigdy wartość."
 
 #: templates/connection_form.html.twig
 msgid ""
 "Ces noms sont visibles des personnes qui voient les services. La désactiver "
 "retire les constats."
-msgstr "Te nazwy widzą osoby, które widzą usługi. Wyłączenie opcji usuwa ustalenia."
+msgstr ""
+"Te nazwy widzą osoby, które widzą usługi. Wyłączenie opcji usuwa ustalenia."
 
 #: templates/connection_form.html.twig
 msgid "Signaler les secrets en clair dans les variables"
@@ -6476,7 +6483,9 @@ msgstr "Zgłaszaj jawne sekrety w zmiennych"
 msgid ""
 "Désactivé par défaut. Aucun droit de plus : le contenu des secrets n’est "
 "jamais lu."
-msgstr "Domyślnie wyłączone. Bez dodatkowych uprawnień: zawartość sekretów nigdy nie jest odczytywana."
+msgstr ""
+"Domyślnie wyłączone. Bez dodatkowych uprawnień: zawartość sekretów nigdy nie "
+"jest odczytywana."
 
 #: templates/connection_form.html.twig
 msgid "Avant d’activer"
@@ -6485,13 +6494,15 @@ msgstr "Przed włączeniem"
 #: templates/connection_form.html.twig
 msgid ""
 "Avec « haute », un secret en clair signalé donne aussi un ticket par service."
-msgstr "Przy „wysokiej” zgłoszony jawny sekret daje też jedno zgłoszenie na usługę."
+msgstr ""
+"Przy „wysokiej” zgłoszony jawny sekret daje też jedno zgłoszenie na usługę."
 
 #: templates/env_ticket_content.html.twig
 msgid ""
 "Des variables d’environnement de ce service semblent contenir un secret "
 "écrit en clair."
-msgstr "Zmienne środowiskowe tej usługi wydają się zawierać sekret zapisany jawnie."
+msgstr ""
+"Zmienne środowiskowe tej usługi wydają się zawierać sekret zapisany jawnie."
 
 #: templates/env_ticket_content.html.twig
 msgid "Toute personne qui lit la configuration du service peut le voir."
@@ -6501,7 +6512,9 @@ msgstr "Każdy, kto czyta konfigurację usługi, może go zobaczyć."
 msgid ""
 "Déplacer chaque secret dans un secret Docker ou Kubernetes, puis le "
 "renouveler : il a pu être lu."
-msgstr "Przenieś każdy sekret do sekretu Docker lub Kubernetes, a potem go zmień: mógł zostać odczytany."
+msgstr ""
+"Przenieś każdy sekret do sekretu Docker lub Kubernetes, a potem go zmień: "
+"mógł zostać odczytany."
 
 #: templates/env_ticket_content.html.twig
 msgid ""
@@ -6525,13 +6538,17 @@ msgstr "Jawny sekret w zmiennej środowiskowej"
 msgid ""
 "Qui lit la configuration du service lit ce secret. Sa valeur n’est jamais "
 "conservée ici."
-msgstr "Kto czyta konfigurację usługi, czyta ten sekret. Jego wartość nigdy nie jest tu przechowywana."
+msgstr ""
+"Kto czyta konfigurację usługi, czyta ten sekret. Jego wartość nigdy nie jest "
+"tu przechowywana."
 
 #: src/Hardening.php:241 src/RiskCombination.php:170
 msgid ""
 "Utiliser un secret Docker (variable _FILE) ou Kubernetes (secretKeyRef), "
 "puis changer le secret."
-msgstr "Użyj sekretu Docker (zmienna _FILE) lub Kubernetes (secretKeyRef), a potem zmień sekret."
+msgstr ""
+"Użyj sekretu Docker (zmienna _FILE) lub Kubernetes (secretKeyRef), a potem "
+"zmień sekret."
 
 #: src/Hardening.php:301
 msgid "nom évocateur, valeur écrite en clair"
@@ -6549,7 +6566,9 @@ msgstr "hasło w adresie połączenia"
 msgid ""
 "Une faille connue permet d’entrer dans ce service joignable ; l’écart relevé "
 "aggrave l’intrusion."
-msgstr "Znana luka pozwala wejść do tej osiągalnej usługi; wykryta niezgodność pogarsza skutki włamania."
+msgstr ""
+"Znana luka pozwala wejść do tej osiągalnej usługi; wykryta niezgodność "
+"pogarsza skutki włamania."
 
 #: src/RiskCombination.php:163
 msgid "Exposé avec un secret en clair"
@@ -6559,7 +6578,8 @@ msgstr "Wystawiona z jawnym sekretem"
 msgid ""
 "Une intrusion dans ce service joignable donnerait aussitôt les secrets de "
 "ses variables."
-msgstr "Włamanie do tej osiągalnej usługi od razu ujawniłoby sekrety z jej zmiennych."
+msgstr ""
+"Włamanie do tej osiągalnej usługi od razu ujawniłoby sekrety z jej zmiennych."
 
 #: src/Ticket/EnvTickets.php:185
 #, php-format
@@ -6596,17 +6616,26 @@ msgstr "od wersji %s"
 msgid "Voir la plateforme dans GLPI"
 msgstr "Zobacz platformę w GLPI"
 
-msgid "Kubernetes, containerd et Docker Engine sont aussi lus pour les versions importées."
-msgstr "Kubernetes, containerd i Docker Engine są też odczytywane dla zaimportowanych wersji."
+msgid ""
+"Kubernetes, containerd et Docker Engine sont aussi lus pour les versions "
+"importées."
+msgstr ""
+"Kubernetes, containerd i Docker Engine są też odczytywane dla "
+"zaimportowanych wersji."
 
-msgid "Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs."
+msgid ""
+"Savoir quelles images et quelle plateforme ne reçoivent plus de correctifs."
 msgstr "Wiedzieć, które obrazy i która platforma nie otrzymują już poprawek."
 
 msgid "Conforme"
 msgstr "Zgodny"
 
-msgid "Aussi un ticket par connexion pour la plateforme (versions, décalage, API retirées)."
-msgstr "Dodatkowo jedno zgłoszenie na połączenie dla platformy (wersje, rozbieżność, usunięte API)."
+msgid ""
+"Aussi un ticket par connexion pour la plateforme (versions, décalage, API "
+"retirées)."
+msgstr ""
+"Dodatkowo jedno zgłoszenie na połączenie dla platformy (wersje, rozbieżność, "
+"usunięte API)."
 
 msgid "Plateforme"
 msgstr "Platforma"
@@ -6620,10 +6649,15 @@ msgstr "Środowisko uruchomieniowe kontenerów"
 msgid "Plateforme : Kubernetes, runtime et Docker Engine"
 msgstr "Platforma: Kubernetes, środowisko uruchomieniowe i Docker Engine"
 
-msgid "Aucune version de plateforme relevée : elles le sont au prochain import."
-msgstr "Nie odczytano jeszcze wersji platformy: zostaną odczytane przy następnym imporcie."
+msgid ""
+"Aucune version de plateforme relevée : elles le sont au prochain import."
+msgstr ""
+"Nie odczytano jeszcze wersji platformy: zostaną odczytane przy następnym "
+"imporcie."
 
-msgid "Dates de fin de support non lues : la source des cycles de vie est désactivée."
+msgid ""
+"Dates de fin de support non lues : la source des cycles de vie est "
+"désactivée."
 msgstr "Nie odczytano dat końca wsparcia: źródło cykli życia jest wyłączone."
 
 msgid "Composant"
@@ -6638,8 +6672,12 @@ msgstr "Rozbieżność wersji"
 msgid "Règle officielle : le kubelet n’est jamais plus récent que le serveur."
 msgstr "Oficjalna zasada: kubelet nigdy nie jest nowszy niż serwer."
 
-msgid "Retard admis : trois versions mineures (deux pour un kubelet antérieur à la 1.25)."
-msgstr "Dopuszczalne opóźnienie: trzy wersje podrzędne (dwie dla kubeleta starszego niż 1.25)."
+msgid ""
+"Retard admis : trois versions mineures (deux pour un kubelet antérieur à la "
+"1.25)."
+msgstr ""
+"Dopuszczalne opóźnienie: trzy wersje podrzędne (dwie dla kubeleta starszego "
+"niż 1.25)."
 
 msgid "Politique de décalage de version de Kubernetes"
 msgstr "Zasady rozbieżności wersji Kubernetes"
@@ -6665,11 +6703,19 @@ msgstr "pola zarządzane przez klienta"
 msgid "Aucune API retirée repérée dans les objets lus."
 msgstr "W odczytanych obiektach nie wykryto usuniętych API."
 
-msgid "Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les réappliquer."
-msgstr "Popraw apiVersion manifestów (lub zaktualizuj narzędzie) przed ich ponownym zastosowaniem."
+msgid ""
+"Corrigez l’apiVersion des manifestes (ou mettez à jour l’outil) avant de les "
+"réappliquer."
+msgstr ""
+"Popraw apiVersion manifestów (lub zaktualizuj narzędzie) przed ich ponownym "
+"zastosowaniem."
 
-msgid "Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas visible."
-msgstr "Wykrywanie częściowe: manifest nigdy niezastosowany w tym klastrze nie jest widoczny."
+msgid ""
+"Repérage partiel : un manifeste jamais appliqué à ce cluster n’est pas "
+"visible."
+msgstr ""
+"Wykrywanie częściowe: manifest nigdy niezastosowany w tym klastrze nie jest "
+"widoczny."
 
 msgid "Guide officiel de migration des API dépréciées"
 msgstr "Oficjalny przewodnik migracji przestarzałych API"
@@ -6684,16 +6730,25 @@ msgstr "Platforma do aktualizacji: %s"
 msgid "Namespaces Kubernetes : réseau et Pod Security"
 msgstr "Przestrzenie nazw Kubernetes: sieć i Pod Security"
 
-msgid "L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est pas vérifié par ce plugin."
-msgstr "Działanie NetworkPolicy zależy od wtyczki sieciowej klastra, której ta wtyczka nie sprawdza."
+msgid ""
+"L’effet d’une NetworkPolicy dépend du plugin réseau du cluster, qui n’est "
+"pas vérifié par ce plugin."
+msgstr ""
+"Działanie NetworkPolicy zależy od wtyczki sieciowej klastra, której ta "
+"wtyczka nie sprawdza."
 
 msgid "Documentation Kubernetes"
 msgstr "Dokumentacja Kubernetes"
 
-msgid "Refus par défaut : une politique vise tous les pods et ne permet rien, sans autre politique qui ouvre tout."
-msgstr "Domyślna odmowa: polityka obejmuje wszystkie pody i na nic nie pozwala, a żadna inna nie otwiera wszystkiego."
+msgid ""
+"Refus par défaut : une politique vise tous les pods et ne permet rien, sans "
+"autre politique qui ouvre tout."
+msgstr ""
+"Domyślna odmowa: polityka obejmuje wszystkie pody i na nic nie pozwala, a "
+"żadna inna nie otwiera wszystkiego."
 
-msgid "La couverture est calculée sur les étiquettes du modèle de pod des charges."
+msgid ""
+"La couverture est calculée sur les étiquettes du modèle de pod des charges."
 msgstr "Pokrycie jest obliczane na podstawie etykiet szablonu poda obciążeń."
 
 msgid "Pod Security"
@@ -6735,14 +6790,24 @@ msgstr "nie"
 msgid "Aucune charge"
 msgstr "Brak obciążeń"
 
-msgid "Choisir la gravité des écarts liés au réseau et à Pod Security d’un namespace Kubernetes."
-msgstr "Wybierz wagę ustaleń dotyczących sieci i Pod Security przestrzeni nazw Kubernetes."
+msgid ""
+"Choisir la gravité des écarts liés au réseau et à Pod Security d’un "
+"namespace Kubernetes."
+msgstr ""
+"Wybierz wagę ustaleń dotyczących sieci i Pod Security przestrzeni nazw "
+"Kubernetes."
 
-msgid "Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à risque."
-msgstr "Te ustalenia pojawiają się w Zasoby > Inwentarz Docker > Ryzykowna konfiguracja."
+msgid ""
+"Ces écarts apparaissent dans Parc > Inventaire Docker > Configuration à "
+"risque."
+msgstr ""
+"Te ustalenia pojawiają się w Zasoby > Inwentarz Docker > Ryzykowna "
+"konfiguracja."
 
-msgid "Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
-msgstr "Bezpieczeństwo i separacja sieci (ISO 27001, zabezpieczenia A.8.20 i A.8.22)."
+msgid ""
+"Sécurité et cloisonnement des réseaux (ISO 27001, mesures A.8.20 et A.8.22)."
+msgstr ""
+"Bezpieczeństwo i separacja sieci (ISO 27001, zabezpieczenia A.8.20 i A.8.22)."
 
 msgid "Gravité des écarts de namespace"
 msgstr "Waga ustaleń przestrzeni nazw"
@@ -6756,17 +6821,28 @@ msgstr "Wagi"
 msgid "Namespace sans politique réseau"
 msgstr "Przestrzeń nazw bez polityki sieciowej"
 
-msgid "Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en entrée comme en sortie."
-msgstr "Brak NetworkPolicy w przestrzeni nazw: jej pody komunikują się swobodnie, przychodząco i wychodząco."
+msgid ""
+"Aucune NetworkPolicy dans le namespace : ses pods échangent librement, en "
+"entrée comme en sortie."
+msgstr ""
+"Brak NetworkPolicy w przestrzeni nazw: jej pody komunikują się swobodnie, "
+"przychodząco i wychodząco."
 
-msgid "Créer une politique « refus par défaut », puis autoriser seulement les flux utiles."
-msgstr "Utwórz politykę domyślnej odmowy, a następnie zezwól tylko na potrzebny ruch."
+msgid ""
+"Créer une politique « refus par défaut », puis autoriser seulement les flux "
+"utiles."
+msgstr ""
+"Utwórz politykę domyślnej odmowy, a następnie zezwól tylko na potrzebny ruch."
 
 msgid "Trafic entrant non restreint"
 msgstr "Nieograniczony ruch przychodzący"
 
-msgid "Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les joindre."
-msgstr "Żadna NetworkPolicy przestrzeni nazw nie obejmuje tych podów dla ruchu przychodzącego: wszystko może się z nimi połączyć."
+msgid ""
+"Aucune NetworkPolicy du namespace ne vise ces pods en entrée : tout peut les "
+"joindre."
+msgstr ""
+"Żadna NetworkPolicy przestrzeni nazw nie obejmuje tych podów dla ruchu "
+"przychodzącego: wszystko może się z nimi połączyć."
 
 msgid "Ajouter une politique d’entrée qui vise ces pods."
 msgstr "Dodaj politykę ruchu przychodzącego obejmującą te pody."
@@ -6774,8 +6850,12 @@ msgstr "Dodaj politykę ruchu przychodzącego obejmującą te pody."
 msgid "Trafic sortant non restreint"
 msgstr "Nieograniczony ruch wychodzący"
 
-msgid "Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent joindre tout."
-msgstr "Żadna NetworkPolicy przestrzeni nazw nie obejmuje tych podów dla ruchu wychodzącego: mogą łączyć się ze wszystkim."
+msgid ""
+"Aucune NetworkPolicy du namespace ne vise ces pods en sortie : ils peuvent "
+"joindre tout."
+msgstr ""
+"Żadna NetworkPolicy przestrzeni nazw nie obejmuje tych podów dla ruchu "
+"wychodzącego: mogą łączyć się ze wszystkim."
 
 msgid "Ajouter une politique de sortie qui vise ces pods."
 msgstr "Dodaj politykę ruchu wychodzącego obejmującą te pody."
@@ -6783,20 +6863,34 @@ msgstr "Dodaj politykę ruchu wychodzącego obejmującą te pody."
 msgid "Pod Security non imposé sur le namespace"
 msgstr "Pod Security niewymuszone w przestrzeni nazw"
 
-msgid "Aucun niveau baseline ou restricted imposé par étiquette : un réglage du cluster, non lu, peut s’appliquer."
-msgstr "Etykieta nie wymusza poziomu baseline ani restricted: może obowiązywać nieodczytywane ustawienie klastra."
+msgid ""
+"Aucun niveau baseline ou restricted imposé par étiquette : un réglage du "
+"cluster, non lu, peut s’appliquer."
+msgstr ""
+"Etykieta nie wymusza poziomu baseline ani restricted: może obowiązywać "
+"nieodczytywane ustawienie klastra."
 
-msgid "Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou restricted) sur le namespace."
-msgstr "Ustaw etykietę pod-security.kubernetes.io/enforce (baseline lub restricted) na przestrzeni nazw."
+msgid ""
+"Poser l’étiquette pod-security.kubernetes.io/enforce (baseline ou "
+"restricted) sur le namespace."
+msgstr ""
+"Ustaw etykietę pod-security.kubernetes.io/enforce (baseline lub restricted) "
+"na przestrzeni nazw."
 
 msgid "Exposé dans un namespace sans politique réseau"
 msgstr "Wystawione w przestrzeni nazw bez polityki sieciowej"
 
-msgid "Une intrusion dans ce service joignable pourrait atteindre librement les autres pods."
-msgstr "Włamanie do tej dostępnej usługi mogłoby swobodnie sięgnąć innych podów."
+msgid ""
+"Une intrusion dans ce service joignable pourrait atteindre librement les "
+"autres pods."
+msgstr ""
+"Włamanie do tej dostępnej usługi mogłoby swobodnie sięgnąć innych podów."
 
-msgid "Créer des politiques réseau dans le namespace, en commençant par un refus par défaut."
-msgstr "Utwórz polityki sieciowe w przestrzeni nazw, zaczynając od domyślnej odmowy."
+msgid ""
+"Créer des politiques réseau dans le namespace, en commençant par un refus "
+"par défaut."
+msgstr ""
+"Utwórz polityki sieciowe w przestrzeni nazw, zaczynając od domyślnej odmowy."
 
 msgid "Bancs de conformité"
 msgstr "Testy zgodności"
@@ -6811,17 +6905,22 @@ msgstr "Niezaliczone: %d"
 msgid "Voir le détail des contrôles"
 msgstr "Zobacz szczegóły kontroli"
 
-msgid "Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
+msgid ""
+"Garder la preuve du durcissement des hôtes Docker et des clusters Kubernetes."
 msgstr "Zachowaj dowód utwardzenia hostów Docker i klastrów Kubernetes."
 
 msgid "Lancez l’outil sur l’hôte ou le cluster, puis déposez son rapport ici."
-msgstr "Uruchom narzędzie na hoście lub klastrze, a następnie prześlij tutaj raport."
+msgstr ""
+"Uruchom narzędzie na hoście lub klastrze, a następnie prześlij tutaj raport."
 
 msgid "Corrigez les contrôles en échec, puis importez un nouveau rapport."
 msgstr "Popraw niezaliczone kontrole, a następnie zaimportuj nowy raport."
 
-msgid "Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
-msgstr "Brak zinwentaryzowanego hosta, węzła i klastra: najpierw zaimportuj połączenie."
+msgid ""
+"Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
+msgstr ""
+"Brak zinwentaryzowanego hosta, węzła i klastra: najpierw zaimportuj "
+"połączenie."
 
 msgid "Rapport (JSON)"
 msgstr "Raport (JSON)"
@@ -6838,8 +6937,12 @@ msgstr "Kubescape: klaster. Dwa pozostałe: host lub węzeł."
 msgid "Taux : contrôles conformes parmi les conformes et les en échec."
 msgstr "Wskaźnik: kontrole zgodne wśród zgodnych i niezaliczonych."
 
-msgid "Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en échec."
-msgstr "Kontrola ręczna, pominięta lub tylko informacyjna nie jest ani zgodna, ani niezaliczona."
+msgid ""
+"Un contrôle manuel, ignoré ou seulement informatif n’est ni conforme ni en "
+"échec."
+msgstr ""
+"Kontrola ręczna, pominięta lub tylko informacyjna nie jest ani zgodna, ani "
+"niezaliczona."
 
 msgid "Aucun rapport importé."
 msgstr "Nie zaimportowano żadnego raportu."
@@ -6903,25 +7006,42 @@ msgstr "Historia importów (%d)"
 msgid "Rapport supprimé."
 msgstr "Raport usunięty."
 
-msgid "Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench ou de Kubescape attendue."
-msgstr "Nierozpoznany format: oczekiwano wyniku JSON z Docker Bench for Security, kube-bench lub Kubescape."
+msgid ""
+"Format non reconnu : sortie JSON de Docker Bench for Security, de kube-bench "
+"ou de Kubescape attendue."
+msgstr ""
+"Nierozpoznany format: oczekiwano wyniku JSON z Docker Bench for Security, "
+"kube-bench lub Kubescape."
 
 #, php-format
 msgid "Le rapport compte plus de %d contrôles."
 msgstr "Raport zawiera więcej niż %d kontroli."
 
-msgid "Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en un."
-msgstr "Raport Kubescape przypisuje się do klastra Kubernetes: wybierz klaster."
+msgid ""
+"Un rapport de Kubescape se rattache à un cluster Kubernetes : choisissez-en "
+"un."
+msgstr ""
+"Raport Kubescape przypisuje się do klastra Kubernetes: wybierz klaster."
 
-msgid "Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un nœud : choisissez-en un."
-msgstr "Raport Docker Bench lub kube-bench przypisuje się do hosta lub węzła: wybierz jeden."
+msgid ""
+"Un rapport de Docker Bench ou de kube-bench se rattache à un hôte ou à un "
+"nœud : choisissez-en un."
+msgstr ""
+"Raport Docker Bench lub kube-bench przypisuje się do hosta lub węzła: "
+"wybierz jeden."
 
 #, php-format
 msgid "Rapport importé : %1$s, %2$d contrôles en échec."
 msgstr "Raport zaimportowany: %1$s, niezaliczone kontrole: %2$d."
 
-msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
-msgstr "Połączenie nie zostało zapisane: adres serwera uległ zmianie. Wprowadź ponownie klucz, token lub hasło: zapisany sekret jest używany tylko z serwerem, dla którego został wprowadzony."
+msgid ""
+"Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de "
+"nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert "
+"qu'au serveur pour lequel il a été saisi."
+msgstr ""
+"Połączenie nie zostało zapisane: adres serwera uległ zmianie. Wprowadź "
+"ponownie klucz, token lub hasło: zapisany sekret jest używany tylko z "
+"serwerem, dla którego został wprowadzony."
 
 msgid "Score de santé"
 msgstr "Ocena kondycji"
@@ -6933,8 +7053,12 @@ msgstr[0] "%d usługa"
 msgstr[1] "%d usługi"
 msgstr[2] "%d usług"
 
-msgid "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
-msgstr "Od A (brak uwag) do F (do obsłużenia w pierwszej kolejności). Otwórz usługę, aby zobaczyć, co poprawić."
+msgid ""
+"De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour "
+"voir quoi corriger."
+msgstr ""
+"Od A (brak uwag) do F (do obsłużenia w pierwszej kolejności). Otwórz usługę, "
+"aby zobaczyć, co poprawić."
 
 msgid "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
 msgstr "„Nieocenione”: brakuje danych, nie jest to ani dobre, ani złe."
@@ -6992,33 +7116,58 @@ msgstr "Ocenione usługi: %1$d z %2$d."
 msgid "Seuls les services actifs que vous pouvez lire comptent."
 msgstr "Liczą się tylko aktywne usługi, które możesz odczytać."
 
-msgid "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
+msgid ""
+"Choisir ce qui compte dans le score de santé, de A à F, des services et des "
+"applications."
 msgstr "Wybierz, co liczy się w ocenie kondycji (od A do F) usług i aplikacji."
 
-msgid "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
-msgstr "Wartości domyślne pasują do większości środowisk; zmień je, jeśli masz inne priorytety."
+msgid ""
+"Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si "
+"vos priorités diffèrent."
+msgstr ""
+"Wartości domyślne pasują do większości środowisk; zmień je, jeśli masz inne "
+"priorytety."
 
-msgid "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
-msgstr "Noty: Zasoby > Inwentarz Docker > Usługi oraz zakładka Usługi w aplikacjach."
+msgid ""
+"Notes : Parc > Inventaire Docker > Services, et onglet Services des "
+"applications."
+msgstr ""
+"Noty: Zasoby > Inwentarz Docker > Usługi oraz zakładka Usługi w aplikacjach."
 
 msgid "Comment la note est calculée"
 msgstr "Jak obliczana jest nota"
 
-msgid "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
-msgstr "Usługa zaczyna od 100 i traci punkty za każdy problem, zależnie od wagi kryterium."
+msgid ""
+"Un service part de 100 et perd des points pour chaque problème, selon le "
+"poids du critère."
+msgstr ""
+"Usługa zaczyna od 100 i traci punkty za każdy problem, zależnie od wagi "
+"kryterium."
 
-msgid "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
-msgstr "Kryterium bez danych jest pomijane; jeśli brakuje zbyt wielu, usługa nie jest oceniana."
+msgid ""
+"Un critère sans donnée sort du calcul ; s’il en manque trop, le service "
+"n’est pas évalué."
+msgstr ""
+"Kryterium bez danych jest pomijane; jeśli brakuje zbyt wielu, usługa nie "
+"jest oceniana."
 
 #, php-format
-msgid "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
-msgstr "Analiza starsza niż %d dni liczy się tylko wtedy, gdy wykazuje poważną podatność."
+msgid ""
+"Une analyse de plus de %d jours ne compte que si elle montre une faille "
+"grave."
+msgstr ""
+"Analiza starsza niż %d dni liczy się tylko wtedy, gdy wykazuje poważną "
+"podatność."
 
 msgid "Une application a la note de son service le moins bien noté."
 msgstr "Aplikacja otrzymuje notę swojej najniżej ocenionej usługi."
 
-msgid "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
-msgstr "Używane są tylko dane już zebrane przez wtyczkę: żadnych zewnętrznych wywołań."
+msgid ""
+"Seules les données déjà relevées par le plugin servent : aucun appel "
+"extérieur."
+msgstr ""
+"Używane są tylko dane już zebrane przez wtyczkę: żadnych zewnętrznych "
+"wywołań."
 
 msgid "Poids des critères"
 msgstr "Wagi kryteriów"
@@ -7044,8 +7193,11 @@ msgstr "Wartości malejące od A do E; poniżej E nota to F."
 msgid "Note %s"
 msgstr "Nota %s"
 
-msgid "Part minimale des critères connus pour noter, en pourcentage du poids total"
-msgstr "Minimalny udział znanych kryteriów do wystawienia noty, jako procent łącznej wagi"
+msgid ""
+"Part minimale des critères connus pour noter, en pourcentage du poids total"
+msgstr ""
+"Minimalny udział znanych kryteriów do wystawienia noty, jako procent łącznej "
+"wagi"
 
 msgid "Revenir aux valeurs par défaut"
 msgstr "Przywróć wartości domyślne"
@@ -7053,16 +7205,26 @@ msgstr "Przywróć wartości domyślne"
 msgid "Non évalué"
 msgstr "Nieocenione"
 
-msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
-msgstr "Ustawienia nie zostały zapisane: liczby całkowite od 0 do 100, co najmniej jedna waga, progi malejące od A do E."
+msgid ""
+"Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, "
+"seuils décroissants de A à E."
+msgstr ""
+"Ustawienia nie zostały zapisane: liczby całkowite od 0 do 100, co najmniej "
+"jedna waga, progi malejące od A do E."
 
 msgid "Poids et seuils"
 msgstr "Wagi i progi"
 
-msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
-msgstr "Zaimportuj aktualną analizę obrazu (Trivy, Grype...) lub odczytaj ją z Harbor."
+msgid ""
+"Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans "
+"Harbor."
+msgstr ""
+"Zaimportuj aktualną analizę obrazu (Trivy, Grype...) lub odczytaj ją z "
+"Harbor."
 
-msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgid ""
+"Demander à l’administrateur de vérifier les réglages de fin de support du "
+"plugin."
 msgstr "Poproś administratora o sprawdzenie ustawień końca wsparcia wtyczki."
 
 msgid "Écart de version"
@@ -7071,8 +7233,12 @@ msgstr "Różnica wersji"
 msgid "Prévoir la mise à jour vers la dernière version publiée."
 msgstr "Zaplanuj aktualizację do najnowszej opublikowanej wersji."
 
-msgid "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
-msgstr "Odczytaj What’s Up Docker lub sprawdź rejestry (blok „Źródła” na liście usług)."
+msgid ""
+"Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la "
+"liste des services)."
+msgstr ""
+"Odczytaj What’s Up Docker lub sprawdź rejestry (blok „Źródła” na liście "
+"usług)."
 
 msgid "Copier l’image dans un registre maîtrisé et la déployer de là."
 msgstr "Skopiuj obraz do zarządzanego rejestru i wdrażaj go stamtąd."
@@ -7105,8 +7271,11 @@ msgid "Aucune analyse réussie pour cette image."
 msgstr "Brak udanej analizy tego obrazu."
 
 #, php-format
-msgid "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
-msgstr "Analiza starsza niż %d dni bez poważnej podatności: zbyt stara, aby się liczyć."
+msgid ""
+"Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+msgstr ""
+"Analiza starsza niż %d dni bez poważnej podatności: zbyt stara, aby się "
+"liczyć."
 
 msgid "Tag non transmis par la source."
 msgstr "Tag nieprzekazany przez źródło."
@@ -7114,11 +7283,400 @@ msgstr "Tag nieprzekazany przez źródło."
 msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
 msgstr "Ograniczona do B: brak aktualnej analizy podatności"
 
-msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
-msgstr "Ocena ograniczona do B: bez aktualnej analizy obrazu podatność może pozostać niezauważona."
+msgid ""
+"Note limitée à B : sans analyse récente de l’image, une faille peut passer "
+"inaperçue."
+msgstr ""
+"Ocena ograniczona do B: bez aktualnej analizy obrazu podatność może pozostać "
+"niezauważona."
 
-msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
-msgstr "Zaimportuj aktualną analizę lub odczytaj ją z Harbor, aby znieść to ograniczenie."
+msgid ""
+"Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr ""
+"Zaimportuj aktualną analizę lub odczytaj ją z Harbor, aby znieść to "
+"ograniczenie."
 
-msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
-msgstr "Bez aktualnej analizy ocena wynosi najwyżej B (chyba że waga podatności to 0)."
+msgid ""
+"Sans analyse récente, la note est au mieux B (sauf si le poids des "
+"vulnérabilités est 0)."
+msgstr ""
+"Bez aktualnej analizy ocena wynosi najwyżej B (chyba że waga podatności to "
+"0)."
+
+#: templates/_nuclei_service.html.twig src/NucleiFinding.php:75
+msgid "Constats Nuclei"
+msgstr "Ustalenia Nuclei"
+
+#: templates/_nuclei_service.html.twig
+msgid "Tous les constats"
+msgstr "Wszystkie ustalenia"
+
+#: templates/_nuclei_service.html.twig templates/nuclei.html.twig
+msgid "Aucun fichier Nuclei importé."
+msgstr "Nie zaimportowano żadnego pliku Nuclei."
+
+#: templates/_nuclei_service.html.twig
+msgid "Aucun constat importé ne vise ce service."
+msgstr "Żadne zaimportowane ustalenie nie dotyczy tej usługi."
+
+#: templates/_nuclei_service.html.twig
+msgid "Cela ne prouve pas qu’il a été analysé ni qu’il est sans défaut."
+msgstr "Nie dowodzi to, że została przeskanowana ani że nie ma wad."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Observation"
+msgstr "Obserwacja"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Détail et correction"
+msgstr "Szczegóły i naprawa"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Correction :"
+msgstr "Naprawa:"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Plus constaté"
+msgstr "Już nie wykryto"
+
+#: templates/_nuclei_findings.html.twig
+msgid ""
+"Le dernier import ne montre pas ce constat, mais rien ne prouve qu’il a été "
+"vérifié."
+msgstr ""
+"Ostatni import nie pokazuje tego ustalenia, ale nic nie dowodzi, że je "
+"sprawdzono."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Non revu dans le dernier import"
+msgstr "Nie widziano ponownie w ostatnim imporcie"
+
+#: templates/_nuclei_findings.html.twig
+#, php-format
+msgid "Vu le %s"
+msgstr "Widziano %s"
+
+#: templates/_nuclei_findings.html.twig
+#, php-format
+msgid "Première fois le %s"
+msgstr "Pierwszy raz %s"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Ajouté"
+msgstr "Dodano"
+
+#: templates/_nuclei_findings.html.twig
+msgid "Crée un constat de test de sécurité dans GRC Manager."
+msgstr "Tworzy ustalenie z testu bezpieczeństwa w GRC Manager."
+
+#: templates/_nuclei_findings.html.twig
+msgid "Ajouter à GRC"
+msgstr "Dodaj do GRC"
+
+#: templates/_exposure_rows.html.twig
+#, php-format
+msgid "Gravité la plus haute : %s"
+msgstr "Najwyższa ważność: %s"
+
+#: templates/_exposure_rows.html.twig
+#, php-format
+msgid "Constats Nuclei : %d"
+msgstr "Ustalenia Nuclei: %d"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Voir ce qu’un scan Nuclei, lancé par votre équipe, a trouvé sur les services "
+"exposés."
+msgstr ""
+"Zobacz, co skan Nuclei uruchomiony przez Twój zespół znalazł w "
+"udostępnionych usługach."
+
+#: templates/nuclei.html.twig
+msgid ""
+"Déposez le fichier de résultats, puis traitez d’abord les constats critiques "
+"et hauts."
+msgstr ""
+"Prześlij plik wyników, a następnie zajmij się najpierw ustaleniami "
+"krytycznymi i wysokimi."
+
+#: templates/nuclei.html.twig
+msgid ""
+"N’analysez que des services dont vous avez la charge, avec un accord écrit."
+msgstr "Skanuj tylko usługi, za które odpowiadasz, za pisemną zgodą."
+
+#: templates/nuclei.html.twig
+msgid "Importer un fichier Nuclei"
+msgstr "Importuj plik Nuclei"
+
+#: templates/nuclei.html.twig
+msgid "Fichier de résultats (JSONL)"
+msgstr "Plik wyników (JSONL)"
+
+#: templates/nuclei.html.twig
+msgid "Commande conseillée :"
+msgstr "Zalecane polecenie:"
+
+#: templates/nuclei.html.twig
+msgid "Fichier produit sans -matcher-status"
+msgstr "Plik utworzony bez -matcher-status"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Nuclei n’écrit alors que ce qu’il trouve : un constat absent reste ouvert."
+msgstr ""
+"Nuclei zapisuje wtedy tylko to, co znajdzie: brakujące ustalenie pozostaje "
+"otwarte."
+
+#: templates/nuclei.html.twig
+msgid ""
+"Pour clore les constats disparus, déclarez ici ce que le scan a vraiment "
+"couvert."
+msgstr ""
+"Aby zamknąć ustalenia, które zniknęły, podaj tutaj, co skan naprawdę objął."
+
+#: templates/nuclei.html.twig
+msgid "Cibles analysées, une par ligne"
+msgstr "Przeskanowane cele, po jednym w wierszu"
+
+#: templates/nuclei.html.twig
+msgid "Date du scan (si le fichier est vide)"
+msgstr "Data skanu (jeśli plik jest pusty)"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Ces cibles répondaient, et le scan a repris les mêmes modèles et filtres "
+"qu’avant."
+msgstr ""
+"Te cele odpowiadały, a skan użył tych samych szablonów i filtrów co "
+"poprzednio."
+
+#: templates/nuclei.html.twig
+msgid "Ouverts"
+msgstr "Otwarte"
+
+#: templates/nuclei.html.twig
+msgid "Critiques et hauts"
+msgstr "Krytyczne i wysokie"
+
+#: templates/nuclei.html.twig
+msgid "Sans service"
+msgstr "Bez usługi"
+
+#: templates/nuclei.html.twig
+msgid "Non revus"
+msgstr "Niewidziane ponownie"
+
+#: templates/nuclei.html.twig
+msgid "Plus constatés"
+msgstr "Już niewykrywane"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Une cible sans constat n’est pas forcément saine : Nuclei n’écrit que ce "
+"qu’il trouve."
+msgstr ""
+"Cel bez ustaleń niekoniecznie jest bezpieczny: Nuclei zapisuje tylko to, co "
+"znajdzie."
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Constats non affichés, les moins graves : %d. Utilisez les filtres."
+msgstr "Niewyświetlone, najmniej poważne ustalenia: %d. Użyj filtrów."
+
+#: templates/nuclei.html.twig
+msgid "Aucun constat ne correspond à ce filtre."
+msgstr "Żadne ustalenie nie pasuje do tego filtra."
+
+#: templates/nuclei.html.twig
+msgid "Constats sans service rattaché"
+msgstr "Ustalenia bez powiązanej usługi"
+
+#: templates/nuclei.html.twig
+msgid ""
+"Aucune route ni aucun port publié de l’inventaire ne correspond à ces "
+"adresses."
+msgstr ""
+"Żadna trasa ani opublikowany port w inwentarzu nie pasuje do tych adresów."
+
+#: templates/nuclei.html.twig
+msgid ""
+"Vérifiez que la connexion est à jour ; le service peut aussi ne pas être un "
+"conteneur."
+msgstr ""
+"Sprawdź, czy połączenie jest aktualne; usługa może też nie być kontenerem."
+
+#: templates/nuclei.html.twig
+msgid "Imports"
+msgstr "Importy"
+
+#: templates/nuclei.html.twig
+msgid "Fichier"
+msgstr "Plik"
+
+#: templates/nuclei.html.twig
+msgid "Date du scan"
+msgstr "Data skanu"
+
+#: templates/nuclei.html.twig
+msgid "Constats"
+msgstr "Ustalenia"
+
+#: templates/nuclei.html.twig
+msgid "Nouveaux"
+msgstr "Nowe"
+
+#: templates/nuclei.html.twig
+msgid "Couverture connue"
+msgstr "Znany zakres"
+
+#: templates/nuclei.html.twig
+msgid "Lignes ignorées"
+msgstr "Pominięte wiersze"
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Modèles relancés sans résultat : %d"
+msgstr "Szablony uruchomione ponownie bez wyniku: %d"
+
+#: templates/nuclei.html.twig
+msgid "Cibles déclarées"
+msgstr "Zadeklarowane cele"
+
+#: templates/nuclei.html.twig
+msgid "Inconnue"
+msgstr "Nieznany"
+
+#: templates/nuclei.html.twig
+#, php-format
+msgid "Cibles non analysées en entier : %d"
+msgstr "Cele nieprzeskanowane w całości: %d"
+
+#: templates/nuclei.html.twig
+msgid "Supprime aussi les constats que cet import est seul à montrer."
+msgstr "Usuwa także ustalenia widoczne tylko w tym imporcie."
+
+#: front/nuclei.form.php:70
+msgid "Import supprimé."
+msgstr "Import usunięty."
+
+#: src/NucleiFinding.php:76
+msgid "Constat Nuclei"
+msgstr "Ustalenie Nuclei"
+
+#: src/NucleiFinding.php:119
+msgid "Gravité donnée par le modèle Nuclei."
+msgstr "Ważność podana przez szablon Nuclei."
+
+#: src/NucleiFinding.php:127
+msgid "Information"
+msgstr "Informacja"
+
+#: src/NucleiFinding.php:131
+msgid ""
+"Simple information selon le modèle ; un panneau d’administration visible en "
+"fait souvent partie."
+msgstr ""
+"Według szablonu tylko informacja; często dotyczy to widocznego panelu "
+"administracyjnego."
+
+#: src/NucleiFinding.php:145
+msgid "Rattaché par la route d’entrée (hôte et chemin)"
+msgstr "Powiązano przez trasę wejściową (host i ścieżka)"
+
+#: src/NucleiFinding.php:146
+msgid "Rattaché par le port publié sur ce nœud"
+msgstr "Powiązano przez port opublikowany na tym węźle"
+
+#: src/NucleiFinding.php:148
+msgid "Rattaché par le nom d’hôte seulement, sur un autre port : à vérifier"
+msgstr "Powiązano tylko przez nazwę hosta, na innym porcie: do sprawdzenia"
+
+#: src/NucleiFinding.php:161
+msgid "Le même modèle a été relancé sur la même cible sans rien trouver."
+msgstr ""
+"Ten sam szablon uruchomiono ponownie na tym samym celu i nic nie znaleziono."
+
+#: src/NucleiFinding.php:165
+msgid ""
+"Absent d’un scan dont les cibles et les modèles ont été déclarés identiques."
+msgstr "Brak w skanie, którego cele i szablony zadeklarowano jako identyczne."
+
+#: src/NucleiFinding.php:563
+msgid "Vous n’avez pas le droit d’ajouter ce constat."
+msgstr "Nie masz uprawnień do dodania tego ustalenia."
+
+#: src/NucleiFinding.php:570
+msgid "Placez-vous dans l’entité du constat avant de l’ajouter à GRC Manager."
+msgstr "Przejdź do jednostki ustalenia przed dodaniem go do GRC Manager."
+
+#: src/NucleiFinding.php:579
+msgid ""
+"Ce constat est déjà dans GRC Manager, n’est plus constaté ou n’a pas de "
+"gravité."
+msgstr ""
+"To ustalenie jest już w GRC Manager, nie jest już wykrywane lub nie ma "
+"ważności."
+
+#: src/NucleiFinding.php:601
+msgid "GRC Manager a refusé ce constat."
+msgstr "GRC Manager odrzucił to ustalenie."
+
+#: src/NucleiFinding.php:605
+msgid "Constat ajouté à GRC Manager."
+msgstr "Ustalenie dodano do GRC Manager."
+
+#: src/NucleiScan.php:53
+msgid "Imports Nuclei"
+msgstr "Importy Nuclei"
+
+#: src/NucleiScan.php:54
+msgid "Import Nuclei"
+msgstr "Import Nuclei"
+
+#: src/NucleiScan.php:101
+msgid ""
+"Format non reconnu : fichier JSONL de Nuclei attendu (options -jsonl -o)."
+msgstr ""
+"Nierozpoznany format: oczekiwano pliku JSONL z Nuclei (opcje -jsonl -o)."
+
+#: src/NucleiScan.php:105
+msgid ""
+"Le fichier est vide : pour un scan sans constat, indiquez les cibles "
+"analysées et la date du scan."
+msgstr ""
+"Plik jest pusty: dla skanu bez ustaleń podaj przeskanowane cele i datę skanu."
+
+#: src/NucleiScan.php:109
+#, php-format
+msgid "Le fichier compte plus de %1$d constats ou de %2$d lignes."
+msgstr "Plik zawiera więcej niż %1$d ustaleń lub %2$d wierszy."
+
+#: src/NucleiScan.php:140
+#, php-format
+msgid "Cible analysée illisible : %s"
+msgstr "Nieczytelny przeskanowany cel: %s"
+
+#: src/NucleiScan.php:146
+msgid ""
+"Indiquez les cibles analysées et cochez la confirmation, ou laissez les deux "
+"vides."
+msgstr ""
+"Podaj przeskanowane cele i zaznacz potwierdzenie albo pozostaw oba pola "
+"puste."
+
+#: src/NucleiScan.php:195
+#, php-format
+msgid "Lignes illisibles ignorées : %1$d sur %2$d."
+msgstr "Pominięte nieczytelne wiersze: %1$d z %2$d."
+
+#: src/NucleiScan.php:202
+#, php-format
+msgid "Cibles que Nuclei n’a pas pu analyser en entier : %d."
+msgstr "Cele, których Nuclei nie mógł przeskanować w całości: %d."
+
+#: src/NucleiScan.php:208
+#, php-format
+msgid ""
+"Import Nuclei : %1$d constats, dont %2$d nouveaux ; %3$d ne sont plus "
+"constatés."
+msgstr "Import Nuclei: %1$d ustaleń, w tym nowych: %2$d; %3$d już nie wykryto."

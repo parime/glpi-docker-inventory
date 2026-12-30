@@ -20,6 +20,7 @@ namespace GlpiPlugin\Dockerinventory;
 use DbUtils;
 use GlpiPlugin\Dockerinventory\Benchmark\BenchmarkParser;
 use GlpiPlugin\Dockerinventory\Compat\Base\BenchmarkBase;
+use GlpiPlugin\Dockerinventory\Scan\ImportRightsTrait;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportException;
 use Session;
 
@@ -33,6 +34,8 @@ use Session;
  */
 class Benchmark extends BenchmarkBase
 {
+    use ImportRightsTrait;
+
     /** Droit des analyses importées. */
     public const RIGHTNAME = ImageScan::RIGHTNAME;
 
@@ -49,31 +52,6 @@ class Benchmark extends BenchmarkBase
     public static function getIcon()
     {
         return 'ti ti-clipboard-check';
-    }
-
-    public static function canView(): bool
-    {
-        return Service::canView();
-    }
-
-    public static function canCreate(): bool
-    {
-        return ImageScan::canCreate();
-    }
-
-    public static function canUpdate(): bool
-    {
-        return ImageScan::canCreate();
-    }
-
-    public static function canDelete(): bool
-    {
-        return false;
-    }
-
-    public static function canPurge(): bool
-    {
-        return ImageScan::canPurge();
     }
 
     public static function getPageURL(bool $full = true): string

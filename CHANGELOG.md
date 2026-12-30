@@ -5,6 +5,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Constats Nuclei** (#74). Import du fichier JSONL d'un scan
+  [Nuclei](https://github.com/projectdiscovery/nuclei) lancé par vos soins (**Exposition > Constats
+  Nuclei**, rappel dans l'onglet **Exposition** du service) : gravité, modèle, CVE, adresse et dates,
+  rattachés au service par la route, le port publié ou le nom d'hôte. Un constat sans service reste
+  visible. Un constat disparu n'est clos que si le même modèle a été relancé sur la même cible
+  (`-matcher-status`) ou si vous déclarez ce que le scan a couvert. Requêtes, réponses et valeurs
+  extraites ne sont pas enregistrées. Ajout à GRC Manager sur clic, preuve
+  `Evidence::nucleiFindings()` (A.8.8). Rien n'est lancé.
+
 ## [0.29.0] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

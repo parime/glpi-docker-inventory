@@ -39,6 +39,8 @@ use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Node;
+use GlpiPlugin\Dockerinventory\NucleiFinding;
+use GlpiPlugin\Dockerinventory\NucleiScan;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerAccessMapper;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
@@ -499,6 +501,58 @@ final class Evidence
             'reports_total' => count($rows),
             'failed_total'  => (int) array_sum(array_column($rows, 'failed')),
             'page_url'      => Benchmark::getPageURL(),
+        ];
+    }
+
+    /**
+     * Constats des scans Nuclei importés (#74, A.8.8) : constats ouverts par gravité, constats sans
+     * service, constats que le dernier import ne permet pas de vérifier, et date du dernier scan. Un
+     * compte à zéro ne prouve pas que les services sont sains : `last_scan` vide veut dire qu'aucun
+     * fichier n'a été importé.
+     *
+     * @return array{last_scan: string, scans: int, by_severity: array<string, int>, open_total: int,
+     *     unlinked_total: int, unverified_total: int, resolved_total: int,
+     *     findings: list<array{name: string, template: string, severity: string, cves: list<string>,
+     *     location: string, services: list<int>, date_first: string, date_last: string,
+     *     unverified: bool, entities_id: int}>, page_url: string}|null
+     */
+    public static function nucleiFindings(int $limit = 50): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $scans = NucleiScan::visible();
+        $overview = NucleiFinding::overview();
+        $rows = [];
+        foreach ($overview['groups'] as $group) {
+            foreach ($group['findings'] as $finding) {
+                $rows[$finding['id']] = [
+                    'name'        => $finding['name'],
+                    'template'    => $finding['template_id'],
+                    'severity'    => $finding['severity_code'],
+                    'cves'        => $finding['cves'],
+                    'location'    => $finding['location'],
+                    'services'    => array_keys($finding['services']),
+                    'date_first'  => $finding['date_first'],
+                    'date_last'   => $finding['date_last'],
+                    'unverified'  => $finding['unverified'],
+                    'entities_id' => $finding['entities_id'],
+                ];
+            }
+        }
+        $rank = array_flip(array_keys($overview['severities']));
+        usort($rows, static fn (array $a, array $b): int => $rank[$a['severity']] <=> $rank[$b['severity']]);
+
+        return [
+            'last_scan'        => (string) ($scans[0]['date_end'] ?? ''),
+            'scans'            => count($scans),
+            'by_severity'      => $overview['severities'],
+            'open_total'       => $overview['counts']['open'],
+            'unlinked_total'   => $overview['counts'][NucleiFinding::FILTER_UNLINKED],
+            'unverified_total' => $overview['counts'][NucleiFinding::FILTER_UNVERIFIED],
+            'resolved_total'   => $overview['counts'][NucleiFinding::FILTER_RESOLVED],
+            'findings'         => array_slice($rows, 0, max(0, $limit)),
+            'page_url'         => NucleiFinding::getPageURL(),
         ];
     }
 

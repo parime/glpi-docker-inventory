@@ -243,6 +243,20 @@ les numéros, libellés et états des contrôles. Le rapport est traité comme n
 profondeur et nombre de contrôles bornés, texte échappé, aucune adresse lue. Preuve :
 `Evidence::benchmarks()` (dernier rapport de chaque outil par hôte, nœud ou cluster).
 
+## Constats Nuclei (A.8.8)
+
+**Exposition > Constats Nuclei** montre, par service exposé, ce qu'un scan Nuclei de votre équipe a
+trouvé : gravité, modèle, CVE, adresse, première et dernière observation. Un constat n'est « plus
+constaté » que sur preuve (même modèle relancé sur la même cible sans résultat) ou sur déclaration
+d'une personne ; l'origine de la clôture est affichée. Sinon il reste ouvert, et un constat sans
+service rattaché reste visible.
+
+Le fichier est traité comme non fiable : taille, lignes et profondeur bornées, texte échappé, liens
+http et https seulement. Il n'est pas conservé ; les requêtes, réponses, commandes `curl` et valeurs
+extraites, qui peuvent contenir des secrets, ne sont jamais enregistrées, ni les paramètres des
+adresses. Preuve : `Evidence::nucleiFindings()`. Le mode d'emploi, avec les précautions d'un scan
+autorisé, est dans le [guide du technicien](technicien.md#constats-nuclei).
+
 ## Combinaisons à risque (A.8.8, A.8.9)
 
 Un service exposé qui cumule une faille grave et une configuration dangereuse est bien plus
