@@ -40,6 +40,8 @@ use Ticket;
  */
 final class LifecycleCheckerTest extends TestCase
 {
+    use LinkedTicketAssertions;
+
     private const NOW = '2026-11-14 10:00:00';
 
     /** Images fictives => produit fictif. */
@@ -359,6 +361,8 @@ final class LifecycleCheckerTest extends TestCase
         ), $old->fields['name']);
         $this->assertSame($this->entityId, (int) $old->fields['entities_id']);
         $this->assertNull(EolTickets::ticketFor($this->services['base-recente']));
+
+        $this->assertLinkedTicketFollowsTheTicketRight($this->services['base-ancienne'], (int) $old->getID());
 
         // Relancé : pas de doublon.
         $again = (new EolTickets(new LifecycleChecker(null, self::NOW)))->process();

@@ -42,6 +42,8 @@ use Ticket;
  */
 final class UpdateTicketsTest extends TestCase
 {
+    use LinkedTicketAssertions;
+
     private int $entityId = 0;
 
     private int $portainerId = 0;
@@ -237,6 +239,8 @@ final class UpdateTicketsTest extends TestCase
             'tickets_id' => $ticket->getID(), 'itemtype' => Appliance::class,
         ]));
         $this->assertNull(UpdateTickets::ticketFor($this->services['boutique_cache']));
+
+        $this->assertLinkedTicketFollowsTheTicketRight($this->services['boutique_db'], (int) $ticket->getID());
 
         // Nouvelle lecture, même situation : ni ticket, ni suivi.
         $again = $this->process();

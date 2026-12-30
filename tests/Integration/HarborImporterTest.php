@@ -43,6 +43,8 @@ use Ticket;
  */
 final class HarborImporterTest extends TestCase
 {
+    use LinkedTicketAssertions;
+
     private const HOST = 'registry.exemple.test:5000';
 
     private int $entityId = 0;
@@ -368,6 +370,8 @@ final class HarborImporterTest extends TestCase
         ]));
         $this->assertNotNull(VulnTickets::ticketFor($this->services['boutique_api']));
         $this->assertNull(VulnTickets::ticketFor($this->services['indexeur']));
+
+        $this->assertLinkedTicketFollowsTheTicketRight($this->services['wiki'], $wikiTicket['id']);
 
         // Deuxième lecture : aucun doublon, aucun suivi.
         $again = $this->import([], $log, true);
