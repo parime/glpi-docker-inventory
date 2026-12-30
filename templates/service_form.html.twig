@@ -62,7 +62,9 @@
             {{ include('@dockerinventory/_state_badges.html.twig', {states: service.states}) }}
         {% endif %}
     {% endset %}
-    {% if service.is_kubernetes %}
+    {% if service.is_lxc %}
+        {% set lists = {(__('Ponts réseau', 'dockerinventory')): service.networks} %}
+    {% elseif service.is_kubernetes %}
         {# Kubernetes : ports des conteneurs, volumes persistants ; pas de réseaux nommés. #}
         {% set lists = {
             (__('Ports des conteneurs', 'dockerinventory')): service.ports,
@@ -114,12 +116,17 @@
     {% if service.is_kubernetes %}
         {{ fields.field('appliance', appliance_html, __('Application (namespace)', 'dockerinventory')) }}
         {{ fields.readOnlyField('endpoint', service.endpoint, __('Cluster Kubernetes', 'dockerinventory')) }}
+    {% elseif service.is_lxc %}
+        {{ fields.readOnlyField('endpoint', service.endpoint, __('Nœud Proxmox VE', 'dockerinventory')) }}
+        {{ fields.field('states', states_html, __('État', 'dockerinventory')) }}
+        {{ include('@dockerinventory/_lxc_detail.html.twig') }}
     {% elseif service.is_agent %}
         {{ fields.readOnlyField('endpoint', service.endpoint, __('Ordinateur (agent GLPI)', 'dockerinventory')) }}
     {% else %}
         {{ fields.field('appliance', appliance_html, __('Application (stack)', 'dockerinventory')) }}
         {{ fields.readOnlyField('endpoint', service.endpoint, __('Environnement Portainer', 'dockerinventory')) }}
     {% endif %}
+    {% if not service.is_lxc %}{# Sans objet pour un conteneur LXC : ni image, ni tag, ni réplicas. #}
     {% if service.is_agent and not service.image %}
         {% set no_image_html %}
             <span class="text-muted">
@@ -162,6 +169,7 @@
             __('Politique de redémarrage', 'dockerinventory')
         ) }}
     {% endif %}
+    {% endif %}
     {% for label, values in lists %}
         {% set list_html %}
             {% for value in values %}
@@ -201,7 +209,7 @@
     {{ fields.smallTitle(
         service.is_swarm or service.is_kubernetes
             ? __('Nœuds', 'dockerinventory')
-            : __('Hôte Docker', 'dockerinventory'),
+            : (service.is_lxc ? __('Nœud Proxmox VE', 'dockerinventory') : __('Hôte Docker', 'dockerinventory')),
         'ti ti-server'
     ) }}
     <div class="col-12 mb-3">

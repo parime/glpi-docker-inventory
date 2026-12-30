@@ -47,6 +47,7 @@ use GlpiPlugin\Dockerinventory\NucleiScan;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\ServiceDrift;
@@ -344,6 +345,8 @@ if ($view === Menu::TAB_EOL) {
         'eol_counts'  => $data['eol_counts'],
         'page_url'    => ImageVersion::getEolURL(),
         'platform'    => $platform,
+        // Conteneurs LXC et modèles de Proxmox VE (#82).
+        'proxmox'     => ProxmoxInventory::endOfSupport(LifecycleChecker::current()),
         'migrations'  => $migrations,
         'has_kubernetes' => $migrations !== [] || in_array('server', array_column($platform, 'component'), true),
         'skew_policy_url' => PlatformRules::SKEW_POLICY,

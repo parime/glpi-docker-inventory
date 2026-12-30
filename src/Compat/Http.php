@@ -124,6 +124,40 @@ final class Http
     }
 
     /**
+     * Code HTTP de la réponse en erreur : celui de la réponse elle-même (Symfony, Guzzle), sinon lu
+     * dans le message du client (« HTTP 403 returned for », « resulted in a `403 Forbidden` »), jamais
+     * un nombre pris au hasard dans l'adresse (« limit=500 »). Zéro sans réponse.
+     */
+    public static function statusOf(\Throwable $e): int
+    {
+        if (method_exists($e, 'getResponse')) {
+            try {
+                $response = $e->getResponse();
+                if (is_object($response) && method_exists($response, 'getStatusCode')) {
+                    return (int) $response->getStatusCode();
+                }
+            } catch (\Throwable) {
+                // Réponse illisible : le message est lu ci-dessous.
+            }
+        }
+        if (
+            preg_match('/HTTP\/?[\d.]* (\d{3}) returned|resulted in a `(\d{3})/', $e->getMessage(), $m) === 1
+        ) {
+            return (int) ($m[1] !== '' ? $m[1] : $m[2]);
+        }
+
+        return 0;
+    }
+
+    /**
+     * Échec dû au certificat TLS du serveur (non reconnu, autre nom, expiré).
+     */
+    public static function isCertificateError(\Throwable $e): bool
+    {
+        return preg_match('/certificate|SSL|TLS|self[- ]signed|issuer/i', $e->getMessage()) === 1;
+    }
+
+    /**
      * Refus, avant toute résolution DNS ou connexion, d'une adresse que GLPI n'autorise pas
      * (adresse complète, paramètres de requête compris).
      *

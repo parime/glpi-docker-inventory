@@ -1,0 +1,33 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+
+{# Conteneurs LXC de Proxmox VE (#82) au-dessus de la liste des services, et ceux qu'aucun ordinateur
+   de GLPI ne représente. lxc : ProxmoxInventory::overview(). #}
+{% if lxc.total > 0 %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="text-muted">
+            <i class="ti ti-container me-1" aria-hidden="true"></i>
+            {{ __('Conteneurs LXC de Proxmox VE : %d', 'dockerinventory')|format(lxc.total) }}
+        </span>
+        {% if lxc.unlinked > 0 %}
+            <a href="{{ lxc.unlinked_url }}" class="btn btn-sm btn-outline-warning">
+                <i class="ti ti-unlink me-1" aria-hidden="true"></i>
+                {{ __('Absents de GLPI', 'dockerinventory') }}
+                <span class="badge bg-warning-subtle text-warning-emphasis ms-1">{{ lxc.unlinked }}</span>
+            </a>
+        {% endif %}
+    </div>
+{% endif %}

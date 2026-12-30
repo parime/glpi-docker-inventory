@@ -71,6 +71,12 @@ final class HardeningMapper
         self::NO_NETWORK_POLICY, self::INGRESS_UNRESTRICTED, self::EGRESS_UNRESTRICTED, self::POD_SECURITY_OPEN,
     ];
 
+    /** Conteneurs LXC de Proxmox VE (#82), voir Proxmox\ProxmoxMapper. */
+    public const LXC_PRIVILEGED = 'lxc_privileged';
+    public const LXC_HOST_MOUNT = 'lxc_host_mount';
+    public const LXC_NESTING = 'lxc_nesting';
+    public const LXC_STOPPED_ONBOOT = 'lxc_stopped_onboot';
+
     /** Écart => gravité, dans l'ordre d'affichage. */
     public const RULES = [
         self::PRIVILEGED             => self::SEVERITY_CRITICAL,
@@ -80,6 +86,8 @@ final class HardeningMapper
         self::DANGEROUS_CAPABILITIES => self::SEVERITY_HIGH,
         self::SENSITIVE_MOUNT        => self::SEVERITY_HIGH,
         self::PLAINTEXT_SECRET       => self::SEVERITY_HIGH,
+        self::LXC_PRIVILEGED         => self::SEVERITY_HIGH,
+        self::LXC_HOST_MOUNT         => self::SEVERITY_MEDIUM,
         self::HOST_IPC               => self::SEVERITY_MEDIUM,
         self::NO_NETWORK_POLICY      => self::SEVERITY_MEDIUM,
         self::INGRESS_UNRESTRICTED   => self::SEVERITY_MEDIUM,
@@ -90,6 +98,8 @@ final class HardeningMapper
         self::NO_CPU_LIMIT           => self::SEVERITY_LOW,
         self::WRITABLE_ROOTFS        => self::SEVERITY_LOW,
         self::EGRESS_UNRESTRICTED    => self::SEVERITY_LOW,
+        self::LXC_NESTING            => self::SEVERITY_LOW,
+        self::LXC_STOPPED_ONBOOT     => self::SEVERITY_LOW,
     ];
 
     /** Capacités qui donnent la main sur l'hôte ou ses autres conteneurs. */
@@ -316,6 +326,37 @@ final class HardeningMapper
         if ($environment) {
             $secrets = EnvironmentSecrets::fromKubernetes(self::arr($container['env'] ?? null));
             $findings = array_merge($findings, self::secretFindings($secrets));
+        }
+
+        return self::sort($findings);
+    }
+
+    /**
+     * Conteneur LXC de Proxmox VE (#82) : conteneur privilégié (« unprivileged: 0 »), répertoires de
+     * l'hôte montés, imbrication (« nesting »), démarrage automatique d'un conteneur arrêté depuis
+     * longtemps. Voir https://pve.proxmox.com/pve-docs/chapter-pct.html.
+     *
+     * @param list<string> $hostMounts Chemins de l'hôte montés dans le conteneur.
+     * @param string $stoppedSince Date depuis laquelle il est vu arrêté, vide si rien à signaler.
+     * @return list<Finding>
+     */
+    public static function fromLxc(bool $privileged, bool $nesting, array $hostMounts, string $stoppedSince): array
+    {
+        $findings = [];
+        if ($privileged) {
+            $findings[] = self::finding(self::LXC_PRIVILEGED);
+        }
+        // Sockets et répertoires sensibles : mêmes écarts que pour Docker ; les autres chemins à part.
+        $others = array_filter($hostMounts, static fn (string $path): bool => self::mountFindings([$path]) === []);
+        $findings = array_merge($findings, self::mountFindings($hostMounts));
+        if ($others !== []) {
+            $findings[] = self::finding(self::LXC_HOST_MOUNT, implode(', ', $others));
+        }
+        if ($nesting) {
+            $findings[] = self::finding(self::LXC_NESTING);
+        }
+        if ($stoppedSince !== '') {
+            $findings[] = self::finding(self::LXC_STOPPED_ONBOOT, $stoppedSince);
         }
 
         return self::sort($findings);

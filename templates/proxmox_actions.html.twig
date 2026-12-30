@@ -1,0 +1,104 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Sous le formulaire d'une connexion Proxmox VE enregistrée (#82) : test, dernier import, droits à
+   donner. La lecture sur clic est dans Parc > Inventaire Docker > Services, bloc Sources (#118). #}
+{% set status_colors = {0: 'secondary', 1: 'success', 2: 'warning', 3: 'danger', 4: 'warning'} %}
+{% set status = item.fields['last_import_status']|default(0) %}
+
+<div class="card mt-3">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="ti ti-container me-2" aria-hidden="true"></i>
+            {{ __('Lecture de Proxmox VE', 'dockerinventory') }}
+        </h2>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">
+            {{ __('Rien n’est modifié dans Proxmox VE : seules des lectures GET sont envoyées.', 'dockerinventory') }}
+            {{ __(
+                'Lecture toutes les heures, ou sur clic dans Parc > Inventaire Docker > Services, bloc Sources.',
+                'dockerinventory'
+            ) }}
+        </p>
+
+        <div class="mb-3">
+            <span class="me-2">{{ __('Dernière lecture', 'dockerinventory') }} :</span>
+            <span class="badge {{ tone.badge(status_colors[status] ?? 'secondary') }}">{{ status_label }}</span>
+            {% if item.fields['last_import_date'] %}
+                <span class="ms-2 text-muted">{{ item.fields['last_import_date']|formatted_datetime }}</span>
+            {% endif %}
+            {% if report and report.version|default('') %}
+                <span class="badge bg-success-subtle text-success-emphasis ms-2">Proxmox VE {{ report.version }}</span>
+            {% endif %}
+        </div>
+
+        {% set notices = report ? (report.errors|default([]))|merge(report.warnings|default([])) : [] %}
+        {% if notices is not empty %}
+            <div class="alert alert-warning">
+                <ul class="mb-0">
+                    {% for notice in notices %}
+                        <li>
+                            {{ notice.endpoint ? notice.endpoint ~ ' : ' : '' -}}
+                            {{ error_labels[notice.code] ?? warning_labels[notice.code] ?? notice.code }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form method="post" action="{{ item.getFormURL() }}" class="d-flex flex-wrap gap-2">
+            <input type="hidden" name="id" value="{{ item.getID() }}">
+            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" name="test" value="1" class="btn btn-outline-secondary">
+                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
+                {{ __('Tester la connexion', 'dockerinventory') }}
+            </button>
+        </form>
+
+        <details class="mt-3 text-muted">
+            <summary>{{ __('Créer le jeton en lecture seule', 'dockerinventory') }}</summary>
+            <p class="mt-2 mb-1">
+                {{ __('Sur un nœud du cluster ; le secret s’affiche une seule fois :', 'dockerinventory') }}
+            </p>
+            <pre class="mb-1"><code>pveum user add glpi@pve
+pveum user token add glpi@pve inventaire -privsep 1
+pveum acl modify /vms -user glpi@pve -role PVEAuditor
+pveum acl modify /vms -token 'glpi@pve!inventaire' -role PVEAuditor
+pveum acl modify /storage -user glpi@pve -role PVEAuditor
+pveum acl modify /storage -token 'glpi@pve!inventaire' -role PVEAuditor</code></pre>
+            <p class="mb-0">
+                {{ __('/storage ne sert qu’à lire la liste des modèles de conteneurs.', 'dockerinventory') }}
+                <a href="https://pve.proxmox.com/pve-docs/chapter-pveum.html" class="text-decoration-underline"
+                   target="_blank" rel="noopener noreferrer">
+                    {{- __('Droits et jetons de Proxmox VE', 'dockerinventory') }}</a>
+            </p>
+        </details>
+
+        <details class="mt-3 text-muted">
+            <summary>{{ __('Proxmox VE sur un réseau privé (GLPI 12)', 'dockerinventory') }}</summary>
+            <p class="mt-2 mb-1">
+                {{ __('GLPI 12 refuse par défaut les appels vers un réseau privé.', 'dockerinventory') }}
+                {{ __('Pour Proxmox VE seulement, ajouter dans config/local_define.php :', 'dockerinventory') }}
+            </p>
+            <pre class="mb-0"><code>define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
+    '{{ context_class }}',
+]);</code></pre>
+        </details>
+    </div>
+</div>

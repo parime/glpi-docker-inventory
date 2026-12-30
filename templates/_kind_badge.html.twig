@@ -13,7 +13,7 @@
  # -------------------------------------------------------------------------
  #}
 
-{# Nature d'un service : Swarm, Compose, conteneur autonome ou charge Kubernetes. #}
+{# Nature d'un service : Swarm, Compose, conteneur autonome, conteneur LXC ou charge Kubernetes. #}
 {% set kind_styles = {
     swarm: ['bg-info-subtle text-info-emphasis', 'ti-topology-star-3'],
     compose: ['bg-info-subtle text-info-emphasis', 'ti-stack-2'],
@@ -21,6 +21,7 @@
     deployment: ['bg-info-subtle text-info-emphasis', 'ti-brand-kubernetes'],
     statefulset: ['bg-secondary-subtle text-secondary-emphasis', 'ti-database'],
     daemonset: ['bg-success-subtle text-success-emphasis', 'ti-server-2'],
+    lxc: ['bg-info-subtle text-info-emphasis', 'ti-container'],
     cronjob: ['bg-warning-subtle text-warning-emphasis', 'ti-clock-play'],
 } %}
 {% set style = kind_styles[service.kind]|default(['bg-secondary-subtle text-secondary-emphasis', 'ti-brand-docker']) %}

@@ -64,8 +64,9 @@
                     </td>
                 {% endif %}
                 <td>
-                    <div>{{ service.image }}</div>
-                    {% if service.tag == 'latest' %}
+                    <div>{{ service.is_lxc|default(false) ? (service.os ?: '-') : service.image }}</div>
+                    {% if service.is_lxc|default(false) %}
+                    {% elseif service.tag == 'latest' %}
                         <span class="badge bg-warning-subtle text-warning-emphasis"
                               title="{{ latest_title }}">latest</span>
                     {% else %}

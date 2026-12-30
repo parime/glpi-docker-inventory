@@ -36,7 +36,7 @@ use GlpiPlugin\Dockerinventory\Version\VersionComparator;
  */
 final class FactCollector
 {
-    /** @var array<int, array<int, array<string, mixed>>> Services actifs avec image, par entité puis identifiant. */
+    /** @var array<int, array<int, array<string, mixed>>> Services actifs, par entité puis identifiant. */
     private array $services = [];
 
     /** @var list<array<string, mixed>>|null Lignes de version avec une version majeure disponible. */
@@ -49,7 +49,9 @@ final class FactCollector
     public function __construct(private readonly array $sections, private readonly ?array $entities = null)
     {
         HarborArtifact::resetCache();
-        foreach ($this->rows(['is_retired' => 0, ['NOT' => ['image' => '']]]) as $row) {
+        // Avec image, ou conteneur LXC (#82) dont le système est connu.
+        $known = ['OR' => [['NOT' => ['image' => '']], ['NOT' => ['os_product' => '']]]];
+        foreach ($this->rows(['is_retired' => 0, $known]) as $row) {
             $this->services[(int) $row['entities_id']][(int) $row['id']] = $row;
         }
     }
@@ -183,7 +185,9 @@ final class FactCollector
         $checker = LifecycleChecker::current();
         $facts = [];
         foreach ($this->services[$entity] ?? [] as $id => $service) {
-            $state = $checker->evaluate((string) $service['image'], (string) $service['tag']);
+            $state = (string) $service['image'] !== ''
+                ? $checker->evaluate((string) $service['image'], (string) $service['tag'])
+                : $checker->evaluateProduct((string) $service['os_product'], (string) $service['os_version']);
             if (!in_array($state['status'], [CycleMatcher::STATUS_EOL, CycleMatcher::STATUS_SOON], true)) {
                 continue;
             }
@@ -245,7 +249,10 @@ final class FactCollector
         global $DB;
 
         return $DB->request([
-            'SELECT' => ['id', 'name', 'stack_name', 'entities_id', 'image', 'tag', 'digest', 'date_retired'],
+            'SELECT' => [
+                'id', 'name', 'stack_name', 'entities_id', 'image', 'tag', 'digest', 'date_retired',
+                'os_product', 'os_version',
+            ],
             'FROM'   => Service::getTable(),
             'WHERE'  => $where + $this->scope(),
             'ORDER'  => ['stack_name', 'name', 'id'],

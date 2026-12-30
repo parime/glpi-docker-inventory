@@ -98,6 +98,7 @@ final class Installer
     public const CRON_HARBOR = 'harborimport';
     public const CRON_KUBERNETES = 'kubernetesimport';
     public const CRON_AGENT = 'agentimport';
+    public const CRON_PROXMOX = 'proxmoximport';
 
     /** Colonnes affichées par défaut dans la liste des services (options de recherche de Service). */
     private const DEFAULT_COLUMNS = [8, ServiceScore::SEARCH_OPTION, ServiceDrift::SEARCH_OPTION, 3, 4, 6, 7, 10, 11];
@@ -171,7 +172,7 @@ final class Installer
     {
         $crons = [
             self::CRON_NAME, self::CRON_WUD, self::CRON_REGISTRY, self::CRON_HARBOR, self::CRON_KUBERNETES,
-            self::CRON_AGENT,
+            self::CRON_AGENT, self::CRON_PROXMOX,
         ];
         foreach ($crons as $cron) {
             CronTask::register(Connection::class, $cron, HOUR_TIMESTAMP, [
@@ -362,6 +363,11 @@ final class Installer
                 `drift_status` varchar(16) NOT NULL DEFAULT 'unverified',
                 `drift` text,
                 `environment_label` varchar(64) NOT NULL DEFAULT '',
+                `os_name` varchar(64) NOT NULL DEFAULT '',
+                `os_version` varchar(32) NOT NULL DEFAULT '',
+                `os_product` varchar(64) NOT NULL DEFAULT '',
+                `computers_id` int {$sign} NOT NULL DEFAULT '0',
+                `lxc` text,
                 `is_retired` tinyint NOT NULL DEFAULT '0',
                 `date_retired` timestamp NULL DEFAULT NULL,
                 `last_seen` timestamp NULL DEFAULT NULL,
@@ -1023,6 +1029,8 @@ final class Installer
         $migration->addField($table, 'k8s_server_version', "varchar(64) NOT NULL DEFAULT ''", [
             'after' => 'k8s_trivy_operator',
         ]);
+        // 0.32.0 => modèles de conteneurs de Proxmox VE (#82), lus au prochain import.
+        $migration->addField($table, 'pve_templates', 'text', ['after' => 'k8s_server_version']);
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
         $migration->addKey($table, 'type');
@@ -1056,12 +1064,19 @@ final class Installer
             'drift_status'      => "varchar(16) NOT NULL DEFAULT 'unverified'",
             'drift'             => 'text',
             'environment_label' => "varchar(64) NOT NULL DEFAULT ''",
+            // 0.32.0 => conteneurs LXC de Proxmox VE (#82) : système, ordinateur du conteneur, détail.
+            'os_name'           => "varchar(64) NOT NULL DEFAULT ''",
+            'os_version'        => "varchar(32) NOT NULL DEFAULT ''",
+            'os_product'        => "varchar(64) NOT NULL DEFAULT ''",
+            'computers_id'      => "int {$sign} NOT NULL DEFAULT '0'",
+            'lxc'               => 'text',
         ];
         $after = 'volumes_unbacked';
         foreach ($driftFields as $field => $definition) {
             $migration->addField($services, $field, $definition, ['after' => $after]);
             $after = $field;
         }
+        $migration->addKey($services, 'computers_id');
         $migration->migrationOneTable($services);
         $migration->addField(InventoryStore::STACKS_TABLE, 'missing_services', 'text', ['after' => 'appliances_id']);
         $migration->migrationOneTable(InventoryStore::STACKS_TABLE);

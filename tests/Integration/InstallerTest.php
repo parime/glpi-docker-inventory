@@ -339,6 +339,41 @@ final class InstallerTest extends TestCase
     }
 
     /**
+     * #82 : mise à jour depuis la 0.31.0, sans les colonnes des conteneurs LXC ; schéma identique à une
+     * installation neuve. Deux passages : migration idempotente.
+     */
+    public function testUpgradeFrom031AddsProxmoxColumns(): void
+    {
+        $fresh = self::schema();
+        $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
+        foreach (['os_name', 'os_version', 'os_product', 'computers_id', 'lxc'] as $field) {
+            $migration->dropField(Service::getTable(), $field);
+        }
+        $migration->migrationOneTable(Service::getTable());
+        $migration->dropField(Connection::getTable(), 'pve_templates');
+        $migration->migrationOneTable(Connection::getTable());
+
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            $this->assertSame($fresh, self::schema());
+        }
+    }
+
+    /**
+     * @return list<string> Définition des tables des connexions et des services.
+     */
+    private static function schema(): array
+    {
+        global $DB;
+
+        return array_map(static function (string $table) use ($DB): string {
+            $row = $DB->doQuery('SHOW CREATE TABLE ' . $DB::quoteName($table))->fetch_row();
+
+            return (string) preg_replace('/ AUTO_INCREMENT=\d+/', '', (string) $row[1]);
+        }, [Connection::getTable(), Service::getTable()]);
+    }
+
+    /**
      * #89 : mise à jour depuis la 0.23.0, sans les rapports de Trivy Operator ; les colonnes de la
      * connexion (lecture à chaque import, dernière lecture) et la connexion d'origine des analyses
      * reviennent, désactivées et à 0. Deux passages : migration idempotente.

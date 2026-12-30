@@ -31,6 +31,7 @@ use GlpiPlugin\Dockerinventory\Drift\EnvironmentRules;
 use GlpiPlugin\Dockerinventory\Drift\StackDrift;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxMapper;
 
 /**
  * Affichage de la dérive des services (#87), relevée à l'import de Portainer (Drift\StackDrift), et des
@@ -178,6 +179,7 @@ final class ServiceDrift
         $detail = json_decode((string) $row['drift'], true);
         if (!is_array($detail)) {
             $hasSource = !in_array((string) $row['kind'], KubernetesMapper::workloadKinds(), true)
+                && $row['kind'] !== ProxmoxMapper::KIND
                 && !str_starts_with((string) $row['service_uid'], AgentMapper::UID_PREFIX . ':');
             $detail = ['reason' => $hasSource ? self::NOT_COMPARED : self::NO_SOURCE, 'items' => []];
         }

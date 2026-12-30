@@ -5,8 +5,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
-## [0.31.0] - 2026-12-30
-
 ### Added
 
 - **Récapitulatif périodique par e-mail** (#86). Un message par entité (jour, semaine ou mois) avec les
@@ -15,6 +13,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   aperçu dans la configuration du plugin (bouton **Récapitulatif périodique**), destinataires et modèle
   dans **Configuration > Notifications**. Seuls les comptes qui peuvent lire les services de l'entité le
   reçoivent ; rien n'est envoyé sans nouveauté ni en double.
+
+## [0.31.0] - 2026-12-30
+
+### Added
+
 - **Provenance et signature des images** (#76). Fiche du service et sous-page **Images Harbor et
   vulnérabilités** : image hors registre maîtrisé, tag mobile (« latest » ou sans numéro de version),
   empreinte déployée, et signature cosign ou Notation lue dans Harbor (accessoires des artefacts, mêmes

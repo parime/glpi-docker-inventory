@@ -38,6 +38,11 @@
                         ? __('Nœud Kubernetes (control plane)', 'dockerinventory')
                         : __('Nœud Kubernetes', 'dockerinventory') -}}
                 </span>
+            {% elseif node.role == 'proxmox' %}
+                <span class="badge bg-info-subtle text-info-emphasis">
+                    <i class="ti ti-container me-1" aria-hidden="true"></i>
+                    {{- __('Nœud Proxmox VE', 'dockerinventory') -}}
+                </span>
             {% elseif node.role == 'standalone' %}
                 <span class="badge bg-success-subtle text-success-emphasis">
                     <i class="ti ti-box me-1" aria-hidden="true"></i>{{ __('Hôte Docker autonome', 'dockerinventory') }}
@@ -58,12 +63,14 @@
         </div>
         <div class="card-body">
             <dl class="row mb-0">
+                {% if node.role != 'proxmox' %}
                 <dt class="col-sm-3">
                     {{ node.role in ['k8s_control_plane', 'k8s_worker']
                         ? __('Version du kubelet', 'dockerinventory')
                         : __('Version de Docker', 'dockerinventory') }}
                 </dt>
                 <dd class="col-sm-9">{{ node.engine_version ?: '-' }}</dd>
+                {% endif %}
                 {% if node.platform is not empty %}
                     <dt class="col-sm-3">{{ __('Fin de support', 'dockerinventory') }}</dt>
                     <dd class="col-sm-9">
@@ -118,7 +125,7 @@
         {% endif %}
         {% if node.services is empty %}
             <div class="card-body pt-0 text-muted">
-                {% if node.role == 'standalone' %}
+                {% if node.role in ['standalone', 'proxmox'] %}
                     {{ __('Aucun conteneur en cours sur cet hôte.', 'dockerinventory') }}
                 {% else %}
                     {{ __('Aucune tâche de service en cours sur ce nœud.', 'dockerinventory') }}
