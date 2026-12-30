@@ -37,6 +37,13 @@ conteneurs), état, application et connexion d'origine. Un service disparu de la
 « **retiré** », jamais supprimé : son historique reste consultable. La fiche d'un service montre
 aussi ses ports publiés, réseaux, volumes nommés et le nom de ses secrets (jamais leur contenu).
 
+**Score de santé** : chaque service actif a une note de **A** (rien à signaler) à **F** (à traiter en
+premier). Le bloc au-dessus de la liste donne le nombre de services par note et les cinq moins bien
+notés. Sur la fiche du service, le tableau « Score de santé » dit ce qui fait perdre des points
+(vulnérabilités, fin de support, écart de version, registre, tag) et quoi faire. « **Non évalué** »
+veut dire qu'il manque des données : ce n'est ni bon ni mauvais. Règle de calcul et réglages :
+[guide de l'administrateur](administrateur.md#score-de-santé).
+
 ## Versions des images
 
 **Parc > Inventaire Docker**, sous-page **Versions des images** : pour chaque service, version
@@ -130,7 +137,7 @@ nœud** de l'ordinateur rattaché rappelle les derniers résultats de l'hôte.
 
 | Objet | Onglet | Contenu |
 | --- | --- | --- |
-| Application (stack ou namespace) | **Services**, **Versions** | services de la stack, leurs versions |
+| Application (stack ou namespace) | **Services**, **Versions** | score de santé de l'application (celui de son service le moins bien noté) et services de la stack, leurs versions |
 | Ordinateur (nœud Swarm, hôte Docker, nœud Kubernetes) | **Services du nœud** | services qui tournent sur la machine |
 | Service | **Versions** | versions, fin de support, carte « Vulnérabilités de l'image (Harbor) », liens vers les tickets |
 | Service | **Volumes et sauvegarde** | volumes nommés ou persistants, sauvegarde déclarée (« sauvegardé par… », dernière vérification), volumes sans sauvegarde déclarée |

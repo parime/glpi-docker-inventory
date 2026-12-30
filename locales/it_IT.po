@@ -7114,8 +7114,8 @@ msgstr "Punteggio"
 msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
 msgstr "Importare un’analisi recente dell’immagine (Trivy, Grype...) o leggerla in Harbor."
 
-msgid "Demander à l’administrateur de vérifier l’onglet « Fin de support » de la configuration."
-msgstr "Chiedere all’amministratore di controllare la scheda «Fine del supporto» della configurazione."
+msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgstr "Chiedere all’amministratore di controllare le impostazioni di fine del supporto del plugin."
 
 msgid "Écart de version"
 msgstr "Divario di versione"

@@ -7145,8 +7145,8 @@ msgstr "Bewertung"
 msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
 msgstr "Eine aktuelle Analyse des Images importieren (Trivy, Grype...) oder aus Harbor lesen."
 
-msgid "Demander à l’administrateur de vérifier l’onglet « Fin de support » de la configuration."
-msgstr "Den Administrator bitten, den Reiter „Supportende“ der Konfiguration zu prüfen."
+msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgstr "Den Administrator bitten, die Einstellungen zum Supportende des Plugins zu prüfen."
 
 msgid "Écart de version"
 msgstr "Versionsabstand"

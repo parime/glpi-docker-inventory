@@ -5,6 +5,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Score de santé A à F** des services et des applications (#83), calculé localement à partir des
+  données déjà relevées : vulnérabilités, fin de support, écart de version, registre maîtrisé, tag.
+  Colonne et résumé dans **Parc > Inventaire Docker > Services**, détail sur la fiche du service (points
+  perdus et quoi faire), note de l'application (celle de son service le moins bien noté) dans son onglet
+  **Services**. Une donnée absente sort du calcul ; sans données suffisantes, « Non évalué », jamais A.
+  Poids et seuils réglables dans l'onglet **Score** de la configuration.
+
 ### Changed
 
 - Connexions : le secret enregistré reste lié à son serveur ; le saisir de nouveau quand l'hôte, le port ou

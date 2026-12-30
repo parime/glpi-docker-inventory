@@ -60,6 +60,11 @@ dockerinventory/
 │   ├── Tls/
 │   │   └── CertificateReader.php poignée de main TLS (SNI), certificat public seulement, sans
 │   │                          validation ; transport injectable (tests)
+│   ├── ServiceScore.php       score de santé A à F (#83) : données lues par lots pour la personne connectée,
+│   │                          explications, note d'une application ; rien n'est enregistré
+│   ├── Score/
+│   │   ├── HealthScore.php    règle de calcul (fonctions pures)
+│   │   └── ScoreSettings.php  poids, seuils et part minimale des critères connus
 │   ├── Hardening.php          configuration à risque (#71) : onglet des services, sous-page, synthèse
 │   ├── HardeningException.php exception justifiée et datée sur un écart (droit propre, CREATE et PURGE)
 │   ├── Hardening/

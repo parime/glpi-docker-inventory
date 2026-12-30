@@ -4,8 +4,8 @@
 
 For the person who installs the plugin, declares the sources (Portainer, What's Up Docker, Harbor,
 Kubernetes) and grants the rights. All settings are in **Setup > Plugins > Docker Inventory** (GLPI
-setup right), in four tabs: **Docker connections**, **Managed registries**, **End-of-support
-mappings** and **Known exploitation**. There is no other settings menu, and nothing operational:
+setup right), in six tabs: **Docker connections**, **Managed registries**, **End-of-support
+mappings**, **Known exploitation**, **TLS certificates** and **Score**. There is no other settings menu, and nothing operational:
 on-click readings ("Read now", "Update now", "Download now") are in **Assets > Docker Inventory**,
 next to their result. At the top of the page, the **Plugin version** box shows the installed version
 and the latest release on GitHub (the check can be turned off on a server without Internet access).
@@ -19,6 +19,7 @@ and the latest release on GitHub (the check can be turned off on a server withou
 - [Kubernetes connection](#kubernetes-connection)
 - [Managed registries](#managed-registries)
 - [Image end of support](#image-end-of-support)
+- [Health score](#health-score)
 - [Update, end-of-support and vulnerability tickets](#update-end-of-support-and-vulnerability-tickets)
 - [Rights of GLPI users](#rights-of-glpi-users)
 - [Automatic actions](#automatic-actions)
@@ -533,6 +534,53 @@ nothing is renewed. The GLPI server must be able to reach these hosts.
 
 Neither the Traefik API nor Kubernetes secrets are read for this: the Traefik API does not expose
 certificates, and a TLS secret holds the private key.
+
+## Health score
+
+Each active service gets a grade from A to F, and each appliance the grade of its lowest-rated
+service. Grades are shown in **Assets > Docker Inventory > Services**, on the service form and in the
+**Services** tab of appliances. The calculation is local, done at each display from what the plugin
+has already collected: no external call, no action on the platforms.
+
+**Rule.** The score is the share of the weights kept, out of 100, counting known criteria only:
+
+`score = 100 × (1 - sum of lost weights / sum of the weights of known criteria)`
+
+| Criterion | Default weight | Share of the weight lost |
+| --- | --- | --- |
+| Vulnerabilities | 40 | actively exploited (CISA KEV) or critical 100%, high 70%, medium 25%, low 10% |
+| End of support | 25 | reached 100%, close 40% |
+| Version gap | 15 | major 100%, minor 50%, patch or digest only 25% |
+| Registry | 10 | outside managed registry 100% |
+| Image tag | 10 | `latest` 100%, other tag without a version number 50% |
+
+Why these weights: a known vulnerability is an immediate risk; an image without support will get no
+more fixes; version lag, registry and tag mostly tell whether the estate is under control.
+
+| Grade | A | B | C | D | E | F |
+| --- | --- | --- | --- | --- | --- | --- |
+| Default minimum score | 95 | 80 | 65 | 50 | 35 | 0 |
+
+With every criterion known, an unsupported image alone gives C (75), a critical vulnerability alone D
+(60), both E (35).
+
+**Missing data.** A criterion without data is neither good nor bad: it is left out and the form says
+so. If known criteria weigh less than half of the total (adjustable), the service is "**Not rated**",
+never A. A vulnerability scan older than 30 days only counts if it shows a high, critical or exploited
+vulnerability. To rate most services: import scans or connect Harbor, and enable the end-of-support
+source.
+
+**Appliance.** It has the grade of its lowest-rated active service. It only gets an A if all its active
+services are rated; otherwise it is "Not rated". Only services the logged-in person can read count: two
+people with different rights may therefore see two grades.
+
+**Settings.** **Score** tab of the configuration page: weights (0 to ignore a criterion), minimum score
+of each grade, minimum share of known criteria, restore default values.
+
+The **Health score** column is added once to the default display of the list; someone with a personal
+view adds it with the wrench of the list. As the grade is calculated for each person, it can neither
+sort nor filter the list: the block above gives the number of services per grade and the five
+lowest-rated ones.
 
 ## Update, end-of-support and vulnerability tickets
 

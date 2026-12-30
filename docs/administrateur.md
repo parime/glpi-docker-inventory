@@ -4,12 +4,12 @@
 
 Pour la personne qui installe le plugin, déclare les sources (Portainer, What's Up Docker, Harbor,
 Kubernetes) et donne les droits. Tous les réglages sont dans **Configuration > Plugins >
-Inventaire Docker** (droit de configuration de GLPI), en quatre onglets : **Connexions Docker**,
-**Registres maîtrisés**, **Correspondances de fin de support** et **Exploitation connue**. Il n'y a
-pas d'autre menu de réglage, et rien de l'exploitation : les lectures sur clic (« Lire maintenant »,
-« Mettre à jour maintenant », « Télécharger maintenant ») sont dans **Parc > Inventaire Docker**, à
-côté de leur résultat. En tête de la page, l'encadré **Version du plugin** indique la version
-installée et la dernière version publiée sur GitHub (vérification désactivable pour un serveur sans
+Inventaire Docker** (droit de configuration de GLPI), en six onglets : **Connexions Docker**,
+**Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**,
+**Certificats TLS** et **Score**. Il n'y a pas d'autre menu de réglage, et rien de l'exploitation :
+les lectures sur clic (« Lire maintenant », « Mettre à jour maintenant »,
+« Télécharger maintenant ») sont dans **Parc > Inventaire Docker**, à côté de leur résultat.
+En tête de la page, l'encadré **Version du plugin** indique la version installée et la dernière version publiée sur GitHub (vérification désactivable pour un serveur sans
 accès à Internet).
 
 - [Première configuration (8 étapes)](#première-configuration-8-étapes)
@@ -21,6 +21,7 @@ accès à Internet).
 - [Connexion Kubernetes](#connexion-kubernetes)
 - [Registres maîtrisés](#registres-maîtrisés)
 - [Fin de support des images](#fin-de-support-des-images)
+- [Score de santé](#score-de-santé)
 - [Tickets de mise à jour, de fin de support et de vulnérabilité](#tickets-de-mise-à-jour-de-fin-de-support-et-de-vulnérabilité)
 - [Droits des utilisateurs de GLPI](#droits-des-utilisateurs-de-glpi)
 - [Actions automatiques](#actions-automatiques)
@@ -77,7 +78,7 @@ Où se trouve quoi (depuis la version 0.9.0) :
 | --- | --- | --- |
 | Consultation | **Parc > Inventaire Docker** : sous-pages **Services**, **Versions des images**, **Images Harbor et vulnérabilités**, **Analyses importées**, **Fin de support des images**, **Exposition**, **Configuration à risque** | Lire (profil, onglet « Inventaire Docker ») |
 | Lectures sur clic | **Parc > Inventaire Docker** : bloc « Sources » des **Services**, « Lecture de Harbor », « Mettre à jour maintenant » (fin de support), catalogues KEV et EPSS et rapports de Trivy Operator (**Analyses importées**), « Lire Traefik maintenant » (**Exposition**) | Configuration de GLPI en modification |
-| Réglages | **Configuration > Plugins > Inventaire Docker** : onglets **Connexions Docker**, **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue** | Configuration de GLPI en modification |
+| Réglages | **Configuration > Plugins > Inventaire Docker** : onglets **Connexions Docker**, **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**, **Certificats TLS**, **Score** | Configuration de GLPI en modification |
 | Droits | **Administration > Profils**, onglet **Inventaire Docker** | Profils de GLPI |
 
 Les anciennes adresses (*Configuration > Connexions Docker*, *Configuration > Fin de support des
@@ -552,6 +553,53 @@ aucun identifiant, rien n'est renouvelé. Le serveur GLPI doit pouvoir joindre c
 
 Ni l'API de Traefik ni les secrets Kubernetes ne sont lus pour cela : l'API de Traefik ne donne pas
 les certificats, et un secret TLS contient la clé privée.
+
+## Score de santé
+
+Chaque service actif reçoit une note de A à F, et chaque application celle de son service le moins
+bien noté. Les notes se lisent dans **Parc > Inventaire Docker > Services**, sur la fiche du service
+et dans l'onglet **Services** des applications. Le calcul est local, fait à chaque affichage à partir
+de ce que le plugin a déjà relevé : aucun appel extérieur, aucune action sur les plateformes.
+
+**Règle.** Le score est la part des poids conservée, sur 100, en ne comptant que les critères connus :
+
+`score = 100 × (1 - somme des poids perdus / somme des poids des critères connus)`
+
+| Critère | Poids par défaut | Part du poids perdue |
+| --- | --- | --- |
+| Vulnérabilités | 40 | exploitée activement (CISA KEV) ou critique 100 %, haute 70 %, moyenne 25 %, basse 10 % |
+| Fin de support | 25 | atteinte 100 %, proche 40 % |
+| Écart de version | 15 | majeure 100 %, mineure 50 %, correctif ou empreinte seule 25 % |
+| Registre | 10 | hors registre maîtrisé 100 % |
+| Tag de l'image | 10 | `latest` 100 %, autre tag sans numéro de version 50 % |
+
+Pourquoi ces poids : une faille connue est un risque immédiat ; une image sans support ne recevra
+plus de correctif ; le retard de version, le registre et le tag disent surtout si le parc est maîtrisé.
+
+| Note | A | B | C | D | E | F |
+| --- | --- | --- | --- | --- | --- | --- |
+| Score minimal par défaut | 95 | 80 | 65 | 50 | 35 | 0 |
+
+Avec tous les critères connus, une image sans support et rien d'autre donne C (75), une faille
+critique seule D (60), les deux E (35).
+
+**Données absentes.** Un critère sans donnée n'est ni bon ni mauvais : il sort du calcul et la fiche
+le signale. Si les critères connus pèsent moins de la moitié du total (réglable), le service est
+« **Non évalué** », jamais A. Une analyse de vulnérabilités de plus de 30 jours ne compte que si elle
+montre une faille haute, critique ou exploitée. Pour noter la plupart des services : importer des
+analyses ou connecter Harbor, et activer la source des fins de support.
+
+**Application.** Elle a la note de son service actif le moins bien noté. Elle n'a un A que si tous ses
+services actifs sont évalués ; sinon elle est « Non évaluée ». Seuls les services que la personne
+connectée peut lire comptent : deux personnes de droits différents peuvent donc voir deux notes.
+
+**Réglages.** Onglet **Score** de la page de configuration : poids (0 pour ignorer un critère), score
+minimal de chaque note, part minimale des critères connus, retour aux valeurs par défaut.
+
+La colonne **Score de santé** est ajoutée une fois à l'affichage par défaut de la liste ; une personne
+qui a sa propre vue l'ajoute par la clé à molette de la liste. La note étant calculée pour chaque
+personne, elle ne peut ni trier ni filtrer la liste : le bloc au-dessus donne le nombre de services par
+note et les cinq moins bien notés.
 
 ## Tickets de mise à jour, de fin de support et de vulnérabilité
 

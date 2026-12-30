@@ -388,7 +388,7 @@ final class ServiceScore
                 'icon'    => 'ti ti-calendar-x',
                 'fix'     => __('Prévoir le passage à une branche encore maintenue.', 'dockerinventory'),
                 'missing' => __(
-                    'Demander à l’administrateur de vérifier l’onglet « Fin de support » de la configuration.',
+                    'Demander à l’administrateur de vérifier les réglages de fin de support du plugin.',
                     'dockerinventory'
                 ),
             ],

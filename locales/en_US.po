@@ -6943,8 +6943,8 @@ msgstr "Score"
 msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
 msgstr "Import a recent scan of the image (Trivy, Grype...) or read it from Harbor."
 
-msgid "Demander à l’administrateur de vérifier l’onglet « Fin de support » de la configuration."
-msgstr "Ask the administrator to check the \"End of support\" tab of the configuration."
+msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgstr "Ask the administrator to check the end-of-support settings of the plugin."
 
 msgid "Écart de version"
 msgstr "Version gap"

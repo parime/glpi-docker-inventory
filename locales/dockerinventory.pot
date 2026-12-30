@@ -7475,7 +7475,7 @@ msgstr ""
 msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
 msgstr ""
 
-msgid "Demander à l’administrateur de vérifier l’onglet « Fin de support » de la configuration."
+msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
 msgstr ""
 
 msgid "Écart de version"

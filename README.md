@@ -148,8 +148,8 @@ chaque réglage.
 Guide complet : [docs/technicien.md](docs/technicien.md) (sens des badges, règles de comparaison
 des versions, onglets des applications et des ordinateurs, fonctionnement des tickets).
 
-1. **Parc > Inventaire Docker**, sous-page **Services** : ce qui tourne, avec image, tag, réplicas
-   et état.
+1. **Parc > Inventaire Docker**, sous-page **Services** : ce qui tourne, avec image, tag, réplicas,
+   état et **score de santé** de A à F (ce qui fait perdre des points et quoi faire).
 2. Sous-page **Versions des images** : filtrer sur « Version majeure » ou « Version mineure ».
 3. Sous-page **Images Harbor et vulnérabilités** : images aux vulnérabilités critiques ou hautes.
 4. Sous-page **Fin de support des images** : branches qui ne reçoivent plus de correctifs.

@@ -7137,8 +7137,8 @@ msgstr "Puntuación"
 msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
 msgstr "Importar un análisis reciente de la imagen (Trivy, Grype...) o leerlo en Harbor."
 
-msgid "Demander à l’administrateur de vérifier l’onglet « Fin de support » de la configuration."
-msgstr "Pedir al administrador que revise la pestaña «Fin de soporte» de la configuración."
+msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgstr "Pedir al administrador que revise los ajustes de fin de soporte del plugin."
 
 msgid "Écart de version"
 msgstr "Diferencia de versión"

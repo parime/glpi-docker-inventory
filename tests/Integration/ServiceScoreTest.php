@@ -494,7 +494,10 @@ final class ServiceScoreTest extends TestCase
         $appliance = ServiceScore::forAppliance($rows)['appliance'];
         $this->assertNotNull($appliance);
         $this->assertSame(1, $appliance['total']);
-        $this->assertStringNotContainsString('cache-' . $this->suffix, $this->open('front/service.php'));
+        // Sur l'adresse de la fiche : en mode debug, la page contient aussi les requêtes SQL du test.
+        $list = $this->open('front/service.php');
+        $this->assertStringContainsString('service.form.php?id=' . $visible, $list);
+        $this->assertStringNotContainsString('service.form.php?id=' . $hidden, $list);
         // Colonne de la liste : rien pour un service non lisible, même demandé par son identifiant.
         $column = ['searchopt' => ['datatype' => 'specific']];
         $this->assertSame('-', Service::getSpecificValueToDisplay('id', ['id' => $hidden], $column));
