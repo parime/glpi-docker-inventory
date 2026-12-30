@@ -477,7 +477,8 @@ final class NucleiTest extends TestCase
         $this->assertSame(
             ['boutique.example.com', '443', 'critical', '2026-05-04', 'CVE-2099-0001'],
             [
-                $sent['host'] ?? '', $sent['port'] ?? '', $sent['level'] ?? '', $sent['date'] ?? '', $sent['cves'] ?? '',
+                $sent['host'] ?? '', $sent['port'] ?? '', $sent['level'] ?? '', $sent['date'] ?? '',
+                $sent['cves'] ?? '',
             ]
         );
         $this->assertSame(42, (int) $this->stored('CVE-2099-0001')['grc_finding']);

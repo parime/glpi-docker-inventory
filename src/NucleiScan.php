@@ -155,10 +155,7 @@ class NucleiScan extends NucleiScanBase
         }
         $end = $report['end'] ?? (string) $emptyDate;
 
-        $transaction = !$DB->inTransaction();
-        if ($transaction) {
-            $DB->beginTransaction();
-        }
+        $DB->beginTransaction();
         try {
             $scan = new self();
             $id = (int) $scan->add([
@@ -178,13 +175,9 @@ class NucleiScan extends NucleiScanBase
             }
             $counts = self::store($id, (int) $scan->fields['entities_id'], $report, $declared['targets'], $end);
             $scan->update(['id' => $id] + $counts, false);
-            if ($transaction) {
-                $DB->commit();
-            }
+            $DB->commit();
         } catch (\RuntimeException) {
-            if ($transaction) {
-                $DB->rollBack();
-            }
+            $DB->rollBack();
 
             return self::refusal(__('L’analyse n’a pas pu être enregistrée.', 'dockerinventory'));
         }
