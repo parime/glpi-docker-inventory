@@ -575,13 +575,13 @@ final class ServiceScoreTest extends TestCase
     {
         global $DB;
 
-        $row = $DB->request([
-            'SELECT' => ['VARIABLE_VALUE'],
-            'FROM'   => 'information_schema.SESSION_STATUS',
-            'WHERE'  => ['VARIABLE_NAME' => 'COM_SELECT'],
-        ])->current();
+        // Même commande sous MySQL et MariaDB, qui rangent ces compteurs dans des tables différentes.
+        $result = $DB->doQuery("SHOW SESSION STATUS LIKE 'Com_select'");
+        self::assertInstanceOf(\mysqli_result::class, $result);
+        $row = $result->fetch_assoc();
+        self::assertIsArray($row);
 
-        return (int) ($row['VARIABLE_VALUE'] ?? 0);
+        return (int) $row['Value'];
     }
 
     public function testFormListAndApplianceShowTheScore(): void
