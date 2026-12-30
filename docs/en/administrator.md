@@ -491,6 +491,13 @@ kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inve
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
 
+**Rancher.** No connection of its own: [Rancher relays the API of each
+cluster](https://ranchermanager.docs.rancher.com/reference-guides/rancher-manager-architecture/communicating-with-downstream-user-clusters) under `/k8s/clusters/<identifier>`. Create
+the read-only service account in the cluster, then declare a Kubernetes connection, at the direct address of the
+cluster API or, through Rancher, with that path as the **base path** (token: one that Rancher accepts for this cluster).
+Rancher's own API would only add its internal organisation (projects, templates), no additional service, image or
+version.
+
 ### Helm releases
 
 **Helm releases** card of **Assets > Docker Inventory > Image versions**: release, namespace, chart,
