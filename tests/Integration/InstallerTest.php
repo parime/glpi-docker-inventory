@@ -369,7 +369,10 @@ final class InstallerTest extends TestCase
         return array_map(static function (string $table) use ($DB): string {
             $row = $DB->doQuery('SHOW CREATE TABLE ' . $DB::quoteName($table))->fetch_row();
 
-            return (string) preg_replace('/ AUTO_INCREMENT=\d+/', '', (string) $row[1]);
+            // MySQL n'écrit pas toujours le jeu de caractères d'une colonne, même s'il est celui de la table.
+            $ignored = '/ AUTO_INCREMENT=\d+| CHARACTER SET utf8mb4(?= COLLATE)/';
+
+            return (string) preg_replace($ignored, '', (string) $row[1]);
         }, [Connection::getTable(), Service::getTable()]);
     }
 
