@@ -1,0 +1,86 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Score de santé d'un service (#83) : ce qui fait perdre des points, et quoi faire.
+   score : ServiceScore::present(). #}
+<p class="mb-2">
+    {% if score.grade %}
+        {{ __(
+            'Le score part de 100 et perd des points pour chaque problème relevé.',
+            'dockerinventory'
+        ) }}
+        {{ __('A est la meilleure note, F la moins bonne.', 'dockerinventory') }}
+    {% else %}
+        {{ __('Pas assez de données pour donner une note sans risque de se tromper.', 'dockerinventory') }}
+    {% endif %}
+    {{ __('Données connues : %1$d %% des critères (minimum pour noter : %2$d %%).', 'dockerinventory')
+        |format(score.coverage, score.min_coverage) }}
+    {% if score.coverage < 100 %}
+        {{ __('Une donnée absente ne compte ni en bien ni en mal.', 'dockerinventory') }}
+    {% endif %}
+</p>
+{% if score.capped %}
+    <div class="alert alert-info" role="note" data-dockerinventory-score-limit="1">
+        <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+        {{ __(
+            'Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue.',
+            'dockerinventory'
+        ) }}
+        {{ __(
+            'Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite.',
+            'dockerinventory'
+        ) }}
+    </div>
+{% endif %}
+<div class="table-responsive">
+    <table class="table table-sm" aria-label="{{ __('Score de santé', 'dockerinventory') }}">
+        <thead>
+            <tr>
+                <th scope="col">{{ __('Critère', 'dockerinventory') }}</th>
+                <th scope="col">{{ __('Constat', 'dockerinventory') }}</th>
+                <th scope="col">{{ __('Points perdus', 'dockerinventory') }}</th>
+                <th scope="col">{{ __('Que faire', 'dockerinventory') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in score.criteria %}
+                <tr data-dockerinventory-criterion="{{ row.code }}" data-dockerinventory-state="{{ row.state }}">
+                    <td class="text-nowrap">
+                        <i class="{{ row.icon }} me-1" aria-hidden="true"></i>{{ row.label }}
+                    </td>
+                    <td>
+                        {{ row.finding }}
+                        {% if row.value %}<div class="small text-muted">{{ row.value }}</div>{% endif %}
+                    </td>
+                    <td class="text-nowrap">
+                        {% if row.state == 'loss' %}
+                            <strong>-{{ row.lost }}</strong>
+                        {% elseif row.state == 'ok' %}
+                            <i class="ti ti-check me-1" aria-hidden="true"></i>0
+                        {% elseif row.state == 'ignored' %}
+                            <span class="text-muted">{{ __('Critère désactivé', 'dockerinventory') }}</span>
+                        {% else %}
+                            <span class="text-muted">
+                                <i class="ti ti-help-circle me-1" aria-hidden="true"></i>
+                                {{- __('Donnée absente', 'dockerinventory') -}}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>{{ row.advice ?: '-' }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

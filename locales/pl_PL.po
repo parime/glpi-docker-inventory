@@ -6922,3 +6922,203 @@ msgstr "Raport zaimportowany: %1$s, niezaliczone kontrole: %2$d."
 
 msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
 msgstr "Połączenie nie zostało zapisane: adres serwera uległ zmianie. Wprowadź ponownie klucz, token lub hasło: zapisany sekret jest używany tylko z serwerem, dla którego został wprowadzony."
+
+msgid "Score de santé"
+msgstr "Ocena kondycji"
+
+#, php-format
+msgid "%d service"
+msgid_plural "%d services"
+msgstr[0] "%d usługa"
+msgstr[1] "%d usługi"
+msgstr[2] "%d usług"
+
+msgid "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
+msgstr "Od A (brak uwag) do F (do obsłużenia w pierwszej kolejności). Otwórz usługę, aby zobaczyć, co poprawić."
+
+msgid "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
+msgstr "„Nieocenione”: brakuje danych, nie jest to ani dobre, ani złe."
+
+msgid "À traiter en premier"
+msgstr "Do obsłużenia w pierwszej kolejności"
+
+msgid "Le score part de 100 et perd des points pour chaque problème relevé."
+msgstr "Ocena zaczyna się od 100 i traci punkty za każdy wykryty problem."
+
+msgid "A est la meilleure note, F la moins bonne."
+msgstr "A to najlepsza nota, F najgorsza."
+
+msgid "Pas assez de données pour donner une note sans risque de se tromper."
+msgstr "Za mało danych, aby wystawić wiarygodną notę."
+
+#, php-format
+msgid "Données connues : %1$d %% des critères (minimum pour noter : %2$d %%)."
+msgstr "Znane dane: %1$d %% kryteriów (minimum do wystawienia noty: %2$d %%)."
+
+msgid "Une donnée absente ne compte ni en bien ni en mal."
+msgstr "Brakujące dane nie liczą się ani na plus, ani na minus."
+
+msgid "Critère"
+msgstr "Kryterium"
+
+msgid "Constat"
+msgstr "Ustalenie"
+
+msgid "Points perdus"
+msgstr "Utracone punkty"
+
+msgid "Que faire"
+msgstr "Co zrobić"
+
+msgid "Critère désactivé"
+msgstr "Kryterium wyłączone"
+
+msgid "Donnée absente"
+msgstr "Brak danych"
+
+msgid "Score de santé de l’application"
+msgstr "Ocena kondycji aplikacji"
+
+msgid "Note de son service le moins bien noté :"
+msgstr "Nota jej najniżej ocenionej usługi:"
+
+msgid "Elle n’a un A que si tous ses services actifs sont évalués."
+msgstr "Otrzymuje A tylko wtedy, gdy wszystkie jej aktywne usługi są ocenione."
+
+#, php-format
+msgid "Services évalués : %1$d sur %2$d."
+msgstr "Ocenione usługi: %1$d z %2$d."
+
+msgid "Seuls les services actifs que vous pouvez lire comptent."
+msgstr "Liczą się tylko aktywne usługi, które możesz odczytać."
+
+msgid "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
+msgstr "Wybierz, co liczy się w ocenie kondycji (od A do F) usług i aplikacji."
+
+msgid "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
+msgstr "Wartości domyślne pasują do większości środowisk; zmień je, jeśli masz inne priorytety."
+
+msgid "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
+msgstr "Noty: Zasoby > Inwentarz Docker > Usługi oraz zakładka Usługi w aplikacjach."
+
+msgid "Comment la note est calculée"
+msgstr "Jak obliczana jest nota"
+
+msgid "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
+msgstr "Usługa zaczyna od 100 i traci punkty za każdy problem, zależnie od wagi kryterium."
+
+msgid "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
+msgstr "Kryterium bez danych jest pomijane; jeśli brakuje zbyt wielu, usługa nie jest oceniana."
+
+#, php-format
+msgid "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
+msgstr "Analiza starsza niż %d dni liczy się tylko wtedy, gdy wykazuje poważną podatność."
+
+msgid "Une application a la note de son service le moins bien noté."
+msgstr "Aplikacja otrzymuje notę swojej najniżej ocenionej usługi."
+
+msgid "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
+msgstr "Używane są tylko dane już zebrane przez wtyczkę: żadnych zewnętrznych wywołań."
+
+msgid "Poids des critères"
+msgstr "Wagi kryteriów"
+
+#, php-format
+msgid "De 0 (critère ignoré) à %d. Seules les proportions comptent."
+msgstr "Od 0 (kryterium pomijane) do %d. Liczą się tylko proporcje."
+
+msgid "Part du poids perdue :"
+msgstr "Utracona część wagi:"
+
+#, php-format
+msgid "Par défaut : %d"
+msgstr "Domyślnie: %d"
+
+msgid "Score minimal de chaque note"
+msgstr "Minimalna ocena dla każdej noty"
+
+msgid "Valeurs décroissantes de A à E ; en dessous de E, la note est F."
+msgstr "Wartości malejące od A do E; poniżej E nota to F."
+
+#, php-format
+msgid "Note %s"
+msgstr "Nota %s"
+
+msgid "Part minimale des critères connus pour noter, en pourcentage du poids total"
+msgstr "Minimalny udział znanych kryteriów do wystawienia noty, jako procent łącznej wagi"
+
+msgid "Revenir aux valeurs par défaut"
+msgstr "Przywróć wartości domyślne"
+
+msgid "Non évalué"
+msgstr "Nieocenione"
+
+msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
+msgstr "Ustawienia nie zostały zapisane: liczby całkowite od 0 do 100, co najmniej jedna waga, progi malejące od A do E."
+
+msgid "Poids et seuils"
+msgstr "Wagi i progi"
+
+msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
+msgstr "Zaimportuj aktualną analizę obrazu (Trivy, Grype...) lub odczytaj ją z Harbor."
+
+msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgstr "Poproś administratora o sprawdzenie ustawień końca wsparcia wtyczki."
+
+msgid "Écart de version"
+msgstr "Różnica wersji"
+
+msgid "Prévoir la mise à jour vers la dernière version publiée."
+msgstr "Zaplanuj aktualizację do najnowszej opublikowanej wersji."
+
+msgid "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
+msgstr "Odczytaj What’s Up Docker lub sprawdź rejestry (blok „Źródła” na liście usług)."
+
+msgid "Copier l’image dans un registre maîtrisé et la déployer de là."
+msgstr "Skopiuj obraz do zarządzanego rejestru i wdrażaj go stamtąd."
+
+msgid "Demander à l’administrateur de déclarer les registres maîtrisés."
+msgstr "Poproś administratora o zadeklarowanie zarządzanych rejestrów."
+
+msgid "Tag de l’image"
+msgstr "Tag obrazu"
+
+msgid "Déployer un numéro de version précis plutôt qu’un tag mobile."
+msgstr "Wdrażaj konkretny numer wersji zamiast ruchomego tagu."
+
+msgid "Relancer l’import de la source du service."
+msgstr "Uruchom ponownie import źródła usługi."
+
+msgid "Tag « latest »"
+msgstr "Tag „latest”"
+
+msgid "Tag sans numéro de version"
+msgstr "Tag bez numeru wersji"
+
+msgid "Version précise"
+msgstr "Konkretna wersja"
+
+msgid "Image du service inconnue."
+msgstr "Nieznany obraz usługi."
+
+msgid "Aucune analyse réussie pour cette image."
+msgstr "Brak udanej analizy tego obrazu."
+
+#, php-format
+msgid "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+msgstr "Analiza starsza niż %d dni bez poważnej podatności: zbyt stara, aby się liczyć."
+
+msgid "Tag non transmis par la source."
+msgstr "Tag nieprzekazany przez źródło."
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr "Ograniczona do B: brak aktualnej analizy podatności"
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr "Ocena ograniczona do B: bez aktualnej analizy obrazu podatność może pozostać niezauważona."
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr "Zaimportuj aktualną analizę lub odczytaj ją z Harbor, aby znieść to ograniczenie."
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr "Bez aktualnej analizy ocena wynosi najwyżej B (chyba że waga podatności to 0)."

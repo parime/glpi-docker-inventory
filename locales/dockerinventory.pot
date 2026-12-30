@@ -7336,3 +7336,202 @@ msgid ""
 "nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert "
 "qu'au serveur pour lequel il a été saisi."
 msgstr ""
+
+msgid "Score de santé"
+msgstr ""
+
+#, php-format
+msgid "%d service"
+msgid_plural "%d services"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
+msgstr ""
+
+msgid "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
+msgstr ""
+
+msgid "À traiter en premier"
+msgstr ""
+
+msgid "Le score part de 100 et perd des points pour chaque problème relevé."
+msgstr ""
+
+msgid "A est la meilleure note, F la moins bonne."
+msgstr ""
+
+msgid "Pas assez de données pour donner une note sans risque de se tromper."
+msgstr ""
+
+#, php-format
+msgid "Données connues : %1$d %% des critères (minimum pour noter : %2$d %%)."
+msgstr ""
+
+msgid "Une donnée absente ne compte ni en bien ni en mal."
+msgstr ""
+
+msgid "Critère"
+msgstr ""
+
+msgid "Constat"
+msgstr ""
+
+msgid "Points perdus"
+msgstr ""
+
+msgid "Que faire"
+msgstr ""
+
+msgid "Critère désactivé"
+msgstr ""
+
+msgid "Donnée absente"
+msgstr ""
+
+msgid "Score de santé de l’application"
+msgstr ""
+
+msgid "Note de son service le moins bien noté :"
+msgstr ""
+
+msgid "Elle n’a un A que si tous ses services actifs sont évalués."
+msgstr ""
+
+#, php-format
+msgid "Services évalués : %1$d sur %2$d."
+msgstr ""
+
+msgid "Seuls les services actifs que vous pouvez lire comptent."
+msgstr ""
+
+msgid "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
+msgstr ""
+
+msgid "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
+msgstr ""
+
+msgid "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
+msgstr ""
+
+msgid "Comment la note est calculée"
+msgstr ""
+
+msgid "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
+msgstr ""
+
+msgid "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
+msgstr ""
+
+#, php-format
+msgid "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
+msgstr ""
+
+msgid "Une application a la note de son service le moins bien noté."
+msgstr ""
+
+msgid "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
+msgstr ""
+
+msgid "Poids des critères"
+msgstr ""
+
+#, php-format
+msgid "De 0 (critère ignoré) à %d. Seules les proportions comptent."
+msgstr ""
+
+msgid "Part du poids perdue :"
+msgstr ""
+
+#, php-format
+msgid "Par défaut : %d"
+msgstr ""
+
+msgid "Score minimal de chaque note"
+msgstr ""
+
+msgid "Valeurs décroissantes de A à E ; en dessous de E, la note est F."
+msgstr ""
+
+#, php-format
+msgid "Note %s"
+msgstr ""
+
+msgid "Part minimale des critères connus pour noter, en pourcentage du poids total"
+msgstr ""
+
+msgid "Revenir aux valeurs par défaut"
+msgstr ""
+
+msgid "Non évalué"
+msgstr ""
+
+msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
+msgstr ""
+
+msgid "Poids et seuils"
+msgstr ""
+
+msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
+msgstr ""
+
+msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgstr ""
+
+msgid "Écart de version"
+msgstr ""
+
+msgid "Prévoir la mise à jour vers la dernière version publiée."
+msgstr ""
+
+msgid "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
+msgstr ""
+
+msgid "Copier l’image dans un registre maîtrisé et la déployer de là."
+msgstr ""
+
+msgid "Demander à l’administrateur de déclarer les registres maîtrisés."
+msgstr ""
+
+msgid "Tag de l’image"
+msgstr ""
+
+msgid "Déployer un numéro de version précis plutôt qu’un tag mobile."
+msgstr ""
+
+msgid "Relancer l’import de la source du service."
+msgstr ""
+
+msgid "Tag « latest »"
+msgstr ""
+
+msgid "Tag sans numéro de version"
+msgstr ""
+
+msgid "Version précise"
+msgstr ""
+
+msgid "Image du service inconnue."
+msgstr ""
+
+msgid "Aucune analyse réussie pour cette image."
+msgstr ""
+
+#, php-format
+msgid "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+msgstr ""
+
+msgid "Tag non transmis par la source."
+msgstr ""
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr ""
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr ""
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr ""
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr ""

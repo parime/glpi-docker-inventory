@@ -6967,3 +6967,202 @@ msgstr "Rapport importé : %1$s, %2$d contrôles en échec."
 
 msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
 msgstr "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
+
+msgid "Score de santé"
+msgstr "Score de santé"
+
+#, php-format
+msgid "%d service"
+msgid_plural "%d services"
+msgstr[0] "%d service"
+msgstr[1] "%d services"
+
+msgid "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
+msgstr "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
+
+msgid "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
+msgstr "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
+
+msgid "À traiter en premier"
+msgstr "À traiter en premier"
+
+msgid "Le score part de 100 et perd des points pour chaque problème relevé."
+msgstr "Le score part de 100 et perd des points pour chaque problème relevé."
+
+msgid "A est la meilleure note, F la moins bonne."
+msgstr "A est la meilleure note, F la moins bonne."
+
+msgid "Pas assez de données pour donner une note sans risque de se tromper."
+msgstr "Pas assez de données pour donner une note sans risque de se tromper."
+
+#, php-format
+msgid "Données connues : %1$d %% des critères (minimum pour noter : %2$d %%)."
+msgstr "Données connues : %1$d %% des critères (minimum pour noter : %2$d %%)."
+
+msgid "Une donnée absente ne compte ni en bien ni en mal."
+msgstr "Une donnée absente ne compte ni en bien ni en mal."
+
+msgid "Critère"
+msgstr "Critère"
+
+msgid "Constat"
+msgstr "Constat"
+
+msgid "Points perdus"
+msgstr "Points perdus"
+
+msgid "Que faire"
+msgstr "Que faire"
+
+msgid "Critère désactivé"
+msgstr "Critère désactivé"
+
+msgid "Donnée absente"
+msgstr "Donnée absente"
+
+msgid "Score de santé de l’application"
+msgstr "Score de santé de l’application"
+
+msgid "Note de son service le moins bien noté :"
+msgstr "Note de son service le moins bien noté :"
+
+msgid "Elle n’a un A que si tous ses services actifs sont évalués."
+msgstr "Elle n’a un A que si tous ses services actifs sont évalués."
+
+#, php-format
+msgid "Services évalués : %1$d sur %2$d."
+msgstr "Services évalués : %1$d sur %2$d."
+
+msgid "Seuls les services actifs que vous pouvez lire comptent."
+msgstr "Seuls les services actifs que vous pouvez lire comptent."
+
+msgid "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
+msgstr "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
+
+msgid "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
+msgstr "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
+
+msgid "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
+msgstr "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
+
+msgid "Comment la note est calculée"
+msgstr "Comment la note est calculée"
+
+msgid "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
+msgstr "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
+
+msgid "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
+msgstr "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
+
+#, php-format
+msgid "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
+msgstr "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
+
+msgid "Une application a la note de son service le moins bien noté."
+msgstr "Une application a la note de son service le moins bien noté."
+
+msgid "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
+msgstr "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
+
+msgid "Poids des critères"
+msgstr "Poids des critères"
+
+#, php-format
+msgid "De 0 (critère ignoré) à %d. Seules les proportions comptent."
+msgstr "De 0 (critère ignoré) à %d. Seules les proportions comptent."
+
+msgid "Part du poids perdue :"
+msgstr "Part du poids perdue :"
+
+#, php-format
+msgid "Par défaut : %d"
+msgstr "Par défaut : %d"
+
+msgid "Score minimal de chaque note"
+msgstr "Score minimal de chaque note"
+
+msgid "Valeurs décroissantes de A à E ; en dessous de E, la note est F."
+msgstr "Valeurs décroissantes de A à E ; en dessous de E, la note est F."
+
+#, php-format
+msgid "Note %s"
+msgstr "Note %s"
+
+msgid "Part minimale des critères connus pour noter, en pourcentage du poids total"
+msgstr "Part minimale des critères connus pour noter, en pourcentage du poids total"
+
+msgid "Revenir aux valeurs par défaut"
+msgstr "Revenir aux valeurs par défaut"
+
+msgid "Non évalué"
+msgstr "Non évalué"
+
+msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
+msgstr "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
+
+msgid "Poids et seuils"
+msgstr "Poids et seuils"
+
+msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
+msgstr "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
+
+msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgstr "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+
+msgid "Écart de version"
+msgstr "Écart de version"
+
+msgid "Prévoir la mise à jour vers la dernière version publiée."
+msgstr "Prévoir la mise à jour vers la dernière version publiée."
+
+msgid "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
+msgstr "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
+
+msgid "Copier l’image dans un registre maîtrisé et la déployer de là."
+msgstr "Copier l’image dans un registre maîtrisé et la déployer de là."
+
+msgid "Demander à l’administrateur de déclarer les registres maîtrisés."
+msgstr "Demander à l’administrateur de déclarer les registres maîtrisés."
+
+msgid "Tag de l’image"
+msgstr "Tag de l’image"
+
+msgid "Déployer un numéro de version précis plutôt qu’un tag mobile."
+msgstr "Déployer un numéro de version précis plutôt qu’un tag mobile."
+
+msgid "Relancer l’import de la source du service."
+msgstr "Relancer l’import de la source du service."
+
+msgid "Tag « latest »"
+msgstr "Tag « latest »"
+
+msgid "Tag sans numéro de version"
+msgstr "Tag sans numéro de version"
+
+msgid "Version précise"
+msgstr "Version précise"
+
+msgid "Image du service inconnue."
+msgstr "Image du service inconnue."
+
+msgid "Aucune analyse réussie pour cette image."
+msgstr "Aucune analyse réussie pour cette image."
+
+#, php-format
+msgid "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+msgstr "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+
+msgid "Tag non transmis par la source."
+msgstr "Tag non transmis par la source."
+
+msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
+msgstr "Limitée à B : pas d’analyse de vulnérabilités récente"
+
+msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgstr "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+
+msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgstr "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+
+msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgstr "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."

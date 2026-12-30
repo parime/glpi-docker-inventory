@@ -32,6 +32,12 @@ final class ConfigPage
     public const TAB_EXPLOITS = 'exploits';
     public const TAB_CERTIFICATES = 'certificates';
     /**
+     * Score de santé (#83) : poids des critères et seuils des notes. Écran hors de la barre d'onglets
+     * (elle doit tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et
+     * depuis le résumé des notes de la liste des services.
+     */
+    public const TAB_SCORE = 'score';
+    /**
      * Gravité des écarts de namespace Kubernetes (#199) : écran hors de la barre d'onglets (elle doit
      * tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et depuis la
      * configuration à risque.
@@ -180,7 +186,7 @@ final class ConfigPage
      */
     public static function tab(string $requested): string
     {
-        return in_array($requested, [...self::TABS, self::TAB_SETUP, self::TAB_SEVERITIES], true)
+        return in_array($requested, [...self::TABS, self::TAB_SETUP, self::TAB_SEVERITIES, self::TAB_SCORE], true)
             ? $requested : self::TAB_CONNECTIONS;
     }
 
