@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-30
+
 ### Added
 
 - **Dérive entre la stack déclarée et ce qui tourne** (#87). À chaque import, le fichier de chaque stack
