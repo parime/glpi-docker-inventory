@@ -83,6 +83,13 @@ final class KubernetesFixture
                     throw new \RuntimeException('HTTP 404 returned for "' . $url . '".');
                 }
             }
+            if ($resource === false) {
+                // Consommation des pods (#93) : absente du jeu => 404, cluster sans metrics-server.
+                $resource = array_search($path, KubernetesClient::METRICS_RESOURCES, true);
+                if ($resource !== false && !array_key_exists($resource, $fixture)) {
+                    throw new \RuntimeException('HTTP 404 returned for "' . $url . '".');
+                }
+            }
             foreach ([$path, (string) $resource] as $key) {
                 if ($key !== '' && isset($fail[$key])) {
                     throw new \RuntimeException('HTTP ' . $fail[$key] . ' returned for "' . $url . '?limit=500".');

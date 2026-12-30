@@ -101,6 +101,15 @@ final class PortainerFixture
 
             return (string) json_encode($endpoint[$m[2]]);
         }
+        // Consommation (#93) : compteurs d'un conteneur en marche, à l'heure de GLPI.
+        if (preg_match('#^/api/endpoints/(\d+)/docker/containers/([0-9a-f]+)/stats$#', $path, $m) === 1) {
+            $stats = $fixture['docker'][$m[1]]['stats'][$m[2]] ?? null;
+            if ($stats === null) {
+                throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
+            }
+
+            return (string) json_encode(self::stats($stats));
+        }
         $standalone = '#^/api/endpoints/(\d+)/docker/(info|containers/json|images/json|containers/([0-9a-f]+)/json)$#';
         if (preg_match($standalone, $path, $m) === 1) {
             $endpoint = $fixture['docker'][$m[1]] ?? null;
@@ -121,5 +130,29 @@ final class PortainerFixture
         }
 
         throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
+    }
+
+    /**
+     * Réponse de GET /containers/{id}/stats?stream=false&one-shot=true, réduite aux champs lus, d'après
+     * https://docs.docker.com/reference/api/engine/version/v1.47/#tag/Container/operation/ContainerStats :
+     * « total_usage » est un cumul en nanosecondes, ici celui d'un conteneur au débit constant.
+     *
+     * @param array{cores: float, usage: int, inactive_file: int} $stats
+     * @return array<string, mixed>
+     */
+    private static function stats(array $stats): array
+    {
+        $now = (int) strtotime((string) ($_SESSION['glpi_currenttime'] ?? 'now'));
+
+        return [
+            'read'         => gmdate('Y-m-d\TH:i:s', $now) . '.000000000Z',
+            'cpu_stats'    => ['cpu_usage' => [
+                'total_usage' => (int) round(($now - 1700000000) * $stats['cores'] * 1e9),
+            ]],
+            'memory_stats' => [
+                'usage' => $stats['usage'],
+                'stats' => ['inactive_file' => $stats['inactive_file']],
+            ],
+        ];
     }
 }

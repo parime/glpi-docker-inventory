@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Digest;
+use GlpiPlugin\Dockerinventory\Harbor\ArtifactFindings;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\Harbor\ImageSignature;
@@ -35,6 +36,7 @@ use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\NucleiFinding;
 use GlpiPlugin\Dockerinventory\NucleiScan;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\Sizing\UsageStore;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 use GlpiPlugin\Dockerinventory\Ticket\EolTickets;
 use GlpiPlugin\Dockerinventory\Ticket\VulnTickets;
@@ -513,6 +515,49 @@ final class InstallerTest extends TestCase
         }
         $this->assertSame(1, countElementsInTable('glpi_notifications', ['itemtype' => Digest::class]));
         $this->assertSame(1, countElementsInTable('glpi_crontasks', ['itemtype' => Digest::class]));
+    }
+
+    /**
+     * #92 et #93 : mise à jour depuis la 0.32.0 ; mêmes tables qu'une installation neuve, options
+     * désactivées, services encore non évalués. Deux passages.
+     */
+    public function testUpgradeFrom032AddsFixableDetailsAndSizing(): void
+    {
+        global $DB;
+
+        $connections = Connection::getTable();
+        $services = Service::getTable();
+        $tables = [$connections, $services, UsageStore::TABLE, ArtifactFindings::TABLE];
+        $before = array_map(self::structure(...), $tables);
+        foreach ([UsageStore::TABLE, ArtifactFindings::TABLE] as $table) {
+            $this->assertContains($table, Installer::TABLES);
+            $DB->dropTable($table, true);
+        }
+        $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
+        $removed = [
+            $connections => ['harbor_details', 'measure_usage'],
+            $services    => ['resources', 'sizing_status', 'limits_status'],
+        ];
+        foreach ($removed as $table => $fields) {
+            foreach ($fields as $field) {
+                $migration->dropField($table, $field);
+            }
+            $migration->migrationOneTable($table);
+            $this->assertFalse($DB->fieldExists($table, $fields[0], false));
+        }
+        $DB->insert($services, [
+            'name'                                  => 'service-032',
+            'plugin_dockerinventory_connections_id' => self::CONNECTION,
+            'service_uid'                           => 'svc-032',
+        ]);
+
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            $this->assertSame($before, array_map(self::structure(...), $tables), 'passage ' . $run);
+        }
+        $row = $DB->request(['FROM' => $services, 'WHERE' => ['service_uid' => 'svc-032']])->current();
+        $this->assertSame(['', ''], [$row['sizing_status'], $row['limits_status']]);
+        $this->assertSame(0, countElementsInTable($connections, ['harbor_details' => 1, 'measure_usage' => 1]));
     }
 
     private static function structure(string $table): string

@@ -48,6 +48,7 @@
             "name": "api",
             "image": "registry.exemple.test:5000/boutique/api:1.9.0",
             "ports": [{"containerPort": 8080, "protocol": "TCP"}],
+            "resources": {"requests": {"cpu": "500m", "memory": "512Mi"}, "limits": {"cpu": "1", "memory": "1Gi"}},
             "env": [
               {"name": "MODE", "value": "valeur-fictive-jamais-lue"},
               {"name": "DB_PASSWORD", "valueFrom": {"secretKeyRef": {"name": "vitrine-base", "key": "mot-de-passe"}}}
@@ -70,7 +71,8 @@
       "spec": {
         "template": {"metadata": {"labels": {"app": "portail"}}, "spec": {
           "containers": [
-            {"name": "wiki", "image": "registry.exemple.test:5000/outils/wiki:3.2.0", "ports": [{"containerPort": 80}]},
+            {"name": "wiki", "image": "registry.exemple.test:5000/outils/wiki:3.2.0", "ports": [{"containerPort": 80}],
+             "resources": {"limits": {"cpu": "250m", "memory": "256Mi"}}},
             {"name": "journal", "image": "busybox:1.36.1"}
           ],
           "volumes": [{"name": "donnees", "persistentVolumeClaim": {"claimName": "portail-donnees"}},
@@ -92,7 +94,8 @@
       "metadata": {"name": "cache", "namespace": "boutique", "generation": 1},
       "spec": {
         "replicas": 1,
-        "template": {"spec": {"containers": [{"name": "redis", "image": "redis:7.0.15"}]}},
+        "template": {"spec": {"containers": [{"name": "redis", "image": "redis:7.0.15",
+          "resources": {"requests": {"memory": "64Mi"}}}]}},
         "volumeClaimTemplates": [{"metadata": {"name": "donnees-cache"}}]
       },
       "status": {"observedGeneration": 1, "replicas": 1, "updatedReplicas": 1, "readyReplicas": 0}
@@ -102,7 +105,8 @@
     {
       "metadata": {"name": "collecteur", "namespace": "supervision", "generation": 1},
       "spec": {"template": {"spec": {"containers": [
-        {"name": "collecteur", "image": "busybox:1.36.1", "ports": [{"containerPort": 9100, "hostPort": 9100}]}
+        {"name": "collecteur", "image": "busybox:1.36.1", "ports": [{"containerPort": 9100, "hostPort": 9100}],
+         "resources": {"requests": {"cpu": "10m", "memory": "32Mi"}, "limits": {"memory": "64Mi"}}}
       ]}}},
       "status": {"observedGeneration": 1, "desiredNumberScheduled": 2, "updatedNumberScheduled": 2, "numberReady": 1}
     }
@@ -169,6 +173,21 @@
       "spec": {"nodeName": "k8s-node-01.exemple.test"},
       "status": {"phase": "Running", "containerStatuses": [{"name": "outil", "imageID": "docker.io/library/busybox@sha256:7c3c3cea5d4d6133d6a694d23382f6a7b32652f23855abdba3eb039ca5995447"}]}
     }
+  ],
+  "podmetrics": [
+    {"metadata": {"name": "vitrine-7d9f8c6b5-abcde", "namespace": "boutique"},
+     "timestamp": "2026-12-28T08:00:00Z", "window": "20.054s",
+     "containers": [{"name": "api", "usage": {"cpu": "20123456n", "memory": "92160Ki"}}]},
+    {"metadata": {"name": "vitrine-7d9f8c6b5-fghij", "namespace": "boutique"},
+     "timestamp": "2026-12-28T08:00:00Z", "window": "18.310s",
+     "containers": [{"name": "api", "usage": {"cpu": "35000000n", "memory": "112640Ki"}}]},
+    {"metadata": {"name": "portail-5c4d3b2a1-klmno", "namespace": "intranet"},
+     "timestamp": "2026-12-28T08:00:00Z", "window": "15.870s",
+     "containers": [{"name": "wiki", "usage": {"cpu": "180m", "memory": "204800Ki"}},
+                    {"name": "journal", "usage": {"cpu": "0", "memory": "1024Ki"}}]},
+    {"metadata": {"name": "collecteur-x1y2z", "namespace": "supervision"},
+     "timestamp": "2026-12-28T08:00:00Z", "window": "19.002s",
+     "containers": [{"name": "collecteur", "usage": {"cpu": "45000u", "memory": "20480Ki"}}]}
   ],
   "services": [
     {"metadata": {"name": "vitrine", "namespace": "boutique"},
