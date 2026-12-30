@@ -7783,3 +7783,282 @@ msgid ""
 "constatés."
 msgstr ""
 "Importación de Nuclei: %1$d hallazgos, %2$d nuevos; %3$d ya no se detectan."
+
+#: front/config.php:120
+msgid ""
+"Réglages non enregistrés : une règle par ligne, sous la forme « *-prod = "
+"Production »."
+msgstr ""
+"Ajustes no guardados: una regla por línea, con la forma «*-prod = "
+"Producción»."
+
+#: src/Service.php:130 src/ServiceDrift.php:63
+#: templates/service_form.html.twig
+msgid "Dérive"
+msgstr "Desviación"
+
+#: src/ServiceDrift.php:66
+msgid "Ce qui tourne ne correspond pas au fichier de la stack."
+msgstr "Lo que está en ejecución no coincide con el archivo del stack."
+
+#: src/ServiceDrift.php:73
+msgid "Une valeur au moins n’a pas pu être lue : rien n’est affirmé."
+msgstr "Al menos un valor no se pudo leer: no se afirma nada."
+
+#: src/ServiceDrift.php:77
+msgid "Conforme à la stack"
+msgstr "Conforme al stack"
+
+#: src/ServiceDrift.php:81
+msgid "Image, tag et réplicas identiques au fichier de la stack."
+msgstr "Imagen, tag y réplicas idénticos al archivo del stack."
+
+#: src/ServiceDrift.php:107
+msgid "Service absent du fichier de la stack."
+msgstr "Servicio ausente del archivo del stack."
+
+#: src/ServiceDrift.php:109
+msgid "Hors de toute stack : aucun fichier à comparer."
+msgstr "Fuera de cualquier stack: ningún archivo que comparar."
+
+#: src/ServiceDrift.php:113
+msgid "Stack déployée hors de Portainer, qui n’en a pas le fichier."
+msgstr "Stack desplegado fuera de Portainer, que no tiene su archivo."
+
+#: src/ServiceDrift.php:117
+msgid ""
+"Le compte de la connexion n’a pas accès au fichier de cette stack dans "
+"Portainer."
+msgstr ""
+"La cuenta de la conexión no tiene acceso al archivo de este stack en "
+"Portainer."
+
+#: src/ServiceDrift.php:121
+msgid "Portainer n’a pas donné le fichier de la stack au dernier import."
+msgstr ""
+"Portainer no proporcionó el archivo del stack en la última importación."
+
+#: src/ServiceDrift.php:125
+msgid "Stack en plusieurs fichiers : Portainer n’en donne qu’un."
+msgstr "Stack en varios archivos: Portainer solo proporciona uno."
+
+#: src/ServiceDrift.php:129
+msgid "Stack en cours de déploiement pendant l’import."
+msgstr "Stack en despliegue durante la importación."
+
+#: src/ServiceDrift.php:132
+msgid "Fichier de la stack illisible."
+msgstr "Archivo del stack ilegible."
+
+#: src/ServiceDrift.php:134
+msgid "Valeur absente du fichier, ou variable sans valeur dans Portainer."
+msgstr "Valor ausente del archivo, o variable sin valor en Portainer."
+
+#: src/ServiceDrift.php:138
+msgid "Image construite depuis un Dockerfile, sans nom dans le fichier."
+msgstr "Imagen construida desde un Dockerfile, sin nombre en el archivo."
+
+#: src/ServiceDrift.php:142
+msgid "Valeur héritée d’un autre service ou fichier (extends)."
+msgstr "Valor heredado de otro servicio o archivo (extends)."
+
+#: src/ServiceDrift.php:146
+msgid "Docker ne donne pas cette valeur pour ce qui tourne."
+msgstr "Docker no proporciona este valor para lo que está en ejecución."
+
+#: src/ServiceDrift.php:150
+msgid "Service global sans tâche en cours : arrêt ou aucun nœud admissible."
+msgstr "Servicio global sin tarea en curso: parada o ningún nodo admisible."
+
+#: src/ServiceDrift.php:154
+msgid ""
+"Sans redémarrage automatique : tâche terminée ou arrêt, impossible à "
+"distinguer."
+msgstr ""
+"Sin reinicio automático: tarea terminada o parada, imposible de distinguir."
+
+#: src/ServiceDrift.php:158
+msgid "Comparaison réservée aux stacks gérées par Portainer."
+msgstr "Comparación reservada a los stacks gestionados por Portainer."
+
+#: src/ServiceDrift.php:161
+msgid "Comparaison faite au prochain import."
+msgstr "Comparación en la próxima importación."
+
+#: src/ServiceDrift.php:303
+msgid "Étiquette Docker"
+msgstr "Etiqueta Docker"
+
+#: src/ServiceDrift.php:304
+msgid "Règle ci-dessus"
+msgstr "Regla de arriba"
+
+#: src/ServiceDrift.php:305
+msgid "Application GLPI"
+msgstr "Aplicación GLPI"
+
+#: src/ServiceDrift.php:346
+msgid "Versions différentes"
+msgstr "Versiones diferentes"
+
+#: src/ServiceDrift.php:347
+msgid "La même application n’a pas la même version partout."
+msgstr "La misma aplicación no tiene la misma versión en todas partes."
+
+#: src/ServiceDrift.php:352
+msgid ""
+"Même tag mobile (latest...) ou image inconnue : rien ne prouve que la "
+"version est la même."
+msgstr ""
+"Mismo tag móvil (latest...) o imagen desconocida: nada demuestra que la "
+"versión sea la misma."
+
+#: src/ServiceDrift.php:357
+msgid "Même version"
+msgstr "Misma versión"
+
+#: src/ServiceDrift.php:358
+msgid "Même version dans tous les environnements connus."
+msgstr "Misma versión en todos los entornos conocidos."
+
+#: templates/_drift_detail.html.twig
+msgid ""
+"Avec un tag mobile (latest...), le même tag ne prouve pas la même image."
+msgstr ""
+"Con un tag móvil (latest...), el mismo tag no demuestra la misma imagen."
+
+#: templates/_drift_detail.html.twig
+msgid "Déclaré dans la stack"
+msgstr "Declarado en el stack"
+
+#: templates/_drift_detail.html.twig
+msgid "En place"
+msgstr "En ejecución"
+
+#: templates/_drift_detail.html.twig
+msgid "Relevé au dernier import de Portainer, sans rien y modifier."
+msgstr "Leído en la última importación de Portainer, sin modificar nada allí."
+
+#: templates/_drift_detail.html.twig
+msgid "Valeur"
+msgstr "Valor"
+
+#: templates/_drift_summary.html.twig
+msgid "Déclarés dans le fichier de la stack, mais absents au dernier import :"
+msgstr ""
+"Declarados en el archivo del stack, pero ausentes en la última importación:"
+
+#: templates/_drift_summary.html.twig
+msgid "Stack déclarée et services en place :"
+msgstr "Stack declarado y servicios en ejecución:"
+
+#: templates/_environment_card.html.twig
+#, php-format
+msgid "%d service sans environnement connu : non vérifié."
+msgid_plural "%d services sans environnement connu : non vérifiés."
+msgstr[0] "%d servicio sin entorno conocido: no comprobado."
+msgstr[1] "%d servicios sin entorno conocido: no comprobados."
+
+#: templates/_environment_card.html.twig
+msgid "Aucune application reconnue dans deux environnements."
+msgstr "Ninguna aplicación reconocida en dos entornos."
+
+#: templates/_environment_card.html.twig
+msgid ""
+"Compare le même service de la même application entre production, recette, "
+"etc."
+msgstr ""
+"Compara el mismo servicio de la misma aplicación entre producción, "
+"preproducción, etc."
+
+#: templates/_environment_card.html.twig templates/service_form.html.twig
+msgid "Même application selon l’environnement"
+msgstr "Misma aplicación según el entorno"
+
+#: templates/_environment_card.html.twig
+msgid "Régler les environnements"
+msgstr "Configurar los entornos"
+
+#: templates/_environment_versions.html.twig
+msgid "Version par environnement"
+msgstr "Versión por entorno"
+
+#: templates/_environment_versions.html.twig
+msgid "ce service"
+msgstr "este servicio"
+
+#: templates/config_environments.html.twig
+msgid "* remplace n’importe quel texte : *-prod couvre boutique-prod."
+msgstr "* sustituye cualquier texto: *-prod cubre boutique-prod."
+
+#: templates/config_environments.html.twig
+msgid "Aucun service importé pour le moment."
+msgstr "Ningún servicio importado por el momento."
+
+#: templates/config_environments.html.twig
+msgid ""
+"Dire quelles stacks sont en production, en recette, etc. pour comparer leurs"
+" versions."
+msgstr ""
+"Indicar qué stacks están en producción, preproducción, etc. para comparar "
+"sus versiones."
+
+#: templates/config_environments.html.twig
+msgid "Environnement reconnu pour chaque stack"
+msgstr "Entorno reconocido para cada stack"
+
+#: templates/config_environments.html.twig
+msgid ""
+"Le motif est comparé au nom de la stack, de l’environnement Portainer et de "
+"la connexion."
+msgstr ""
+"El patrón se compara con el nombre del stack, del entorno Portainer y de la "
+"conexión."
+
+#: templates/config_environments.html.twig
+msgid ""
+"Ordre : étiquette Docker du service, puis première règle qui convient, puis "
+"application GLPI."
+msgstr ""
+"Orden: etiqueta Docker del servicio, luego la primera regla que coincida, "
+"luego la aplicación GLPI."
+
+#: templates/config_environments.html.twig
+msgid "Pris en compte au prochain import."
+msgstr "Se tendrá en cuenta en la próxima importación."
+
+#: templates/config_environments.html.twig
+msgid "Reconnu par"
+msgstr "Reconocido por"
+
+#: templates/config_environments.html.twig
+msgid "Règles, une par ligne : motif = environnement"
+msgstr "Reglas, una por línea: patrón = entorno"
+
+#: templates/config_environments.html.twig
+msgid "Résultat : Parc > Inventaire Docker > Versions des images."
+msgstr "Resultado: Activos > Inventario Docker > Versiones de las imágenes."
+
+#: templates/config_environments.html.twig
+#, php-format
+msgid "Vide : valeurs par défaut (%s)."
+msgstr "Vacío: valores por defecto (%s)."
+
+#: templates/config_environments.html.twig
+msgid ""
+"Vérifiez le tableau du bas ; ajoutez une règle pour chaque stack sans "
+"environnement."
+msgstr ""
+"Compruebe la tabla de abajo; añada una regla para cada stack sin entorno."
+
+#: templates/config_environments.html.twig
+msgid "Étiquettes Docker lues, une par ligne"
+msgstr "Etiquetas Docker leídas, una por línea"
+
+#: templates/service_form.html.twig
+msgid "Stack déclarée et service en place"
+msgstr "Stack declarado y servicio en ejecución"
+
+#: templates/versions.html.twig
+msgid "Versions différentes selon l’environnement"
+msgstr "Versiones diferentes según el entorno"

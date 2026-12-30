@@ -78,7 +78,7 @@ final class ServiceDrift
                 'color' => 'success',
                 'icon'  => 'ti ti-circle-check',
                 'help'  => __(
-                    'Image, étiquette et réplicas identiques au fichier de la stack.',
+                    'Image, tag et réplicas identiques au fichier de la stack.',
                     'dockerinventory'
                 ),
             ],

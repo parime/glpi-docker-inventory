@@ -218,10 +218,8 @@ final class ServiceDriftTest extends TestCase
     {
         $service = new Service();
         $this->assertTrue($service->getFromDB($id));
-        ob_start();
-        $service->showForm($id);
 
-        return (string) ob_get_clean();
+        return $this->render(static fn (): bool => $service->showForm($id));
     }
 
     public function testImportComparesTheStackFileWithWhatRuns(): void
@@ -293,9 +291,10 @@ final class ServiceDriftTest extends TestCase
 
         $appliance = new Appliance();
         $this->assertTrue($appliance->getFromDB((int) $services['boutique_api']['appliances_id']));
-        ob_start();
-        Service::displayTabContentForItem($appliance);
-        $this->assertStringContainsString('data-dockerinventory-drift="drift"', (string) ob_get_clean());
+        $this->assertStringContainsString(
+            'data-dockerinventory-drift="drift"',
+            $this->render(static fn () => Service::displayTabContentForItem($appliance))
+        );
 
         $this->assertStringContainsString(
             'data-dockerinventory-drift="drift"',
@@ -420,10 +419,10 @@ final class ServiceDriftTest extends TestCase
             Service::getTable()          => ['drift_status', 'drift', 'environment_label'],
             InventoryStore::STACKS_TABLE => ['missing_services'],
         ];
-        $schema = static function () use ($DB, $tables): array {
-            $columns = [];
+        $schema = static function () use ($DB, $tables): string {
+            $columns = '';
             foreach (array_keys($tables) as $table) {
-                $columns[$table] = $DB->listFields($table, false);
+                $columns .= json_encode($DB->listFields($table, false));
             }
 
             return $columns;

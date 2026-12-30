@@ -86,7 +86,7 @@ final class StackDrift
         $status = (int) ($stack['Status'] ?? 0);
         if ($status === self::STATUS_DEPLOYING) {
             $reason = self::DEPLOYING;
-        } elseif (($stack['AdditionalFiles'] ?? []) !== [] && $stack['AdditionalFiles'] !== null) {
+        } elseif (!empty($stack['AdditionalFiles'])) {
             $reason = self::SEVERAL_FILES;
         } else {
             try {
