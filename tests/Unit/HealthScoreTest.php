@@ -101,6 +101,7 @@ final class HealthScoreTest extends TestCase
             HealthScore::VERSION         => HealthScore::STATE_MISSING,
             HealthScore::REGISTRY        => HealthScore::STATE_MISSING,
             HealthScore::TAG             => HealthScore::STATE_LOSS,
+            HealthScore::RUNTIME         => HealthScore::STATE_IGNORED,
         ], array_map(static fn (array $row): string => $row['state'], $result['criteria']));
         $this->assertSame(37.3, $result['criteria'][HealthScore::VULNERABILITIES]['points']);
         $this->assertSame(13.3, $result['criteria'][HealthScore::TAG]['points']);

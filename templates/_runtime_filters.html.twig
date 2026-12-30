@@ -1,0 +1,43 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Filtre des alertes d'exécution (#202) par priorité, et alertes sans service. Variables : list_url, query,
+   filter, counts, total, unlinked, unlinked_filter (absent sur la fiche d'un service), priority_infos. #}
+<div class="d-flex flex-wrap gap-2">
+    <a href="{{ list_url }}?{{ query|url_encode }}"
+       class="btn btn-sm {{ filter == '' ? 'btn-dark' : 'btn-outline-dark' }}"
+       {% if filter == '' %}aria-current="true"{% endif %}>
+        <i class="ti ti-list me-1" aria-hidden="true"></i>{{ __('Toutes', 'dockerinventory') }}
+        <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">{{ total }}</span>
+    </a>
+    {% for rank, info in priority_infos %}
+        {% if counts[rank] > 0 or filter == rank ~ '' %}
+            <a href="{{ list_url }}?{{ query|merge({filter: rank})|url_encode }}"
+               class="btn btn-sm btn-{{ filter == rank ~ '' ? '' : 'outline-' }}{{ info.color }}"
+               {% if filter == rank ~ '' %}aria-current="true"{% endif %}>
+                <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">{{ counts[rank] }}</span>
+            </a>
+        {% endif %}
+    {% endfor %}
+    {% if unlinked_filter|default('') and service|default(null) is null %}
+        <a href="{{ list_url }}?{{ query|merge({filter: unlinked_filter})|url_encode }}"
+           class="btn btn-sm {{ filter == unlinked_filter ? 'btn-secondary' : 'btn-outline-secondary' }}"
+           {% if filter == unlinked_filter %}aria-current="true"{% endif %}>
+            <i class="ti ti-unlink me-1" aria-hidden="true"></i>{{ __('Sans service', 'dockerinventory') }}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">{{ unlinked }}</span>
+        </a>
+    {% endif %}
+</div>

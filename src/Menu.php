@@ -42,6 +42,7 @@ class Menu extends CommonGLPI
     public const TAB_HARDENING = 'hardening';
     public const TAB_BENCHMARKS = 'benchmarks';
     public const TAB_NUCLEI = 'nuclei';
+    public const TAB_RUNTIME = 'runtime';
     public const TAB_ACCESS = 'access';
     public const TAB_ACCESS_PORTAINER = 'access_portainer';
 
@@ -161,7 +162,8 @@ class Menu extends CommonGLPI
      * (?view=eol) est rangé sous « Versions » pour laisser la place à « Accès et activité » ; depuis
      * #81, « Utilisateurs Portainer » (?view=access_portainer) est rangé sous « Accès et activité ».
      * Depuis #75, « Bancs de conformité » (?view=benchmarks) est rangé sous « Configuration à risque » ;
-     * depuis #74, « Constats Nuclei » (?view=nuclei) est rangé sous « Exposition » ;
+     * depuis #74, « Constats Nuclei » (?view=nuclei) est rangé sous « Exposition », comme depuis #202
+     * « Alertes d'exécution » (?view=runtime) ;
      * depuis #77, « Licences des composants » (?view=licenses) est rangé sous « Analyses importées ».
      *
      * @return array<string, array{label: string, icon: string, url: string, group: string}>
@@ -191,6 +193,12 @@ class Menu extends CommonGLPI
                 'label' => NucleiFinding::getTypeName(2),
                 'icon'  => NucleiFinding::getIcon(),
                 'url'   => NucleiFinding::getPageURL(false),
+                'group' => self::TAB_EXPOSURE,
+            ],
+            self::TAB_RUNTIME => [
+                'label' => RuntimeAlert::getTypeName(2),
+                'icon'  => RuntimeAlert::getIcon(),
+                'url'   => RuntimeAlert::getPageURL(false),
                 'group' => self::TAB_EXPOSURE,
             ],
             self::TAB_ACCESS_PORTAINER => [

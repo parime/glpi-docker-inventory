@@ -78,6 +78,10 @@ final class ScoreSettings
      */
     public static function normalize(array $input): ?array
     {
+        if (is_array($input['weights'] ?? null)) {
+            // Réglages enregistrés avant #202 : critère des alertes d'exécution absent, donc ignoré.
+            $input['weights'] += [HealthScore::RUNTIME => HealthScore::DEFAULT_WEIGHTS[HealthScore::RUNTIME]];
+        }
         $weights = self::integers($input['weights'] ?? null, array_keys(HealthScore::DEFAULT_WEIGHTS));
         $thresholds = self::integers($input['thresholds'] ?? null, array_keys(HealthScore::DEFAULT_THRESHOLDS));
         $coverage = self::integers($input, ['min_coverage']);

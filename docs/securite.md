@@ -283,6 +283,23 @@ extraites, qui peuvent contenir des secrets, ne sont jamais enregistrées, ni le
 adresses. Preuve : `Evidence::nucleiFindings()`. Le mode d'emploi, avec les précautions d'un scan
 autorisé, est dans le [guide du technicien](technicien.md#constats-nuclei).
 
+## Licences des composants (A.5.32)
+
+**Analyses importées > Licences des composants** donne la licence de chaque composant des images, d'après un SBOM
+déposé ou lu dans Harbor, et signale celles de la liste à surveiller. Une licence absente du SBOM est « inconnue »,
+et un service sans SBOM est compté à part, jamais comme conforme. Aucun avis juridique : faites examiner les
+licences signalées par la personne compétente. Le fichier est traité comme non fiable (taille, profondeur et nombre
+bornés, texte échappé) et n'est pas conservé. Preuve : `Evidence::imageLicenses()`.
+
+## Alertes d'exécution (A.8.16)
+
+**Exposition > Alertes d'exécution** montre ce que Falco a signalé, par service : priorité, règle, occurrences,
+première et dernière vue. GLPI lit Falcosidekick-UI avec des requêtes `GET`, n'ouvre aucun point d'entrée et
+n'agit sur aucun conteneur. Le texte des alertes et les lignes de commande, qui peuvent contenir un secret, ne sont
+jamais enregistrés ; les autres champs viennent des conteneurs et sont échappés. Une alerte est supprimée quand
+elle ne s'est plus produite depuis la durée de conservation : elle ne remplace pas vos journaux. Preuve :
+`Evidence::runtimeAlerts()`, avec la dernière lecture de chaque connexion.
+
 ## Combinaisons à risque (A.8.8, A.8.9)
 
 Un service exposé qui cumule une faille grave et une configuration dangereuse est bien plus
@@ -294,6 +311,7 @@ explication lisible, les raisons (signaux qui la composent) et la correction con
 | Combinaison | Sur Internet | Réseau de l'hôte (si retenu) |
 | --- | --- | --- |
 | Exposé, vulnérable (critique ou CISA KEV) et mal configuré (écart critique ou haut) | Critique | Haute |
+| Exposé avec une alerte d'exécution de priorité critique ou plus grave depuis moins de 7 jours (Falco) | Critique | Haute |
 | Exposé avec une vulnérabilité exploitée activement (CISA KEV) | Critique | Haute |
 | Exposé avec une vulnérabilité critique | Haute | Moyenne |
 | Exposé avec la main sur l'hôte (mode privilégié, socket du moteur) | Critique | Haute |
@@ -302,7 +320,7 @@ explication lisible, les raisons (signaux qui la composent) et la correction con
 | Exposé et exécuté en root | Moyenne | Basse |
 
 La combinaison triple remplace les autres ; sinon une combinaison « vulnérabilité » et une
-combinaison « configuration » au plus. Le calcul est local, à chaque affichage, à partir de ce que
+combinaison « configuration » au plus. Celle des alertes d'exécution s'ajoute toujours. Le calcul est local, à chaque affichage, à partir de ce que
 le plugin a déjà relevé : exposition, analyses importées et catalogue KEV, vulnérabilités Harbor,
 configuration à risque. Rien n'est modifié, rien n'est envoyé, aucune action automatique. Un écart
 couvert par une exception en cours ne compte pas. Un secret en clair n'entre dans le calcul que si

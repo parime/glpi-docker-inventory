@@ -20,6 +20,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   (« au choix » pour un OR) ; une licence absente du SBOM reste « inconnue ». Liste dans **Configuration > Plugins >
   Inventaire Docker > Connexions Docker**, bouton **Licences à surveiller** (`AGPL-*` par défaut). Aucun avis
   juridique. Preuve A.5.32 lisible par GRC Manager (`Evidence::imageLicenses()`).
+- **Alertes d'exécution de Falco** (#202). Nouveau type de connexion **Falco (Falcosidekick-UI)** : les alertes sont
+  lues toutes les heures dans l'interface web qui les garde, GLPI ne reçoit rien et n'ouvre aucun point d'entrée.
+  Écran **Parc > Inventaire Docker > Exposition > Alertes d'exécution** et onglet du même nom sur la fiche du
+  service : priorité, règle, occurrences, première et dernière vue, filtre par priorité. Rattachement par
+  conteneur, tâche Swarm ou pod et namespace ; une alerte ambiguë reste sans service. Sur la connexion : priorité
+  minimale, conservation (30 jours), priorité à partir de laquelle un ticket est proposé (jamais par défaut, et
+  jamais créé tout seul). Combinaison à risque « Exposé avec une alerte d'exécution grave » ; critère du score de
+  santé de poids 0 par défaut. Le texte des alertes et les lignes de commande ne sont pas enregistrés. Preuve A.8.16
+  lisible par GRC Manager (`Evidence::runtimeAlerts()`).
 - **Dimensionnement des services** (#93). **Parc > Inventaire Docker > Services** et fiche du service :
   réservations et limites de processeur et de mémoire comparées à la consommation mesurée (metrics.k8s.io pour
   Kubernetes, statistiques de Docker pour un hôte autonome). Option « Mesurer la consommation » de la connexion,

@@ -1,0 +1,133 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Tableau des alertes d'exécution (#202). Règle, conteneur, pod, processus et utilisateur viennent des
+   conteneurs : toujours échappés. Variables : alerts, priority_infos, methods, form_url, show_service. #}
+{% if alerts is empty %}
+    <div class="card-body">
+        <p class="text-muted mb-0">
+            <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+            {{ __('Aucune alerte dans cette liste.', 'dockerinventory') }}
+        </p>
+    </div>
+{% else %}
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ __('Priorité', 'dockerinventory') }}</th>
+                    <th scope="col">{{ __('Règle', 'dockerinventory') }}</th>
+                    <th scope="col">
+                        {{ show_service ? __('Service', 'dockerinventory') : __('Conteneur', 'dockerinventory') }}
+                    </th>
+                    <th scope="col" class="text-end">{{ __('Occurrences', 'dockerinventory') }}</th>
+                    <th scope="col">{{ __('Première et dernière vue', 'dockerinventory') }}</th>
+                    <th scope="col">{{ __('Ticket', 'dockerinventory') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                    {% set info = priority_infos[alert.priority] %}
+                    <tr data-dockerinventory-runtime="{{ alert.id }}">
+                        <td>
+                            <span class="badge {{ tone.badge(info.color) }}">
+                                <i class="{{ info.icon }} me-1" aria-hidden="true"></i>{{ info.label }}
+                            </span>
+                        </td>
+                        <td class="text-break">
+                            <strong>{{ alert.rule }}</strong>
+                            {% if alert.process or alert.user_name %}
+                                <div class="small text-muted">
+                                    {% if alert.process %}
+                                        {{ __('Processus', 'dockerinventory') }} : <code>{{ alert.process }}</code>
+                                    {% endif %}
+                                    {% if alert.user_name %}
+                                        {{ __('Utilisateur', 'dockerinventory') }} :
+                                        <code>{{ alert.user_name }}</code>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                            {% if alert.tags %}
+                                <div class="small text-muted">{{ alert.tags }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="text-break">
+                            {% if show_service %}
+                                {% if alert.service %}
+                                    <a href="{{ alert.service.url }}">
+                                        {{- alert.service.stack ? alert.service.stack ~ ' / ' : '' -}}
+                                        {{- alert.service.name -}}
+                                    </a>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis">
+                                        <i class="ti ti-unlink me-1" aria-hidden="true"></i>
+                                        {{- __('Sans service', 'dockerinventory') -}}
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                            <div class="small text-muted">
+                                {{ [
+                                    alert.namespace, alert.pod, alert.container_name ?: alert.container_uid,
+                                    alert.image,
+                                ]|filter(value => value)|join(' · ')
+                                    ?: __('Processus de l’hôte, hors conteneur', 'dockerinventory') }}
+                                {% if alert.hostname %}
+                                    <div>{{ __('Hôte', 'dockerinventory') }} : {{ alert.hostname }}</div>
+                                {% endif %}
+                                {% if alert.link_method == 'image' %}
+                                    <div class="text-warning-emphasis">
+                                        <i class="ti ti-help-circle me-1" aria-hidden="true"></i>
+                                        {{- methods.image -}}
+                                    </div>
+                                {% elseif methods[alert.link_method] is defined %}
+                                    <div>{{ methods[alert.link_method] }}</div>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="text-end">{{ alert.occurrences }}</td>
+                        <td class="text-nowrap">
+                            {{ alert.first_date|formatted_datetime }}
+                            <div>{{ alert.last_date|formatted_datetime }}</div>
+                        </td>
+                        <td>
+                            {% if alert.ticket %}
+                                <a href="{{ alert.ticket.url }}">
+                                    <i class="ti ti-ticket me-1" aria-hidden="true"></i>
+                                    {{- __('Ticket %d', 'dockerinventory')|format(alert.ticket.id) -}}
+                                </a>
+                            {% elseif alert.propose_ticket %}
+                                <form method="post" action="{{ form_url }}">
+                                    <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="id" value="{{ alert.id }}">
+                                    {% set label = __('Créer un ticket', 'dockerinventory') %}
+                                    <button type="submit" name="create_ticket" value="1"
+                                            class="btn btn-sm btn-outline-primary"
+                                            aria-label="{{ label }} : {{ alert.rule }}">
+                                        <i class="ti ti-ticket me-1" aria-hidden="true"></i>
+                                        {{- label -}}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}

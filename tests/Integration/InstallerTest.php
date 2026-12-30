@@ -36,6 +36,7 @@ use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\NucleiFinding;
 use GlpiPlugin\Dockerinventory\NucleiScan;
+use GlpiPlugin\Dockerinventory\RuntimeAlert;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Sizing\UsageStore;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
@@ -528,7 +529,8 @@ final class InstallerTest extends TestCase
 
         $connections = Connection::getTable();
         $services = Service::getTable();
-        $tables = [$connections, $services, UsageStore::TABLE, ArtifactFindings::TABLE, ImageSbom::getTable()];
+        $tables = [$connections, $services, UsageStore::TABLE, ArtifactFindings::TABLE, ImageSbom::getTable(),
+            RuntimeAlert::getTable()];
         $before = array_map(self::structure(...), $tables);
         foreach (array_slice($tables, 2) as $table) {
             $this->assertContains($table, Installer::TABLES);
@@ -536,7 +538,8 @@ final class InstallerTest extends TestCase
         }
         $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
         $removed = [
-            $connections => ['harbor_details', 'measure_usage', 'harbor_sbom'],
+            $connections => ['harbor_details', 'measure_usage', 'harbor_sbom', 'falco_priority', 'falco_retention',
+                'falco_ticket_priority', 'falco_cursor'],
             $services    => ['resources', 'sizing_status', 'limits_status'],
         ];
         foreach ($removed as $table => $fields) {
@@ -561,6 +564,7 @@ final class InstallerTest extends TestCase
         $this->assertSame(0, countElementsInTable($connections, [
             'OR' => ['harbor_details' => 1, 'measure_usage' => 1, 'harbor_sbom' => 1],
         ]));
+        $this->assertSame(0, countElementsInTable($connections, ['falco_ticket_priority' => ['<>', -1]]));
     }
 
     private static function structure(string $table): string

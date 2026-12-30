@@ -69,6 +69,7 @@ final class AccessControlTest extends TestCase
         'front/notificationtargetcertificate.form.php',
         'front/notificationtargetdigest.form.php',
         'front/nuclei.form.php',
+        'front/runtimealert.form.php',
         'front/sbom.form.php',
         'front/service.form.php',
         'front/service.php',
@@ -573,6 +574,9 @@ final class AccessControlTest extends TestCase
         yield 'exceptions : ajout' => ['front/hardening.form.php', [], ['add_exception' => 1, 'code' => 'root_user']];
         yield 'exceptions : suppression' => ['front/hardening.form.php', [], ['purge_exception' => 1, 'id' => 1]];
         yield 'bancs de conformité' => ['front/version.php', ['view' => 'benchmarks'], []];
+        yield 'alertes d’exécution' => ['front/version.php', ['view' => 'runtime'], []];
+        yield 'alertes d’exécution : page' => ['front/runtimealert.form.php', [], []];
+        yield 'alertes d’exécution : ticket' => ['front/runtimealert.form.php', [], ['create_ticket' => 1, 'id' => 1]];
         yield 'licences' => ['front/version.php', ['view' => 'licenses'], []];
         yield 'licences : composants' => ['front/version.php', ['view' => 'licenses', 'id' => 1], []];
         yield 'licences : page' => ['front/sbom.form.php', [], []];

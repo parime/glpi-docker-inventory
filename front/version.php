@@ -51,6 +51,7 @@ use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
 use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
+use GlpiPlugin\Dockerinventory\RuntimeAlert;
 use GlpiPlugin\Dockerinventory\Scan\SbomParser;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 use GlpiPlugin\Dockerinventory\Service;
@@ -75,6 +76,7 @@ $activeView = in_array(
     [
         Menu::TAB_HARBOR, Menu::TAB_SCANS, Menu::TAB_EOL, Menu::TAB_EXPOSURE, Menu::TAB_HARDENING, Menu::TAB_ACCESS,
         Menu::TAB_ACCESS_PORTAINER, Menu::TAB_BENCHMARKS, Menu::TAB_NUCLEI, Menu::TAB_LICENSES,
+        Menu::TAB_RUNTIME,
     ],
     true
 ) ? $view : Menu::TAB_VERSIONS;
@@ -241,6 +243,28 @@ if ($view === Menu::TAB_NUCLEI) {
             'can_purge'      => NucleiScan::canPurge(),
         ]
     );
+    Html::footer();
+
+    return;
+}
+if ($view === Menu::TAB_RUNTIME) {
+    // Alertes d'exécution (#202) : dernière lecture de Falcosidekick-UI, rien n'est appelé à l'affichage.
+    // Avec un service (?service=), ses alertes seulement.
+    $sources = Connection::sourceRows([Connection::TYPE_FALCO]);
+    $service = new Service();
+    $serviceId = (int) ($_GET['service'] ?? 0);
+    $serviceId = $serviceId > 0 && $service->can($serviceId, READ) ? $serviceId : 0;
+    Html::header(RuntimeAlert::getTypeName(2), '', 'assets', Menu::class, Menu::TAB_RUNTIME);
+    TemplateRenderer::getInstance()->display('@dockerinventory/runtime.html.twig', $tabs + [
+        'sources'          => $sources,
+        'source_notes'     => RuntimeAlert::sourceNotes($sources),
+        'read_url'         => ManualRead::formURL(),
+        'can_run'          => ManualRead::canRun(),
+        'connection_url'   => Connection::canView() ? Connection::getFormURL() : '',
+        'config_url'       => Connection::canView() ? ConfigPage::url(ConfigPage::TAB_CONNECTIONS) : '',
+        'unlinked_filter'  => RuntimeAlert::FILTER_UNLINKED,
+        'service'          => $serviceId > 0 ? ['id' => $serviceId, 'name' => (string) $service->fields['name']] : null,
+    ] + RuntimeAlert::overview((string) ($_GET['filter'] ?? ''), (int) ($_GET['page'] ?? 1), $serviceId));
     Html::footer();
 
     return;

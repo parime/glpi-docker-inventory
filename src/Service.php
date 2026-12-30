@@ -122,6 +122,7 @@ class Service extends ServiceBase
         $this->addStandardTab(ImageVersion::class, $tabs, $options);
         $this->addStandardTab(Exposure::class, $tabs, $options);
         $this->addStandardTab(Hardening::class, $tabs, $options);
+        $this->addStandardTab(RuntimeAlert::class, $tabs, $options);
         $this->addStandardTab(VolumeBackup::class, $tabs, $options);
 
         return $tabs;
@@ -372,6 +373,12 @@ class Service extends ServiceBase
         (new VolumeBackup())->deleteByCriteria(['plugin_dockerinventory_services_id' => $this->getID()], true);
         // Suivi du ticket « secret en clair » (#200) ; le ticket lui-même reste.
         $DB->delete(EnvTickets::TABLE, ['plugin_dockerinventory_services_id' => $this->getID()]);
+        // Alertes d'exécution (#202) : gardées, sans service.
+        $DB->update(
+            RuntimeAlert::getTable(),
+            ['plugin_dockerinventory_services_id' => 0, 'link_method' => ''],
+            ['plugin_dockerinventory_services_id' => $this->getID()]
+        );
         // Consommation mesurée (#93).
         UsageStore::forget(['plugin_dockerinventory_services_id' => (int) $this->getID()]);
     }

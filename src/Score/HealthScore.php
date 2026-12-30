@@ -48,6 +48,8 @@ final class HealthScore
     public const VERSION = 'version';
     public const REGISTRY = 'registry';
     public const TAG = 'tag';
+    /** Alertes d'exécution récentes de Falco (#202) : hors du calcul tant que son poids est nul. */
+    public const RUNTIME = 'runtime';
 
     /** Pas de note : données insuffisantes. */
     public const NOT_EVALUATED = '';
@@ -72,7 +74,7 @@ final class HealthScore
 
     /**
      * Part du poids perdue (%) selon le niveau constaté. Codes de niveau : ceux de HarborMapper,
-     * CycleMatcher, VersionComparator et HarborLinker. Un niveau absent d'ici est une donnée absente.
+     * CycleMatcher, VersionComparator, HarborLinker et FalcoMapper. Un niveau absent d'ici est une donnée absente.
      */
     public const LOSS = [
         self::VULNERABILITIES => [
@@ -84,6 +86,11 @@ final class HealthScore
         ],
         self::REGISTRY => ['unmanaged' => 100, 'managed' => 0],
         self::TAG      => [self::LEVEL_LATEST => 100, self::LEVEL_UNVERSIONED => 50, self::LEVEL_VERSIONED => 0],
+        // Sans alerte, donnée absente : Falco ne surveille peut-être pas ce service.
+        self::RUNTIME  => [
+            'emergency' => 100, 'alert' => 100, 'critical' => 100, 'error' => 70, 'warning' => 40, 'notice' => 10,
+            'informational' => 0, 'debug' => 0,
+        ],
     ];
 
     /**
@@ -97,6 +104,7 @@ final class HealthScore
         self::VERSION         => 15,
         self::REGISTRY        => 10,
         self::TAG             => 10,
+        self::RUNTIME         => 0,
     ];
 
     /**

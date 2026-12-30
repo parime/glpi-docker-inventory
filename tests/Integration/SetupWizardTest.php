@@ -248,6 +248,7 @@ final class SetupWizardTest extends TestCase
             Connection::TYPE_PROXMOX    => Installer::CRON_PROXMOX,
             Connection::TYPE_WUD        => Installer::CRON_WUD,
             Connection::TYPE_HARBOR     => Installer::CRON_HARBOR,
+            Connection::TYPE_FALCO      => Installer::CRON_FALCO,
         ], SetupWizard::IMPORT_TASKS);
         $this->assertSame(Connection::SUCCESS_STATUSES, SetupWizard::IMPORT_SUCCESS);
         $this->assertSame(Connection::STATUS_ERROR, SetupWizard::IMPORT_ERROR);

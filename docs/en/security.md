@@ -278,6 +278,22 @@ which may hold secrets, are never recorded, nor are address parameters. Evidence
 `Evidence::nucleiFindings()`. The instructions, with the precautions of an authorised scan, are in the
 [technician guide](technician.md#nuclei-findings).
 
+## Component licenses (A.5.32)
+
+**Imported scans > Component licenses** gives the license of each component of the images, from an uploaded SBOM or one
+read in Harbor, and flags those of the watch list. A license missing from the SBOM is "unknown", and a service without
+an SBOM is counted apart, never as compliant. No legal advice: have the flagged licenses reviewed by the competent
+person. The file is treated as untrusted (bounded size, depth and count, escaped text) and is not kept. Evidence:
+`Evidence::imageLicenses()`.
+
+## Runtime alerts (A.8.16)
+
+**Exposure > Runtime alerts** shows what Falco reported, per service: priority, rule, occurrences, first and last seen.
+GLPI reads Falcosidekick-UI with `GET` requests, opens no entry point and acts on no container. Alert texts and command
+lines, which may contain a secret, are never stored; the other fields come from the containers and are escaped. An
+alert is deleted once it has not occurred for the retention period: it does not replace your logs. Evidence:
+`Evidence::runtimeAlerts()`, with the last reading of each connection.
+
 ## Risk combinations (A.8.8, A.8.9)
 
 An exposed service that combines a serious flaw and a dangerous configuration is far riskier than
@@ -289,6 +305,7 @@ reasons (signals that make it up) and the advised fix.
 | Combination | On the Internet | Host network (if selected) |
 | --- | --- | --- |
 | Exposed, vulnerable (critical or CISA KEV) and misconfigured (critical or high finding) | Critical | High |
+| Exposed with a runtime alert of critical priority or worse in the last 7 days (Falco) | Critical | High |
 | Exposed with an actively exploited vulnerability (CISA KEV) | Critical | High |
 | Exposed with a critical vulnerability | High | Medium |
 | Exposed with control over the host (privileged mode, engine socket) | Critical | High |
@@ -297,7 +314,7 @@ reasons (signals that make it up) and the advised fix.
 | Exposed and running as root | Medium | Low |
 
 The triple combination replaces the others; otherwise one "vulnerability" combination and one
-"configuration" combination at most. The calculation is local, at each display, from what the plugin
+"configuration" combination at most. The runtime alert one is always added. The calculation is local, at each display, from what the plugin
 has already collected: exposure, imported scans and KEV catalog, Harbor vulnerabilities, risky
 configuration. Nothing is changed, nothing is sent, no automatic action. A finding covered by a
 current exception does not count. A plaintext secret is part of the calculation only if the

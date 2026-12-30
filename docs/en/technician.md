@@ -228,6 +228,43 @@ only on click. Switch to the finding's entity first. Information-only findings c
 tool then follows its own finding: closing it in GRC is done in GRC. GRC Manager can also import a
 Nuclei file itself: choose one of the two ways to avoid duplicates.
 
+## Component licenses
+
+**Assets > Docker Inventory**, tab **Imported scans**, screen **Component licenses**: the components of each image
+and their license, from an SBOM (the list of components of an image).
+
+1. Generate the SBOM with your own tool, as [SPDX 2](https://spdx.github.io/spdx-spec/v2.3/) or
+   [CycloneDX 1](https://cyclonedx.org/docs/1.6/json/) JSON, for example `trivy image --format cyclonedx -o sbom.json
+   registry.example.com/web:1.4`. Or let the plugin read those of Harbor (connection option).
+2. Upload the file (20 MB at most, "Import a scan" right). If the image is not named in it, enter it.
+3. Open the image to see its components, search a name or filter.
+
+| Display | Meaning |
+| --- | --- |
+| Watched | a license of the list chosen by the administrator is given for the component |
+| Choice | it is one of the offered licenses (`MIT OR AGPL-3.0-only`) |
+| To check | the SBOM text is not a complete SPDX expression and mentions a license of the list |
+| Unknown | the SBOM gives no license; the plugin never guesses it |
+
+The screen reports what the SBOM says, without legal advice. SPDX 3, SPDX "tag-value" and CycloneDX XML files are
+refused.
+
+## Runtime alerts
+
+**Assets > Docker Inventory**, tab **Exposure**, screen **Runtime alerts**, and the tab of the same name on a service:
+what [Falco](https://falco.org/docs/) reported while containers were running. Alerts with the same rule, priority and
+origin make a single row, with their count and dates.
+
+1. Filter by priority, most severe first.
+2. Read the details in Falcosidekick-UI: GLPI keeps neither the alert text nor the command line, which may contain a
+   secret.
+3. If the administrator has set it, the **Create a ticket** button opens an incident in the entity of the alert (right
+   to create a ticket). One ticket per row; none is created on its own.
+
+An alert is linked by the container, the Swarm task, or the pod and its namespace; failing that by the image, if only
+one service uses it ("to check"). If several services remain possible, it is "**Without service**". No alert proves
+nothing: Falco may not be watching that host.
+
 ## Tabs of appliances, computers and services
 
 | Object | Tab | Content |
@@ -236,6 +273,7 @@ Nuclei file itself: choose one of the two ways to avoid duplicates.
 | Computer (Swarm node, Docker host, Kubernetes node) | **Node services** | services running on the machine |
 | Service | **Versions** | versions, end of support, "Image vulnerabilities (Harbor)" card, links to tickets |
 | Service | **Exposure** | ports, routes and reach, Nuclei findings of the service |
+| Service | **Runtime alerts** | Falco alerts of the service, if a Falco connection exists |
 | Service | **Volumes and backup** | named or persistent volumes, declared backup ("backed up by…", last check), volumes without a declared backup |
 | Service | **Risky configuration** | security findings (privileged, root, Docker socket, host network, limits, names of variables holding a plaintext secret if the option is enabled…), severity, advised fix, current exceptions |
 

@@ -1,0 +1,52 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Description du ticket proposé pour une alerte d'exécution (#202). Les valeurs viennent des conteneurs :
+   échappées ici ; ni texte de l'alerte ni ligne de commande. #}
+<p>
+    {{ __('Falco a signalé un comportement anormal pendant l’exécution d’un conteneur.', 'dockerinventory') }}
+</p>
+<ul>
+    <li><strong>{{ __('Règle', 'dockerinventory') }}</strong> : {{ alert.rule }}</li>
+    <li><strong>{{ __('Priorité', 'dockerinventory') }}</strong> : {{ priority }}</li>
+    {% if service %}
+        <li>
+            <strong>{{ __('Service', 'dockerinventory') }}</strong> :
+            {{ service.stack_name ? service.stack_name ~ ' / ' : '' }}{{ service.name }}
+        </li>
+    {% endif %}
+    {% for label, value in {
+        (__('Hôte', 'dockerinventory')): alert.hostname,
+        (__('Namespace', 'dockerinventory')): alert.namespace,
+        (__('Pod', 'dockerinventory')): alert.pod,
+        (__('Conteneur', 'dockerinventory')): alert.container_name ?: alert.container_uid,
+        (__('Image', 'dockerinventory')): alert.image,
+        (__('Processus', 'dockerinventory')): alert.process,
+        (__('Utilisateur', 'dockerinventory')): alert.user_name,
+    } %}
+        {% if value %}
+            <li><strong>{{ label }}</strong> : {{ value }}</li>
+        {% endif %}
+    {% endfor %}
+    <li><strong>{{ __('Occurrences', 'dockerinventory') }}</strong> : {{ alert.occurrences }}</li>
+    <li>
+        <strong>{{ __('Première et dernière vue', 'dockerinventory') }}</strong> :
+        {{ alert.first_date|formatted_datetime }}, {{ alert.last_date|formatted_datetime }}
+    </li>
+</ul>
+<p>{{ __('Le détail de l’alerte est dans Falcosidekick-UI.', 'dockerinventory') }}</p>
+{% if service_url %}
+    <p><a href="{{ service_url }}">{{ __('Voir le service dans GLPI', 'dockerinventory') }}</a></p>
+{% endif %}

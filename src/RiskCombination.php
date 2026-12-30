@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory;
 use Config;
 use GlpiPlugin\Dockerinventory\Exposure\CombinationRules;
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
+use GlpiPlugin\Dockerinventory\Falco\FalcoMapper;
 use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 
@@ -102,6 +103,18 @@ final class RiskCombination
     public static function infos(): array
     {
         return [
+            CombinationRules::RUNTIME_ALERT => [
+                'label' => __('Exposé avec une alerte d’exécution grave', 'dockerinventory'),
+                'icon'  => RuntimeAlert::getIcon(),
+                'help'  => sprintf(__(
+                    'Falco a signalé un comportement anormal dans ce service joignable depuis moins de %d jours.',
+                    'dockerinventory'
+                ), RuntimeAlert::RECENT_DAYS),
+                'fix'   => __(
+                    'Examiner l’alerte sans attendre ; en cas de doute, isoler le service.',
+                    'dockerinventory'
+                ),
+            ],
             CombinationRules::VULNERABLE_MISCONFIGURED => [
                 'label' => __('Exposé, vulnérable et mal configuré', 'dockerinventory'),
                 'icon'  => 'ti ti-alert-hexagon',
@@ -208,6 +221,7 @@ final class RiskCombination
             CombinationRules::REASON_HOST     => __('Port publié sur toutes les adresses de l’hôte', 'dockerinventory'),
             CombinationRules::REASON_KEV      => __('Vulnérabilité exploitée activement (CISA KEV)', 'dockerinventory'),
             CombinationRules::REASON_CRITICAL => __('Vulnérabilité critique dans l’image', 'dockerinventory'),
+            CombinationRules::REASON_RUNTIME  => __('Alerte d’exécution récente (Falco)', 'dockerinventory'),
         ];
         foreach (Hardening::infos() as $code => $info) {
             $labels[$code] = $info['label'];
@@ -242,7 +256,8 @@ final class RiskCombination
      * Signaux de chaque service actif et exposé : portée, vulnérabilités, écarts ouverts.
      *
      * @param array<int, array<string, mixed>> $rows
-     * @return array<int, array{scope: string, kev: int, critical: int, hardening: list<string>}>
+     * @return array<int, array{scope: string, kev: int, critical: int, hardening: list<string>,
+     *     runtime: bool}>
      */
     public static function signals(array $rows): array
     {
@@ -261,6 +276,7 @@ final class RiskCombination
         }
         $scans = ImageScan::vulnerabilitySignals($exposed);
         $exceptions = HardeningException::forServices(array_keys($exposed));
+        $runtime = RuntimeAlert::recentByService(array_keys($exposed));
         $signals = [];
         foreach ($exposed as $id => $row) {
             $open = [];
@@ -274,6 +290,7 @@ final class RiskCombination
                 'kev'       => $scans[$id]['kev'] ?? 0,
                 'critical'  => max($scans[$id]['critical'] ?? 0, self::harborCritical($row)),
                 'hardening' => $open,
+                'runtime'   => ($runtime[$id]['priority'] ?? FalcoMapper::LOWEST) <= FalcoMapper::CRITICAL,
             ];
         }
 
