@@ -26,7 +26,6 @@ use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
-use GlpiPlugin\Dockerinventory\ImageSbom;
 use GlpiPlugin\Dockerinventory\License\LicenseSettings;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleChecker;
 use GlpiPlugin\Dockerinventory\Lifecycle\LifecycleClient;
@@ -340,7 +339,6 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'page_url'     => ConfigPage::url(ConfigPage::TAB_LICENSES),
         'text'         => implode("\n", LicenseSettings::get()),
         'defaults'     => implode(', ', LicenseSettings::DEFAULTS),
-        'usage_url'    => ImageSbom::canView() ? ImageSbom::getPageURL() : '',
     ]);
 } elseif ($tab === ConfigPage::TAB_ENVIRONMENTS) {
     $renderer->display('@dockerinventory/config_environments.html.twig', [

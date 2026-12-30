@@ -9505,8 +9505,8 @@ msgid "Une licence par ligne"
 msgstr "Eine Lizenz pro Zeile"
 
 #: templates/config_licenses.html.twig
-msgid "Voir les licences des composants"
-msgstr "Lizenzen der Komponenten anzeigen"
+msgid "Résultat : Parc > Inventaire Docker > Analyses importées."
+msgstr "Ergebnis: Assets > Docker-Inventar > Importierte Analysen."
 
 #: templates/config_licenses.html.twig
 msgid "« * » remplace n’importe quels caractères ; la casse est ignorée."
@@ -9687,8 +9687,8 @@ msgid "Alertes du service %s"
 msgstr "Warnungen des Dienstes %s"
 
 #: templates/runtime.html.twig
-msgid "Aucune alerte ne prouve pas qu’un service est sain : Falco doit surveiller son hôte."
-msgstr "Keine Warnung beweist nicht, dass ein Dienst gesund ist: Falco muss seinen Host überwachen."
+msgid "Sans alerte, rien ne prouve qu’un service est sain : Falco doit surveiller son hôte."
+msgstr "Ohne Warnung ist nicht bewiesen, dass ein Dienst gesund ist: Falco muss seinen Host überwachen."
 
 #: templates/runtime.html.twig
 msgid "Aucune connexion Falco."

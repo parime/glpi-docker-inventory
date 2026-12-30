@@ -262,8 +262,8 @@ origin make a single row, with their count and dates.
    to create a ticket). One ticket per row; none is created on its own.
 
 An alert is linked by the container, the Swarm task, or the pod and its namespace; failing that by the image, if only
-one service uses it ("to check"). If several services remain possible, it is "**No service**". No alert proves
-nothing: Falco may not be watching that host.
+one service uses it ("to check"). If several services remain possible, it is "**No service**". The absence of
+alerts proves nothing: Falco may not be watching that host.
 
 ## Tabs of appliances, computers and services
 

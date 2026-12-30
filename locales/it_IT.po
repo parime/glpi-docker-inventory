@@ -9451,8 +9451,8 @@ msgid "Une licence par ligne"
 msgstr "Una licenza per riga"
 
 #: templates/config_licenses.html.twig
-msgid "Voir les licences des composants"
-msgstr "Vedere le licenze dei componenti"
+msgid "Résultat : Parc > Inventaire Docker > Analyses importées."
+msgstr "Risultato: Inventario > Inventario Docker > Analisi importate."
 
 #: templates/config_licenses.html.twig
 msgid "« * » remplace n’importe quels caractères ; la casse est ignorée."
@@ -9630,7 +9630,7 @@ msgid "Alertes du service %s"
 msgstr "Avvisi del servizio %s"
 
 #: templates/runtime.html.twig
-msgid "Aucune alerte ne prouve pas qu’un service est sain : Falco doit surveiller son hôte."
+msgid "Sans alerte, rien ne prouve qu’un service est sain : Falco doit surveiller son hôte."
 msgstr "L’assenza di avvisi non prova che un servizio sia sano: Falco deve sorvegliarne l’host."
 
 #: templates/runtime.html.twig

@@ -27,7 +27,6 @@ use GlpiPlugin\Dockerinventory\Falco\FalcoImporter;
 use GlpiPlugin\Dockerinventory\Falco\FalcoLinker;
 use GlpiPlugin\Dockerinventory\Falco\FalcoMapper;
 use GlpiPlugin\Dockerinventory\Ticket\TicketCreator;
-use Session;
 
 /**
  * Alerte d'exécution (#202) : alertes de Falco de même règle, même priorité et même origine, comptées et
@@ -143,7 +142,8 @@ class RuntimeAlert extends RuntimeAlertBase
     {
         $choices = [];
         foreach (self::priorityInfos() as $rank => $info) {
-            $choices[$rank] = $info['label'] . ' (' . FalcoMapper::PRIORITIES[$rank] . ')';
+            $name = FalcoMapper::PRIORITIES[$rank];
+            $choices[$rank] = $info['label'] === $name ? $name : $info['label'] . ' (' . $name . ')';
         }
 
         return $choices;
