@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [0.34.0] - 2026-12-30
 
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
 ### Added
 
 - **Licences des composants des images** (#77). Nouvel écran **Parc > Inventaire Docker > Analyses importées >
