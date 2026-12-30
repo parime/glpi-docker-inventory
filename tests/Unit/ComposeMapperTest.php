@@ -220,8 +220,9 @@ final class ComposeMapperTest extends TestCase
         $this->assertCount(6, $client->images(2));
         $detail = $client->container(2, '0a000000000000000000000000000000000000000000000000000000000000a0');
         $this->assertSame('unless-stopped', PortainerMapper::restartPolicy($detail));
-        $this->assertSame(['all' => 1], $paths[1][1]);
-        $this->assertSame('/api/endpoints/2/docker/containers/json', $paths[1][0]);
+        $this->assertSame('/api/endpoints/2/docker/version', $paths[1][0]);
+        $this->assertSame(['all' => 1], $paths[2][1]);
+        $this->assertSame('/api/endpoints/2/docker/containers/json', $paths[2][0]);
 
         // Un objet attendu, une liste reçue (ou l'inverse) : réponse inattendue.
         $list = new PortainerClient('https://portainer.exemple.test', 'k', static fn (): string => '[{"a": 1}]');
