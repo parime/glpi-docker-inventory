@@ -8813,3 +8813,6 @@ msgstr ""
 
 msgid "Releases Helm à mettre à jour"
 msgstr ""
+
+msgid "Version de l’application"
+msgstr ""

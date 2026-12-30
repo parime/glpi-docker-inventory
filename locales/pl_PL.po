@@ -8592,3 +8592,6 @@ msgstr "GLPI odczytuje tam index.yaml raz dziennie, niczego nie wysyłając, aby
 
 msgid "Releases Helm à mettre à jour"
 msgstr "Wydania Helm do aktualizacji"
+
+msgid "Version de l’application"
+msgstr "Wersja aplikacji"
