@@ -520,7 +520,7 @@ final class InstallerTest extends TestCase
     }
 
     /**
-     * #77, #92 et #93 : mise à jour depuis la 0.32.0 ; mêmes tables qu'une installation neuve, options
+     * #77, #79, #92 et #93 : mise à jour depuis la 0.32.0 ; mêmes tables qu'une installation neuve, options
      * désactivées, services encore non évalués. Deux passages.
      */
     public function testUpgradeFrom032AddsFixableDetailsAndSizing(): void
@@ -539,7 +539,7 @@ final class InstallerTest extends TestCase
         $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
         $removed = [
             $connections => ['harbor_details', 'measure_usage', 'harbor_sbom', 'falco_priority', 'falco_retention',
-                'falco_ticket_priority', 'falco_cursor'],
+                'falco_ticket_priority', 'falco_cursor', 'client_certificate'],
             $services    => ['resources', 'sizing_status', 'limits_status'],
         ];
         foreach ($removed as $table => $fields) {

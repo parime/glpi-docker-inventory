@@ -1,0 +1,26 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Sous le formulaire d'une connexion GitLab ou GHCR enregistrée (#79) : test et dernière vérification. La
+   lecture sur clic est dans Parc > Inventaire Docker > Services. #}
+{{ include('@dockerinventory/_registry_versions.html.twig', {
+    title: __('Versions depuis ce registre', 'dockerinventory'),
+    item: item,
+    status_label: status_label,
+    report: report,
+    error_labels: error_labels,
+    registry_host: registry_host,
+    context_class: context_class,
+}, with_context = false) }}

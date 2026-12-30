@@ -1,0 +1,182 @@
+<?php
+
+/**
+ * -------------------------------------------------------------------------
+ * Docker Inventory plugin for GLPI
+ * Copyright (C) 2026 Vincent GUILLOTTE
+ * https://github.com/parime/glpi-docker-inventory
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+declare(strict_types=1);
+
+namespace GlpiPlugin\Dockerinventory\Docker;
+
+/**
+ * Lectures de l'API Docker Engine (https://docs.docker.com/reference/api/engine/), les mêmes que l'API
+ * soit relayée par Portainer (PortainerClient) ou jointe directement (EngineClient, #79). La classe qui
+ * l'utilise donne le préfixe des chemins et la requête GET.
+ */
+trait EngineCalls
+{
+    /**
+     * Préfixe des chemins de l'API Docker de cet environnement, sans barre à la fin.
+     */
+    abstract private function enginePath(int $endpointId): string;
+
+    /**
+     * @param array<string, scalar> $query
+     * @return array<mixed>
+     * @throws EngineException
+     */
+    abstract private function get(string $path, array $query): array;
+
+    /**
+     * Erreur d'une réponse qui n'est pas celle de l'API attendue.
+     */
+    abstract private function unexpected(): EngineException;
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function services(int $endpointId): array
+    {
+        return $this->getList($this->enginePath($endpointId) . '/services');
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function nodes(int $endpointId): array
+    {
+        return $this->getList($this->enginePath($endpointId) . '/nodes');
+    }
+
+    /**
+     * Tâches dont l'état voulu est « running » (réplicas en cours et leur nœud).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function tasks(int $endpointId): array
+    {
+        return $this->getList(
+            $this->enginePath($endpointId) . '/tasks',
+            ['filters' => (string) json_encode(['desired-state' => ['running']])]
+        );
+    }
+
+    /**
+     * Réseaux, pour afficher leur nom plutôt que leur identifiant.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function networks(int $endpointId): array
+    {
+        return $this->getList($this->enginePath($endpointId) . '/networks');
+    }
+
+    /**
+     * Informations du moteur Docker d'un environnement autonome : nom d'hôte, version, identifiant.
+     *
+     * @return array<string, mixed>
+     */
+    public function info(int $endpointId): array
+    {
+        return $this->getObject($this->enginePath($endpointId) . '/info');
+    }
+
+    /**
+     * Conteneurs d'un hôte Docker autonome, arrêtés compris. La liste de l'API Docker ne contient
+     * pas les variables d'environnement. Le conteneur technique d'un pod de Podman, sans image, n'est pas
+     * un service : il est écarté.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function containers(int $endpointId): array
+    {
+        $containers = $this->getList($this->enginePath($endpointId) . '/containers/json', ['all' => 1]);
+
+        return array_values(array_filter($containers, static fn (array $container): bool
+            => ($container['Image'] ?? null) !== ''
+                || !in_array($container['ImageID'] ?? '', ['', 'sha256:'], true)));
+    }
+
+    /**
+     * Images de l'hôte : empreintes du dépôt (RepoDigests) des images des conteneurs.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function images(int $endpointId): array
+    {
+        return $this->getList($this->enginePath($endpointId) . '/images/json');
+    }
+
+    /**
+     * Détail d'un conteneur : politique de redémarrage (absente de la liste) et réglages de sécurité
+     * (#71). La réponse de Docker contient aussi les variables d'environnement : elle reste en
+     * mémoire le temps de l'import, n'est ni enregistrée ni journalisée, et les variables ne sont
+     * examinées que si la connexion le demande (#200, EnvironmentSecrets).
+     *
+     * @return array<string, mixed>
+     */
+    public function container(int $endpointId, string $containerId): array
+    {
+        return $this->getObject(sprintf(
+            '%s/containers/%s/json',
+            $this->enginePath($endpointId),
+            rawurlencode($containerId)
+        ));
+    }
+
+    /**
+     * Consommation d'un conteneur (#93) : un seul relevé, sans attendre le suivant (« one-shot »).
+     * https://docs.docker.com/reference/api/engine/version/v1.47/#tag/Container/operation/ContainerStats
+     *
+     * @return array<string, mixed>
+     */
+    public function containerStats(int $endpointId, string $containerId): array
+    {
+        return $this->getObject(
+            sprintf('%s/containers/%s/stats', $this->enginePath($endpointId), rawurlencode($containerId)),
+            ['stream' => 'false', 'one-shot' => 'true']
+        );
+    }
+
+    /**
+     * @param array<string, scalar> $query
+     * @return list<array<string, mixed>>
+     * @throws EngineException
+     */
+    private function getList(string $path, array $query = []): array
+    {
+        $data = $this->get($path, $query);
+        if (!array_is_list($data)) {
+            throw $this->unexpected();
+        }
+
+        return array_values(array_filter($data, 'is_array'));
+    }
+
+    /**
+     * @param array<string, scalar> $query
+     * @return array<string, mixed>
+     * @throws EngineException
+     */
+    private function getObject(string $path, array $query = []): array
+    {
+        $data = $this->get($path, $query);
+        if ($data !== [] && array_is_list($data)) {
+            throw $this->unexpected();
+        }
+
+        /** @var array<string, mixed> $data */
+        return $data;
+    }
+}

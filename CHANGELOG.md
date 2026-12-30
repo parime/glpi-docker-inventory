@@ -5,6 +5,22 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Docker Engine sans Portainer** (#79). Nouveau type de connexion **Docker Engine** : hôte seul ou gestionnaire
+  Swarm, en TLS avec certificat client ou derrière un proxy en lecture. Mêmes services, images, nœuds, écarts de
+  configuration et consommation qu'avec Portainer ; uniquement des GET, toutes les heures (`dockerimport`). La clé
+  privée est chiffrée, jamais réaffichée ni écrite sur disque en clair, et liée à l'adresse de la connexion. HTTP
+  refusé sauf choix explicite. L'accès à cette API vaut un accès administrateur à l'hôte : le guide donne un exemple
+  de proxy limité aux lectures utiles.
+- **Podman** (#79), par la même connexion : son service d'API est compatible avec celui de Docker. Il est nommé dans
+  l'inventaire (« Podman 6.2.1 ») et n'est pas comparé au calendrier de fin de support de Docker Engine ; le
+  conteneur technique de chaque pod n'est pas compté comme un service.
+- **GitLab Container Registry et GitHub Container Registry (GHCR)** (#79). Deux nouveaux types de connexion : la
+  dernière version des images de ces registres est lue sans WUD, avec un jeton en lecture (`read_registry`,
+  `read:packages`) ou sans compte pour les images publiques. Le compte n'est envoyé qu'au serveur qui délivre les
+  jetons, jamais au registre. Aucun appel tant qu'aucune connexion n'est déclarée.
+
 ## [0.34.0] - 2026-12-30
 
 ### Added

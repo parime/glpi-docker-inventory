@@ -107,6 +107,7 @@ final class Installer
     public const CRON_AGENT = 'agentimport';
     public const CRON_PROXMOX = 'proxmoximport';
     public const CRON_FALCO = 'falcoimport';
+    public const CRON_DOCKER = 'dockerimport';
 
     /** Colonnes affichées par défaut dans la liste des services (options de recherche de Service). */
     private const DEFAULT_COLUMNS = [8, ServiceScore::SEARCH_OPTION, ServiceDrift::SEARCH_OPTION, 3, 4, 6, 7, 10, 11];
@@ -180,7 +181,7 @@ final class Installer
     {
         $crons = [
             self::CRON_NAME, self::CRON_WUD, self::CRON_REGISTRY, self::CRON_HARBOR, self::CRON_KUBERNETES,
-            self::CRON_AGENT, self::CRON_PROXMOX, self::CRON_FALCO,
+            self::CRON_AGENT, self::CRON_PROXMOX, self::CRON_FALCO, self::CRON_DOCKER,
         ];
         foreach ($crons as $cron) {
             CronTask::register(Connection::class, $cron, HOUR_TIMESTAMP, [
@@ -296,6 +297,7 @@ final class Installer
                 `harbor_details` tinyint NOT NULL DEFAULT '0',
                 `harbor_sbom` tinyint NOT NULL DEFAULT '0',
                 `ca_certificate` text,
+                `client_certificate` text,
                 `k8s_excluded_namespaces` text,
                 `allow_http` tinyint NOT NULL DEFAULT '0',
                 `applianceenvironments_id` int {$sign} NOT NULL DEFAULT '0',
@@ -1195,6 +1197,8 @@ final class Installer
             $migration->addField($table, $field, $definition, ['after' => $after]);
             $after = $field;
         }
+        // 0.35.0 => certificat client d'un moteur Docker (#79) ; sa clé privée est dans `api_key`, chiffrée.
+        $migration->addField($table, 'client_certificate', 'text', ['after' => 'ca_certificate']);
         $migration->addKey($table, 'type');
         $migration->migrationOneTable($table);
         if (!$hadSuccessDate) {

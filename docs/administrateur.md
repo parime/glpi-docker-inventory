@@ -2,8 +2,8 @@
 
 [🇬🇧 English](en/administrator.md) · [Retour au README](../README.md)
 
-Pour la personne qui installe le plugin, déclare les sources (Portainer, What's Up Docker, Harbor,
-Kubernetes) et donne les droits. Tous les réglages sont dans **Configuration > Plugins >
+Pour la personne qui installe le plugin, déclare les sources (Portainer, Docker Engine, What's Up
+Docker, Harbor, GitLab, GHCR, Kubernetes) et donne les droits. Tous les réglages sont dans **Configuration > Plugins >
 Inventaire Docker** (droit de configuration de GLPI), en cinq onglets : **Connexions Docker**,
 **Registres maîtrisés**, **Correspondances de fin de support**, **Exploitation connue**
 et **Certificats TLS**. Les poids du **score de santé** s'ouvrent depuis l'onglet des connexions. Il n'y a pas d'autre menu de réglage, et rien de l'exploitation :
@@ -16,8 +16,10 @@ accès à Internet).
 - [Installation](#installation)
 - [Droits minimaux dans les sources](#droits-minimaux-dans-les-sources)
 - [Connexion Portainer](#connexion-portainer)
+- [Connexion Docker Engine](#connexion-docker-engine)
 - [Connexion What's Up Docker](#connexion-whats-up-docker)
 - [Connexion Harbor (versions et vulnérabilités)](#connexion-harbor-versions-et-vulnérabilités)
+- [Connexions GitLab Container Registry et GHCR](#connexions-gitlab-container-registry-et-ghcr)
 - [Connexion Kubernetes](#connexion-kubernetes)
 - [Registres maîtrisés](#registres-maîtrisés)
 - [Fin de support des images](#fin-de-support-des-images)
@@ -95,8 +97,10 @@ Le plugin n'envoie que des requêtes de lecture (`GET`). Utilisez toujours un co
 | --- | --- |
 | Portainer BE | Rôle **Read-only user** sur chaque environnement à inventorier (*Environments > Manage access*), puis jeton d'accès (*My account > Access tokens*) |
 | Portainer CE | Pas de rôle en lecture seule : voir ci-dessous |
+| Docker Engine | Pas de compte en lecture seule : proxy limité aux lectures utiles, ou certificat client propre à GLPI ([Connexion Docker Engine](#connexion-docker-engine)) |
 | What's Up Docker | Utilisateur et mot de passe seulement si WUD demande une authentification |
 | Harbor | **Compte robot** en lecture seule : lecture des projets, dépôts et artefacts, *pull* pour la liste des tags ; aucun droit d'écriture, de suppression ni de lancement d'analyse. Pour le [détail des vulnérabilités](#connexion-harbor-versions-et-vulnérabilités) (facultatif) : lecture d'« Artifact Addition » en plus |
+| GitLab, GHCR | Jeton de portée `read_registry` (GitLab) ou `read:packages` (GHCR) ; aucun pour des images publiques |
 | Falco | Compte de Falcosidekick-UI ; elle n'en a qu'un, sans rôle de lecture seule : voir [Connexion Falco](#connexion-falco-alertes-dexécution) |
 | Kubernetes | Compte de service limité à `get`, `list`, `watch` ([manifeste](#connexion-kubernetes)) ; une règle de plus pour mesurer la [consommation](#dimensionnement--ressources-réservées-et-consommées) (facultatif) |
 
@@ -175,6 +179,87 @@ long gardé au coffre, et lui créer un jeton d'API (**My account > Access token
 n'envoie que des GET. On peut garder une connexion avec le jeton d'un utilisateur standard pour
 l'inventaire et en ajouter une seconde, même adresse, avec ce jeton administrateur pour la revue.
 Avec un jeton insuffisant, l'écran le dit et garde la revue précédente.
+
+## Connexion Docker Engine
+
+Pour un hôte Docker sans Portainer, ou un gestionnaire Swarm : le plugin interroge directement l'API de
+[Docker Engine](https://docs.docker.com/reference/api/engine/) (#79). Mêmes données qu'avec Portainer (services
+Compose et Swarm, conteneurs, images, nœuds, configuration à risque, consommation), sauf ce que seul Portainer
+connaît : fichiers des stacks (dérive) et accès des utilisateurs.
+
+> **L'accès à cette API vaut un accès administrateur à l'hôte.** Qui peut l'appeler peut lancer un conteneur
+> privilégié et lire tout le disque ; Docker n'a pas de compte en lecture seule. Le plugin n'envoie que des `GET`,
+> mais le certificat qui lui est confié permettrait tout. Recommandé : un **proxy limité aux lectures utiles**
+> devant le moteur, et non l'ouverture du moteur lui-même. Voir
+> [Protéger l'accès au démon Docker](https://docs.docker.com/engine/security/protect-access/).
+
+**1. Sur l'hôte, un proxy en lecture (recommandé).** Exemple avec nginx, qui exige un certificat client et ne
+laisse passer que les chemins lus par le plugin :
+
+```nginx
+# Dans le bloc http de nginx, dont le compte peut lire le socket Docker
+upstream docker { server unix:/var/run/docker.sock; }
+server {
+    listen 2376 ssl;
+    ssl_certificate         /etc/nginx/tls/cert.pem;
+    ssl_certificate_key     /etc/nginx/tls/key.pem;
+    ssl_client_certificate  /etc/nginx/tls/ca-glpi.pem;   # autorité du certificat remis à GLPI
+    ssl_verify_client       on;
+
+    # Gestionnaire Swarm : ajouter services|nodes|tasks|networks à la liste
+    location ~ ^/(version|info|containers/json|images/json|containers/[0-9a-f]+/(json|stats))$ {
+        limit_except GET { deny all; }
+        proxy_pass http://docker;
+    }
+    location / { return 403; }
+}
+```
+
+Un proxy de socket prêt à l'emploi convient aussi, par exemple
+[docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) avec `CONTAINERS=1`, `IMAGES=1` et `INFO=1`
+(gestionnaire Swarm : `SERVICES=1`, `NODES=1`, `TASKS=1`, `NETWORKS=1` en plus), en gardant `POST=0`. Il parle HTTP
+sans chiffrement ni authentification et laisse lire, avec `CONTAINERS=1`, les journaux et les fichiers des
+conteneurs : ne l'exposer qu'à GLPI, sur un réseau isolé, ou derrière un proxy HTTPS.
+
+**2. Ou le moteur lui-même en TLS avec certificat client** (`dockerd --tlsverify`, port 2376) : suivre la
+[documentation de Docker](https://docs.docker.com/engine/security/protect-access/#use-tls-https-to-protect-the-docker-daemon-socket)
+et créer un certificat propre à GLPI. Sa clé est à protéger comme un mot de passe administrateur de l'hôte.
+
+**3. Dans GLPI** : **Configuration > Plugins > Inventaire Docker**, onglet **Connexions Docker**, « Ajouter une
+connexion », choisir **Docker Engine / Podman**.
+
+- **Adresse** : nom ou adresse IP et port ; pour un cluster Swarm, un gestionnaire.
+- **Certificat d'autorité** (`ca.pem`), **certificat client** (`cert.pem`) et **clé privée** (`key.pem`, sans phrase
+  secrète) : coller le contenu PEM. La clé est chiffrée avec la clé de GLPI, jamais réaffichée, jamais écrite sur
+  disque en clair, et oubliée si l'adresse de la connexion change.
+- **Utiliser HTTP** : refusé par défaut ; à n'activer que pour un proxy en lecture sur un réseau isolé.
+- « **Tester la connexion** » : version du moteur, conteneurs ou services vus. L'import tourne ensuite toutes les
+  heures (`dockerimport`), ou tout de suite par « **Lire maintenant** » dans **Parc > Inventaire Docker > Services**.
+
+Sous GLPI 12, une adresse privée est à autoriser avec `DockerContext`
+([réseaux privés](#réseaux-privés-sous-glpi-12-miroirs)).
+
+- **Un hôte, une source.** Ne pas déclarer ici un hôte déjà lu par Portainer : ses services apparaîtraient deux fois.
+- **Swarm.** Une connexion à un gestionnaire suffit pour tout le cluster ; ses conteneurs hors Swarm ne sont pas lus,
+  comme avec Portainer. Un nœud qui n'est pas gestionnaire ne donne que ses propres conteneurs.
+
+### Podman
+
+[Podman](https://docs.podman.io/en/latest/markdown/podman-system-service.1.html) sert une API compatible avec celle de
+Docker : même type de connexion, mêmes réglages, mêmes précautions (l'accès à cette API permet de tout faire avec les
+droits du compte qui la lance). Le même proxy convient, avec le socket de Podman (`/run/podman/podman.sock`, ou
+`$XDG_RUNTIME_DIR/podman/podman.sock` pour un compte sans privilège). Podman peut aussi écouter lui-même en TLS
+avec certificat client ; vérifier que `podman system service --help` propose ces options :
+
+```sh
+podman system service --time=0 --tls-cert=cert.pem --tls-key=key.pem --tls-client-ca=ca-glpi.pem tcp://192.0.2.10:8443
+```
+
+- Podman ne montre que les conteneurs du compte qui lance le service : une connexion par compte à inventorier.
+- Pas de Swarm. Les projets Compose sont reconnus par les mêmes étiquettes. Les conteneurs d'un pod sont lus un par
+  un, sans le conteneur technique « infra » ; le pod lui-même n'est pas affiché.
+- La version est affichée « Podman x.y.z », sans date de fin de support. Un conteneur lancé sans cgroup n'a pas de
+  consommation mesurée.
 
 ## Connexion What's Up Docker
 
@@ -274,6 +359,33 @@ vulnérabilités corrigibles du résumé d'analyse.
 
 > Écrit d'après la documentation publique de l'API de Harbor 2.x et un faux Harbor
 > (`tests/mock-harbor`) ; à valider sur un vrai Harbor 2.x.
+
+## Connexions GitLab Container Registry et GHCR
+
+Dernières versions des images de vos projets GitLab ou de GitHub, sans What's Up Docker (#79) : le plugin lit la liste
+des tags des images qui tournent, par la même API que les autres registres, et remplit **Versions des images**.
+
+1. **Un jeton en lecture**, inutile si les images sont publiques :
+   - **GitLab** : un [jeton de déploiement](https://docs.gitlab.com/user/project/deploy_tokens/), de projet ou de groupe,
+     de seule portée `read_registry`
+     ([authentification](https://docs.gitlab.com/user/packages/container_registry/authenticate_with_container_registry/)) ;
+   - **GHCR** : un jeton personnel « classic » de seule portée `read:packages`
+     ([documentation de GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)).
+2. **Configuration > Plugins > Inventaire Docker**, onglet **Connexions Docker**, « Ajouter une connexion », choisir
+   **GitLab Container Registry** ou **GitHub Container Registry**.
+   - GitLab : **Adresse de GitLab** (`gitlab.example.org`) et **Hôte dans les images** (`registry.example.org`, ou
+     `gitlab.example.org:5050`). GitLab.com : `gitlab.com` et `registry.gitlab.com`.
+   - GHCR : `ghcr.io`, ou `containers.` suivi du nom de votre GitHub Enterprise.
+   - **Utilisateur** (nom du jeton de déploiement, ou compte GitHub) et **jeton**, chiffré et jamais réaffiché.
+3. « **Tester la connexion** ». Lecture toutes les heures (`registrycheck`), ou tout de suite par « **Lire maintenant** »
+   dans **Parc > Inventaire Docker > Services**.
+
+- Le compte n'est envoyé qu'à GitLab (ou à GHCR), qui délivre un jeton court de lecture ; il n'est jamais envoyé au
+  registre lui-même, ni à un autre serveur que l'adresse saisie.
+- Rien n'est lu sur `ghcr.io` ou GitLab.com tant qu'aucune connexion n'est déclarée, même pour une image publique.
+- Non lus, car ces registres ne les donnent pas par cette API ou demandent un jeton bien plus large : dates de
+  publication, vulnérabilités, signatures, empreinte de la dernière version.
+- Une image de plus de 10 000 tags n'est pas comparée : la liste serait incomplète, et la dernière version fausse.
 
 ## Connexion Kubernetes
 
@@ -387,6 +499,13 @@ d'échouer. Vérification :
 kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
+
+**Rancher.** Pas de connexion propre : [Rancher relaie l'API de chaque
+cluster](https://ranchermanager.docs.rancher.com/reference-guides/rancher-manager-architecture/communicating-with-downstream-user-clusters) sous `/k8s/clusters/<identifiant>`. Créer
+le compte de service en lecture seule dans le cluster, puis déclarer une connexion Kubernetes, à l'adresse directe de
+l'API du cluster ou, par Rancher, avec ce chemin comme **chemin de base** (jeton : celui que Rancher accepte pour ce
+cluster). L'API propre de Rancher n'ajouterait que son organisation interne (projets, modèles), pas de service, d'image
+ni de version de plus.
 
 ### Releases Helm
 
@@ -903,12 +1022,13 @@ versions majeures disponibles, fins de support, services retirés. **Désactivé
 | Action | Fréquence | Rôle |
 | --- | --- | --- |
 | `portainerimport` | toutes les heures | Import Portainer |
+| `dockerimport` | toutes les heures | Import des moteurs Docker joints directement |
 | `kubernetesimport` | toutes les heures | Import Kubernetes |
 | `agentimport` | toutes les heures | Conteneurs déjà inventoriés par l'agent GLPI (base de GLPI seulement) |
 | `proxmoximport` | toutes les heures | Conteneurs LXC de Proxmox VE |
 | `falcoimport` | toutes les heures | Alertes d'exécution de Falco |
 | `wudimport` | toutes les heures | Lecture de WUD |
-| `registrycheck` | toutes les heures | Versions par Docker Hub et Harbor (sans WUD) |
+| `registrycheck` | toutes les heures | Versions par Docker Hub, Harbor, GitLab et GHCR (sans WUD) |
 | `harborimport` | toutes les heures | Projets, artefacts et vulnérabilités Harbor |
 | `lifecyclecheck` | une fois par jour | Fin de support (si activée) |
 | `exploitsignals` | une fois par jour | Catalogue CISA KEV et scores EPSS (désactivée par défaut) |
@@ -1035,6 +1155,7 @@ si la configuration est rangée ailleurs (`/etc/glpi`). Les tests automatisés d
 ```php
 define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Portainer\PortainerContext::class,
+    \GlpiPlugin\Dockerinventory\Docker\DockerContext::class,
     \GlpiPlugin\Dockerinventory\Wud\WudContext::class,
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,

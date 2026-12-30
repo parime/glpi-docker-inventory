@@ -12,6 +12,17 @@ Authentification basique optionnelle pour l'API v2 (pas pour la partie Docker Hu
 est défini, une requête sans l'en-tête attendu reçoit 401. Les dépôts de « public » répondent sans
 authentification (projets publics de Harbor). Le mot de passe n'est jamais écrit dans le journal.
 
+Registre à jetons, comme GitLab Container Registry et GHCR (#79) : si MOCK_REALM est défini (adresse de
+« /jwt/auth » ou de « /token » telle que GLPI la joint, sur ce même serveur ou un autre), l'API v2 n'accepte plus
+que « Authorization: Bearer <jeton> » et refuse par 401 avec le défi « WWW-Authenticate: Bearer realm=... ».
+  GET /jwt/auth, GET /token   jeton : 200 {"token": ...} avec le compte attendu, ou sans compte pour un dépôt de
+                              « public » ; 401 (GitLab) ou 403 (GHCR) si le compte est faux ; 403 sinon.
+Une authentification basique envoyée au registre est refusée (400) : GLPI ne doit l'envoyer qu'au serveur de jetons.
+Sources : https://docs.gitlab.com/api/container_registry/#obtain-token-from-gitlab,
+https://distribution.github.io/distribution/spec/auth/token/ et
+https://github.com/opencontainers/distribution-spec/blob/main/spec.md#listing-tags (n, last, en-tête Link) ; défis et
+codes relevés sans compte sur registry.gitlab.com et ghcr.io.
+
 Erreurs simulées (variable MOCK_SIMULATE, ou clé « simulate » du fichier, relue à chaque requête) :
   429          Docker Hub refuse (limite de requêtes anonymes) ;
   500          erreur interne du serveur ;
@@ -32,6 +43,9 @@ FIXTURE = sys.argv[1]
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 5000
 USER = os.environ.get('MOCK_USER', '')
 PASSWORD = os.environ.get('MOCK_PASSWORD', '')
+REALM = os.environ.get('MOCK_REALM', '')
+TOKEN = 'jeton-court-fictif'
+PAGE = 100
 HUB = re.compile(r'^/v2/repositories/(.+)/tags/?$')
 TAGS = re.compile(r'^/v2/(.+)/tags/list$')
 
@@ -45,11 +59,46 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def reply(self, status, payload):
+    def token(self, data, query):
+        sent = self.headers.get('Authorization', '')
+        scope = (query.get('scope') or [''])[0]
+        name = scope.split(':')[1] if scope.count(':') == 2 else ''
+        if sent and sent != expected_authorization():
+            status = 401 if self.path.startswith('/jwt/') else 403
+            return self.reply(status, {'errors': [{'code': 'DENIED', 'message': 'denied'}]})
+        if not sent and name not in data.get('public', {}):
+            return self.reply(403, {'errors': [{'code': 'DENIED', 'message': 'access forbidden'}]})
+        return self.reply(200, {'token': TOKEN + ('' if sent else ':' + name)})
+
+    def bearer_v2(self, data, path, query):
+        sent = self.headers.get('Authorization', '')
+        listing = TAGS.match(path)
+        name = listing.group(1) if listing else ''
+        if sent.startswith('Basic '):
+            return self.reply(400, {'errors': [{'code': 'UNSUPPORTED', 'message': 'account sent to the registry'}]})
+        if sent != f'Bearer {TOKEN}' and not (name and sent == f'Bearer {TOKEN}:{name}'):
+            scope = f',scope="repository:{name}:pull"' if name else ''
+            return self.reply(401, {'errors': [{'code': 'UNAUTHORIZED', 'message': 'authentication required'}]},
+                              {'WWW-Authenticate': f'Bearer realm="{REALM}",service="container_registry"{scope}'})
+        if not listing:
+            return self.reply(200, {})
+        tags = {**data.get('v2', {}), **data.get('public', {})}.get(name)
+        if tags is None:
+            return self.reply(404, {'errors': [{'code': 'NAME_UNKNOWN', 'message': 'repository name not known'}]})
+        size = min(1000, int((query.get('n') or [PAGE])[0]))
+        last = (query.get('last') or [''])[0]
+        following = [tag for tag in sorted(tags) if tag > last]
+        more = {'Link': f'<{path}?last={following[size - 1]}&n={size}>; rel="next"'} if len(following) > size else {}
+        return self.reply(200, {'name': name, 'tags': following[:size]}, more)
+
+    def reply(self, status, payload, headers=None):
         body = json.dumps(payload).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
+        for name, value in (headers or {}).items():
+            # Un nom de dépôt vient de l'adresse demandée : aucun saut de ligne ne passe dans un en-tête.
+            self.send_header(name, value.replace('\r', '').replace('\n', ''))
         self.end_headers()
         self.wfile.write(body)
 
@@ -87,6 +136,11 @@ class Handler(BaseHTTPRequestHandler):
             more = page * size < len(tags)
             following = f'{self.headers.get("Host", "")}{path}?page={page + 1}&page_size={size}' if more else None
             return self.reply(200, {'count': len(tags), 'next': following, 'previous': None, 'results': chunk})
+
+        if REALM:
+            if path in ('/jwt/auth', '/token'):
+                return self.token(data, query)
+            return self.bearer_v2(data, path, query)
 
         public = data.get('public', {})
         if path == '/v2/' or path == '/v2':

@@ -38,6 +38,8 @@ use GlpiPlugin\Dockerinventory\Version\VersionComparator;
  *   vérification dès qu'il refuse (429) ou ne répond pas ;
  * - Harbor : la connexion Harbor active dont l'hôte du registre est celui de l'image, et qui couvre
  *   l'entité du service ; compte robot facultatif (projets publics) ;
+ * - GitLab Container Registry et GHCR (#79) : de même ; un registre qui refuse (429) n'est plus appelé
+ *   pendant la vérification ;
  * - registre inconnu, ou privé sans identifiants : version « non vérifiée », sans erreur bloquante ;
  * - une ligne par service dans la table des versions (source « registry »), comme avec WUD ; les
  *   lignes « registry » qui ne correspondent plus à rien sont supprimées ;
@@ -81,7 +83,8 @@ final class RegistryImporter
     /** @var array<string, array{tags: list<array{name: string, digest: string}>, error: string, date: string}> */
     private array $memo = [];
 
-    private bool $hubBlocked = false;
+    /** @var array<int, true> Registres qui n'acceptent plus d'appel, par connexion (0 : Docker Hub). */
+    private array $blocked = [];
 
     /** Services actifs avec une image, suivis ou non par WUD. */
     private int $withImage = 0;
@@ -183,7 +186,7 @@ final class RegistryImporter
     }
 
     /**
-     * Connexions Harbor actives, et leur cible de rattachement (hôte, entités couvertes).
+     * Connexions à un registre actives (Harbor, GitLab, GHCR), et leur cible de rattachement (hôte, entités couvertes).
      *
      * @return array{0: array<int, Connection>, 1: list<array{id: int, host: string, entities: list<int>,
      *     level: int}>}
@@ -194,7 +197,7 @@ final class RegistryImporter
 
         $connections = [];
         $targets = [];
-        $where = ['is_active' => 1, 'type' => Connection::TYPE_HARBOR];
+        $where = ['is_active' => 1, 'type' => Connection::REGISTRY_TYPES];
         foreach ($DB->request(['FROM' => Connection::getTable(), 'WHERE' => $where, 'ORDER' => 'id']) as $row) {
             $connection = new Connection();
             if (!$connection->getFromDB((int) $row['id'])) {
@@ -309,10 +312,10 @@ final class RegistryImporter
 
                 return $this->memo[$memoKey] = $cached;
             }
-            if ($this->hubBlocked) {
-                return $this->memo[$memoKey] = ['tags' => [], 'error' => RegistryException::SKIPPED,
-                    'date' => $this->now];
-            }
+        }
+        if (isset($this->blocked[$resolved['connection_id']])) {
+            return $this->memo[$memoKey] = ['tags' => [], 'error' => RegistryException::SKIPPED,
+                'date' => $this->now];
         }
         $client = $this->client($harbor);
         $result = ['tags' => [], 'error' => '', 'date' => $this->now];
@@ -320,9 +323,7 @@ final class RegistryImporter
             $result['tags'] = $client->tags($resolved['repository']);
         } catch (RegistryException $e) {
             $code = $e->getMessage();
-            if ($code === RegistryException::UNAUTHORIZED && !$client->hasCredentials()) {
-                $code = RegistryException::NO_CREDENTIALS;
-            }
+            $code = $client->isMissingCredentials($code) ? RegistryException::NO_CREDENTIALS : $code;
             $result['error'] = $code;
             $error = ['endpoint' => ($isHub ? 'Docker Hub' : $resolved['host']) . ' ' . $resolved['repository'],
                 'code' => $code];
@@ -330,9 +331,10 @@ final class RegistryImporter
             if ($harbor !== null) {
                 $this->harborReports[(int) $harbor->getID()]['errors'][] = $error;
             }
-            if ($isHub && !in_array($code, [RegistryException::NOT_FOUND, RegistryException::UNAUTHORIZED], true)) {
-                // Limite atteinte ou Docker Hub injoignable : plus d'appel pendant cette vérification.
-                $this->hubBlocked = true;
+            $answered = [RegistryException::NOT_FOUND, RegistryException::UNAUTHORIZED];
+            if ($isHub ? !in_array($code, $answered, true) : $code === RegistryException::RATE_LIMITED) {
+                // Limite atteinte (ou Docker Hub injoignable) : plus d'appel pendant cette vérification.
+                $this->blocked[$resolved['connection_id']] = true;
             }
         }
         $lasting = ['', RegistryException::NOT_FOUND, RegistryException::UNAUTHORIZED];

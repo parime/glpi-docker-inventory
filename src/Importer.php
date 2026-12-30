@@ -19,18 +19,19 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory;
 
+use GlpiPlugin\Dockerinventory\Docker\EngineException;
+use GlpiPlugin\Dockerinventory\Docker\EngineReader;
 use GlpiPlugin\Dockerinventory\Drift\EnvironmentRules;
 use GlpiPlugin\Dockerinventory\Drift\StackDrift;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
-use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
-use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
 use GlpiPlugin\Dockerinventory\Sizing\ResourceMapper;
 use GlpiPlugin\Dockerinventory\Sizing\UsageReader;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 
 /**
- * Import en lecture seule d'un serveur Portainer.
+ * Import en lecture seule d'un serveur Portainer, ou d'un moteur Docker joint directement (#79), présenté
+ * comme un Portainer d'un seul environnement, sans stack gérée (Docker\EngineClient).
  *
  * Règles :
  * - stack Swarm ou Compose (hôte Docker autonome, stack Portainer ou projet Compose déployé hors
@@ -69,7 +70,10 @@ final class Importer
     /** Rien trouvé alors que des services étaient actifs : rien n'est retiré. */
     public const WARNING_EMPTY_KEPT = 'empty_kept';
 
-    /** @var \Closure(Connection): PortainerClient */
+    /** Même cas pour un moteur joint directement (#79). */
+    public const WARNING_ENGINE_EMPTY = 'engine_empty_kept';
+
+    /** @var \Closure(Connection): EngineReader */
     private \Closure $clientFactory;
 
     private InventoryStore $store;
@@ -78,12 +82,12 @@ final class Importer
     private array $measured = [];
 
     /**
-     * @param (\Closure(Connection): PortainerClient)|null $clientFactory
+     * @param (\Closure(Connection): EngineReader)|null $clientFactory
      */
     public function __construct(?\Closure $clientFactory = null)
     {
-        $this->clientFactory = $clientFactory ?? static fn (Connection $connection): PortainerClient
-            => $connection->getClient();
+        $this->clientFactory = $clientFactory ?? static fn (Connection $connection): EngineReader
+            => $connection->isDocker() ? $connection->getEngineClient() : $connection->getClient();
     }
 
     /**
@@ -110,7 +114,7 @@ final class Importer
             $client = ($this->clientFactory)($connection);
             $endpoints = $client->endpoints();
             $stacks = $client->stacks();
-        } catch (PortainerException $e) {
+        } catch (EngineException $e) {
             $report['errors'][] = ['endpoint' => '', 'code' => $e->getMessage()];
             $report['status'] = Connection::STATUS_ERROR;
             $this->saveReport($connection, $report);
@@ -142,8 +146,8 @@ final class Importer
                 $nodes = $client->nodes($endpointId);
                 $tasks = $client->tasks($endpointId);
                 $networks = $client->networks($endpointId);
-            } catch (PortainerException $e) {
-                if ($e->getMessage() !== PortainerException::NOT_SWARM) {
+            } catch (EngineException $e) {
+                if ($e->getMessage() !== EngineException::NOT_SWARM) {
                     $report['errors'][] = ['endpoint' => $endpointName, 'code' => $e->getMessage()];
                     continue;
                 }
@@ -154,7 +158,7 @@ final class Importer
                     } else {
                         $report['warnings'][] = ['endpoint' => $endpointName, 'code' => self::WARNING_HIDDEN];
                     }
-                } catch (PortainerException $e) {
+                } catch (EngineException $e) {
                     $report['errors'][] = ['endpoint' => $endpointName, 'code' => $e->getMessage()];
                 }
                 continue;
@@ -255,7 +259,10 @@ final class Importer
         $active = $this->store->activeServices($connectionId);
         if ($seen['services'] === [] && $seen['stacks'] === [] && $active > 0) {
             // Perte de droits plutôt que tout supprimé dans Portainer : l'inventaire est gardé.
-            $report['warnings'][] = ['endpoint' => '', 'code' => self::WARNING_EMPTY_KEPT];
+            $report['warnings'][] = [
+                'endpoint' => '',
+                'code'     => $connection->isDocker() ? self::WARNING_ENGINE_EMPTY : self::WARNING_EMPTY_KEPT,
+            ];
         } elseif ($listed !== []) {
             $report['retired'] = $this->retire(Service::getTable(), $connectionId, $seen['services'], $read, $listed);
             $this->retire(InventoryStore::STACKS_TABLE, $connectionId, $seen['stacks'], $read, $listed);
@@ -294,10 +301,10 @@ final class Importer
      * @param array{services: list<int>, stacks: list<int>, nodes: list<int>} $seen
      * @return bool Faux si Portainer annonce des conteneurs que le compte ne voit pas : rien n'est
      *     alors enregistré ni retiré dans cet environnement.
-     * @throws PortainerException Lecture impossible : rien n'est retiré dans cet environnement.
+     * @throws EngineException Lecture impossible : rien n'est retiré dans cet environnement.
      */
     private function importStandalone(
-        PortainerClient $client,
+        EngineReader $client,
         Connection $connection,
         array $endpoint,
         array $stacks,
@@ -334,8 +341,8 @@ final class Importer
                     $inspect,
                     $connection->checksEnvironment()
                 );
-            } catch (PortainerException $e) {
-                if ($e->getMessage() !== PortainerException::NOT_FOUND) {
+            } catch (EngineException $e) {
+                if ($e->getMessage() !== EngineException::NOT_FOUND) {
                     throw $e;
                 }
                 // Conteneur supprimé entre la liste et son détail : politique inconnue.
@@ -454,11 +461,17 @@ final class Importer
         string $kind,
         array &$report
     ): array {
-        $row = $this->store->upsertStack($connection, $endpointId, $stackUid, $name, $kind, sprintf(
-            __('Créée par le plugin Inventaire Docker pour la stack Portainer « %1$s » (%2$s).', 'dockerinventory'),
+        $comment = $connection->isDocker()
+            ? __('Créée par le plugin Inventaire Docker pour la stack Docker « %1$s » (%2$s).', 'dockerinventory')
+            : __('Créée par le plugin Inventaire Docker pour la stack Portainer « %1$s » (%2$s).', 'dockerinventory');
+        $row = $this->store->upsertStack(
+            $connection,
+            $endpointId,
+            $stackUid,
             $name,
-            $endpointName
-        ));
+            $kind,
+            sprintf($comment, $name, $endpointName)
+        );
         $report['appliances_created'] = $this->store->appliancesCreated;
 
         return $row;

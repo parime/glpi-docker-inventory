@@ -21,13 +21,14 @@ namespace GlpiPlugin\Dockerinventory\Portainer;
 
 use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Compat\HttpFailureCodes;
+use GlpiPlugin\Dockerinventory\Docker\EngineException;
 
 /**
  * Échec d'un appel à Portainer. Le message est un code stable (constantes ci-dessous), jamais le
  * texte de l'exception d'origine : il ne peut ainsi contenir ni la clé d'API ni une réponse
  * arbitraire du serveur.
  */
-final class PortainerException extends \RuntimeException
+final class PortainerException extends EngineException
 {
     use HttpFailureCodes;
 

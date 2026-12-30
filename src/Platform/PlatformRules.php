@@ -109,7 +109,7 @@ final class PlatformRules
     }
 
     /**
-     * Produit de la source des cycles de vie d'un composant, vide sans calendrier connu (CRI-O...).
+     * Produit de la source des cycles de vie d'un composant, vide sans calendrier connu (CRI-O, Podman...).
      */
     public static function product(string $component, string $runtime = ''): string
     {

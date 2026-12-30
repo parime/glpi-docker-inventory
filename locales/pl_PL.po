@@ -771,10 +771,6 @@ msgstr ""
 "tagów ich obrazu."
 
 #: templates/harbor_actions.html.twig
-msgid "Seule cette liste est lue : rien n’est modifié dans Harbor."
-msgstr "Odczytywana jest tylko ta lista: w Harbor nic nie jest zmieniane."
-
-#: templates/harbor_actions.html.twig
 msgid ""
 "La vérification tourne toutes les heures ; le bouton la lance tout de suite."
 msgstr "Sprawdzanie działa co godzinę; przycisk uruchamia je od razu."
@@ -806,10 +802,6 @@ msgstr "Sprawdź rejestry teraz"
 #: templates/harbor_actions.html.twig templates/wud_actions.html.twig
 msgid "Voir les versions des images"
 msgstr "Zobacz wersje obrazów"
-
-#: templates/harbor_actions.html.twig
-msgid "Harbor sur un réseau privé (GLPI 12)"
-msgstr "Harbor w sieci prywatnej (GLPI 12)"
 
 #: templates/harbor_actions.html.twig
 msgid "Pour les registres seulement, ajouter dans config/local_define.php :"
@@ -1736,17 +1728,6 @@ msgstr ""
 "niesprawdzone: %4$d, żądania: %5$d."
 
 #: src/Connection.php
-msgid "Connexion réussie : le registre Harbor accepte ce compte."
-msgstr "Połączenie udane: rejestr Harbor akceptuje to konto."
-
-#: src/Connection.php
-msgid ""
-"Connexion réussie : registre joignable sans compte (projets publics "
-"seulement)."
-msgstr ""
-"Połączenie udane: rejestr dostępny bez konta (tylko projekty publiczne)."
-
-#: src/Connection.php
 #, php-format
 msgid "API de Harbor : %d projet(s) visible(s) avec ce compte."
 msgstr "API Harbor: %d projekt(ów) widocznych dla tego konta."
@@ -1860,21 +1841,6 @@ msgid "Registre injoignable (réseau, certificat, délai...)."
 msgstr "Rejestr nieosiągalny (sieć, certyfikat, limit czasu...)."
 
 #: src/Connection.php
-msgid "Registre non pris en charge : ni Docker Hub, ni un Harbor déclaré."
-msgstr "Rejestr nieobsługiwany: ani Docker Hub, ani zdefiniowany Harbor."
-
-#: src/Connection.php
-msgid "Registre privé : renseigner un compte robot sur la connexion Harbor."
-msgstr "Rejestr prywatny: podaj konto robota w połączeniu Harbor."
-
-#: src/Connection.php
-msgid ""
-"Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus "
-"tard."
-msgstr ""
-"Tym razem nie odpytano Docker Hub (limit lub sieć): ponowna próba później."
-
-#: src/Connection.php
 msgid "L'adresse ne doit pas contenir d'identifiants."
 msgstr "Adres nie może zawierać danych logowania."
 
@@ -1882,12 +1848,6 @@ msgstr "Adres nie może zawierać danych logowania."
 #, php-format
 msgid "Adresse invalide (exemple : %s)."
 msgstr "Nieprawidłowy adres (przykład: %s)."
-
-#: src/Connection.php
-msgid ""
-"Dernières versions dans les registres (Docker Hub, Harbor) pour les services "
-"sans WUD"
-msgstr "Najnowsze wersje w rejestrach (Docker Hub, Harbor) dla usług bez WUD"
 
 #: src/Connection.php
 msgid "Projets, artefacts et analyses de vulnérabilités depuis Harbor"
@@ -4714,13 +4674,6 @@ msgstr "Ich wersje pochodzą z What's Up Docker, a nie z rejestru."
 #, php-format
 msgid "%d services suivis par WUD laissés à WUD."
 msgstr "%d usług śledzonych przez WUD pozostawiono WUD."
-
-#, php-format
-msgid "Aucun service n’utilise une image de %s/ (Harbor)."
-msgstr "Żadna usługa nie używa obrazu z %s/ (Harbor)."
-
-msgid "Vérifiez « Hôte dans les images » et l’entité de la connexion Harbor."
-msgstr "Sprawdź „Host w obrazach” i jednostkę połączenia Harbor."
 
 msgid "Aucun service de l’inventaire n’utilise une image de ce registre."
 msgstr "Żadna usługa w inwentarzu nie używa obrazu z tego rejestru."
@@ -8336,9 +8289,6 @@ msgstr "Brak w GLPI"
 msgid "Rattaché à un ordinateur"
 msgstr "Powiązany z komputerem"
 
-msgid "Indispensable : au moins une connexion Portainer, Kubernetes, Proxmox VE ou agent GLPI."
-msgstr "Niezbędne: co najmniej jedno połączenie Portainer, Kubernetes, Proxmox VE lub agent GLPI."
-
 #, php-format
 msgid "%d cœur(s)"
 msgstr "Rdzenie: %d"
@@ -9625,3 +9575,287 @@ msgstr "Szczegóły alertu są w Falcosidekick-UI."
 #: templates/runtime_ticket_content.html.twig
 msgid "Pod"
 msgstr "Pod"
+
+#: src/Connection.php:642
+msgid "L’hôte du registre GitLab est obligatoire (exemple : registry.exemple.test)."
+msgstr "Host rejestru GitLab jest wymagany (przykład: registry.example.test)."
+
+#: src/Connection.php:1577
+msgid "Vérifiez l’adresse du moteur et son proxy."
+msgstr "Sprawdź adres silnika i jego proxy."
+
+#: src/Connection.php:1708
+#, php-format
+msgid "Aucun service n’utilise une image de %s/."
+msgstr "Żadna usługa nie używa obrazu z %s/."
+
+#: src/Connection.php:1711 templates/_registry_versions.html.twig
+msgid "Vérifiez « Hôte dans les images » et l’entité de la connexion."
+msgstr "Sprawdź „Host w obrazach” i jednostkę połączenia."
+
+#: src/Connection.php:1761
+msgid "Connexion réussie : le registre accepte ce compte."
+msgstr "Połączenie udane: rejestr akceptuje to konto."
+
+#: src/Connection.php:1763
+msgid "Connexion réussie : registre joignable sans compte (images publiques seulement)."
+msgstr "Połączenie udane: rejestr dostępny bez konta (tylko obrazy publiczne)."
+
+#: src/Connection.php:2241
+msgid "Registre sans connexion : ni Docker Hub, ni un registre déclaré (Harbor, GitLab, GHCR)."
+msgstr "Rejestr bez połączenia: ani Docker Hub, ani zadeklarowany rejestr (Harbor, GitLab, GHCR)."
+
+#: src/Connection.php:2245
+msgid "Image privée : renseigner un compte en lecture sur la connexion du registre."
+msgstr "Obraz prywatny: podaj konto do odczytu w połączeniu rejestru."
+
+#: src/Connection.php:2249
+msgid "Registre non interrogé cette fois (limite ou réseau) : nouvel essai plus tard."
+msgstr "Tym razem nie odpytano rejestru (limit lub sieć): ponowna próba później."
+
+#: src/Connection.php:2253
+msgid "Compte non envoyé : le registre demande un jeton à un autre serveur que l’adresse saisie."
+msgstr "Konto nie zostało wysłane: rejestr żąda tokenu od innego serwera niż podany adres."
+
+#: src/Connection.php:2257
+msgid "Trop de tags pour cette image (plus de 10 000) : dernière version non cherchée."
+msgstr "Zbyt wiele tagów dla tego obrazu (ponad 10 000): nie szukano najnowszej wersji."
+
+#: src/Connection.php:2309
+msgid "Dernières versions dans les registres (Docker Hub, Harbor, GitLab, GHCR) pour les services sans WUD"
+msgstr "Najnowsze wersje w rejestrach (Docker Hub, Harbor, GitLab, GHCR) dla usług bez WUD"
+
+#: src/Connection.php:2339
+msgid "Import des stacks, services et conteneurs depuis les moteurs Docker joints directement"
+msgstr "Import stosów, usług i kontenerów z bezpośrednio połączonych silników Docker"
+
+#: src/Docker/EngineConnection.php:54
+msgid "Une clé privée a été collée dans un champ de certificat : la coller dans « Clé privée »."
+msgstr "Klucz prywatny wklejono w pole certyfikatu: wklej go w „Klucz prywatny”."
+
+#: src/Docker/EngineConnection.php:61
+msgid "Certificat invalide : coller le contenu PEM (-----BEGIN CERTIFICATE-----...)."
+msgstr "Nieprawidłowy certyfikat: wklej zawartość PEM (-----BEGIN CERTIFICATE-----...)."
+
+#: src/Docker/EngineConnection.php:75
+msgid "Clé privée illisible : coller le contenu PEM d’une clé sans phrase secrète."
+msgstr "Nieczytelny klucz prywatny: wklej zawartość PEM klucza bez hasła."
+
+#: src/Docker/EngineConnection.php:89
+msgid "Le certificat client et sa clé privée vont ensemble : renseigner les deux, ou aucun."
+msgstr "Certyfikat klienta i jego klucz prywatny idą w parze: podaj oba albo żaden."
+
+#: src/Docker/EngineConnection.php:93
+msgid "Un certificat client demande HTTPS : désactiver « Utiliser HTTP », ou effacer le certificat."
+msgstr "Certyfikat klienta wymaga HTTPS: wyłącz „Użyj HTTP” lub wyczyść certyfikat."
+
+#: src/Docker/EngineConnection.php:97
+msgid "La clé privée ne correspond pas au certificat client."
+msgstr "Klucz prywatny nie pasuje do certyfikatu klienta."
+
+#: src/Docker/EngineConnection.php:132
+#, php-format
+msgid "Connexion réussie : %1$s (API %2$s), gestionnaire Swarm, %3$d service(s)."
+msgstr "Połączenie udane: %1$s (API %2$s), menedżer Swarm, usługi: %3$d."
+
+#: src/Docker/EngineConnection.php:133
+#, php-format
+msgid "Connexion réussie : %1$s (API %2$s), %3$d conteneur(s)."
+msgstr "Połączenie udane: %1$s (API %2$s), kontenery: %3$d."
+
+#: src/Docker/EngineConnection.php:143
+msgid "Ce nœud Swarm n’est pas gestionnaire : connectez un gestionnaire pour lire les services du cluster."
+msgstr "Ten węzeł Swarm nie jest menedżerem: połącz menedżera, aby odczytać usługi klastra."
+
+#: src/Docker/EngineException.php:64
+msgid "Accès refusé par le proxy placé devant le moteur (401)."
+msgstr "Dostęp odrzucony przez proxy przed silnikiem (401)."
+
+#: src/Docker/EngineException.php:66
+msgid "Lecture refusée (403) : le proxy placé devant le moteur doit autoriser ce chemin (voir README)."
+msgstr "Odczyt odrzucony (403): proxy przed silnikiem musi zezwalać na tę ścieżkę (zob. README)."
+
+#: src/Docker/EngineException.php:71
+msgid "Échec TLS : vérifiez le certificat d’autorité, le nom du serveur et le certificat client."
+msgstr "Błąd TLS: sprawdź urząd certyfikacji, nazwę serwera i certyfikat klienta."
+
+#: src/Docker/EngineException.php:75
+msgid "Réponse inattendue : est-ce bien l’API de Docker ou de Podman ?"
+msgstr "Nieoczekiwana odpowiedź: czy to na pewno API Dockera lub Podmana?"
+
+#: src/Docker/EngineException.php:79
+msgid "Moteur injoignable (réseau, port, délai, HTTP au lieu de HTTPS...)."
+msgstr "Silnik nieosiągalny (sieć, port, limit czasu, HTTP zamiast HTTPS...)."
+
+#: src/Importer.php:465
+#, php-format
+msgid "Créée par le plugin Inventaire Docker pour la stack Docker « %1$s » (%2$s)."
+msgstr "Utworzona przez wtyczkę Docker Inventory dla stosu Docker „%1$s” (%2$s)."
+
+#: src/SetupWizard.php:137
+msgid "Indispensable : une connexion Portainer, Docker, Kubernetes, Proxmox VE ou agent GLPI."
+msgstr "Niezbędne: połączenie Portainer, Docker, Kubernetes, Proxmox VE lub agent GLPI."
+
+#: templates/_docker_fields.html.twig
+msgid "Adresse du moteur ou de son proxy"
+msgstr "Adres silnika lub jego proxy"
+
+#: templates/_docker_fields.html.twig
+msgid "Certificat client"
+msgstr "Certyfikat klienta"
+
+#: templates/_docker_fields.html.twig
+msgid "Certificat d’autorité"
+msgstr "Certyfikat urzędu"
+
+#: templates/_docker_fields.html.twig
+msgid "Clé privée"
+msgstr "Klucz prywatny"
+
+#: templates/_docker_fields.html.twig
+msgid "Contenu PEM (cert.pem) du certificat remis à GLPI ; vide si le proxy n’en demande pas."
+msgstr "Zawartość PEM (cert.pem) certyfikatu przekazanego GLPI; puste, jeśli proxy go nie wymaga."
+
+#: templates/_docker_fields.html.twig
+msgid "Déconseillé : seulement pour un proxy en lecture sur un réseau isolé, jamais pour le moteur lui-même."
+msgstr "Niezalecane: tylko dla proxy do odczytu w odizolowanej sieci, nigdy dla samego silnika."
+
+#: templates/_docker_fields.html.twig
+msgid "Effacer le certificat client et sa clé"
+msgstr "Wyczyść certyfikat klienta i jego klucz"
+
+#: templates/_docker_fields.html.twig
+msgid "Facultatif : contenu PEM (ca.pem) de l’autorité du serveur ; vide : autorités du système."
+msgstr "Opcjonalnie: zawartość PEM (ca.pem) urzędu serwera; puste: urzędy systemowe."
+
+#: templates/_docker_fields.html.twig
+msgid "Le plugin n’envoie que des requêtes GET."
+msgstr "Wtyczka wysyła tylko żądania GET."
+
+#: templates/_docker_fields.html.twig
+msgid "L’accès à l’API de Docker ou de Podman vaut un accès administrateur à l’hôte."
+msgstr "Dostęp do API Dockera lub Podmana jest równoważny dostępowi administratora do hosta."
+
+#: templates/_docker_fields.html.twig
+msgid "Nom ou adresse IP ; pour un cluster Swarm, celle d’un gestionnaire. Port 2376 en général avec TLS."
+msgstr "Nazwa lub adres IP; dla klastra Swarm adres menedżera. Z TLS zwykle port 2376."
+
+#: templates/_docker_fields.html.twig
+msgid "Oui : les deux sont supprimés de GLPI (proxy sans certificat client)."
+msgstr "Tak: oba zostaną usunięte z GLPI (proxy bez certyfikatu klienta)."
+
+#: templates/_docker_fields.html.twig
+msgid "Recommandé : un proxy HTTPS placé devant le moteur, limité aux lectures utiles (voir la documentation)."
+msgstr "Zalecane: proxy HTTPS przed silnikiem, ograniczone do potrzebnych odczytów (zob. dokumentację)."
+
+#: templates/_docker_fields.html.twig
+msgid "Un certificat client accepté par le moteur permet tout, pas seulement de lire."
+msgstr "Certyfikat klienta przyjęty przez silnik pozwala na wszystko, nie tylko na odczyt."
+
+#: templates/_registry_fields.html.twig
+msgid "Adresse de GitLab"
+msgstr "Adres GitLab"
+
+#: templates/_registry_fields.html.twig
+msgid "Adresse du registre"
+msgstr "Adres rejestru"
+
+#: templates/_registry_fields.html.twig
+msgid "Compte GitHub du jeton ; vide pour les images publiques."
+msgstr "Konto GitHub tokenu; puste dla obrazów publicznych."
+
+#: templates/_registry_fields.html.twig
+msgid "Déconseillé : le jeton circule alors en clair."
+msgstr "Niezalecane: token jest wtedy przesyłany otwartym tekstem."
+
+#: templates/_registry_fields.html.twig
+msgid "Effacer le jeton"
+msgstr "Wyczyść token"
+
+#: templates/_registry_fields.html.twig
+msgid "Hôte du registre, tel qu’il commence les images ; avec son port s’il en a un (gitlab.exemple.test:5050)."
+msgstr "Host rejestru, od którego zaczynają się obrazy; z portem, jeśli jest (gitlab.example.test:5050)."
+
+#: templates/_registry_fields.html.twig
+msgid "Jeton"
+msgstr "Token"
+
+#: templates/_registry_fields.html.twig
+msgid "Nom du jeton de déploiement ou du compte ; vide pour les projets publics."
+msgstr "Nazwa tokenu wdrożeniowego lub konta; puste dla projektów publicznych."
+
+#: templates/_registry_fields.html.twig
+msgid "Nom ou adresse IP de GitLab lui-même : il délivre les jetons du registre et reçoit seul le compte."
+msgstr "Nazwa lub adres IP samego GitLab: wydaje tokeny rejestru i jako jedyny otrzymuje konto."
+
+#: templates/_registry_fields.html.twig
+msgid "Oui : le jeton enregistré est supprimé (images publiques seulement)."
+msgstr "Tak: zapisany token zostanie usunięty (tylko obrazy publiczne)."
+
+#: templates/_registry_fields.html.twig
+msgid "ghcr.io, ou « containers. » suivi du nom de votre GitHub Enterprise."
+msgstr "ghcr.io lub „containers.” i nazwa Twojego GitHub Enterprise."
+
+#: templates/_registry_versions.html.twig
+msgid "Registre sur un réseau privé (GLPI 12)"
+msgstr "Rejestr w sieci prywatnej (GLPI 12)"
+
+#: templates/_registry_versions.html.twig
+msgid "Seule cette liste est lue : rien n’est modifié dans le registre."
+msgstr "Odczytywana jest tylko ta lista: w rejestrze nic nie jest zmieniane."
+
+#: templates/connection_actions.html.twig
+msgid "Import depuis le moteur"
+msgstr "Import z silnika"
+
+#: templates/connection_actions.html.twig
+msgid "L’import lit le moteur sans rien y modifier et tourne toutes les heures."
+msgstr "Import odczytuje silnik, niczego nie zmieniając, i działa co godzinę."
+
+#: templates/connection_actions.html.twig
+msgid "Moteur sur un réseau privé (GLPI 12)"
+msgstr "Silnik w sieci prywatnej (GLPI 12)"
+
+#: templates/connection_actions.html.twig
+msgid "Pour les moteurs Docker seulement, ajouter dans config/local_define.php :"
+msgstr "Tylko dla silników Docker dodaj w config/local_define.php:"
+
+#: templates/connection_form.html.twig
+msgid "Contenu PEM (key.pem), sans phrase secrète. Chiffrée, puis jamais réaffichée."
+msgstr "Zawartość PEM (key.pem), bez hasła. Zaszyfrowana i nigdy więcej niewyświetlana."
+
+#: templates/connection_form.html.twig
+msgid "Jeton personnel « classic » de portée « read:packages » ; facultatif pour les images publiques."
+msgstr "Osobisty token „classic” z zakresem „read:packages”; opcjonalny dla obrazów publicznych."
+
+#: templates/connection_form.html.twig
+msgid "Nom libre, par exemple « Docker production »."
+msgstr "Dowolna nazwa, na przykład „Docker produkcja”."
+
+#: templates/connection_form.html.twig
+msgid "Nom libre, par exemple « Registre de l’équipe »."
+msgstr "Dowolna nazwa, na przykład „Rejestr zespołu”."
+
+#: templates/connection_form.html.twig
+msgid "Portée « read_registry » suffisante. Facultatif pour les projets publics."
+msgstr "Wystarczy zakres „read_registry”. Opcjonalny dla projektów publicznych."
+
+#: templates/connection_form.html.twig
+msgid "Une clé privée est enregistrée (chiffrée) : laisser vide pour la conserver."
+msgstr "Klucz prywatny jest zapisany (zaszyfrowany): pozostaw puste, aby go zachować."
+
+#: templates/connection_type_choice.html.twig
+msgid "Dernières versions des images de ghcr.io, publiques ou privées."
+msgstr "Najnowsze wersje obrazów z ghcr.io, publicznych lub prywatnych."
+
+#: templates/connection_type_choice.html.twig
+msgid "Dernières versions des images de vos projets GitLab, sans WUD."
+msgstr "Najnowsze wersje obrazów Twoich projektów GitLab, bez WUD."
+
+#: templates/connection_type_choice.html.twig
+msgid "Sans Portainer : l’API du moteur, en TLS ou derrière un proxy en lecture seule."
+msgstr "Bez Portainera: API silnika, przez TLS lub za proxy tylko do odczytu."
+
+#: templates/registry_actions.html.twig
+msgid "Versions depuis ce registre"
+msgstr "Wersje z tego rejestru"

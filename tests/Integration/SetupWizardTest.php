@@ -235,19 +235,22 @@ final class SetupWizardTest extends TestCase
     {
         $this->assertSame(
             [
-                Connection::TYPE_PORTAINER, Connection::TYPE_KUBERNETES, Connection::TYPE_AGENT,
-                Connection::TYPE_PROXMOX,
+                Connection::TYPE_PORTAINER, Connection::TYPE_DOCKER, Connection::TYPE_KUBERNETES,
+                Connection::TYPE_AGENT, Connection::TYPE_PROXMOX,
             ],
             SetupWizard::ENGINE_TYPES
         );
-        $this->assertSame([Connection::TYPE_HARBOR, Connection::TYPE_WUD], SetupWizard::REGISTRY_TYPES);
+        $this->assertSame([...Connection::REGISTRY_TYPES, Connection::TYPE_WUD], SetupWizard::REGISTRY_TYPES);
         $this->assertSame([
             Connection::TYPE_PORTAINER  => Installer::CRON_NAME,
+            Connection::TYPE_DOCKER     => Installer::CRON_DOCKER,
             Connection::TYPE_KUBERNETES => Installer::CRON_KUBERNETES,
             Connection::TYPE_AGENT      => Installer::CRON_AGENT,
             Connection::TYPE_PROXMOX    => Installer::CRON_PROXMOX,
             Connection::TYPE_WUD        => Installer::CRON_WUD,
             Connection::TYPE_HARBOR     => Installer::CRON_HARBOR,
+            Connection::TYPE_GITLAB     => Installer::CRON_REGISTRY,
+            Connection::TYPE_GHCR       => Installer::CRON_REGISTRY,
             Connection::TYPE_FALCO      => Installer::CRON_FALCO,
         ], SetupWizard::IMPORT_TASKS);
         $this->assertSame(Connection::SUCCESS_STATUSES, SetupWizard::IMPORT_SUCCESS);

@@ -2,8 +2,8 @@
 
 [🇫🇷 Français](../administrateur.md) · [Back to the README](../../README.en.md)
 
-For the person who installs the plugin, declares the sources (Portainer, What's Up Docker, Harbor,
-Kubernetes) and grants the rights. All settings are in **Setup > Plugins > Docker Inventory** (GLPI
+For the person who installs the plugin, declares the sources (Portainer, Docker Engine, What's Up
+Docker, Harbor, GitLab, GHCR, Kubernetes) and grants the rights. All settings are in **Setup > Plugins > Docker Inventory** (GLPI
 setup right), in six tabs: **Docker connections**, **Managed registries**, **End-of-support
 mappings**, **Known exploitation**, **TLS certificates** and **Score**. There is no other settings menu, and nothing operational:
 on-click readings ("Read now", "Update now", "Download now") are in **Assets > Docker Inventory**,
@@ -14,8 +14,10 @@ and the latest release on GitHub (the check can be turned off on a server withou
 - [Installation](#installation)
 - [Minimal rights in the sources](#minimal-rights-in-the-sources)
 - [Portainer connection](#portainer-connection)
+- [Docker Engine connection](#docker-engine-connection)
 - [What's Up Docker connection](#whats-up-docker-connection)
 - [Harbor connection (versions and vulnerabilities)](#harbor-connection-versions-and-vulnerabilities)
+- [GitLab Container Registry and GHCR connections](#gitlab-container-registry-and-ghcr-connections)
 - [Kubernetes connection](#kubernetes-connection)
 - [Managed registries](#managed-registries)
 - [Image end of support](#image-end-of-support)
@@ -92,8 +94,10 @@ The plugin only sends read requests (`GET`). Always use an account dedicated to 
 | --- | --- |
 | Portainer BE | **Read-only user** role on each environment to inventory (*Environments > Manage access*), then an access token (*My account > Access tokens*) |
 | Portainer CE | No read-only role: see below |
+| Docker Engine | No read-only account: proxy limited to the useful reads, or a client certificate dedicated to GLPI ([Docker Engine connection](#docker-engine-connection)) |
 | What's Up Docker | User and password only if WUD requires authentication |
 | Harbor | Read-only **robot account**: read projects, repositories and artifacts, *pull* for the tag list; no write, delete or scan right. For [vulnerability details](#harbor-connection-versions-and-vulnerabilities) (optional): read "Artifact Addition" too |
+| GitLab, GHCR | Token with the `read_registry` (GitLab) or `read:packages` (GHCR) scope; none for public images |
 | Falco | Falcosidekick-UI account; there is only one, without a read-only role: see [Falco connection](#falco-connection-runtime-alerts) |
 | Kubernetes | Service account limited to `get`, `list`, `watch` ([manifest](#kubernetes-connection)); one more rule to measure [usage](#sizing-reserved-and-used-resources) (optional) |
 
@@ -171,6 +175,87 @@ vault, and create an API token for it (**My account > Access tokens**); the plug
 requests. You can keep a connection with a standard user's token for the inventory and add a second
 one, same address, with this administrator token for the review. With an insufficient token, the
 screen says so and keeps the previous review.
+
+## Docker Engine connection
+
+For a Docker host without Portainer, or a Swarm manager: the plugin queries the
+[Docker Engine](https://docs.docker.com/reference/api/engine/) API directly (#79). Same data as with Portainer
+(Compose and Swarm services, containers, images, nodes, risky settings, usage), except what only Portainer knows:
+stack files (drift) and user access.
+
+> **Access to this API is equivalent to administrator access to the host.** Whoever can call it can start a
+> privileged container and read the whole disk; Docker has no read-only account. The plugin only sends `GET`
+> requests, but the certificate entrusted to it would allow everything. Recommended: a **proxy limited to the useful
+> reads** in front of the engine, rather than opening the engine itself. See
+> [Protect the Docker daemon socket](https://docs.docker.com/engine/security/protect-access/).
+
+**1. On the host, a read-only proxy (recommended).** Example with nginx, which requires a client certificate and only
+lets through the paths read by the plugin:
+
+```nginx
+# In the http block of nginx, whose account can read the Docker socket
+upstream docker { server unix:/var/run/docker.sock; }
+server {
+    listen 2376 ssl;
+    ssl_certificate         /etc/nginx/tls/cert.pem;
+    ssl_certificate_key     /etc/nginx/tls/key.pem;
+    ssl_client_certificate  /etc/nginx/tls/ca-glpi.pem;   # authority of the certificate given to GLPI
+    ssl_verify_client       on;
+
+    # Swarm manager: add services|nodes|tasks|networks to the list
+    location ~ ^/(version|info|containers/json|images/json|containers/[0-9a-f]+/(json|stats))$ {
+        limit_except GET { deny all; }
+        proxy_pass http://docker;
+    }
+    location / { return 403; }
+}
+```
+
+A ready-made socket proxy also works, for instance
+[docker-socket-proxy](https://github.com/Tecnativa/docker-socket-proxy) with `CONTAINERS=1`, `IMAGES=1` and `INFO=1`
+(Swarm manager: also `SERVICES=1`, `NODES=1`, `TASKS=1`, `NETWORKS=1`), keeping `POST=0`. It speaks HTTP without
+encryption or authentication and, with `CONTAINERS=1`, lets callers read container logs and files: expose it to GLPI
+only, on an isolated network, or behind an HTTPS proxy.
+
+**2. Or the engine itself over TLS with a client certificate** (`dockerd --tlsverify`, port 2376): follow the
+[Docker documentation](https://docs.docker.com/engine/security/protect-access/#use-tls-https-to-protect-the-docker-daemon-socket)
+and create a certificate dedicated to GLPI. Protect its key like an administrator password of the host.
+
+**3. In GLPI**: **Setup > Plugins > Docker Inventory**, **Docker connections** tab, "Add a connection", choose
+**Docker Engine / Podman**.
+
+- **Address**: name or IP address and port; for a Swarm cluster, a manager.
+- **Certificate authority** (`ca.pem`), **client certificate** (`cert.pem`) and **private key** (`key.pem`, without a
+  passphrase): paste the PEM content. The key is encrypted with the GLPI key, never displayed again, never written to
+  disk in clear text, and forgotten if the address of the connection changes.
+- **Use HTTP**: refused by default; only enable it for a read-only proxy on an isolated network.
+- "**Test the connection**": engine version, containers or services seen. The import then runs every hour
+  (`dockerimport`), or at once with "**Read now**" in **Assets > Docker Inventory > Services**.
+
+Under GLPI 12, a private address must be allowed with `DockerContext`
+([private networks](#private-networks-under-glpi-12-mirrors)).
+
+- **One host, one source.** Do not declare here a host already read through Portainer: its services would appear twice.
+- **Swarm.** One connection to a manager is enough for the whole cluster; its containers outside Swarm are not read,
+  as with Portainer. A node that is not a manager only gives its own containers.
+
+### Podman
+
+[Podman](https://docs.podman.io/en/latest/markdown/podman-system-service.1.html) serves an API compatible with Docker's:
+same connection type, same settings, same precautions (access to this API allows everything the account running it can
+do). The same proxy works, with the Podman socket (`/run/podman/podman.sock`, or
+`$XDG_RUNTIME_DIR/podman/podman.sock` for an unprivileged account). Podman can also listen over TLS itself with a client
+certificate; check that `podman system service --help` offers these options:
+
+```sh
+podman system service --time=0 --tls-cert=cert.pem --tls-key=key.pem --tls-client-ca=ca-glpi.pem tcp://192.0.2.10:8443
+```
+
+- Podman only shows the containers of the account running the service: one connection per account to inventory.
+- No Swarm. Compose projects are recognised by the same labels. The containers of a pod are read one by one, without the
+  technical "infra" container; the pod itself is not shown.
+- The version is shown as "Podman x.y.z", without an end-of-support date. A container started without a cgroup has no
+  measured usage.
 
 ## What's Up Docker connection
 
@@ -268,6 +353,33 @@ vulnerabilities of the scan overview.
 
 > Written from the public Harbor 2.x API documentation and a fake Harbor (`tests/mock-harbor`);
 > to be validated on a real Harbor 2.x.
+
+## GitLab Container Registry and GHCR connections
+
+Latest versions of the images of your GitLab projects or from GitHub, without What's Up Docker (#79): the plugin reads
+the tag list of the running images, through the same API as the other registries, and fills **Image versions**.
+
+1. **A read token**, not needed if the images are public:
+   - **GitLab**: a [deploy token](https://docs.gitlab.com/user/project/deploy_tokens/), of a project or a group, with the
+     `read_registry` scope only
+     ([authentication](https://docs.gitlab.com/user/packages/container_registry/authenticate_with_container_registry/));
+   - **GHCR**: a personal access token (classic) with the `read:packages` scope only
+     ([GitHub documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)).
+2. **Setup > Plugins > Docker Inventory**, **Docker connections** tab, "Add a connection", choose **GitLab Container
+   Registry** or **GitHub Container Registry**.
+   - GitLab: **GitLab address** (`gitlab.example.org`) and **Host in images** (`registry.example.org`, or
+     `gitlab.example.org:5050`). GitLab.com: `gitlab.com` and `registry.gitlab.com`.
+   - GHCR: `ghcr.io`, or `containers.` followed by the name of your GitHub Enterprise.
+   - **User** (deploy token name, or GitHub account) and **token**, encrypted and never displayed again.
+3. "**Test the connection**". Read every hour (`registrycheck`), or at once with "**Read now**" in **Assets > Docker
+   Inventory > Services**.
+
+- The account is only sent to GitLab (or GHCR), which issues a short-lived read token; it is never sent to the registry
+  itself, nor to any server other than the address entered.
+- Nothing is read from `ghcr.io` or GitLab.com until a connection is declared, even for a public image.
+- Not read, because these registries do not give them through this API or require a much broader token: publication
+  dates, vulnerabilities, signatures, digest of the latest version.
+- An image with more than 10,000 tags is not compared: the list would be incomplete, and the latest version wrong.
 
 ## Kubernetes connection
 
@@ -378,6 +490,13 @@ failing. Check:
 kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inventaire:glpi-lecture   # yes
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
+
+**Rancher.** No connection of its own: [Rancher relays the API of each
+cluster](https://ranchermanager.docs.rancher.com/reference-guides/rancher-manager-architecture/communicating-with-downstream-user-clusters) under `/k8s/clusters/<identifier>`. Create
+the read-only service account in the cluster, then declare a Kubernetes connection, at the direct address of the
+cluster API or, through Rancher, with that path as the **base path** (token: one that Rancher accepts for this cluster).
+Rancher's own API would only add its internal organisation (projects, templates), no additional service, image or
+version.
 
 ### Helm releases
 
@@ -876,12 +995,13 @@ versions, ends of support, retired services. **Disabled by default.**
 | Action | Frequency | Role |
 | --- | --- | --- |
 | `portainerimport` | every hour | Portainer import |
+| `dockerimport` | every hour | Import of Docker engines reached directly |
 | `kubernetesimport` | every hour | Kubernetes import |
 | `agentimport` | every hour | Containers already inventoried by the GLPI agent (GLPI database only) |
 | `proxmoximport` | every hour | Proxmox VE LXC containers |
 | `falcoimport` | every hour | Falco runtime alerts |
 | `wudimport` | every hour | WUD read |
-| `registrycheck` | every hour | Versions from Docker Hub and Harbor (without WUD) |
+| `registrycheck` | every hour | Versions from Docker Hub, Harbor, GitLab and GHCR (without WUD) |
 | `harborimport` | every hour | Harbor projects, artifacts and vulnerabilities |
 | `lifecyclecheck` | once a day | End of support (if enabled) |
 | `exploitsignals` | once a day | CISA KEV catalog and EPSS scores (disabled by default) |
@@ -1001,6 +1121,7 @@ tests (`TU_USER` constant) do not read it.
 ```php
 define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Portainer\PortainerContext::class,
+    \GlpiPlugin\Dockerinventory\Docker\DockerContext::class,
     \GlpiPlugin\Dockerinventory\Wud\WudContext::class,
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,

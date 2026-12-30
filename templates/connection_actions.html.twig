@@ -18,17 +18,22 @@
 {# Sous le formulaire d'une connexion enregistrée : test et dernier compte rendu (à titre d'information).
    La lecture sur clic est dans Parc > Inventaire Docker > Services, bloc « Sources » (#118). #}
 {% set status_colors = {0: 'secondary', 1: 'success', 2: 'warning', 3: 'danger', 4: 'warning'} %}
+{% set is_docker = item.fields['type'] == 'docker' %}
 {% set status = item.fields['last_import_status']|default(0) %}
 
 <div class="card mt-3">
     <div class="card-header">
         <h2 class="card-title">
-            <i class="ti ti-refresh me-2" aria-hidden="true"></i>{{ __('Import depuis Portainer', 'dockerinventory') }}
+            <i class="ti ti-refresh me-2" aria-hidden="true"></i>
+            {{- is_docker ? __('Import depuis le moteur', 'dockerinventory')
+                : __('Import depuis Portainer', 'dockerinventory') -}}
         </h2>
     </div>
     <div class="card-body">
         <p class="text-muted">
-            {{ __("L'import lit Portainer sans rien y modifier et tourne toutes les heures.", 'dockerinventory') }}
+            {{ is_docker
+                ? __('L’import lit le moteur sans rien y modifier et tourne toutes les heures.', 'dockerinventory')
+                : __("L'import lit Portainer sans rien y modifier et tourne toutes les heures.", 'dockerinventory') }}
             {{ __(
                 'Pour lire sans attendre : Parc > Inventaire Docker > Services, bloc « Sources ».',
                 'dockerinventory'
@@ -77,7 +82,8 @@
                 <div class="alert alert-warning d-flex">
                     <i class="ti ti-alert-triangle fs-2 me-2" aria-hidden="true"></i>
                     <div>
-                        <strong>{{ __('À vérifier dans Portainer', 'dockerinventory') }}</strong>
+                        <strong>{{ is_docker ? __('À vérifier', 'dockerinventory')
+                            : __('À vérifier dans Portainer', 'dockerinventory') }}</strong>
                         <ul class="mb-0">
                             {% for warning in report.warnings %}
                                 <li>
@@ -113,10 +119,13 @@
         </form>
 
         <details class="mt-3 text-muted">
-            <summary>{{ __('Portainer sur un réseau privé (GLPI 12)', 'dockerinventory') }}</summary>
+            <summary>{{ is_docker ? __('Moteur sur un réseau privé (GLPI 12)', 'dockerinventory')
+                : __('Portainer sur un réseau privé (GLPI 12)', 'dockerinventory') }}</summary>
             <p class="mt-2 mb-1">
                 {{ __('GLPI 12 refuse par défaut les appels vers un réseau privé.', 'dockerinventory') }}
-                {{ __('Pour Portainer seulement, ajouter dans config/local_define.php :', 'dockerinventory') }}
+                {{ is_docker
+                    ? __('Pour les moteurs Docker seulement, ajouter dans config/local_define.php :', 'dockerinventory')
+                    : __('Pour Portainer seulement, ajouter dans config/local_define.php :', 'dockerinventory') }}
             </p>
             <pre class="mb-0"><code>define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     '{{ context_class }}',

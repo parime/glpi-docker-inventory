@@ -24,7 +24,12 @@ use Glpi\Application\View\TemplateRenderer;
 use GLPIKey;
 use GlpiPlugin\Dockerinventory\Agent\AgentInventoryImporter;
 use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
+use GlpiPlugin\Dockerinventory\Compat\ClientIdentity;
 use GlpiPlugin\Dockerinventory\Compat\Http;
+use GlpiPlugin\Dockerinventory\Docker\DockerContext;
+use GlpiPlugin\Dockerinventory\Docker\EngineClient;
+use GlpiPlugin\Dockerinventory\Docker\EngineConnection;
+use GlpiPlugin\Dockerinventory\Docker\EngineException;
 use GlpiPlugin\Dockerinventory\Falco\FalcoClient;
 use GlpiPlugin\Dockerinventory\Falco\FalcoContext;
 use GlpiPlugin\Dockerinventory\Falco\FalcoImporter;
@@ -94,6 +99,10 @@ use Session;
  *   `username`, secret chiffré, jamais réaffiché), certificat d'autorité facultatif ; conteneurs LXC (#82).
  * - Falco : adresse de Falcosidekick-UI, utilisateur et mot de passe facultatifs (chiffré, jamais réaffiché),
  *   priorité la moins grave lue, durée de conservation et priorité des tickets proposés (#202).
+ * - Docker Engine : adresse du moteur ou de son proxy en lecture, certificat d'autorité, certificat client et
+ *   sa clé privée (chiffrée dans la même colonne que la clé Portainer, jamais réaffichée) (#79).
+ * - GitLab Container Registry : adresse de GitLab (seule à recevoir le compte), hôte du registre dans les
+ *   images, utilisateur et jeton facultatifs ; GHCR : adresse du registre (ghcr.io), mêmes champs (#79).
  * Le type se choisit à la création et ne change plus.
  *
  * Réservé aux administrateurs de la configuration de GLPI (droit « Configuration » en
@@ -131,8 +140,18 @@ class Connection extends ConnectionBase
     /** Alertes d'exécution de Falco, lues dans Falcosidekick-UI (#202). */
     public const TYPE_FALCO = 'falco';
 
+    /** Moteur Docker joint directement, sans Portainer (#79). */
+    public const TYPE_DOCKER = 'docker';
+
+    /** Registres dont seule la liste des tags est lue (#79) : GitLab Container Registry et GHCR. */
+    public const TYPE_GITLAB = 'gitlab';
+    public const TYPE_GHCR = 'ghcr';
+
+    /** Types lus par la vérification des registres (RegistryImporter). */
+    public const REGISTRY_TYPES = [self::TYPE_HARBOR, self::TYPE_GITLAB, self::TYPE_GHCR];
+
     /** Types dont l'import donne des services (applications, tickets réglés sur la connexion). */
-    public const WORKLOAD_TYPES = [self::TYPE_PORTAINER, self::TYPE_KUBERNETES];
+    public const WORKLOAD_TYPES = [self::TYPE_PORTAINER, self::TYPE_KUBERNETES, self::TYPE_DOCKER];
 
     /** Types lus en HTTPS seulement, avec un certificat d'autorité facultatif. */
     private const HTTPS_ONLY_TYPES = [self::TYPE_KUBERNETES, self::TYPE_PROXMOX];
@@ -152,14 +171,30 @@ class Connection extends ConnectionBase
     {
         return [
             self::TYPE_PORTAINER => 'Portainer',
+            self::TYPE_DOCKER    => 'Docker Engine / Podman',
             self::TYPE_WUD       => "What's Up Docker (WUD)",
             self::TYPE_HARBOR    => 'Harbor',
+            self::TYPE_GITLAB    => 'GitLab Container Registry',
+            self::TYPE_GHCR      => 'GitHub Container Registry (GHCR)',
             self::TYPE_KUBERNETES => 'Kubernetes',
             self::TYPE_TRAEFIK => 'Traefik',
             self::TYPE_AGENT   => __("Inventaire de l'agent GLPI", 'dockerinventory'),
             self::TYPE_PROXMOX => 'Proxmox VE',
             self::TYPE_FALCO   => 'Falco (Falcosidekick-UI)',
         ];
+    }
+
+    /**
+     * GitLab Container Registry ou GHCR (#79) : registre lu pour ses tags seulement.
+     */
+    public function isTagRegistry(): bool
+    {
+        return in_array($this->fields['type'] ?? '', [self::TYPE_GITLAB, self::TYPE_GHCR], true);
+    }
+
+    public function isDocker(): bool
+    {
+        return ($this->fields['type'] ?? self::TYPE_PORTAINER) === self::TYPE_DOCKER;
     }
 
     public function isProxmox(): bool
@@ -406,6 +441,7 @@ class Connection extends ConnectionBase
         $actions = match (true) {
             $this->isWud()    => 'wud_actions',
             $this->isHarbor() => 'harbor_actions',
+            $this->isTagRegistry() => 'registry_actions',
             $this->isKubernetes() => 'kubernetes_actions',
             $this->isTraefik() => 'traefik_actions',
             $this->isAgent()   => 'agent_actions',
@@ -424,6 +460,8 @@ class Connection extends ConnectionBase
             'is_agent'    => $this->isAgent(),
             'is_proxmox'  => $this->isProxmox(),
             'is_falco'    => $this->isFalco(),
+            'is_docker'   => $this->isDocker(),
+            'is_registry' => $this->isTagRegistry(),
             'falco_priorities' => RuntimeAlert::priorityChoices(),
             'falco_max_retention' => FalcoImporter::MAX_RETENTION,
             'excluded_default' => KubernetesMapper::DEFAULT_EXCLUDED,
@@ -447,14 +485,15 @@ class Connection extends ConnectionBase
                 'gaps'          => ImageVersion::gapInfos(),
                 'context_class' => match (true) {
                     $this->isWud()    => WudContext::class,
-                    $this->isHarbor() => RegistryContext::class,
+                    $this->isHarbor(), $this->isTagRegistry() => RegistryContext::class,
                     $this->isKubernetes() => KubernetesContext::class,
                     $this->isTraefik() => TraefikContext::class,
                     $this->isProxmox() => ProxmoxContext::class,
                     $this->isFalco() => FalcoContext::class,
+                    $this->isDocker() => DockerContext::class,
                     default           => Portainer\PortainerContext::class,
                 },
-                'registry_host' => $this->isHarbor() ? RegistryResolver::harborHost(
+                'registry_host' => $this->isHarbor() || $this->isTagRegistry() ? RegistryResolver::harborHost(
                     (string) $this->fields['url'],
                     (string) ($this->fields['registry_host'] ?? '')
                 ) : '',
@@ -574,8 +613,11 @@ class Connection extends ConnectionBase
                 }
                 $input['ca_certificate'] = $pem;
             }
-        } else {
+        } elseif ($type !== self::TYPE_DOCKER) {
             unset($input['ca_certificate']);
+        }
+        if ($type !== self::TYPE_DOCKER) {
+            unset($input['client_certificate']);
         }
         if ($type === self::TYPE_KUBERNETES) {
             if (array_key_exists('k8s_excluded_namespaces', $input)) {
@@ -593,6 +635,17 @@ class Connection extends ConnectionBase
             }
         } else {
             unset($input['k8s_excluded_namespaces'], $input['k8s_trivy_operator'], $input['helm_repositories']);
+        }
+        if ($type === self::TYPE_GITLAB && !$this->hasRegistryHost($input, $isNew)) {
+            Session::addMessageAfterRedirect(
+                htmlescape(__(
+                    'L’hôte du registre GitLab est obligatoire (exemple : registry.exemple.test).',
+                    'dockerinventory'
+                )),
+                false,
+                ERROR
+            );
+            return false;
         }
         if ($type !== self::TYPE_HARBOR) {
             unset($input['harbor_details'], $input['harbor_sbom']);
@@ -613,6 +666,18 @@ class Connection extends ConnectionBase
         } else {
             $input = $this->prepareAddress($input, $isNew, $type);
             if ($input === false) {
+                return false;
+            }
+        }
+        if ($type === self::TYPE_DOCKER) {
+            $input = EngineConnection::prepare(
+                $input,
+                (string) ($this->fields['client_certificate'] ?? ''),
+                $isNew ? '' : $this->getDecryptedApiKey(),
+                (bool) ($input['allow_http'] ?? $this->fields['allow_http'] ?? false)
+            );
+            if (is_string($input)) {
+                Session::addMessageAfterRedirect(htmlescape($input), false, ERROR);
                 return false;
             }
         }
@@ -637,7 +702,7 @@ class Connection extends ConnectionBase
         // Case « Effacer le mot de passe » (WUD sans authentification) : vidée explicitement.
         // Elle reste liée à son serveur : autre adresse, clé à saisir de nouveau (ou à effacer).
         $key = trim((string) ($input['api_key'] ?? ''));
-        $optional = [self::TYPE_WUD, self::TYPE_HARBOR, self::TYPE_TRAEFIK, self::TYPE_FALCO];
+        $optional = [self::TYPE_WUD, self::TYPE_TRAEFIK, self::TYPE_FALCO, self::TYPE_DOCKER, ...self::REGISTRY_TYPES];
         if (!empty($input['_clear_api_key']) && in_array($type, $optional, true)) {
             $input['api_key'] = '';
         } elseif ($type === self::TYPE_AGENT) {
@@ -764,6 +829,15 @@ class Connection extends ConnectionBase
      */
     private function keepsSecret(array $input): bool
     {
+        $registry = (string) ($this->fields['registry_host'] ?? '');
+        if (
+            $this->fields['type'] === self::TYPE_GITLAB && ($input['registry_host'] ?? $registry) !== $registry
+            && (string) ($this->fields['api_key'] ?? '') !== ''
+        ) {
+            // Le registre reçoit les jetons de lecture que GitLab délivre pour ce compte.
+            return false;
+        }
+
         return !array_key_exists('url', $input)
             || (string) ($this->fields['api_key'] ?? '') === ''
             || SecretBinding::sameServer((string) ($this->fields['url'] ?? ''), (string) $input['url']);
@@ -1046,11 +1120,20 @@ class Connection extends ConnectionBase
 
     public function getRegistryClient(): RegistryClient
     {
-        return RegistryClient::harbor(
-            (string) $this->fields['url'],
-            (string) ($this->fields['username'] ?? ''),
-            $this->getDecryptedApiKey()
-        );
+        $url = (string) $this->fields['url'];
+        $username = (string) ($this->fields['username'] ?? '');
+        $password = $this->getDecryptedApiKey();
+
+        return match ($this->fields['type'] ?? '') {
+            self::TYPE_GITLAB => RegistryClient::gitlab(
+                parse_url($url, PHP_URL_SCHEME) . '://' . $this->fields['registry_host'],
+                $url,
+                $username,
+                $password
+            ),
+            self::TYPE_GHCR => RegistryClient::ghcr($url, $username, $password),
+            default => RegistryClient::harbor($url, $username, $password),
+        };
     }
 
     /**
@@ -1162,6 +1245,21 @@ class Connection extends ConnectionBase
     }
 
     /**
+     * Client de lecture de ce moteur Docker (adresse enregistrée seulement).
+     */
+    public function getEngineClient(): EngineClient
+    {
+        $certificate = (string) ($this->fields['client_certificate'] ?? '');
+
+        return new EngineClient(
+            (string) $this->fields['url'],
+            (string) $this->fields['name'],
+            KubernetesClient::caFile((string) ($this->fields['ca_certificate'] ?? '')),
+            $certificate === '' ? null : new ClientIdentity($certificate, $this->getDecryptedApiKey())
+        );
+    }
+
+    /**
      * Client de lecture de ce serveur Portainer.
      */
     public function getClient(): PortainerClient
@@ -1178,8 +1276,8 @@ class Connection extends ConnectionBase
     {
         return match (true) {
             $this->isWud()    => (new WudImporter())->import($this),
-            // Harbor : vérification de tous les registres (Docker Hub compris).
-            $this->isHarbor() => (new RegistryImporter())->run(),
+            // Registre : vérification de tous les registres (Docker Hub compris).
+            $this->isHarbor(), $this->isTagRegistry() => (new RegistryImporter())->run(),
             $this->isKubernetes() => (new KubernetesImporter())->import($this),
             $this->isTraefik() => (new TraefikReader())->read($this),
             $this->isAgent()   => (new AgentInventoryImporter())->import($this),
@@ -1202,7 +1300,7 @@ class Connection extends ConnectionBase
 
             return sprintf(__('Échec : %s', 'dockerinventory'), self::errorLabels()[$code] ?? $code);
         }
-        if ($this->isHarbor()) {
+        if ($this->isHarbor() || $this->isTagRegistry()) {
             return self::registryMessage($report, (int) $this->getID());
         }
         if ($this->isKubernetes()) {
@@ -1473,6 +1571,10 @@ class Connection extends ConnectionBase
                 "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir README).",
                 'dockerinventory'
             ),
+            Importer::WARNING_ENGINE_EMPTY => __(
+                "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été retiré.",
+                'dockerinventory'
+            ) . ' ' . __('Vérifiez l’adresse du moteur et son proxy.', 'dockerinventory'),
             Importer::WARNING_EMPTY_KEPT => __(
                 "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été retiré.",
                 'dockerinventory'
@@ -1603,10 +1705,10 @@ class Connection extends ConnectionBase
         }
         foreach (self::unusedHarborHosts($report, $harborId) as $host) {
             $message .= ' ' . sprintf(
-                __('Aucun service n’utilise une image de %s/ (Harbor).', 'dockerinventory'),
+                __('Aucun service n’utilise une image de %s/.', 'dockerinventory'),
                 $host
             ) . ' ' . __(
-                'Vérifiez « Hôte dans les images » et l’entité de la connexion Harbor.',
+                'Vérifiez « Hôte dans les images » et l’entité de la connexion.',
                 'dockerinventory'
             );
         }
@@ -1637,7 +1739,7 @@ class Connection extends ConnectionBase
     }
 
     /**
-     * « Tester la connexion » Harbor : GET /v2/ avec le compte robot, ou un jeton anonyme sans compte.
+     * « Tester la connexion » d'un registre : GET /v2/ avec le compte, ou un jeton anonyme sans compte.
      *
      * @return array{ok: bool, message: string}
      */
@@ -1651,16 +1753,14 @@ class Connection extends ConnectionBase
         } catch (RegistryException $e) {
             $code = $e->getMessage();
             // Sans compte, un refus (401) signifie que le registre exige un compte robot (#134).
-            if ($code === RegistryException::UNAUTHORIZED && !$client->hasCredentials()) {
-                $code = RegistryException::NO_CREDENTIALS;
-            }
+            $code = $client->isMissingCredentials($code) ? RegistryException::NO_CREDENTIALS : $code;
 
             return ['ok' => false, 'message' => self::errorLabels()[$code] ?? $code];
         }
         $message = $client->hasCredentials()
-            ? __('Connexion réussie : le registre Harbor accepte ce compte.', 'dockerinventory')
+            ? __('Connexion réussie : le registre accepte ce compte.', 'dockerinventory')
             : __(
-                'Connexion réussie : registre joignable sans compte (projets publics seulement).',
+                'Connexion réussie : registre joignable sans compte (images publiques seulement).',
                 'dockerinventory'
             );
         if ($api !== null) {
@@ -1856,6 +1956,9 @@ class Connection extends ConnectionBase
         if ($this->isHarbor()) {
             return $this->testHarborConnection();
         }
+        if ($this->isTagRegistry()) {
+            return $this->testHarborConnection($this->getRegistryClient());
+        }
         if ($this->isKubernetes()) {
             return $this->testKubernetesConnection();
         }
@@ -1867,6 +1970,9 @@ class Connection extends ConnectionBase
         }
         if ($this->isFalco()) {
             return FalcoImporter::test($this->getFalcoClient());
+        }
+        if ($this->isDocker()) {
+            return EngineConnection::test($this->getEngineClient());
         }
         $client ??= $this->getClient();
         try {
@@ -2049,7 +2155,8 @@ class Connection extends ConnectionBase
             WudException::UNEXPECTED => __("Réponse inattendue : est-ce bien What's Up Docker ?", 'dockerinventory'),
             WudException::UNREACHABLE => __('WUD injoignable (réseau, certificat, délai...).', 'dockerinventory'),
             Http::URL_NOT_ALLOWED => Http::urlNotAllowedLabel(),
-        ] + ProxmoxImporter::errorLabels() + FalcoImporter::errorLabels() + self::kubernetesErrorLabels()
+        ] + EngineException::labels()
+            + ProxmoxImporter::errorLabels() + FalcoImporter::errorLabels() + self::kubernetesErrorLabels()
             + self::registryErrorLabels();
     }
 
@@ -2131,18 +2238,34 @@ class Connection extends ConnectionBase
                 'dockerinventory'
             ),
             RegistryException::UNKNOWN_REGISTRY => __(
-                'Registre non pris en charge : ni Docker Hub, ni un Harbor déclaré.',
+                'Registre sans connexion : ni Docker Hub, ni un registre déclaré (Harbor, GitLab, GHCR).',
                 'dockerinventory'
             ),
             RegistryException::NO_CREDENTIALS => __(
-                'Registre privé : renseigner un compte robot sur la connexion Harbor.',
+                'Image privée : renseigner un compte en lecture sur la connexion du registre.',
                 'dockerinventory'
             ),
             RegistryException::SKIPPED => __(
-                'Docker Hub non interrogé cette fois (limite ou réseau) : nouvel essai plus tard.',
+                'Registre non interrogé cette fois (limite ou réseau) : nouvel essai plus tard.',
+                'dockerinventory'
+            ),
+            RegistryException::OTHER_AUTHORITY => __(
+                'Compte non envoyé : le registre demande un jeton à un autre serveur que l’adresse saisie.',
+                'dockerinventory'
+            ),
+            RegistryException::TOO_MANY_TAGS => __(
+                'Trop de tags pour cette image (plus de 10 000) : dernière version non cherchée.',
                 'dockerinventory'
             ),
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function hasRegistryHost(array $input, bool $isNew): bool
+    {
+        return ($input['registry_host'] ?? ($isNew ? '' : (string) ($this->fields['registry_host'] ?? ''))) !== '';
     }
 
     private function urlErrorLabel(string $error): string
@@ -2159,10 +2282,13 @@ class Connection extends ConnectionBase
         return match (true) {
             $this->isWud()    => 'https://wud.exemple.test:3000',
             $this->isHarbor() => 'https://harbor.exemple.test',
+            ($this->fields['type'] ?? '') === self::TYPE_GITLAB => 'https://gitlab.exemple.test',
+            ($this->fields['type'] ?? '') === self::TYPE_GHCR => 'https://ghcr.io',
             $this->isKubernetes() => 'https://kubernetes.exemple.test:6443',
             $this->isTraefik() => 'https://traefik.exemple.test',
             $this->isProxmox() => 'https://proxmox.exemple.test:8006',
             $this->isFalco() => 'https://falco.exemple.test:2802',
+            $this->isDocker() => 'https://docker.exemple.test:2376',
             default           => 'https://portainer.exemple.test:9443',
         };
     }
@@ -2180,7 +2306,7 @@ class Connection extends ConnectionBase
     {
         if ($name === Install\Installer::CRON_REGISTRY) {
             return ['description' => __(
-                'Dernières versions dans les registres (Docker Hub, Harbor) pour les services sans WUD',
+                'Dernières versions dans les registres (Docker Hub, Harbor, GitLab, GHCR) pour les services sans WUD',
                 'dockerinventory'
             )];
         }
@@ -2207,6 +2333,12 @@ class Connection extends ConnectionBase
         }
         if ($name === Install\Installer::CRON_FALCO) {
             return ['description' => __('Lecture des alertes d’exécution de Falco', 'dockerinventory')];
+        }
+        if ($name === Install\Installer::CRON_DOCKER) {
+            return ['description' => __(
+                'Import des stacks, services et conteneurs depuis les moteurs Docker joints directement',
+                'dockerinventory'
+            )];
         }
         if ($name === Install\Installer::CRON_WUD) {
             return ['description' => __("Lecture des versions des images depuis What's Up Docker", 'dockerinventory')];
@@ -2315,6 +2447,14 @@ class Connection extends ConnectionBase
     public static function cronFalcoimport(CronTask $task): int
     {
         return self::cronImport($task, self::TYPE_FALCO);
+    }
+
+    /**
+     * Tâche automatique (toutes les heures) : import de chaque connexion Docker Engine active (#79).
+     */
+    public static function cronDockerimport(CronTask $task): int
+    {
+        return self::cronImport($task, self::TYPE_DOCKER);
     }
 
     /**

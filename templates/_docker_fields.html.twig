@@ -1,0 +1,97 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Champs d'une connexion directe à un moteur Docker (#79). La clé privée n'est jamais renvoyée au
+   navigateur : zone de texte (une clé PEM tient sur plusieurs lignes) toujours vide. Variables : item,
+   has_api_key, key_helper, environment_helper. #}
+{% import 'components/form/fields_macros.html.twig' as fields %}
+{% set advice = __(
+    'Recommandé : un proxy HTTPS placé devant le moteur, limité aux lectures utiles (voir la documentation).',
+    'dockerinventory'
+) %}
+<div class="col-12 mb-3">
+    <div class="alert alert-warning d-flex mb-0" role="note">
+        <i class="ti ti-alert-triangle fs-2 me-2" aria-hidden="true"></i>
+        <div>
+            <strong>
+                {{ __(
+                    'L’accès à l’API de Docker ou de Podman vaut un accès administrateur à l’hôte.',
+                    'dockerinventory'
+                ) }}
+            </strong>
+            {{ __(
+                'Un certificat client accepté par le moteur permet tout, pas seulement de lire.',
+                'dockerinventory'
+            ) }}
+            {{ advice }}
+            {{ __('Le plugin n’envoie que des requêtes GET.', 'dockerinventory') }}
+        </div>
+    </div>
+</div>
+{{ include('@dockerinventory/_address_fields.html.twig', {
+    item: item,
+    label: __('Adresse du moteur ou de son proxy', 'dockerinventory'),
+    helper: __(
+        'Nom ou adresse IP ; pour un cluster Swarm, celle d’un gestionnaire. Port 2376 en général avec TLS.',
+        'dockerinventory'
+    ),
+    host_placeholder: 'docker.exemple.test',
+    port_placeholder: '2376',
+}, with_context = false) }}
+{{ fields.textareaField(
+    'ca_certificate',
+    item.fields['ca_certificate'] ?? '',
+    __('Certificat d’autorité', 'dockerinventory'),
+    {
+        helper: __(
+            'Facultatif : contenu PEM (ca.pem) de l’autorité du serveur ; vide : autorités du système.',
+            'dockerinventory'
+        ),
+    }
+) }}
+{{ fields.textareaField(
+    'client_certificate',
+    item.fields['client_certificate'] ?? '',
+    __('Certificat client', 'dockerinventory'),
+    {
+        helper: __(
+            'Contenu PEM (cert.pem) du certificat remis à GLPI ; vide si le proxy n’en demande pas.',
+            'dockerinventory'
+        ),
+    }
+) }}
+{{ fields.textareaField('api_key', '', __('Clé privée', 'dockerinventory'), {
+    helper: key_helper,
+    additional_attributes: {autocomplete: 'off', spellcheck: 'false'},
+}) }}
+{% if has_api_key %}
+    {{ fields.dropdownYesNo('_clear_api_key', 0, __('Effacer le certificat client et sa clé', 'dockerinventory'), {
+        helper: __('Oui : les deux sont supprimés de GLPI (proxy sans certificat client).', 'dockerinventory'),
+    }) }}
+{% endif %}
+{{ fields.dropdownYesNo('allow_http', item.fields['allow_http'] ?? 0,
+    __('Utiliser HTTP (sans chiffrement)', 'dockerinventory'), {
+    helper: __(
+        'Déconseillé : seulement pour un proxy en lecture sur un réseau isolé, jamais pour le moteur lui-même.',
+        'dockerinventory'
+    ),
+}) }}
+{{ fields.dropdownField(
+    'ApplianceEnvironment',
+    'applianceenvironments_id',
+    item.fields['applianceenvironments_id'],
+    __('Environnement des applications créées', 'dockerinventory'),
+    {helper: environment_helper}
+) }}

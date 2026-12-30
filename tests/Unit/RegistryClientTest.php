@@ -216,6 +216,109 @@ final class RegistryClientTest extends TestCase
         $this->assertArrayNotHasKey('Authorization', $calls[1][2]);
     }
 
+    /**
+     * Faux registre de GitLab et de GHCR : défi et codes relevés sur registry.gitlab.com et ghcr.io, jeton d'après
+     * https://docs.gitlab.com/api/container_registry/#obtain-token-from-gitlab. Sans portée ni compte : 403.
+     *
+     * @param list<array{string, array<string, scalar>, array<string, string>}> $calls
+     * @param list<string> $tags
+     */
+    private static function tokenRegistry(array &$calls, string $realm, array $tags = ['1.0.0', '1.1.0']): \Closure
+    {
+        return static function (string $url, array $query, array $headers) use (&$calls, $realm, $tags): string {
+            $calls[] = [$url, $query, $headers];
+            if ($url === $realm) {
+                if (!isset($query['scope']) && !isset($headers['Authorization'])) {
+                    throw new \RuntimeException('HTTP 403 returned for "' . $realm . '"');
+                }
+
+                return '{"token": "jeton-court"}';
+            }
+            if (($headers['Authorization'] ?? '') !== 'Bearer jeton-court') {
+                throw self::unauthorized(
+                    'Bearer realm="' . $realm . '",service="registre",scope="repository:user/image:pull,push"'
+                );
+            }
+            $after = isset($query['last']) ? (int) array_search($query['last'], $tags, true) + 1 : 0;
+
+            return (string) json_encode(['tags' => array_slice($tags, $after, (int) ($query['n'] ?? 100))]);
+        };
+    }
+
+    public function testGitlabAccountOnlyGoesToGitlab(): void
+    {
+        $calls = [];
+        $client = RegistryClient::gitlab(
+            'https://registry.exemple.test',
+            'https://gitlab.exemple.test/base',
+            'lecture',
+            self::PASSWORD,
+            self::tokenRegistry($calls, 'https://gitlab.exemple.test/base/jwt/auth')
+        );
+        $client->ping();
+        $this->assertSame(['1.0.0', '1.1.0'], array_column($client->tags('equipe/api'), 'name'));
+
+        $basic = 'Basic ' . base64_encode('lecture:' . self::PASSWORD);
+        foreach ($calls as [$url, , $headers]) {
+            $isGitlab = str_starts_with($url, 'https://gitlab.exemple.test/');
+            $this->assertSame($isGitlab, ($headers['Authorization'] ?? '') === $basic, $url);
+        }
+        // Test sans portée ; lecture : la seule portée utile, quoi que demande le registre.
+        $this->assertSame(['service' => 'registre'], $calls[1][1]);
+        $this->assertSame('repository:equipe/api:pull', $calls[4][1]['scope']);
+    }
+
+    public function testAccountIsNotSentToAnotherTokenServer(): void
+    {
+        $calls = [];
+        $client = RegistryClient::gitlab(
+            'https://registry.exemple.test',
+            'https://gitlab.exemple.test',
+            'lecture',
+            self::PASSWORD,
+            self::tokenRegistry($calls, 'https://ailleurs.exemple.test/jwt/auth')
+        );
+        try {
+            $client->tags('equipe/api');
+            $this->fail('Le compte ne doit pas être envoyé.');
+        } catch (RegistryException $e) {
+            $this->assertSame(RegistryException::OTHER_AUTHORITY, $e->getMessage());
+        }
+        $this->assertCount(1, $calls);
+    }
+
+    public function testGhcrReadsEveryPageOfTags(): void
+    {
+        $calls = [];
+        $tags = array_map(static fn (int $i): string => sprintf('1.0.%04d', $i), range(1, 2300));
+        $client = RegistryClient::ghcr('https://ghcr.io', '', '', self::tokenRegistry(
+            $calls,
+            'https://ghcr.io/token',
+            $tags
+        ));
+        $client->ping();
+        $this->assertCount(2300, $client->tags('equipe/api'));
+        $this->assertSame(['n' => 1000, 'last' => '1.0.2000'], $calls[count($calls) - 1][1]);
+
+        $long = array_map(static fn (int $i): string => 't' . $i, range(1, 1000 * RegistryClient::MAX_PAGES + 1));
+        $this->expectExceptionMessage(RegistryException::TOO_MANY_TAGS);
+        RegistryClient::ghcr('https://ghcr.io', '', '', self::tokenRegistry($calls, 'https://ghcr.io/token', $long))
+            ->tags('equipe/api');
+    }
+
+    public function testPrivateImageWithoutAccountIsNotAnError(): void
+    {
+        $transport = static fn (): string => '';
+        $ghcr = RegistryClient::ghcr('https://ghcr.io', '', '', $transport);
+        $this->assertTrue($ghcr->isMissingCredentials(RegistryException::FORBIDDEN));
+        $this->assertTrue($ghcr->isMissingCredentials(RegistryException::UNAUTHORIZED));
+        $this->assertFalse($ghcr->isMissingCredentials(RegistryException::NOT_FOUND));
+        $harbor = RegistryClient::harbor('https://harbor.exemple.test', '', '', $transport);
+        $this->assertFalse($harbor->isMissingCredentials(RegistryException::FORBIDDEN));
+        $account = RegistryClient::ghcr('https://ghcr.io', 'lecture', self::PASSWORD, $transport);
+        $this->assertFalse($account->isMissingCredentials(RegistryException::FORBIDDEN));
+    }
+
     public function testRefusedReplayStaysUnauthorized(): void
     {
         $count = 0;
