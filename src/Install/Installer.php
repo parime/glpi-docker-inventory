@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory\Install;
 
+use Config;
 use CronTask;
 use DBConnection;
 use DisplayPreference;
@@ -36,7 +37,9 @@ use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\Portainer\ServerAddress;
 use GlpiPlugin\Dockerinventory\RiskCombination;
+use GlpiPlugin\Dockerinventory\Score\ScoreSettings;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\ServiceScore;
 use GlpiPlugin\Dockerinventory\SetupWizard;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 use Migration;
@@ -90,7 +93,7 @@ final class Installer
     public const CRON_AGENT = 'agentimport';
 
     /** Colonnes affichées par défaut dans la liste des services (options de recherche de Service). */
-    private const DEFAULT_COLUMNS = [8, 3, 4, 6, 7, 10, 11];
+    private const DEFAULT_COLUMNS = [8, ServiceScore::SEARCH_OPTION, 3, 4, 6, 7, 10, 11];
 
     /** Colonnes affichées par défaut dans la recherche des versions (options de ImageVersion). */
     private const VERSION_COLUMNS = [1, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -131,6 +134,7 @@ final class Installer
             ProfileRight::addProfileRights([VolumeBackup::RIGHTNAME]);
             $this->grantToAdministrators([VolumeBackup::RIGHTNAME => CREATE | PURGE]);
         }
+        $this->addScoreColumn();
         $defaults = [ImageVersion::class => self::VERSION_COLUMNS, Connection::class => self::CONNECTION_COLUMNS];
         foreach ($defaults as $itemtype => $columns) {
             if (countElementsInTable(DisplayPreference::getTable(), ['itemtype' => $itemtype]) === 0) {
@@ -215,6 +219,8 @@ final class Installer
         ConfigPage::uninstallVersionCheck();
         // Combinaisons à risque (#85) : exposition prise en compte.
         RiskCombination::uninstallSettings();
+        // Score de santé (#83) : poids et seuils.
+        ScoreSettings::uninstall();
         // Protections des namespaces (#199) : gravités choisies.
         Hardening::uninstallSettings();
         // Assistant de première configuration (#180) : étapes passées, assistant terminé.
@@ -1115,6 +1121,34 @@ final class Installer
                 'rank'     => $rank + 1,
                 'users_id' => 0,
             ] + ($hasInterface ? ['interface' => 'central'] : []));
+        }
+    }
+
+    /**
+     * 0.29.0 => colonne « Score de santé » (#83) ajoutée une seule fois à l'affichage par défaut de la
+     * liste des services : retirée ensuite par l'administrateur, elle ne revient pas.
+     */
+    private function addScoreColumn(): void
+    {
+        global $DB;
+
+        $flag = ScoreSettings::COLUMN_ADDED;
+        if ((Config::getConfigurationValues(Settings::CONTEXT, [$flag])[$flag] ?? '') !== '') {
+            return;
+        }
+        Config::setConfigurationValues(Settings::CONTEXT, [$flag => '1']);
+        $table = DisplayPreference::getTable();
+        $criteria = ['itemtype' => Service::class, 'users_id' => 0];
+        $ranks = [];
+        foreach ($DB->request(['FROM' => $table, 'WHERE' => $criteria]) as $row) {
+            if ((int) $row['num'] === ServiceScore::SEARCH_OPTION) {
+                return;
+            }
+            $ranks[] = (int) $row['rank'];
+        }
+        if ($ranks !== []) {
+            $DB->insert($table, $criteria + ['num' => ServiceScore::SEARCH_OPTION, 'rank' => max($ranks) + 1]
+                + ($DB->fieldExists($table, 'interface') ? ['interface' => 'central'] : []));
         }
     }
 

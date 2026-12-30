@@ -1,0 +1,30 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Pastille du score de santé (#83) : lettre et score écrits, la couleur ne fait que les rappeler.
+   score : ServiceScore::present() ou badge(). show_losses : critères qui coûtent des points. #}
+<span class="badge {{ tone.badge(score.color) }} text-nowrap" data-dockerinventory-score="{{ score.grade ?: 'none' }}">
+    <i class="{{ score.icon }} me-1" aria-hidden="true"></i>
+    {%- if score.grade -%}
+        <strong>{{ score.grade }}</strong>{% if score.score is not null %} ({{ score.score }}/100){% endif %}
+    {%- else -%}
+        {{ __('Non évalué', 'dockerinventory') }}
+    {%- endif -%}
+</span>
+{% if show_losses|default(false) and score.losses is not empty %}
+    <div class="small text-muted">{{ score.losses|join(', ') }}</div>
+{% endif %}

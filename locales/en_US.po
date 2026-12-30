@@ -6804,3 +6804,190 @@ msgstr "Report imported: %1$s, %2$d failed checks."
 
 msgid "Connexion non enregistrée : l'adresse du serveur a changé. Saisissez de nouveau la clé, le jeton ou le mot de passe : un secret enregistré ne sert qu'au serveur pour lequel il a été saisi."
 msgstr "Connection not saved: the server address changed. Enter the key, token or password again: a saved secret is only used with the server it was entered for."
+
+msgid "Score de santé"
+msgstr "Health score"
+
+#, php-format
+msgid "%d service"
+msgid_plural "%d services"
+msgstr[0] "%d service"
+msgstr[1] "%d services"
+
+msgid "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
+msgstr "From A (nothing to report) to F (to handle first). Open a service to see what to fix."
+
+msgid "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
+msgstr "\"Not rated\": data is missing, which is neither good nor bad."
+
+msgid "À traiter en premier"
+msgstr "To handle first"
+
+msgid "Le score part de 100 et perd des points pour chaque problème relevé."
+msgstr "The score starts at 100 and loses points for each problem found."
+
+msgid "A est la meilleure note, F la moins bonne."
+msgstr "A is the best grade, F the worst."
+
+msgid "Pas assez de données pour donner une note sans risque de se tromper."
+msgstr "Not enough data to give a reliable grade."
+
+#, php-format
+msgid "Données connues : %1$d %% des critères (minimum pour noter : %2$d %%)."
+msgstr "Known data: %1$d%% of the criteria (minimum for a grade: %2$d%%)."
+
+msgid "Une donnée absente ne compte ni en bien ni en mal."
+msgstr "Missing data counts neither for nor against the service."
+
+msgid "Critère"
+msgstr "Criterion"
+
+msgid "Constat"
+msgstr "Finding"
+
+msgid "Points perdus"
+msgstr "Points lost"
+
+msgid "Que faire"
+msgstr "What to do"
+
+msgid "Critère désactivé"
+msgstr "Criterion disabled"
+
+msgid "Donnée absente"
+msgstr "Missing data"
+
+msgid "Score de santé de l’application"
+msgstr "Application health score"
+
+msgid "Note de son service le moins bien noté :"
+msgstr "Grade of its lowest-rated service:"
+
+msgid "Elle n’a un A que si tous ses services actifs sont évalués."
+msgstr "It only gets an A if all its active services are rated."
+
+#, php-format
+msgid "Services évalués : %1$d sur %2$d."
+msgstr "Services rated: %1$d of %2$d."
+
+msgid "Seuls les services actifs que vous pouvez lire comptent."
+msgstr "Only the active services you can read count."
+
+msgid "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
+msgstr "Choose what counts in the health score, from A to F, of services and applications."
+
+msgid "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
+msgstr "The default values suit most environments; change them if your priorities differ."
+
+msgid "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
+msgstr "Grades: Assets > Docker Inventory > Services, and the Services tab of applications."
+
+msgid "Comment la note est calculée"
+msgstr "How the grade is calculated"
+
+msgid "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
+msgstr "A service starts at 100 and loses points for each problem, according to the weight of the criterion."
+
+msgid "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
+msgstr "A criterion without data is left out; if too many are missing, the service is not rated."
+
+#, php-format
+msgid "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
+msgstr "A scan older than %d days only counts if it shows a serious vulnerability."
+
+msgid "Une application a la note de son service le moins bien noté."
+msgstr "An application has the grade of its lowest-rated service."
+
+msgid "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
+msgstr "Only data already collected by the plugin is used: no external call."
+
+msgid "Poids des critères"
+msgstr "Criteria weights"
+
+#, php-format
+msgid "De 0 (critère ignoré) à %d. Seules les proportions comptent."
+msgstr "From 0 (criterion ignored) to %d. Only the proportions matter."
+
+msgid "Part du poids perdue :"
+msgstr "Share of the weight lost:"
+
+#, php-format
+msgid "Par défaut : %d"
+msgstr "Default: %d"
+
+msgid "Score minimal de chaque note"
+msgstr "Minimum score of each grade"
+
+msgid "Valeurs décroissantes de A à E ; en dessous de E, la note est F."
+msgstr "Decreasing values from A to E; below E, the grade is F."
+
+#, php-format
+msgid "Note %s"
+msgstr "Grade %s"
+
+msgid "Part minimale des critères connus pour noter, en pourcentage du poids total"
+msgstr "Minimum share of known criteria for a grade, as a percentage of the total weight"
+
+msgid "Revenir aux valeurs par défaut"
+msgstr "Restore default values"
+
+msgid "Non évalué"
+msgstr "Not rated"
+
+msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
+msgstr "Settings not saved: whole numbers from 0 to 100, at least one weight, decreasing thresholds from A to E."
+
+msgid "Score"
+msgstr "Score"
+
+msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
+msgstr "Import a recent scan of the image (Trivy, Grype...) or read it from Harbor."
+
+msgid "Demander à l’administrateur de vérifier l’onglet « Fin de support » de la configuration."
+msgstr "Ask the administrator to check the \"End of support\" tab of the configuration."
+
+msgid "Écart de version"
+msgstr "Version gap"
+
+msgid "Prévoir la mise à jour vers la dernière version publiée."
+msgstr "Plan the update to the latest published version."
+
+msgid "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
+msgstr "Read What’s Up Docker or check the registries (\"Sources\" block of the service list)."
+
+msgid "Copier l’image dans un registre maîtrisé et la déployer de là."
+msgstr "Copy the image to a managed registry and deploy it from there."
+
+msgid "Demander à l’administrateur de déclarer les registres maîtrisés."
+msgstr "Ask the administrator to declare the managed registries."
+
+msgid "Tag de l’image"
+msgstr "Image tag"
+
+msgid "Déployer un numéro de version précis plutôt qu’un tag mobile."
+msgstr "Deploy a specific version number rather than a moving tag."
+
+msgid "Relancer l’import de la source du service."
+msgstr "Run the import of the service’s source again."
+
+msgid "Tag « latest »"
+msgstr "\"latest\" tag"
+
+msgid "Tag sans numéro de version"
+msgstr "Tag without a version number"
+
+msgid "Version précise"
+msgstr "Specific version"
+
+msgid "Image du service inconnue."
+msgstr "Unknown service image."
+
+msgid "Aucune analyse réussie pour cette image."
+msgstr "No successful scan for this image."
+
+#, php-format
+msgid "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+msgstr "Scan older than %d days without a serious vulnerability: too old to count."
+
+msgid "Tag non transmis par la source."
+msgstr "Tag not provided by the source."

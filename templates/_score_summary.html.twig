@@ -1,0 +1,63 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Score de santé (#83) au-dessus de la liste des services : nombre de services par note et services les
+   moins bien notés. summary : ServiceScore::overview(), services actifs visibles seulement. #}
+{% if summary.total > 0 %}
+    <div class="card mb-3" data-dockerinventory-score-summary="{{ summary.total }}">
+        <div class="card-header">
+            <h2 class="card-title mb-0">
+                <i class="ti ti-heartbeat me-2" aria-hidden="true"></i>{{ __('Score de santé', 'dockerinventory') }}
+            </h2>
+        </div>
+        <div class="card-body">
+            <ul class="list-inline mb-2">
+                {% for grade in summary.grades %}
+                    <li class="list-inline-item">
+                        {{ include('@dockerinventory/_score_badge.html.twig', {score: grade, show_losses: false}) }}
+                        {{ _n('%d service', '%d services', grade.count, 'dockerinventory')|format(grade.count) }}
+                    </li>
+                {% endfor %}
+            </ul>
+            <p class="small text-muted mb-0">
+                {{ __(
+                    'De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger.',
+                    'dockerinventory'
+                ) }}
+                {{ __(
+                    '« Non évalué » : il manque des données, ce n’est ni bon ni mauvais.',
+                    'dockerinventory'
+                ) }}
+            </p>
+            {% if summary.worst is not empty %}
+                <h3 class="h4 mt-3 mb-2">{{ __('À traiter en premier', 'dockerinventory') }}</h3>
+                <ul class="list-unstyled mb-0">
+                    {% for row in summary.worst %}
+                        <li class="mb-1">
+                            {{ include('@dockerinventory/_score_badge.html.twig', {
+                                score: row.score, show_losses: false
+                            }) }}
+                            <a href="{{ row.url }}">{{ row.name }}</a>
+                            {% if row.stack_name %}<span class="text-muted">({{ row.stack_name }})</span>{% endif %}
+                            <span class="small text-muted">{{ row.score.losses|join(', ') }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

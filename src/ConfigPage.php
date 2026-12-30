@@ -31,6 +31,8 @@ final class ConfigPage
     public const TAB_LIFECYCLE = 'lifecycle';
     public const TAB_EXPLOITS = 'exploits';
     public const TAB_CERTIFICATES = 'certificates';
+    /** Score de santé (#83) : poids des critères et seuils des notes. */
+    public const TAB_SCORE = 'score';
     /**
      * Gravité des écarts de namespace Kubernetes (#199) : écran hors de la barre d'onglets (elle doit
      * tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et depuis la
@@ -50,6 +52,7 @@ final class ConfigPage
         self::TAB_LIFECYCLE,
         self::TAB_EXPLOITS,
         self::TAB_CERTIFICATES,
+        self::TAB_SCORE,
     ];
 
     /** Réglage du composant « Version du plugin » (#121) : vérification sur GitHub, active par défaut. */
@@ -197,6 +200,7 @@ final class ConfigPage
             self::TAB_LIFECYCLE   => [LifecycleProduct::getTypeName(2), LifecycleProduct::getIcon()],
             self::TAB_EXPLOITS    => [ExploitSignal::getTypeName(), ExploitSignal::getIcon()],
             self::TAB_CERTIFICATES => [Certificate::getTypeName(2), Certificate::getIcon()],
+            self::TAB_SCORE       => [__('Score', 'dockerinventory'), ServiceScore::getIcon()],
         ];
         $tabs = [];
         foreach ($labels as $tab => [$label, $icon]) {

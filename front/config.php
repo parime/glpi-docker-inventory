@@ -31,6 +31,8 @@ use GlpiPlugin\Dockerinventory\LifecycleProduct;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
 use GlpiPlugin\Dockerinventory\RiskCombination;
+use GlpiPlugin\Dockerinventory\Score\ScoreSettings;
+use GlpiPlugin\Dockerinventory\ServiceScore;
 use GlpiPlugin\Dockerinventory\SetupWizard;
 
 // Page de configuration du plugin (Configuration > Plugins > Inventaire Docker) : le seul endroit où
@@ -87,6 +89,21 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     Certificate::saveWarningDays((int) ($_POST['warning_days'] ?? Certificate::DEFAULT_WARNING_DAYS));
     Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     Html::redirect(ConfigPage::url(ConfigPage::TAB_CERTIFICATES));
+} elseif (isset($_POST['save_score'])) {
+    // Score de santé (#83) : poids, seuils et part minimale ; valeurs incohérentes refusées en bloc.
+    if (ScoreSettings::save($_POST)) {
+        Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
+    } else {
+        Session::addMessageAfterRedirect(htmlescape(__(
+            'Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E.',
+            'dockerinventory'
+        )), false, ERROR);
+    }
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_SCORE));
+} elseif (isset($_POST['reset_score'])) {
+    ScoreSettings::restoreDefaults();
+    Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_SCORE));
 } elseif (isset($_POST['save_severities'])) {
     // Écarts de namespace Kubernetes (#199) : gravité de chacun.
     Hardening::saveSeverities(is_array($_POST['severity'] ?? null) ? $_POST['severity'] : []);
@@ -223,6 +240,13 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'settings'  => ConfigPage::certificateSettings(),
         'page_url'  => ConfigPage::url(ConfigPage::TAB_CERTIFICATES),
     ]);
+} elseif ($tab === ConfigPage::TAB_SCORE) {
+    $renderer->display('@dockerinventory/config_score.html.twig', [
+        'setup_wizard' => $setupWizard,
+        'tabs'      => $tabs,
+        'nav_title' => $navTitle,
+        'page_url'  => ConfigPage::url(ConfigPage::TAB_SCORE),
+    ] + ServiceScore::settingsView());
 } else {
     $checker = LifecycleChecker::current();
     $map = $checker->map();

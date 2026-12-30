@@ -485,7 +485,7 @@ final class AccessControlTest extends TestCase
      */
     public static function requests(): iterable
     {
-        $tabs = ['', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'setup', 'inconnu'];
+        $tabs = ['', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'score', 'setup', 'inconnu'];
         foreach ($tabs as $tab) {
             yield 'configuration : onglet ' . $tab => ['front/config.php', ['tab' => $tab], []];
         }
@@ -494,7 +494,7 @@ final class AccessControlTest extends TestCase
         ];
         $actions = [
             'save_settings', 'refresh', 'save_mappings', 'save_exploits', 'download_exploits', 'import_exploits',
-            'save_version_check', 'save_certificates', 'save_combinations',
+            'save_version_check', 'save_certificates', 'save_combinations', 'save_score', 'reset_score',
         ];
         foreach ($actions as $action) {
             yield 'configuration : ' . $action => ['front/config.php', [], [$action => 1, 'enabled' => 1]];

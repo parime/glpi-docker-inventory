@@ -1,0 +1,169 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Onglet « Score » de la page de configuration du plugin (#83) : poids des critères, score minimal de
+   chaque note, part minimale des données connues. Réglage seulement ; les notes se lisent dans
+   Parc > Inventaire Docker > Services et sur la fiche des applications. #}
+<div class="container-fluid">
+    {{ include('@dockerinventory/_page_help.html.twig', {
+        page: 'score',
+        purpose: __(
+            'Choisir ce qui compte dans le score de santé, de A à F, des services et des applications.',
+            'dockerinventory'
+        ),
+        expected: __(
+            'Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent.',
+            'dockerinventory'
+        ) ~ ' ' ~ __(
+            'Notes : Parc > Inventaire Docker > Services, et onglet Services des applications.',
+            'dockerinventory'
+        ),
+    }) }}
+    {{ include('@dockerinventory/_section_nav.html.twig') }}
+    {# Retour vers l'assistant de configuration quand la page est ouverte depuis une étape (#180). #}
+    {{ include('@dockerinventory/_setup_wizard_banner.html.twig') }}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title mb-0">
+                <i class="ti ti-help-circle me-2" aria-hidden="true"></i>
+                {{- __('Comment la note est calculée', 'dockerinventory') -}}
+            </h2>
+        </div>
+        <div class="card-body">
+            <ul class="mb-0">
+                <li>
+                    {{ __(
+                        'Un service part de 100 et perd des points pour chaque problème, selon le poids du critère.',
+                        'dockerinventory'
+                    ) }}
+                </li>
+                <li>
+                    {{ __(
+                        'Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué.',
+                        'dockerinventory'
+                    ) }}
+                </li>
+                <li>
+                    {{ __(
+                        'Une analyse de plus de %d jours ne compte que si elle montre une faille grave.',
+                        'dockerinventory'
+                    )|format(stale_days) }}
+                </li>
+                <li>
+                    {{ __('Une application a la note de son service le moins bien noté.', 'dockerinventory') }}
+                    {{ __('Elle n’a un A que si tous ses services actifs sont évalués.', 'dockerinventory') }}
+                </li>
+                <li>
+                    {{ __(
+                        'Seules les données déjà relevées par le plugin servent : aucun appel extérieur.',
+                        'dockerinventory'
+                    ) }}
+                </li>
+            </ul>
+        </div>
+    </div>
+    <form method="post" action="{{ page_url }}">
+        <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h2 class="card-title mb-0">
+                    <i class="ti ti-scale me-2" aria-hidden="true"></i>{{ __('Poids des critères', 'dockerinventory') }}
+                </h2>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    {{ __('De 0 (critère ignoré) à %d. Seules les proportions comptent.', 'dockerinventory')
+                        |format(max) }}
+                </p>
+                {% for row in criteria %}
+                    <div class="row g-2 align-items-center mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label mb-0" for="dockerinventory-weight-{{ row.code }}">
+                                <i class="{{ row.icon }} me-1" aria-hidden="true"></i>{{ row.label }}
+                            </label>
+                            <div class="small text-muted">
+                                {{ __('Part du poids perdue :', 'dockerinventory') }}
+                                {% for level in row.levels %}
+                                    {{- level.label }} {{ level.loss }} %{{ loop.last ? '' : ' ; ' }}
+                                {%- endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" class="form-control" id="dockerinventory-weight-{{ row.code }}"
+                                   name="weights[{{ row.code }}]" min="0" max="{{ max }}" required
+                                   value="{{ row.weight }}"
+                                   aria-describedby="dockerinventory-weight-{{ row.code }}-default">
+                            <div class="form-text" id="dockerinventory-weight-{{ row.code }}-default">
+                                {{ __('Par défaut : %d', 'dockerinventory')|format(row.default) }}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-header">
+                <h2 class="card-title mb-0">
+                    <i class="ti ti-stairs me-2" aria-hidden="true"></i>
+                    {{- __('Score minimal de chaque note', 'dockerinventory') -}}
+                </h2>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    {{ __('Valeurs décroissantes de A à E ; en dessous de E, la note est F.', 'dockerinventory') }}
+                </p>
+                <div class="row g-3">
+                    {% for row in thresholds %}
+                        <div class="col-6 col-md-2">
+                            <label class="form-label" for="dockerinventory-threshold-{{ row.grade }}">
+                                {{ __('Note %s', 'dockerinventory')|format(row.grade) }}
+                            </label>
+                            <input type="number" class="form-control" id="dockerinventory-threshold-{{ row.grade }}"
+                                   name="thresholds[{{ row.grade }}]" min="1" max="{{ max }}" required
+                                   value="{{ row.minimum }}"
+                                   aria-describedby="dockerinventory-threshold-{{ row.grade }}-default">
+                            <div class="form-text" id="dockerinventory-threshold-{{ row.grade }}-default">
+                                {{ __('Par défaut : %d', 'dockerinventory')|format(row.default) }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="dockerinventory-min-coverage">
+                            {{ __(
+                                'Part minimale des critères connus pour noter, en pourcentage du poids total',
+                                'dockerinventory'
+                            ) }}
+                        </label>
+                        <input type="number" class="form-control" id="dockerinventory-min-coverage"
+                               name="min_coverage" min="1" max="{{ max }}" required value="{{ min_coverage }}"
+                               aria-describedby="dockerinventory-min-coverage-default">
+                        <div class="form-text" id="dockerinventory-min-coverage-default">
+                            {{ __('Par défaut : %d', 'dockerinventory')|format(default_min_coverage) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="submit" name="save_score" value="1" class="btn btn-primary">
+            <i class="ti ti-device-floppy me-1" aria-hidden="true"></i>{{ __('Enregistrer', 'dockerinventory') }}
+        </button>
+        <button type="submit" name="reset_score" value="1" class="btn btn-outline-secondary" formnovalidate>
+            <i class="ti ti-restore me-1" aria-hidden="true"></i>
+            {{- __('Revenir aux valeurs par défaut', 'dockerinventory') -}}
+        </button>
+    </form>
+</div>

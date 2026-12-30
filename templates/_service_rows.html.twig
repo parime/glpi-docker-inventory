@@ -16,12 +16,15 @@
 {% import '@dockerinventory/_tone.html.twig' as tone %}
 
 {# Tableau de services (onglet des applications et des ordinateurs). `show_tasks` : colonne des
-   tâches en cours sur le nœud affiché. #}
+   tâches en cours sur le nœud affiché ; `show_score` : colonne du score de santé (#83). #}
 {% set latest_title = __('Tag mobile : la version réelle est donnée par l’empreinte.', 'dockerinventory') %}
 <table class="table table-hover table-sm card-table">
     <thead>
         <tr>
             <th>{{ __('Service', 'dockerinventory') }}</th>
+            {% if show_score|default(false) %}
+                <th>{{ __('Score de santé', 'dockerinventory') }}</th>
+            {% endif %}
             <th>{{ __('Image et tag', 'dockerinventory') }}</th>
             <th>{{ __('Empreinte (digest)', 'dockerinventory') }}</th>
             <th>{{ __('Réplicas ou conteneurs', 'dockerinventory') }}</th>
@@ -49,6 +52,17 @@
                         </div>
                     {% endif %}
                 </td>
+                {% if show_score|default(false) %}
+                    <td>
+                        {% if service.score %}
+                            {{ include('@dockerinventory/_score_badge.html.twig', {
+                                score: service.score, show_losses: true
+                            }) }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                {% endif %}
                 <td>
                     <div>{{ service.image }}</div>
                     {% if service.tag == 'latest' %}

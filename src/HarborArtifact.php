@@ -409,6 +409,47 @@ class HarborArtifact extends CommonDBTM
     }
 
     /**
+     * Lit en une fois les artefacts des dépôts de plusieurs services : linkService() ne fait alors
+     * plus de requête par dépôt (listes, #83).
+     *
+     * @param array<int, array<string, mixed>> $services Lignes de la table des services.
+     */
+    public static function preload(array $services): void
+    {
+        global $DB;
+
+        $wanted = [];
+        foreach ($services as $service) {
+            $resolved = RegistryResolver::resolve(
+                (string) ($service['image'] ?? ''),
+                (int) ($service['entities_id'] ?? 0),
+                self::harborTargets()
+            );
+            $key = $resolved['connection_id'] . ':' . $resolved['repository'];
+            if ($resolved['connection_id'] > 0 && !isset(self::$candidates[$key])) {
+                self::$candidates[$key] = [];
+                $wanted[$resolved['connection_id']][$resolved['repository']] = true;
+            }
+        }
+        foreach ($wanted as $connectionId => $repositories) {
+            foreach (
+                $DB->request([
+                    'FROM'  => static::getTable(),
+                    'WHERE' => [
+                        'plugin_dockerinventory_connections_id' => $connectionId,
+                        'repository'                            => array_map('strval', array_keys($repositories)),
+                        'is_retired'                            => 0,
+                    ],
+                    // Même ordre que candidates().
+                    'ORDER' => ['push_time DESC', 'id DESC'],
+                ]) as $row
+            ) {
+                self::$candidates[$connectionId . ':' . $row['repository']][] = $row;
+            }
+        }
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     private static function candidates(int $connectionId, string $repository): array

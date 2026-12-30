@@ -80,6 +80,13 @@
 
     {{ fields.readOnlyField('name', service.name, __('Name')) }}
     {{ fields.field('status', status_html, __('Statut', 'dockerinventory')) }}
+    {% if score %}
+        {# #83 : note du service ; le détail est plus bas dans la fiche. #}
+        {% set score_html %}
+            {{ include('@dockerinventory/_score_badge.html.twig', {score: score, show_losses: true}) }}
+        {% endset %}
+        {{ fields.field('score', score_html, __('Score de santé', 'dockerinventory')) }}
+    {% endif %}
     {% if combinations is not empty %}
         {# #85 : service exposé qui cumule une faille grave ou une configuration dangereuse. #}
         {% set combinations_html %}
@@ -155,6 +162,13 @@
         service.last_seen|formatted_datetime,
         __('Vu la dernière fois', 'dockerinventory')
     ) }}
+
+    {% if score %}
+        {{ fields.smallTitle(__('Score de santé', 'dockerinventory'), 'ti ti-heartbeat') }}
+        <div class="col-12 mb-3">
+            {{ include('@dockerinventory/_score_detail.html.twig') }}
+        </div>
+    {% endif %}
 
     {{ fields.smallTitle(
         service.is_swarm or service.is_kubernetes

@@ -29,8 +29,26 @@
             </p>
         </div>
     {% else %}
+        {% if score %}
+            {# #83 : note de l'application, celle de son service le moins bien noté. #}
+            <div class="card-body border-bottom" data-dockerinventory-appliance-score="{{ score.grade ?: 'none' }}">
+                <strong class="me-1">{{ __('Score de santé de l’application', 'dockerinventory') }}</strong>
+                {{ include('@dockerinventory/_score_badge.html.twig', {score: score, show_losses: false}) }}
+                <div class="small text-muted mt-1">
+                    {% if score.worst %}
+                        {{ __('Note de son service le moins bien noté :', 'dockerinventory') }}
+                        <a href="{{ score.worst.url }}">{{ score.worst.name }}</a>.
+                    {% elseif score.evaluated > 0 %}
+                        {{ __('Elle n’a un A que si tous ses services actifs sont évalués.', 'dockerinventory') }}
+                    {% endif %}
+                    {{ __('Services évalués : %1$d sur %2$d.', 'dockerinventory')
+                        |format(score.evaluated, score.total) }}
+                    {{ __('Seuls les services actifs que vous pouvez lire comptent.', 'dockerinventory') }}
+                </div>
+            </div>
+        {% endif %}
         <div class="table-responsive">
-            {{ include('@dockerinventory/_service_rows.html.twig', {services: services}) }}
+            {{ include('@dockerinventory/_service_rows.html.twig', {services: services, show_score: true}) }}
         </div>
         <div class="card-footer text-muted small">
             {% if services[0].is_kubernetes %}
