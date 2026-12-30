@@ -28,6 +28,7 @@ use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Falco\FalcoClient;
 use GlpiPlugin\Dockerinventory\Falco\FalcoContext;
 use GlpiPlugin\Dockerinventory\Falco\FalcoImporter;
+use GlpiPlugin\Dockerinventory\Falco\FalcoMapper;
 use GlpiPlugin\Dockerinventory\Harbor\ArtifactFindings;
 use GlpiPlugin\Dockerinventory\Harbor\ArtifactSboms;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
@@ -396,6 +397,10 @@ class Connection extends ConnectionBase
                 return true;
             }
             $this->fields['type'] = $type;
+            // Un objet neuf n'a pas les valeurs par défaut de la base : elles sont proposées ici.
+            $this->fields['falco_priority'] = FalcoMapper::WARNING;
+            $this->fields['falco_retention'] = FalcoImporter::DEFAULT_RETENTION;
+            $this->fields['falco_ticket_priority'] = -1;
         }
         $report = json_decode((string) ($this->fields['last_import_report'] ?? ''), true);
         $actions = match (true) {

@@ -331,6 +331,21 @@ final class RuntimeAlertTest extends TestCase
         );
     }
 
+    public function testNewConnectionFormProposesTheDefaults(): void
+    {
+        ob_start();
+        (new Connection())->showForm(-1, ['type' => Connection::TYPE_FALCO]);
+        $html = (string) ob_get_clean();
+        $document = new \DOMDocument();
+        $this->assertTrue(@$document->loadHTML('<?xml encoding="utf-8"?>' . $html));
+        $xpath = new \DOMXPath($document);
+        $this->assertSame([(string) FalcoMapper::WARNING, '-1', (string) FalcoImporter::DEFAULT_RETENTION], [
+            $xpath->evaluate('string(//select[@name="falco_priority"]/option[@selected]/@value)'),
+            $xpath->evaluate('string(//select[@name="falco_ticket_priority"]/option[@selected]/@value)'),
+            $xpath->evaluate('string(//input[@name="falco_retention"]/@value)'),
+        ]);
+    }
+
     public function testScreensFilterAndEscape(): void
     {
         $this->assertStringContainsString('ti-plug-connected', $this->page('version.php', ['view' => 'runtime']));
