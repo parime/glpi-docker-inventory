@@ -5,6 +5,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Fixed
+
+- **Podman à travers Portainer** (#249). Un hôte Podman est reconnu comme en connexion directe (`/version`), avec le
+  même nom et la même version, et lu comme un hôte autonome alors qu'il répond « 404 » à la liste des services Swarm.
+  L'identifiant de moteur que Podman change n'est plus gardé : un hôte déjà importé est repris, pas créé une seconde
+  fois.
+
+## [0.35.0] - 2026-12-30
+
 ### Added
 
 - **Docker Engine sans Portainer** (#79). Nouveau type de connexion **Docker Engine** : hôte seul ou gestionnaire
@@ -16,10 +25,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 - **Podman** (#79), par la même connexion : son service d'API est compatible avec celui de Docker. Il est nommé dans
   l'inventaire (« Podman 6.2.1 ») et n'est pas comparé au calendrier de fin de support de Docker Engine ; le
   conteneur technique de chaque pod n'est pas compté comme un service.
-- **Podman à travers Portainer** (#249) : reconnu de la même façon (`/version`), avec le même nom et la même version
-  qu'en connexion directe, et lu comme un hôte autonome alors qu'il répond « 404 » à la liste des services Swarm.
-  L'identifiant de moteur que Podman change n'est plus gardé : l'hôte déjà importé est
-  repris, pas créé une seconde fois.
 - **GitLab Container Registry et GitHub Container Registry (GHCR)** (#79). Deux nouveaux types de connexion : la
   dernière version des images de ces registres est lue sans WUD, avec un jeton en lecture (`read_registry`,
   `read:packages`) ou sans compte pour les images publiques. Le compte n'est envoyé qu'au serveur qui délivre les
