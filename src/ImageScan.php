@@ -704,7 +704,7 @@ class ImageScan extends ImageScanBase
      * @param array<mixed> $findings
      * @return list<array<string, mixed>>
      */
-    private static function findings(array $findings): array
+    public static function findings(array $findings): array
     {
         $signals = ExploitSignal::signals();
         $threshold = ExploitSignal::settings()['threshold'] / 100;
@@ -723,6 +723,8 @@ class ImageScan extends ImageScanBase
                 'package'    => (string) ($finding['package'] ?? ''),
                 'installed'  => (string) ($finding['installed'] ?? ''),
                 'fixed'      => (string) ($finding['fixed'] ?? ''),
+                // Score CVSS et sa version (#92), donnés par les rapports de Harbor seulement.
+                'cvss'       => is_array($finding['cvss'] ?? null) ? $finding['cvss'] : null,
                 'kev'        => $signal !== null && $signal['is_kev'],
                 'kev_name'   => $signal['kev_name'] ?? '',
                 'kev_due'    => $signal['kev_due_date'] ?? '',

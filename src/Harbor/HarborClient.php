@@ -33,7 +33,10 @@ use GlpiPlugin\Dockerinventory\Registry\RegistryException;
  *   « extra_attrs.created » déjà renvoyée par Harbor, #91) et résumé de leur analyse de
  *   vulnérabilités ; accessoires (signatures cosign et Notation, #76) par « with_accessory=true »,
  *   avec le même droit de lecture des artefacts. Le nom du dépôt est encodé deux fois
- *   (« a/b » => « a%252Fb »), comme Harbor l'exige.
+ *   (« a/b » => « a%252Fb »), comme Harbor l'exige ;
+ * - GET .../artifacts/<empreinte>/additions/vulnerabilities : rapport détaillé d'un artefact (#92),
+ *   seulement si la connexion le demande ; droit « Artifact Addition : Read » du compte robot
+ *   (https://github.com/goharbor/harbor/blob/main/api/v2.0/swagger.yaml).
  *
  * Pagination de Harbor (page, page_size de 100) : une page incomplète est la dernière ; au plus
  * MAX_PAGES pages par liste (au-delà, la liste est marquée incomplète et rien n'en est retiré).
@@ -131,6 +134,22 @@ final class HarborClient
             'with_label'         => 'false',
             'with_accessory'     => 'true',
         ], ['X-Accept-Vulnerabilities' => self::REPORT_MIME_TYPES]);
+    }
+
+    /**
+     * Rapport détaillé des vulnérabilités d'un artefact : un rapport par type MIME.
+     *
+     * @param string $repository Nom du dépôt dans le projet.
+     * @return array<mixed>
+     * @throws RegistryException
+     */
+    public function vulnerabilities(string $project, string $repository, string $digest): array
+    {
+        $path = self::API . '/projects/' . self::encodeProject($project)
+            . '/repositories/' . self::encodeRepository($repository)
+            . '/artifacts/' . rawurlencode($digest) . '/additions/vulnerabilities';
+
+        return $this->get($path, [], ['X-Accept-Vulnerabilities' => self::REPORT_MIME_TYPES]);
     }
 
     public static function encodeProject(string $project): string

@@ -376,7 +376,9 @@ if ($view === Menu::TAB_HARBOR) {
     $project = (string) ($_GET['project'] ?? '');
     // Artefacts : par défaut, seulement ceux qui tournent (un dépôt peut en compter des centaines).
     $deployedOnly = ($_GET['artifacts'] ?? 'deployed') !== 'all';
-    $data = HarborArtifact::overview($severity, $finding, $project, $deployedOnly);
+    // Corrigibles maintenant (#92) : une version corrigée existe pour au moins une vulnérabilité.
+    $fixable = !empty($_GET['fixable']);
+    $data = HarborArtifact::overview($severity, $finding, $project, $deployedOnly, $fixable);
     if (!in_array($project, $data['projects'], true)) {
         $project = '';
     }
@@ -398,6 +400,11 @@ if ($view === Menu::TAB_HARBOR) {
         'critical_high'  => HarborArtifact::FILTER_CRITICAL_HIGH,
         'unknown_filter' => HarborArtifact::FILTER_UNKNOWN,
         'project'        => $project,
+        'fixable'        => $fixable,
+        'fixable_count'  => $data['fixable'],
+        // Détail des vulnérabilités d'un artefact visible (#92).
+        'detail'         => HarborArtifact::visibleDetail((int) ($_GET['artifact'] ?? 0), $fixable),
+        'error_labels'   => Connection::errorLabels(),
         'deployed_only'  => $deployedOnly,
         'has_harbor'     => $hasHarbor,
         'can_configure'  => Connection::canView(),

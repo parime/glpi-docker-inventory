@@ -45,6 +45,7 @@ use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\ServiceScore;
 use GlpiPlugin\Dockerinventory\SetupWizard;
+use GlpiPlugin\Dockerinventory\Sizing\SizingSettings;
 use GlpiPlugin\Dockerinventory\VolumeBackup;
 use Migration;
 use ProfileRight;
@@ -64,6 +65,7 @@ final class Installer
         'glpi_plugin_dockerinventory_services',
         'glpi_plugin_dockerinventory_nodes',
         'glpi_plugin_dockerinventory_services_nodes',
+        'glpi_plugin_dockerinventory_serviceusages',
         'glpi_plugin_dockerinventory_imageversions',
         'glpi_plugin_dockerinventory_registrytags',
         'glpi_plugin_dockerinventory_tickets',
@@ -76,6 +78,7 @@ final class Installer
         'glpi_plugin_dockerinventory_platformtickets',
         'glpi_plugin_dockerinventory_harborprojects',
         'glpi_plugin_dockerinventory_harborartifacts',
+        'glpi_plugin_dockerinventory_harborfindings',
         'glpi_plugin_dockerinventory_vulntickets',
         'glpi_plugin_dockerinventory_envtickets',
         'glpi_plugin_dockerinventory_versionchanges',
@@ -243,6 +246,8 @@ final class Installer
         ScoreSettings::uninstall();
         // Dérive (#87) : correspondance des environnements, colonne ajoutée.
         ServiceDrift::uninstallSettings();
+        // Dimensionnement (#93) : seuils.
+        SizingSettings::uninstall();
         // Protections des namespaces (#199) : gravités choisies.
         Hardening::uninstallSettings();
         // Assistant de première configuration (#180) : étapes passées, assistant terminé.
@@ -282,6 +287,7 @@ final class Installer
                 `username` varchar(255) NOT NULL DEFAULT '',
                 `api_key` text,
                 `registry_host` varchar(255) NOT NULL DEFAULT '',
+                `harbor_details` tinyint NOT NULL DEFAULT '0',
                 `ca_certificate` text,
                 `k8s_excluded_namespaces` text,
                 `allow_http` tinyint NOT NULL DEFAULT '0',
@@ -364,6 +370,9 @@ final class Installer
                 `drift_status` varchar(16) NOT NULL DEFAULT 'unverified',
                 `drift` text,
                 `environment_label` varchar(64) NOT NULL DEFAULT '',
+                `resources` text,
+                `sizing_status` varchar(16) NOT NULL DEFAULT '',
+                `limits_status` varchar(16) NOT NULL DEFAULT '',
                 `os_name` varchar(64) NOT NULL DEFAULT '',
                 `os_version` varchar(32) NOT NULL DEFAULT '',
                 `os_product` varchar(64) NOT NULL DEFAULT '',
@@ -410,6 +419,25 @@ final class Installer
                 PRIMARY KEY (`id`),
                 UNIQUE KEY `unicity` (`plugin_dockerinventory_services_id`, `plugin_dockerinventory_nodes_id`),
                 KEY `plugin_dockerinventory_nodes_id` (`plugin_dockerinventory_nodes_id`)",
+            // Consommation mesurée (#93) : une ligne par service et par jour, quatorze jours au plus.
+            // Processeur en microcœurs, mémoire en octets ; counters : derniers compteurs de Docker.
+            'glpi_plugin_dockerinventory_serviceusages' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_services_id` int {$sign} NOT NULL DEFAULT '0',
+                `day` date DEFAULT NULL,
+                `samples` int NOT NULL DEFAULT '0',
+                `cpu_samples` int NOT NULL DEFAULT '0',
+                `cpu_sum` bigint NOT NULL DEFAULT '0',
+                `cpu_max` bigint NOT NULL DEFAULT '0',
+                `mem_sum` bigint NOT NULL DEFAULT '0',
+                `mem_max` bigint NOT NULL DEFAULT '0',
+                `first_at` timestamp NULL DEFAULT NULL,
+                `last_at` timestamp NULL DEFAULT NULL,
+                `counters` text,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `unicity` (`plugin_dockerinventory_services_id`, `day`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`)",
             // Une ligne par service suivi (container_uid vide) ou par conteneur sans service
             // (plugin_dockerinventory_services_id = 0), pour chaque connexion WUD ; repli sans WUD
             // (source « registry ») : une ligne par service, connexion Harbor ou 0 (Docker Hub,
@@ -621,6 +649,21 @@ final class Installer
                 KEY `digest` (`digest`),
                 KEY `severity` (`severity`),
                 KEY `is_retired` (`is_retired`)",
+            // Détail des vulnérabilités d'un artefact déployé (#92) : une ligne par artefact, remplacée
+            // quand son analyse change ; cvss4 : score le plus haut, null s'il n'est pas fourni.
+            'glpi_plugin_dockerinventory_harborfindings' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `plugin_dockerinventory_harborartifacts_id` int {$sign} NOT NULL DEFAULT '0',
+                `scan_time` timestamp NULL DEFAULT NULL,
+                `findings` mediumtext,
+                `truncated` tinyint NOT NULL DEFAULT '0',
+                `cvss4` decimal(3,1) DEFAULT NULL,
+                `error` varchar(64) NOT NULL DEFAULT '',
+                `date_mod` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `unicity` (`plugin_dockerinventory_harborartifacts_id`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`)",
             // Ticket « secret en clair » suivi pour chaque service (#200) : noms des variables au
             // dernier ticket ou suivi (JSON), jamais une valeur.
             'glpi_plugin_dockerinventory_envtickets' => "
@@ -1051,8 +1094,14 @@ final class Installer
         $migration->addField($table, 'pve_templates', 'text', ['after' => 'k8s_server_version']);
         // 0.33.0 => dépôts de charts Helm (#88), aucun par défaut.
         $migration->addField($table, 'helm_repositories', 'text', ['after' => 'pve_templates']);
+        // 0.33.0 => détail des vulnérabilités de Harbor (#92), désactivé par défaut.
+        $migration->addField($table, 'harbor_details', "tinyint NOT NULL DEFAULT '0'", ['after' => 'registry_host']);
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
+        // 0.33.0 => consommation comparée aux réservations (#93), désactivée par défaut.
+        $migration->addField($table, 'measure_usage', "tinyint NOT NULL DEFAULT '0'", [
+            'after' => 'check_env_variables',
+        ]);
         $migration->addKey($table, 'type');
         $migration->migrationOneTable($table);
         if (!$hadSuccessDate) {
@@ -1084,6 +1133,10 @@ final class Installer
             'drift_status'      => "varchar(16) NOT NULL DEFAULT 'unverified'",
             'drift'             => 'text',
             'environment_label' => "varchar(64) NOT NULL DEFAULT ''",
+            // 0.33.0 => réservations et limites (#93), lues au prochain import.
+            'resources'         => 'text',
+            'sizing_status'     => "varchar(16) NOT NULL DEFAULT ''",
+            'limits_status'     => "varchar(16) NOT NULL DEFAULT ''",
             // 0.32.0 => conteneurs LXC de Proxmox VE (#82) : système, ordinateur du conteneur, détail.
             'os_name'           => "varchar(64) NOT NULL DEFAULT ''",
             'os_version'        => "varchar(32) NOT NULL DEFAULT ''",

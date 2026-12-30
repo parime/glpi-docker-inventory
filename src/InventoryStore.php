@@ -318,6 +318,10 @@ final class InventoryStore
                 $values[$field] = (string) $service[$field];
             }
         }
+        // Réservations et limites (#93) : sources qui les donnent (Portainer, Kubernetes).
+        if (array_key_exists('resources', $service)) {
+            $values['resources'] = (string) $service['resources'];
+        }
         // Conteneurs LXC de Proxmox VE (#82) : système, ordinateur GLPI du conteneur, détail.
         foreach (['os_name', 'os_version', 'os_product', 'computers_id', 'lxc'] as $field) {
             if (array_key_exists($field, $service)) {

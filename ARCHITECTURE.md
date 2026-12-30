@@ -145,6 +145,10 @@ dockerinventory/
 │   │   ├── HelmInventory.php       enregistrement, comparaison une fois par jour, affichage
 │   │   ├── ChartRepository.php, HelmContext.php, HelmException.php  GET index.yaml borné, codes stables
 │   │   └── ChartIndex.php          versions d'un chart dans index.yaml (symfony/yaml, sans objets)
+│   ├── Sizing/                réservations comparées à la consommation (#93), rapport seulement
+│   │   ├── ResourceMapper.php      quantités et compteurs de Kubernetes et de Docker (fonctions pures)
+│   │   ├── SizingRules.php, SizingSettings.php  constats et seuils
+│   │   └── UsageReader.php, UsageStore.php  lecture bornée à la fin d'un import, historique par jour
 │   ├── Kubernetes/            source Kubernetes (#31)
 │   │   ├── KubernetesClient.php    lecture seule : GET /version, /api/v1/{namespaces,nodes,pods},
 │   │   │                           /apis/apps/v1/{deployments,statefulsets,daemonsets,replicasets},
@@ -227,6 +231,7 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_services` | Service Swarm, service Compose ou conteneur autonome (`kind`) : stack, Application, image, tag, empreinte, réplicas voulus et en cours (conteneurs et conteneurs en cours hors Swarm), ports, réseaux, volumes et secrets par leur nom, état des conteneurs, politique de redémarrage, identifiants et noms des conteneurs (rattachement WUD), état « retiré » ; conteneur LXC (`kind` = `lxc`, #82) : système (`os_name`, `os_version`, `os_product`), ordinateur du conteneur (`computers_id`), détail (`lxc`, JSON, jamais les notes ni les variables) |
 | `glpi_plugin_dockerinventory_nodes` | Nœud Swarm ou hôte autonome (rôle `standalone`) : nom d'hôte, rôle, état, version de Docker, ordinateur GLPI rattaché |
 | `glpi_plugin_dockerinventory_services_nodes` | Tâches en cours d'un service sur chaque nœud (recalculé à chaque import) |
+| `glpi_plugin_dockerinventory_serviceusages` | Consommation mesurée (#93) : une ligne par service et par jour (nombre de mesures, sommes et maximums de processeur et de mémoire), gardée 14 jours ; derniers compteurs de Docker |
 | `glpi_plugin_dockerinventory_imageversions` | Une ligne par service suivi (ou par conteneur sans service, `plugin_dockerinventory_services_id` = 0) et par connexion WUD : conteneurs, image et registre, tag et empreinte déployés, dernière version, écart, réplicas désynchronisés, méthode de rattachement (ou raison de l'absence), source (`wud` ou `registry`), raison d'une version non vérifiée, date de vérification. Recalculée à chaque lecture de WUD ; repli sans WUD : une ligne par service, connexion Harbor ou 0 (Docker Hub, registre inconnu) |
 | `glpi_plugin_dockerinventory_tickets` | Ticket de mise à jour suivi pour chaque service (un seul) et la situation qu'il décrit : écart, version déployée, dernière version (dernier ticket ou suivi) |
 | `glpi_plugin_dockerinventory_lifecycleproducts` | Correspondance image normalisée → produit de la source (`is_default` : fournie à l'installation) |
@@ -239,6 +244,7 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_platformtickets` | Ticket « plateforme » suivi pour chaque connexion (un seul) et les constats qu'il décrit (#201) |
 | `glpi_plugin_dockerinventory_harborprojects` | Projet d'une connexion Harbor : nom, public ou non, nombre de dépôts, état « retiré » |
 | `glpi_plugin_dockerinventory_harborartifacts` | Artefact d'un dépôt Harbor (une ligne par connexion, dépôt et empreinte) : projet, tags, empreintes par plateforme, taille, date de publication, signature (vide : non vérifiée), état de l'analyse, gravité, analyseur, date d'analyse, nombre de vulnérabilités par gravité et corrigibles, état « retiré » |
+| `glpi_plugin_dockerinventory_harborfindings` | Détail des vulnérabilités d'un artefact déployé (#92), si la connexion le demande : version corrigée, score CVSS et sa version ; relu quand l'analyse change |
 | `glpi_plugin_dockerinventory_vulntickets` | Ticket de vulnérabilité suivi pour chaque service (un seul) et l'image qu'il décrit : empreinte, nombre de vulnérabilités critiques et hautes |
 | `glpi_plugin_dockerinventory_imagescans` | Analyse d'image importée (#73) : entité, image et clé normalisée, tag, empreinte, outil, date d'analyse, compteurs par gravité, corrigeables, vulnérabilités détaillées (JSON, 500 au plus), nom du fichier, auteur |
 | `glpi_plugin_dockerinventory_nucleiscans` | Import Nuclei (#74) : entité, nom du fichier, auteur, date du scan, compteurs, lignes ignorées, modèles relancés sans résultat, cibles déclarées |

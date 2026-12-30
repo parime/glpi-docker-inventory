@@ -48,6 +48,11 @@ final class ConfigPage
      */
     public const TAB_DIGEST = 'digest';
     /**
+     * Dimensionnement (#93) : seuils. Écran hors de la barre d'onglets, ouvert depuis l'onglet des
+     * connexions et depuis le résumé de la liste des services.
+     */
+    public const TAB_SIZING = 'sizing';
+    /**
      * Gravité des écarts de namespace Kubernetes (#199) : écran hors de la barre d'onglets (elle doit
      * tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et depuis la
      * configuration à risque.
@@ -198,6 +203,7 @@ final class ConfigPage
     {
         $screens = [
             self::TAB_SETUP, self::TAB_SEVERITIES, self::TAB_SCORE, self::TAB_ENVIRONMENTS, self::TAB_DIGEST,
+            self::TAB_SIZING,
         ];
 
         return in_array($requested, [...self::TABS, ...$screens], true) ? $requested : self::TAB_CONNECTIONS;

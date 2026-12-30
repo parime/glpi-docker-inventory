@@ -8456,3 +8456,339 @@ msgstr "Helm releases to update"
 
 msgid "Version de l’application"
 msgstr "Application version"
+
+#: front/config.php:121
+msgid "Réglages non enregistrés : nombres entiers, dans les bornes indiquées."
+msgstr "Settings not saved: whole numbers, within the limits shown."
+
+#: src/Connection.php:1045 templates/harbor_actions.html.twig
+#, php-format
+msgid "Détail des vulnérabilités : %1$d rapport(s) lu(s), %2$d à lire."
+msgstr "Vulnerability details: %1$d report(s) read, %2$d to read."
+
+#: src/Connection.php:1051 templates/harbor_actions.html.twig
+#, php-format
+msgid "Lecture du détail arrêtée : %s"
+msgstr "Reading of details stopped: %s"
+
+#: src/Service.php:161 templates/config_connections.html.twig
+#: templates/config_sizing.html.twig templates/connection_form.html.twig
+#: templates/service_form.html.twig
+msgid "Dimensionnement"
+msgstr "Sizing"
+
+#: src/Service.php:164
+msgid "Limites de ressources"
+msgstr "Resource limits"
+
+#: src/ServiceSizing.php:47
+msgid "Surdimensionné"
+msgstr "Oversized"
+
+#: src/ServiceSizing.php:48
+msgid "Le service réserve nettement plus que son maximum mesuré."
+msgstr "The service reserves clearly more than its measured maximum."
+
+#: src/ServiceSizing.php:51
+msgid "Au-dessus de la réservation"
+msgstr "Above the reservation"
+
+#: src/ServiceSizing.php:52
+msgid "Le service a consommé plus que ce qu’il réserve."
+msgstr "The service used more than it reserves."
+
+#: src/ServiceSizing.php:55
+msgid "Bien dimensionné"
+msgstr "Well sized"
+
+#: src/ServiceSizing.php:56
+msgid "Réservation proche de la consommation mesurée."
+msgstr "Reservation close to the measured usage."
+
+#: src/ServiceSizing.php:59
+msgid "Mesures insuffisantes"
+msgstr "Not enough measurements"
+
+#: src/ServiceSizing.php:60
+msgid "Trop peu de mesures, ou sur une durée trop courte : rien n’est conclu."
+msgstr "Too few measurements, or over too short a time: no conclusion is drawn."
+
+#: src/ServiceSizing.php:63
+msgid "Pas de mesure"
+msgstr "No measurement"
+
+#: src/ServiceSizing.php:64
+msgid "Réservation connue, consommation jamais mesurée."
+msgstr "Reservation known, usage never measured."
+
+#: src/ServiceSizing.php:67
+msgid "Ni réservation ni limite"
+msgstr "No reservation or limit"
+
+#: src/ServiceSizing.php:68
+msgid "Rien à quoi comparer la consommation."
+msgstr "Nothing to compare the usage with."
+
+#: src/ServiceSizing.php:72
+msgid "Réservations et limites pas encore lues, ou non données par la source."
+msgstr "Reservations and limits not read yet, or not given by the source."
+
+#: src/ServiceSizing.php:89 templates/_sizing_summary.html.twig
+msgid "Sans limite"
+msgstr "No limit"
+
+#: src/ServiceSizing.php:90
+msgid "Processeur ou mémoire seulement"
+msgstr "Processor or memory only"
+
+#: src/ServiceSizing.php:91
+msgid "Processeur et mémoire"
+msgstr "Processor and memory"
+
+#: src/ServiceSizing.php:103
+msgid "ce cluster n’a pas l’API metrics.k8s.io (metrics-server n’est pas installé)"
+msgstr "this cluster does not have the metrics.k8s.io API (metrics-server is not installed)"
+
+#: src/ServiceSizing.php:107
+msgid "l’API metrics.k8s.io ne répond pas (metrics-server en panne ?)"
+msgstr "the metrics.k8s.io API does not answer (metrics-server down?)"
+
+#: src/ServiceSizing.php:111
+msgid "le compte de service n’a pas le droit de lire les pods de metrics.k8s.io"
+msgstr "the service account is not allowed to read the pods of metrics.k8s.io"
+
+#: src/ServiceSizing.php:130
+#, php-format
+msgid "Consommation : %1$d service(s) mesuré(s), %2$d remis au prochain import."
+msgstr "Usage: %1$d service(s) measured, %2$d left for the next import."
+
+#: src/ServiceSizing.php:136
+#, php-format
+msgid "Mesure impossible : %s. L’import n’est pas touché."
+msgstr "Measurement not possible: %s. The import is not affected."
+
+#: src/ServiceSizing.php:187
+msgid "Processeur"
+msgstr "Processor"
+
+#: src/ServiceSizing.php:188
+msgid "Mémoire"
+msgstr "Memory"
+
+#: src/ServiceSizing.php:277
+#, php-format
+msgid "%s cœur(s)"
+msgstr "%s core(s)"
+
+#: src/ServiceSizing.php:292
+#, php-format
+msgid "%s Gio"
+msgstr "%s GiB"
+
+#: src/ServiceSizing.php:293
+#, php-format
+msgid "%s Mio"
+msgstr "%s MiB"
+
+#: templates/_harbor_findings.html.twig
+msgid "Aucune vulnérabilité ne correspond."
+msgstr "No matching vulnerability."
+
+#: templates/_harbor_findings.html.twig
+msgid "Chaque score est affiché avec sa version de CVSS, telle que Harbor la donne."
+msgstr "Each score is shown with its CVSS version, as given by Harbor."
+
+#: templates/_harbor_findings.html.twig
+msgid "Détail pas encore lu."
+msgstr "Details not read yet."
+
+#: templates/_harbor_findings.html.twig
+msgid "Harbor n’a pas donné le détail de cette analyse."
+msgstr "Harbor did not give the details of this scan."
+
+#: templates/_harbor_findings.html.twig
+msgid "Il l’est par la prochaine lecture de Harbor, pour les images déployées seulement."
+msgstr "They are read by the next Harbor reading, for deployed images only."
+
+#: templates/_harbor_findings.html.twig
+msgid "Le détail des vulnérabilités n’est pas lu."
+msgstr "Vulnerability details are not read."
+
+#: templates/_harbor_findings.html.twig
+msgid "Le rapport ne donne aucun score CVSS v4 : aucun n’est affiché ni calculé."
+msgstr "The report gives no CVSS v4 score: none is shown or computed."
+
+#: templates/_harbor_findings.html.twig
+msgid "L’administrateur peut l’activer sur la connexion Harbor (« Lire le détail des vulnérabilités »)."
+msgstr "The administrator can enable it on the Harbor connection (\"Read vulnerability details\")."
+
+#: templates/_image_scan_findings.html.twig
+msgid "Score CVSS"
+msgstr "CVSS score"
+
+#: templates/_sizing_detail.html.twig
+#, php-format
+msgid "%1$d mesure(s), du %2$s au %3$s."
+msgstr "%1$d measurement(s), from %2$s to %3$s."
+
+#: templates/_sizing_detail.html.twig
+msgid "Aucune mesure pour le moment : la prochaine est faite à l’import."
+msgstr "No measurement yet: the next one is made at import."
+
+#: templates/_sizing_detail.html.twig
+msgid "Consommation non mesurée : Docker ne la donne pas pour un service Swarm entier."
+msgstr "Usage not measured: Docker does not give it for a whole Swarm service."
+
+#: templates/_sizing_detail.html.twig
+msgid "La mesure de la consommation est désactivée sur cette connexion."
+msgstr "Usage measurement is turned off on this connection."
+
+#: templates/_sizing_detail.html.twig
+msgid "Le pourcentage compare le maximum à la réservation, sinon à la limite."
+msgstr "The percentage compares the maximum with the reservation, otherwise with the limit."
+
+#: templates/_sizing_detail.html.twig
+msgid "Limite"
+msgstr "Limit"
+
+#: templates/_sizing_detail.html.twig
+msgid "Maximum mesuré"
+msgstr "Measured maximum"
+
+#: templates/_sizing_detail.html.twig
+msgid "Moyenne mesurée"
+msgstr "Measured average"
+
+#: templates/_sizing_detail.html.twig templates/config_sizing.html.twig
+msgid "Rapport seulement : rien n’est modifié sur la plateforme."
+msgstr "Report only: nothing is changed on the platform."
+
+#: templates/_sizing_detail.html.twig
+msgid "Ressource"
+msgstr "Resource"
+
+#: templates/_sizing_detail.html.twig
+msgid "Réservation"
+msgstr "Reservation"
+
+#: templates/_sizing_detail.html.twig
+#, php-format
+msgid "Surdimensionné : maximum sous %1$d %% de la réservation, après %2$d mesures sur %3$d jours."
+msgstr "Oversized: maximum below %1$d %% of the reservation, after %2$d measurements over %3$d days."
+
+#: templates/_sizing_detail.html.twig
+msgid "Une pointe entre deux mesures n’est pas vue."
+msgstr "A peak between two measurements is not seen."
+
+#: templates/_sizing_detail.html.twig
+msgid "Valeurs par instance : la plus chargée à chaque mesure."
+msgstr "Values per instance: the busiest one at each measurement."
+
+#: templates/_sizing_detail.html.twig
+msgid "aucune"
+msgstr "none"
+
+#: templates/_sizing_detail.html.twig
+msgid "pas de limite"
+msgstr "no limit"
+
+#: templates/_sizing_summary.html.twig
+msgid "Ni limite de processeur ni limite de mémoire."
+msgstr "No processor limit and no memory limit."
+
+#: templates/_sizing_summary.html.twig
+msgid "Réservations et consommation mesurée :"
+msgstr "Reservations and measured usage:"
+
+#: templates/_sizing_summary.html.twig
+msgid "Seuils"
+msgstr "Thresholds"
+
+#: templates/config_sizing.html.twig
+msgid "Activez d’abord « Mesurer la consommation » sur une connexion Portainer ou Kubernetes."
+msgstr "First enable \"Measure usage\" on a Portainer or Kubernetes connection."
+
+#: templates/config_sizing.html.twig
+msgid "Choisir à partir de quand un service est signalé comme surdimensionné."
+msgstr "Choose from when a service is reported as oversized."
+
+#: templates/config_sizing.html.twig
+msgid "Constats : Parc > Inventaire Docker > Services."
+msgstr "Findings: Assets > Docker Inventory > Services."
+
+#: templates/config_sizing.html.twig
+msgid "Durée minimale (jours)"
+msgstr "Minimum duration (days)"
+
+#: templates/config_sizing.html.twig
+msgid "En dessous : « Mesures insuffisantes », rien n’est conclu."
+msgstr "Below it: \"Not enough measurements\", no conclusion is drawn."
+
+#: templates/config_sizing.html.twig
+msgid "Entre la première et la dernière mesure."
+msgstr "Between the first and the last measurement."
+
+#: templates/config_sizing.html.twig
+msgid "Nombre minimal de mesures"
+msgstr "Minimum number of measurements"
+
+#: templates/config_sizing.html.twig
+msgid "Seuil de surdimensionnement (%)"
+msgstr "Oversizing threshold (%)"
+
+#: templates/config_sizing.html.twig
+msgid "Signalé si le maximum mesuré reste sous cette part de la réservation."
+msgstr "Reported if the measured maximum stays below this share of the reservation."
+
+#: templates/config_sizing.html.twig
+#, php-format
+msgid "Une mesure est faite à chaque import et gardée %d jours, résumée par jour."
+msgstr "One measurement is made at each import and kept for %d days, summarised per day."
+
+#: templates/connection_form.html.twig
+msgid "Compare processeur et mémoire réservés à ce qui est consommé. Désactivé par défaut."
+msgstr "Compares reserved processor and memory with what is used. Off by default."
+
+#: templates/connection_form.html.twig
+msgid "Demande metrics-server et le droit de lire les pods de metrics.k8s.io."
+msgstr "Requires metrics-server and the right to read the pods of metrics.k8s.io."
+
+#: templates/connection_form.html.twig
+msgid "Désactivé par défaut : le compte robot doit aussi avoir le droit « Artifact Addition : Read »."
+msgstr "Off by default: the robot account also needs the \"Artifact Addition: Read\" right."
+
+#: templates/connection_form.html.twig
+msgid "Lire le détail des vulnérabilités"
+msgstr "Read vulnerability details"
+
+#: templates/connection_form.html.twig
+msgid "Mesurer la consommation"
+msgstr "Measure usage"
+
+#: templates/connection_form.html.twig
+msgid "Un appel de plus par conteneur en marche ; services Swarm non mesurés."
+msgstr "One more call per running container; Swarm services not measured."
+
+#: templates/connection_form.html.twig
+msgid "Version corrigée et score CVSS de chaque vulnérabilité des images déployées."
+msgstr "Fixed version and CVSS score of each vulnerability of the deployed images."
+
+#: templates/harbor_actions.html.twig
+msgid "Le reste de la lecture n’est pas touché. Droit : « Artifact Addition : Read »."
+msgstr "The rest of the reading is not affected. Right: \"Artifact Addition: Read\"."
+
+#: templates/harbor_images.html.twig
+msgid "Au moins une vulnérabilité a une version corrigée, d’après l’analyse de Harbor."
+msgstr "At least one vulnerability has a fixed version, according to the Harbor scan."
+
+#: templates/harbor_images.html.twig
+msgid "Correction"
+msgstr "Fix"
+
+#: templates/harbor_images.html.twig
+msgid "Corrigibles maintenant"
+msgstr "Fixable now"
+
+#: templates/harbor_images.html.twig
+msgid "Fermer"
+msgstr "Close"

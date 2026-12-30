@@ -30,6 +30,7 @@ use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
 use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
 use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxMapper;
+use GlpiPlugin\Dockerinventory\Sizing\UsageStore;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 use Profile_User;
 use Session;
@@ -156,6 +157,13 @@ class Service extends ServiceBase
             ],
             // #87 : dérive entre la stack déclarée et ce qui tourne (ServiceDrift).
             ServiceDrift::SEARCH_OPTION => ['drift_status', __('Dérive', 'dockerinventory'), 'specific'],
+            // #93 : réservations comparées à la consommation, limites fixées (ServiceSizing).
+            ServiceSizing::SEARCH_OPTION => ['sizing_status', __('Dimensionnement', 'dockerinventory'), 'specific'],
+            ServiceSizing::SEARCH_OPTION_LIMITS => [
+                'limits_status',
+                __('Limites de ressources', 'dockerinventory'),
+                'specific',
+            ],
             // #82 : conteneurs LXC de Proxmox VE.
             25 => ['os_name', __('Système du conteneur', 'dockerinventory'), 'string'],
             26 => ['os_version', __('Version du système', 'dockerinventory'), 'string'],
@@ -293,6 +301,19 @@ class Service extends ServiceBase
                 'info' => $infos[$value] ?? $infos[DriftComparator::STATUS_UNVERIFIED],
             ]);
         }
+        if ($field === 'sizing_status') {
+            $value = is_array($values) ? (string) ($values[$field] ?? '') : (string) $values;
+            $infos = ServiceSizing::statusInfos();
+
+            return TemplateRenderer::getInstance()->render('@dockerinventory/_sizing_badge.html.twig', [
+                'info' => $infos[$value] ?? $infos[''],
+            ]);
+        }
+        if ($field === 'limits_status') {
+            $value = is_array($values) ? (string) ($values[$field] ?? '') : (string) $values;
+
+            return htmlescape(ServiceSizing::limitLabels()[$value] ?? $value);
+        }
         if ($field === 'id' && ($options['searchopt']['datatype'] ?? '') === 'specific') {
             $result = ServiceScore::all()[(int) (is_array($values) ? ($values[$field] ?? 0) : $values)] ?? null;
 
@@ -319,12 +340,19 @@ class Service extends ServiceBase
                 ['display' => false, 'value' => 0] + $options
             );
         }
-        if ($field === 'kind' || $field === 'drift_status') {
+        $choices = match ($field) {
+            'kind'          => self::kindLabels(),
+            'drift_status'  => array_column(ServiceDrift::statusInfos(), 'label', 'code'),
+            'sizing_status' => array_column(ServiceSizing::statusInfos(), 'label', 'code'),
+            'limits_status' => ServiceSizing::limitLabels(),
+            default         => null,
+        };
+        if ($choices !== null) {
             $value = is_array($values) ? (string) ($values[$field] ?? '') : (string) $values;
 
             return \Dropdown::showFromArray(
                 (string) $name,
-                $field === 'kind' ? self::kindLabels() : array_column(ServiceDrift::statusInfos(), 'label', 'code'),
+                $choices,
                 ['display' => false, 'value' => $value] + $options
             );
         }
@@ -344,6 +372,8 @@ class Service extends ServiceBase
         (new VolumeBackup())->deleteByCriteria(['plugin_dockerinventory_services_id' => $this->getID()], true);
         // Suivi du ticket « secret en clair » (#200) ; le ticket lui-même reste.
         $DB->delete(EnvTickets::TABLE, ['plugin_dockerinventory_services_id' => $this->getID()]);
+        // Consommation mesurée (#93).
+        UsageStore::forget(['plugin_dockerinventory_services_id' => (int) $this->getID()]);
     }
 
     public function showForm($ID, array $options = [])
@@ -379,6 +409,8 @@ class Service extends ServiceBase
             'combinations' => RiskCombination::forServices([(int) $ID => $this->fields])[(int) $ID] ?? [],
             // #87 : écart avec le fichier de la stack, et même application dans les autres environnements.
             'environments' => ServiceDrift::environments((int) $ID)['groups'],
+            // #93 : réservations et limites comparées à la consommation.
+            'sizing'    => ServiceSizing::present($this->fields),
             'combinations_url' => Exposure::getPageURL() . '&filter=' . Exposure::FILTER_COMBINATION,
         ]);
 

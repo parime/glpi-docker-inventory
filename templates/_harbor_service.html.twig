@@ -154,6 +154,13 @@
                         {% endif %}
                     </dd>
                 </dl>
+                {% if artifact.scanned and artifact.total > 0 %}
+                    <div class="mt-3">
+                        {{ include('@dockerinventory/_harbor_findings.html.twig', {
+                            details: harbor.details, artifact: artifact, open: false,
+                        }) }}
+                    </div>
+                {% endif %}
             {% elseif harbor.in_harbor %}
                 <div class="alert alert-warning">
                     <i class="ti ti-package-off me-2" aria-hidden="true"></i>

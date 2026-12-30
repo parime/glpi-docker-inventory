@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory;
 
 use CommonDBTM;
 use DbUtils;
+use GlpiPlugin\Dockerinventory\Harbor\ArtifactFindings;
 use GlpiPlugin\Dockerinventory\Harbor\HarborLinker;
 use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
@@ -529,6 +530,8 @@ class HarborArtifact extends CommonDBTM
             'other'        => (int) ($row['other'] ?? 0),
             'total'        => (int) ($row['total'] ?? 0),
             'fixable'      => (int) ($row['fixable'] ?? 0),
+            // Score CVSS v4 le plus haut, seulement s'il est fourni (#92, voir overview()).
+            'cvss4'        => null,
             'scanner'      => (string) ($row['scanner'] ?? ''),
             'scan_time'    => (string) ($row['scan_time'] ?? ''),
             'is_retired'   => (bool) ($row['is_retired'] ?? false),
@@ -588,6 +591,7 @@ class HarborArtifact extends CommonDBTM
             'ticket'        => $ticket,
             'page_url'      => self::getPageURL(),
             'severities'    => self::severityInfos(),
+            'details'       => $link['artifact'] !== null ? ArtifactFindings::present($link['artifact']) : null,
         ] + ImageProvenance::present($values, $link, self::managedHosts());
     }
 
@@ -610,12 +614,20 @@ class HarborArtifact extends CommonDBTM
      * @param string $finding Constat de provenance (ImageProvenance::findingInfos()), chaîne vide : toutes.
      * @param string $project Projet Harbor, chaîne vide : tous.
      * @param bool $deployedOnly Seulement les artefacts déployés.
+     * @param bool $fixableOnly Seulement les images corrigibles maintenant (#92, voir isFixable()).
      * @return array{deployed: list<array<string, mixed>>, artifacts: list<array<string, mixed>>,
      *     counts: array<string, int>, deployed_counts: array<string, int>, projects: list<string>,
-     *     findings: array<string, int>, managed_hosts: list<string>, managed_hidden: int}
+     *     findings: array<string, int>, managed_hosts: list<string>, managed_hidden: int, fixable: int}
      */
-    public static function overview(string $severity, string $finding, string $project, bool $deployedOnly): array
-    {
+    public static function overview(
+        string $severity,
+        string $finding,
+        string $project,
+        bool $deployedOnly,
+        bool $fixableOnly = false
+    ): array {
+        $fixable = 0;
+        $cvss4 = ArtifactFindings::cvss4();
         $managed = self::managedHosts();
         $deployed = [];
         $deployedCounts = array_fill_keys(array_keys(self::severityInfos()), 0);
@@ -632,6 +644,11 @@ class HarborArtifact extends CommonDBTM
             ];
             $link = self::linkService($values);
             $artifact = $link['artifact'] !== null ? self::present($link['artifact']) : null;
+            if ($artifact !== null) {
+                $artifact['cvss4'] = $cvss4[$artifact['id']] ?? null;
+            }
+            $isFixable = $artifact !== null && self::isFixable($artifact);
+            $fixable += $isFixable ? 1 : 0;
             // Gravité de l'artefact rattaché, quelle que soit la façon (empreinte différente : analyse
             // du tag actuel, signalée à côté).
             $code = $artifact !== null ? $artifact['severity_code'] : HarborMapper::SEVERITY_UNKNOWN;
@@ -666,6 +683,7 @@ class HarborArtifact extends CommonDBTM
                 self::matchesSeverity($code, $severity)
                 && ($finding === '' || in_array($finding, $service['findings'], true))
                 && ($project === '' || ($artifact !== null && $artifact['project'] === $project))
+                && (!$fixableOnly || $isFixable)
             ) {
                 $deployed[] = $service;
             }
@@ -684,12 +702,14 @@ class HarborArtifact extends CommonDBTM
         foreach (self::artifacts() as $row) {
             $artifact = self::present($row);
             $artifact['services'] = $byArtifact[$artifact['id']] ?? [];
+            $artifact['cvss4'] = $cvss4[$artifact['id']] ?? null;
             $projects[$artifact['project']] = true;
             $counts[$artifact['severity_code']] = ($counts[$artifact['severity_code']] ?? 0) + 1;
             if (
                 self::matchesSeverity($artifact['severity_code'], $severity)
                 && ($project === '' || $artifact['project'] === $project)
                 && (!$deployedOnly || $artifact['services'] !== [])
+                && (!$fixableOnly || self::isFixable($artifact))
             ) {
                 $artifacts[] = $artifact;
             }
@@ -711,7 +731,41 @@ class HarborArtifact extends CommonDBTM
             'findings'        => $findings,
             'managed_hosts'   => self::visibleManagedHosts(),
             'managed_hidden'  => count($managed) - count(self::visibleManagedHosts()),
+            'fixable'         => $fixable,
         ];
+    }
+
+    /**
+     * Image corrigible maintenant (#92) : analyse réussie, et au moins une vulnérabilité pour laquelle
+     * Harbor donne une version corrigée (« summary.fixable »). Même règle pour le compteur et le filtre.
+     *
+     * @param array<string, mixed> $artifact Valeurs de present().
+     */
+    public static function isFixable(array $artifact): bool
+    {
+        return $artifact['scanned'] && $artifact['fixable'] > 0;
+    }
+
+    /**
+     * Artefact actif des entités actives, avec le détail de ses vulnérabilités (#92) ; null sinon.
+     *
+     * @return array{artifact: array<string, mixed>, details: array<string, mixed>}|null
+     */
+    public static function visibleDetail(int $id, bool $fixableOnly): ?array
+    {
+        foreach ($id > 0 ? self::artifacts($id) : [] as $row) {
+            $details = ArtifactFindings::present($row);
+            if ($fixableOnly) {
+                $details['findings'] = array_values(array_filter(
+                    $details['findings'],
+                    static fn (array $finding): bool => $finding['fixed'] !== ''
+                ));
+            }
+
+            return ['artifact' => self::present($row), 'details' => $details];
+        }
+
+        return null;
     }
 
     private static function matchesSeverity(string $code, string $filter): bool
@@ -758,7 +812,7 @@ class HarborArtifact extends CommonDBTM
      *
      * @return list<array<string, mixed>>
      */
-    private static function artifacts(): array
+    private static function artifacts(int $id = 0): array
     {
         global $DB;
 
@@ -772,7 +826,7 @@ class HarborArtifact extends CommonDBTM
                         'ON' => ['a' => 'plugin_dockerinventory_connections_id', 'c' => 'id'],
                     ],
                 ],
-                'WHERE'     => ['a.is_retired' => 0]
+                'WHERE'     => ['a.is_retired' => 0] + ($id > 0 ? ['a.id' => $id] : [])
                     + (new DbUtils())->getEntitiesRestrictCriteria('a', '', '', true),
                 'ORDER'     => ['a.repository', 'a.push_time DESC'],
             ]) as $row

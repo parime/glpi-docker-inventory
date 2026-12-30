@@ -178,6 +178,29 @@
                     {{ __('Requêtes', 'dockerinventory') }} : <strong>{{ scan_report.requests|default(0) }}</strong>
                 </li>
             </ul>
+            {% if scan_report.details.enabled|default(false) %}
+                <p class="mb-3">
+                    <i class="ti ti-list-details me-1" aria-hidden="true"></i>
+                    {{ __('Détail des vulnérabilités : %1$d rapport(s) lu(s), %2$d à lire.', 'dockerinventory')
+                        |format(scan_report.details.read, scan_report.details.pending) }}
+                </p>
+                {% if scan_report.details.error %}
+                    <div class="alert alert-warning">
+                        <i class="ti ti-alert-triangle me-2" aria-hidden="true"></i>
+                        <div>
+                            {{ __('Lecture du détail arrêtée : %s', 'dockerinventory')|format(
+                                error_labels[scan_report.details.error] ?? scan_report.details.error
+                            ) }}
+                            <div class="small">
+                                {{ __(
+                                    'Le reste de la lecture n’est pas touché. Droit : « Artifact Addition : Read ».',
+                                    'dockerinventory'
+                                ) }}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
             {% if scan_report.errors is not empty %}
                 <div class="alert alert-warning">
                     <ul class="mb-0">

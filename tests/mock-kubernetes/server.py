@@ -11,6 +11,9 @@ requête (on peut donc ajouter une charge ou changer un état pendant un test) :
   GET /apis/aquasecurity.github.io/v1alpha1/{vulnerabilityreports,configauditreports,
       exposedsecretreports,rbacassessmentreports} : rapports de Trivy Operator (#89). Ressource
       absente du fichier : 404, comme un cluster sans Trivy Operator.
+  GET /apis/metrics.k8s.io/{v1beta1,v1}/pods : consommation des pods (#93), telle que la donne metrics-server
+      (https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/). Clé « podmetrics »
+      absente du fichier : 404, comme un cluster sans metrics-server ; « podmetrics_v1 » pour la version v1.
 Aucun secret n'est servi : le plugin ne les lit jamais.
 Pagination comme l'API : paramètre limit, jeton metadata.continue à renvoyer en paramètre continue.
 Toute autre méthode (POST, PUT, PATCH, DELETE...) est refusée (405) : le plugin ne doit jamais rien
@@ -28,7 +31,8 @@ d'autorité du cluster » de la connexion :
 Erreurs simulées (variable MOCK_SIMULATE, ou clé « simulate » du fichier, relue à chaque requête) :
   429                limite de requêtes atteinte (toutes les listes) ;
   500                erreur interne du serveur ;
-  403:<ressource>    lecture refusée pour cette ressource (« 403:cronjobs ») ;
+  403:<ressource>    lecture refusée pour cette ressource (« 403:cronjobs », « 403:podmetrics ») ;
+  503:<ressource>    ressource déclarée dont le serveur ne répond pas (« 503:podmetrics ») ;
   empty              le compte ne voit rien (listes vides) ;
   delay:<s>          attend <s> secondes avant de répondre (délai d'attente du client).
 
@@ -69,6 +73,8 @@ RESOURCES = {
     '/apis/aquasecurity.github.io/v1alpha1/configauditreports': 'configauditreports',
     '/apis/aquasecurity.github.io/v1alpha1/exposedsecretreports': 'exposedsecretreports',
     '/apis/aquasecurity.github.io/v1alpha1/rbacassessmentreports': 'rbacassessmentreports',
+    '/apis/metrics.k8s.io/v1beta1/pods': 'podmetrics',
+    '/apis/metrics.k8s.io/v1/pods': 'podmetrics_v1',
 }
 
 
@@ -120,11 +126,13 @@ class Handler(BaseHTTPRequestHandler):
         resource = RESOURCES.get(path)
         if resource is None:
             return self.reply(404, status(404, 'NotFound', 'the server could not find the requested resource'))
-        if path.startswith('/apis/aquasecurity.github.io/') and resource not in data:
-            # Trivy Operator absent : ses ressources (CRD) n'existent pas dans le cluster.
+        if path.startswith(('/apis/aquasecurity.github.io/', '/apis/metrics.k8s.io/')) and resource not in data:
+            # Trivy Operator ou metrics-server absent : ses ressources n'existent pas dans le cluster.
             return self.reply(404, status(404, 'NotFound', 'the server could not find the requested resource'))
         if simulate == '403:' + resource:
             return self.reply(403, status(403, 'Forbidden', f'{resource} is forbidden: User cannot list resource'))
+        if simulate == '503:' + resource:
+            return self.reply(503, status(503, 'ServiceUnavailable', 'the server is currently unable to handle the request'))
         items = [] if simulate == 'empty' else data.get(resource, [])
         limit = max(1, int((query.get('limit') or ['500'])[0]))
         token = (query.get('continue') or [''])[0]

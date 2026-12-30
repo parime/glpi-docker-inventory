@@ -1,0 +1,29 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Sous la gravité d'un artefact Harbor (#92) : vulnérabilités corrigibles, score CVSS v4 le plus haut
+   s'il est fourni (jamais déduit d'un autre), lien vers le détail. #}
+{% if artifact.scanned and artifact.total > 0 %}
+    <div class="text-muted small">
+        {% if artifact.cvss4 is not null %}
+            <span class="me-1">CVSS v4 : <strong>{{ artifact.cvss4|number_format(1) }}</strong></span>
+        {% endif %}
+        {% if artifact.fixable > 0 %}
+            <span class="me-1">{{ __('corrigibles', 'dockerinventory') }} : {{ artifact.fixable }}</span>
+        {% endif %}
+        <a href="{{ base }}&artifact={{ artifact.id }}{{ fixable ? '&fixable=1' : '' }}#dockerinventory-harbor-detail"
+           class="text-decoration-underline">{{ __('Détail', 'dockerinventory') }}</a>
+    </div>
+{% endif %}

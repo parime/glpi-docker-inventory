@@ -20,35 +20,11 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Scan;
 
 /**
- * Lecture sûre d'un rapport déposé par une personne, commune aux analyses d'images (#73) et aux bancs
- * de conformité (#75) : taille et profondeur bornées (MAX_BYTES et MAX_DEPTH de la classe), chaque
- * valeur lue avec son type.
+ * Valeurs d'un rapport, chacune lue avec son type : analyses d'images (#73), bancs de conformité (#75),
+ * constats Nuclei (#74), rapport de Harbor (#92).
  */
 trait ReportValuesTrait
 {
-    /**
-     * JSON du rapport ; refusé s'il est trop gros, vide, trop profond ou invalide.
-     */
-    private static function decode(string $content): mixed
-    {
-        if (strlen($content) > self::MAX_BYTES) {
-            throw new ScanReportException(ScanReportException::TOO_LARGE);
-        }
-        if (str_starts_with($content, "\xEF\xBB\xBF")) {
-            $content = substr($content, 3);
-        }
-        if (trim($content) === '') {
-            throw new ScanReportException(ScanReportException::EMPTY);
-        }
-        try {
-            return json_decode($content, true, self::MAX_DEPTH, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
-        } catch (\JsonException $e) {
-            throw new ScanReportException(
-                $e->getCode() === JSON_ERROR_DEPTH ? ScanReportException::TOO_DEEP : ScanReportException::INVALID_JSON
-            );
-        }
-    }
-
     /**
      * Date ISO 8601 => « AAAA-MM-JJ HH:MM:SS » (fuseau du serveur), null si absente ou invraisemblable.
      */

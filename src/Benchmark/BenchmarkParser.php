@@ -17,6 +17,7 @@
 
 namespace GlpiPlugin\Dockerinventory\Benchmark;
 
+use GlpiPlugin\Dockerinventory\Scan\ReportDecodeTrait;
 use GlpiPlugin\Dockerinventory\Scan\ReportValuesTrait;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportException;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
@@ -55,6 +56,7 @@ use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
  */
 final class BenchmarkParser
 {
+    use ReportDecodeTrait;
     use ReportValuesTrait;
 
     public const MAX_BYTES = ScanReportParser::MAX_BYTES;

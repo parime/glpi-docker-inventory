@@ -76,6 +76,10 @@
             "Labels": {"com.docker.stack.namespace": "boutique"},
             "Mode": {"Replicated": {"Replicas": 2}},
             "TaskTemplate": {
+              "Resources": {
+                "Limits": {"NanoCPUs": 1000000000, "MemoryBytes": 536870912},
+                "Reservations": {"NanoCPUs": 250000000, "MemoryBytes": 134217728}
+              },
               "ContainerSpec": {
                 "Image": "registry.exemple.test:5000/boutique/api:1.9.0",
                 "Secrets": [{"SecretID": "sec-0002", "SecretName": "boutique_db_password"}]
@@ -179,6 +183,13 @@
         {"Id": "sha256:img-postgres15", "RepoTags": ["postgres:15.8"], "RepoDigests": ["postgres@sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"]},
         {"Id": "sha256:img-worker", "RepoTags": ["registry.exemple.test:5000/outils/wiki-indexeur:3.2.0"], "RepoDigests": ["registry.exemple.test:5000/outils/wiki-indexeur@sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"]}
       ],
+      "stats": {
+        "0a000000000000000000000000000000000000000000000000000000000000a0": {"cores": 0.003, "usage": 41943040, "inactive_file": 8388608},
+        "0d000000000000000000000000000000000000000000000000000000000000d0": {"cores": 0.12, "usage": 268435456, "inactive_file": 41943040},
+        "0e000000000000000000000000000000000000000000000000000000000000e0": {"cores": 0.05, "usage": 157286400, "inactive_file": 52428800},
+        "0f000000000000000000000000000000000000000000000000000000000000f1": {"cores": 0.02, "usage": 62914560, "inactive_file": 0},
+        "0b000000000000000000000000000000000000000000000000000000000000b0": {"cores": 0.02, "usage": 52428800, "inactive_file": 10485760}
+      },
       "inspect": {
         "0a000000000000000000000000000000000000000000000000000000000000a0": {"Id": "0a000000000000000000000000000000000000000000000000000000000000a0", "Name": "/outils-recette-adminer-1", "Config": {"Image": "adminer:4.8.1", "Env": ["MOT_DE_PASSE_FICTIF=ne-doit-jamais-etre-importe", "PATH=/usr/local/bin:/usr/bin"]}, "HostConfig": {"RestartPolicy": {"Name": "unless-stopped", "MaximumRetryCount": 0}}},
         "0c000000000000000000000000000000000000000000000000000000000000c0": {"Id": "0c000000000000000000000000000000000000000000000000000000000000c0", "Name": "/outils-recette-courrier-1", "Config": {"Image": "registry.exemple.test:5000/outils/courrier-test:1.2.0", "Env": ["MOT_DE_PASSE_FICTIF=ne-doit-jamais-etre-importe", "PATH=/usr/local/bin:/usr/bin"]}, "HostConfig": {"RestartPolicy": {"Name": "no", "MaximumRetryCount": 0}}},

@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FIXTURE = sys.argv[1]
@@ -22,6 +23,9 @@ STACK_FILE = re.compile(r'^/api/stacks/(\d+)/file$')
 DOCKER = re.compile(r'^/api/endpoints/(\d+)/docker/(services|nodes|tasks|networks)$')
 # Hôte Docker autonome : informations, conteneurs, images, détail d'un conteneur.
 STANDALONE = re.compile(r'^/api/endpoints/(\d+)/docker/(info|containers/json|images/json|containers/([0-9a-f]+)/json)$')
+# Consommation d'un conteneur (#93), d'après
+# https://docs.docker.com/reference/api/engine/version/v1.47/#tag/Container/operation/ContainerStats
+STATS = re.compile(r'^/api/endpoints/(\d+)/docker/containers/([0-9a-f]+)/stats$')
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -87,6 +91,18 @@ class Handler(BaseHTTPRequestHandler):
             if not endpoint.get('swarm', False):
                 return self.reply(503, {'message': 'This node is not a swarm manager.'})
             return self.reply(200, endpoint[match.group(2)])
+        match = STATS.match(path)
+        if match:
+            stats = data['docker'].get(match.group(1), {}).get('stats', {}).get(match.group(2))
+            if stats is None:
+                return self.reply(404, {'message': 'No such container'})
+            now = time.time()
+            # « total_usage » : cumul en nanosecondes, ici celui d'un conteneur au débit constant.
+            return self.reply(200, {
+                'read': time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(now)) + f'.{int(now % 1 * 1e9):09d}Z',
+                'cpu_stats': {'cpu_usage': {'total_usage': int((now - 1700000000) * stats['cores'] * 1e9)}},
+                'memory_stats': {'usage': stats['usage'], 'stats': {'inactive_file': stats['inactive_file']}},
+            })
         match = STANDALONE.match(path)
         if match:
             endpoint = data['docker'].get(match.group(1))

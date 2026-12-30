@@ -491,7 +491,7 @@ final class AccessControlTest extends TestCase
     {
         $tabs = [
             '', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'score', 'environments', 'setup',
-            'digest', 'inconnu',
+            'digest', 'sizing', 'inconnu',
         ];
         foreach ($tabs as $tab) {
             yield 'configuration : onglet ' . $tab => ['front/config.php', ['tab' => $tab], []];
@@ -502,7 +502,7 @@ final class AccessControlTest extends TestCase
         $actions = [
             'save_settings', 'refresh', 'save_mappings', 'save_exploits', 'download_exploits', 'import_exploits',
             'save_version_check', 'save_certificates', 'save_combinations', 'save_score', 'reset_score',
-            'save_environments', 'save_digest',
+            'save_environments', 'save_digest', 'save_sizing',
         ];
         foreach ($actions as $action) {
             yield 'configuration : ' . $action => ['front/config.php', [], [$action => 1, 'enabled' => 1]];
@@ -543,6 +543,9 @@ final class AccessControlTest extends TestCase
         yield 'fiche service' => ['front/service.form.php', ['id' => 1], []];
         yield 'liste des services' => ['front/service.php', [], []];
         yield 'page des versions' => ['front/version.php', [], []];
+        yield 'images Harbor corrigibles et détail (#92)' => [
+            'front/version.php', ['view' => 'harbor', 'fixable' => 1, 'artifact' => 1], [],
+        ];
         yield 'page des versions, images anciennes (#91)' => ['front/version.php', ['age' => 'old'], []];
         yield 'images Harbor' => ['front/version.php', ['view' => 'harbor'], []];
         yield 'fin de support' => ['front/version.php', ['view' => 'eol'], []];

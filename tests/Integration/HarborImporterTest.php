@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 use Appliance;
 use GlpiPlugin\Dockerinventory\Api\Evidence;
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Harbor\ArtifactFindings;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Harbor\HarborLinker;
@@ -410,6 +411,127 @@ final class HarborImporterTest extends TestCase
         $failed = $this->import(['/api/v2.0/projects' => 'HTTP 401 returned']);
         $this->assertSame(Connection::STATUS_ERROR, $failed['status']);
         $this->assertSame(139, $this->countArtifacts(false));
+    }
+
+    /**
+     * #92 : le compteur des images corrigibles et le filtre suivent la même règle.
+     */
+    public function testFixableFilterMatchesItsCounter(): void
+    {
+        $this->import();
+        \Session::changeActiveEntities($this->entityId, true);
+        $all = HarborArtifact::overview('', '', '', false);
+        $filtered = HarborArtifact::overview('', '', '', false, true);
+
+        $this->assertGreaterThan(0, $all['fixable']);
+        $this->assertLessThan(count($all['deployed']), $all['fixable']);
+        $this->assertCount($all['fixable'], $filtered['deployed']);
+        $this->assertSame($all['fixable'], $filtered['fixable'], 'le compteur ne dépend pas du filtre');
+        $this->assertSame($all['deployed_counts'], $filtered['deployed_counts']);
+        foreach ($filtered['deployed'] as $row) {
+            $this->assertTrue($row['artifact']['scanned']);
+            $this->assertGreaterThan(0, $row['artifact']['fixable']);
+        }
+        // Critique et corrigible à la fois : les filtres se combinent.
+        foreach (HarborArtifact::overview('critical', '', '', true, true)['artifacts'] as $artifact) {
+            $this->assertSame('critical', $artifact['severity_code']);
+            $this->assertTrue(HarborArtifact::isFixable($artifact));
+        }
+        $this->assertFalse(HarborArtifact::isFixable(HarborArtifact::present(
+            $this->artifact('outils/courrier-test', 'c120')
+        )));
+        \Session::changeActiveEntities(0, true);
+    }
+
+    /**
+     * #92 : détail lu seulement si la connexion le demande, une fois par analyse, pour les images
+     * déployées ; une erreur n'abîme pas la lecture de Harbor.
+     */
+    public function testVulnerabilityDetailsAreOptionalAndBounded(): void
+    {
+        $isDetail = static fn (string $path): bool => str_ends_with($path, '/additions/vulnerabilities');
+        $stored = fn (): int => countElementsInTable(
+            ArtifactFindings::TABLE,
+            ['plugin_dockerinventory_connections_id' => $this->harborId]
+        );
+        $log = [];
+        $report = $this->import([], $log);
+        $this->assertFalse($report['details']['enabled']);
+        $this->assertCount(0, array_filter($log, $isDetail), 'aucun appel de plus par défaut');
+        $this->assertStringNotContainsString(
+            Connection::harborDetailsMessage(['enabled' => true]),
+            Connection::harborMessage($report)
+        );
+        $wiki = $this->artifact('outils/wiki', 'dddd');
+        $this->assertSame('disabled', ArtifactFindings::present($wiki)['state']);
+
+        $harbor = new Connection();
+        $harbor->getFromDB($this->harborId);
+        $this->assertTrue($harbor->update(['id' => $this->harborId, 'harbor_details' => 1]));
+        $this->assertSame('pending', ArtifactFindings::present($wiki)['state']);
+
+        // Droit manquant : signalé à part, la lecture reste réussie, un seul essai.
+        $log = [];
+        $path = '/api/v2.0/projects/outils/repositories/wiki/artifacts/';
+        $api = '/api/v2.0/projects/boutique/repositories/api/artifacts/';
+        $refused = $this->import([$path => 'HTTP 403 returned', $api => 'HTTP 403 returned'], $log);
+        $this->assertSame(Connection::STATUS_OK, $refused['status']);
+        $this->assertSame(RegistryException::FORBIDDEN, $refused['details']['error']);
+        $this->assertGreaterThan(0, $refused['details']['pending']);
+        $this->assertStringContainsString(
+            Connection::errorLabels()[RegistryException::FORBIDDEN],
+            Connection::harborMessage($refused)
+        );
+
+        $log = [];
+        $read = $this->import([], $log);
+        $this->assertSame(Connection::STATUS_OK, $read['status']);
+        $this->assertSame('', $read['details']['error']);
+        $this->assertSame(0, $read['details']['pending']);
+        $details = array_filter($log, $isDetail);
+        $this->assertNotEmpty($details);
+        foreach ($details as $called) {
+            $this->assertStringNotContainsString('ci-cache', $called, 'images déployées seulement');
+        }
+        $wiki = $this->artifact('outils/wiki', 'dddd');
+        $view = ArtifactFindings::present($wiki);
+        $this->assertSame('read', $view['state']);
+        $this->assertTrue($view['has_v4']);
+        $this->assertCount((int) $wiki['total'], $view['findings']);
+        $this->assertSame('3.0.15-1', $view['findings'][0]['fixed']);
+        $this->assertSame('4.0', $view['findings'][0]['cvss']['version']);
+        // Rapport absent (404) : retenu, pas redemandé à chaque passage.
+        $this->assertSame('error', ArtifactFindings::present($this->artifact('boutique/api', 'a190'))['state']);
+
+        \Session::changeActiveEntities($this->entityId, true);
+        $this->assertSame([(int) $wiki['id'] => 9.3], ArtifactFindings::cvss4());
+        $detail = HarborArtifact::visibleDetail((int) $wiki['id'], true);
+        $this->assertNotNull($detail);
+        $this->assertCount((int) $wiki['fixable'], $detail['details']['findings']);
+        $this->assertNull(HarborArtifact::visibleDetail(0, false));
+        // Artefact d'une entité hors des entités actives : jamais montré.
+        $other = (int) (new \Entity())->add(['name' => 'PHPUnit autre ' . bin2hex(random_bytes(4)),
+            'entities_id' => 0]);
+        \Session::changeActiveEntities($other, false);
+        $this->assertNull(HarborArtifact::visibleDetail((int) $wiki['id'], false));
+        $this->assertSame([], ArtifactFindings::cvss4());
+        \Session::changeActiveEntities(0, true);
+        (new \Entity())->delete(['id' => $other], true);
+
+        // Analyse inchangée : aucun appel ; nouvelle analyse : relue.
+        $log = [];
+        $this->import([], $log);
+        $this->assertCount(0, array_filter($log, $isDetail));
+        $this->fixture['projects'][0]['repositories']['wiki'][0]['scan']['end_time'] = '2026-11-15T03:00:00.000Z';
+        $log = [];
+        $this->assertSame(1, $this->import([], $log)['details']['read']);
+        $this->assertCount(1, array_filter($log, $isDetail));
+
+        // Option retirée : détail effacé.
+        $this->assertGreaterThan(0, $stored());
+        $harbor->getFromDB($this->harborId);
+        $this->assertTrue($harbor->update(['id' => $this->harborId, 'harbor_details' => 0]));
+        $this->assertSame(0, $stored());
     }
 
     public function testVulnerabilityTicketsWithoutDuplicates(): void

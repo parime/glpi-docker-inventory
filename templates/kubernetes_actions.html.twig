@@ -90,6 +90,11 @@
                     {{ __('Requêtes', 'dockerinventory') }} : <strong>{{ report.requests|default(0) }}</strong>
                 </li>
             </ul>
+            {% if metrics_message %}
+                <p class="mb-3">
+                    <i class="ti ti-arrows-minimize me-1" aria-hidden="true"></i>{{ metrics_message }}
+                </p>
+            {% endif %}
             {% if report.warnings is defined and report.warnings is not empty %}
                 <div class="alert alert-warning d-flex">
                     <i class="ti ti-alert-triangle fs-2 me-2" aria-hidden="true"></i>

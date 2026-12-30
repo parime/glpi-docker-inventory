@@ -25,6 +25,8 @@ use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerClient;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
+use GlpiPlugin\Dockerinventory\Sizing\ResourceMapper;
+use GlpiPlugin\Dockerinventory\Sizing\UsageReader;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 
 /**
@@ -53,7 +55,8 @@ use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
  * @phpstan-import-type TicketReport from \GlpiPlugin\Dockerinventory\Ticket\UpdateTickets
  * @phpstan-type Report array{status: int, stacks: int, services: int, retired: int, nodes: int,
  *     linked_nodes: int, appliances_created: int, errors: list<array{endpoint: string, code: string}>,
- *     warnings: list<array{endpoint: string, code: string}>, tickets?: TicketReport}
+ *     warnings: list<array{endpoint: string, code: string}>,
+ *     metrics: array{enabled: bool, measured: int, skipped: int, error: string}, tickets?: TicketReport}
  */
 final class Importer
 {
@@ -70,6 +73,9 @@ final class Importer
     private \Closure $clientFactory;
 
     private InventoryStore $store;
+
+    /** @var array<int, array{endpoint: int, uids: list<string>}> Services à mesurer (#93) : conteneurs en marche. */
+    private array $measured = [];
 
     /**
      * @param (\Closure(Connection): PortainerClient)|null $clientFactory
@@ -96,7 +102,9 @@ final class Importer
             'appliances_created' => 0,
             'errors'             => [],
             'warnings'           => [],
+            'metrics'            => UsageReader::DISABLED,
         ];
+        $this->measured = [];
 
         try {
             $client = ($this->clientFactory)($connection);
@@ -234,6 +242,7 @@ final class Importer
                     (array) ($service['Spec']['Labels'] ?? []),
                     (array) ($service['Spec']['TaskTemplate']['ContainerSpec']['Labels'] ?? [])
                 );
+                $mapped['resources'] = ResourceMapper::encode(ResourceMapper::fromSwarmService($service));
                 $serviceId = $this->upsertService($connection, $endpointId, $endpointName, $mapped, $stackRow);
                 $this->replacePlacement($serviceId, $running['placement'][$mapped['service_uid']] ?? [], $nodeRows);
                 $seen['services'][] = $serviceId;
@@ -258,6 +267,11 @@ final class Importer
         } elseif ($report['warnings'] !== []) {
             $report['status'] = Connection::STATUS_WARNING;
         }
+        // Consommation (#93), si la connexion la demande ; sans effet sur l'état de l'import.
+        if ($connection->measuresUsage()) {
+            $report['metrics'] = UsageReader::docker($client, $connectionId, $this->measured, $this->store->now());
+        }
+        ServiceSizing::refresh($connectionId);
         if ($connection->checksEnvironment()) {
             $report['tickets'] = (new EnvTickets())->process($connectionId);
         }
@@ -302,6 +316,7 @@ final class Importer
         $labels = [];
         $policies = [];
         $hardening = [];
+        $resources = [];
         foreach ($rawContainers as $raw) {
             $container = PortainerMapper::mapContainer($raw, $images);
             if ($container === null) {
@@ -312,6 +327,7 @@ final class Importer
             try {
                 $inspect = $client->container($endpointId, $container['uid']);
                 $policies[$container['uid']] = PortainerMapper::restartPolicy($inspect);
+                $resources[$container['uid']] = ResourceMapper::encode(ResourceMapper::fromContainerInspect($inspect));
                 // Configuration à risque (#71) : champs de sécurité seulement (HardeningMapper).
                 // Variables d'environnement seulement si la connexion le demande (#200).
                 $hardening[$container['uid']] = HardeningMapper::fromContainerInspect(
@@ -397,7 +413,17 @@ final class Importer
                 EnvironmentRules::get()['labels'],
                 ...array_values(array_intersect_key($labels, $uids))
             );
+            $running = array_keys(array_filter(
+                array_intersect_key($containers, $uids),
+                static fn (array $container): bool => $container['state'] === 'running'
+            ));
+            // Réservations et limites (#93) d'un conteneur en marche, sinon du premier lu.
+            $known = array_intersect_key($resources, $running !== [] ? array_flip($running) : $uids);
+            if ($known !== []) {
+                $service['resources'] = reset($known);
+            }
             $serviceId = $this->upsertService($connection, $endpointId, $endpointName, $service, $stackRow);
+            $this->measured[$serviceId] = ['endpoint' => $endpointId, 'uids' => array_map('strval', $running)];
             $running = $service['running_replicas'];
             $this->replacePlacement(
                 $serviceId,

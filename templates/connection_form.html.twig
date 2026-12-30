@@ -261,6 +261,17 @@
             __('Utiliser HTTP (sans chiffrement)', 'dockerinventory'), {
             helper: __('Déconseillé : le mot de passe circule alors en clair.', 'dockerinventory'),
         }) }}
+        {# Détail des vulnérabilités (#92) : un appel par image et un droit de plus, d'où l'option. #}
+        {{ fields.dropdownYesNo('harbor_details', item.fields['harbor_details'] ?? 0,
+            __('Lire le détail des vulnérabilités', 'dockerinventory'), {
+            helper: __(
+                'Version corrigée et score CVSS de chaque vulnérabilité des images déployées.',
+                'dockerinventory'
+            ) ~ ' ' ~ __(
+                'Désactivé par défaut : le compte robot doit aussi avoir le droit « Artifact Addition : Read ».',
+                'dockerinventory'
+            ),
+        }) }}
     {% elseif is_traefik %}
         {{ include('@dockerinventory/_address_fields.html.twig', {
             item: item,
@@ -379,6 +390,21 @@
                 'dockerinventory'),
         }) }}
         {{ fields.htmlField('_env_warning', env_warning_html, __('Avant d’activer', 'dockerinventory')) }}
+        {# Dimensionnement (#93) : appels de plus, et un droit de plus pour Kubernetes, d'où l'option. #}
+        {{ fields.largeTitle(__('Dimensionnement', 'dockerinventory'), 'ti ti-arrows-minimize') }}
+        {{ fields.dropdownYesNo('measure_usage', item.fields['measure_usage'] ?? 0,
+            __('Mesurer la consommation', 'dockerinventory'), {
+            helper: __(
+                'Compare processeur et mémoire réservés à ce qui est consommé. Désactivé par défaut.',
+                'dockerinventory'
+            ) ~ ' ' ~ (is_kubernetes ? __(
+                'Demande metrics-server et le droit de lire les pods de metrics.k8s.io.',
+                'dockerinventory'
+            ) : __(
+                'Un appel de plus par conteneur en marche ; services Swarm non mesurés.',
+                'dockerinventory'
+            )),
+        }) }}
         {# Tickets de mise à jour des services de cette connexion (désactivés par défaut). #}
         {{ fields.largeTitle(__('Tickets de mise à jour', 'dockerinventory'), 'ti ti-ticket') }}
         {{ fields.dropdownYesNo('ticket_enabled', item.fields['ticket_enabled'] ?? 0,

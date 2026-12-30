@@ -30,6 +30,8 @@ use GlpiPlugin\Dockerinventory\Node;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\Service;
+use GlpiPlugin\Dockerinventory\ServiceSizing;
+use GlpiPlugin\Dockerinventory\Sizing\UsageReader;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
 
 /**
@@ -52,7 +54,7 @@ use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
  * @phpstan-type K8sReport array{status: int, version: string, namespaces: int, stacks: int, services: int,
  *     retired: int, nodes: int, linked_nodes: int, appliances_created: int, helm_releases: int, requests: int,
  *     errors: list<array{endpoint: string, code: string}>, warnings: list<array{endpoint: string, code: string}>,
- *     tickets?: TicketReport}
+ *     metrics: array{enabled: bool, measured: int, skipped: int, error: string}, tickets?: TicketReport}
  */
 final class KubernetesImporter
 {
@@ -113,6 +115,7 @@ final class KubernetesImporter
             'requests'           => 0,
             'errors'             => [],
             'warnings'           => [],
+            'metrics'            => UsageReader::DISABLED,
         ];
         $client = ($this->clientFactory)($connection);
         $connectionId = (int) $connection->getID();
@@ -268,6 +271,7 @@ final class KubernetesImporter
         $stackRows = [];
         $seenStacks = [];
         $seenServices = [];
+        $measured = [];
         foreach ($workloads as $workload) {
             $namespace = $workload['stack_name'];
             if (!isset($stackRows[$namespace])) {
@@ -301,6 +305,11 @@ final class KubernetesImporter
                 $this->store->replacePlacement($serviceId, $workload['placement'], $nodeRows);
             }
             $seenServices[] = $serviceId;
+            $kind = explode('/', $workload['workload'], 2);
+            $measured[$serviceId] = [
+                'key'       => $kind[0] . '/' . $namespace . '/' . ($kind[1] ?? ''),
+                'container' => $workload['container_names'],
+            ];
             $report['services']++;
         }
 
@@ -347,6 +356,18 @@ final class KubernetesImporter
             $this->store->now(),
             $this->chartRepository
         ));
+
+        // Consommation (#93) : une seule liste, si la connexion la demande ; sans effet sur l'état de l'import.
+        if ($connection->measuresUsage() && !$this->rateLimited) {
+            $report['metrics'] = UsageReader::kubernetes(
+                $client,
+                $connectionId,
+                $measured,
+                $podIndex,
+                $this->store->now()
+            );
+        }
+        ServiceSizing::refresh($connectionId);
 
         $report['requests'] = $client->requests();
         $report['appliances_created'] = $this->store->appliancesCreated;

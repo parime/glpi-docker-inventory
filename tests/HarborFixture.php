@@ -107,6 +107,19 @@ final class HarborFixture
                 $artifacts
             ));
         }
+        // Rapport détaillé (#92) : 404 sans clé « vulnerabilities », comme server.py.
+        $details = '#^/api/v2\.0/projects/([^/]+)/repositories/([^/]+)/artifacts/([^/]+)/additions/vulnerabilities$#';
+        if (preg_match($details, $path, $m) === 1) {
+            $artifacts = $projects[rawurldecode($m[1])]['repositories'][rawurldecode(rawurldecode($m[2]))] ?? [];
+            foreach ($artifacts as $artifact) {
+                if ($artifact['digest'] === rawurldecode($m[3]) && isset($artifact['vulnerabilities'])) {
+                    return (string) json_encode([self::REPORT_MIME => [
+                        'generated_at'    => $artifact['scan']['end_time'],
+                        'vulnerabilities' => $artifact['vulnerabilities'],
+                    ]]);
+                }
+            }
+        }
 
         throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
     }

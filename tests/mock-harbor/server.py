@@ -6,6 +6,11 @@ requête (on peut donc pousser un nouvel artefact ou changer une analyse pendant
   GET /api/v2.0/projects/<projet>/repositories?page=&page_size=              dépôts d'un projet ;
   GET /api/v2.0/projects/<projet>/repositories/<dépôt>/artifacts?...         artefacts, tags et
       résumé d'analyse (with_scan_overview=true), accessoires (with_accessory=true) ; nom de dépôt encodé deux fois (a%252Fb) ;
+  GET /api/v2.0/projects/<projet>/repositories/<dépôt>/artifacts/<empreinte>/additions/vulnerabilities
+      rapport détaillé (clé « vulnerabilities » d'un artefact, éléments au format de Harbor ; 404 sans elle).
+      Format : https://github.com/goharbor/harbor/blob/main/src/pkg/scan/vuln/report.go. Les scores CVSS v4
+      (vendor_attributes.CVSS.<source>.V40Score, noms de https://github.com/aquasecurity/trivy-db) sont
+      fictifs : à ce jour, l'adaptateur Trivy officiel de Harbor ne les transmet pas ;
   GET /v2/                                                                   ping du registre ;
   GET /v2/<projet>/<dépôt>/tags/list                                         tags (repli sans WUD).
 Pagination comme Harbor : page et page_size (100 au plus), en-têtes X-Total-Count et Link.
@@ -22,6 +27,7 @@ Format du fichier (compact, développé ici au format de l'API Harbor) : voir fi
 Erreurs simulées (variable MOCK_SIMULATE, ou clé « simulate » du fichier, relue à chaque requête) :
   429          limite de requêtes atteinte ;
   500          erreur interne du serveur ;
+  403:details  droit « Artifact Addition : Read » absent du compte robot ;
   500:<dépôt>  erreur interne pour les artefacts de ce seul dépôt (« outils/wiki ») ;
   delay:<s>    attend <s> secondes avant de répondre (délai d'attente du client).
 
@@ -44,6 +50,8 @@ REPORT_MIME = 'application/vnd.security.vulnerability.report; version=1.1'
 PROJECTS = re.compile(r'^/api/v2\.0/projects/?$')
 REPOSITORIES = re.compile(r'^/api/v2\.0/projects/([^/]+)/repositories/?$')
 ARTIFACTS = re.compile(r'^/api/v2\.0/projects/([^/]+)/repositories/([^/]+)/artifacts/?$')
+DETAILS = re.compile(
+    r'^/api/v2\.0/projects/([^/]+)/repositories/([^/]+)/artifacts/([^/]+)/additions/vulnerabilities$')
 TAGS = re.compile(r'^/v2/(.+)/tags/list$')
 
 
@@ -233,6 +241,20 @@ class Handler(BaseHTTPRequestHandler):
                     item.pop('scan_overview')
                 items.append(item)
             return self.page(items, query)
+        match = DETAILS.match(path)
+        if match:
+            if simulate == '403:details':
+                return self.reply(403, {'errors': [{'code': 'FORBIDDEN', 'message': 'forbidden'}]})
+            project = by_name.get(unquote(match.group(1))) or {'repositories': {}}
+            for artifact in project['repositories'].get(unquote(unquote(match.group(2))), []):
+                if artifact['digest'] == unquote(match.group(3)) and 'vulnerabilities' in artifact:
+                    return self.reply(200, {REPORT_MIME: {
+                        'generated_at': artifact['scan']['end_time'],
+                        'scanner': {'name': 'Trivy', 'vendor': 'Aqua Security', 'version': 'v0.57.0'},
+                        'severity': artifact['vulnerabilities'][0]['severity'],
+                        'vulnerabilities': artifact['vulnerabilities'],
+                    }})
+            return self.reply(404, {'errors': [{'code': 'NOT_FOUND', 'message': 'report'}]})
         listing = TAGS.match(path)
         if listing:
             name, _, repo = listing.group(1).partition('/')

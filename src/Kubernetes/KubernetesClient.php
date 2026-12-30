@@ -34,7 +34,8 @@ use GlpiPlugin\Dockerinventory\Compat\Http;
  *   GET /api/v1/serviceaccounts (revue des droits, #90). Jamais les secrets ;
  * - GET /apis/aquasecurity.github.io/v1alpha1/{vulnerabilityreports,configauditreports,
  *   exposedsecretreports,rbacassessmentreports} : rapports de Trivy Operator (#89), par pages plus
- *   petites (TRIVY_PAGE_SIZE) car chaque rapport peut peser jusqu'à 1,5 Mio.
+ *   petites (TRIVY_PAGE_SIZE) car chaque rapport peut peser jusqu'à 1,5 Mio ;
+ * - GET /apis/metrics.k8s.io/{v1beta1,v1}/pods : consommation des pods (#93), si la connexion le demande.
  * Listes de tout le cluster (ClusterRole get/list/watch), paginées par l'API (limit, continue) : au
  * plus MAX_PAGES pages par liste, au-delà la liste est « incomplète » et rien n'en est retiré.
  *
@@ -94,6 +95,16 @@ final class KubernetesClient
         'rbacassessmentreports' => '/apis/aquasecurity.github.io/v1alpha1/rbacassessmentreports',
     ];
 
+    /**
+     * Consommation des pods (#93), donnée par metrics-server : « v1beta1 », servie par les versions
+     * installées, puis « v1 », stable depuis Kubernetes 1.37
+     * (https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/).
+     */
+    public const METRICS_RESOURCES = [
+        'podmetrics'    => '/apis/metrics.k8s.io/v1beta1/pods',
+        'podmetrics_v1' => '/apis/metrics.k8s.io/v1/pods',
+    ];
+
     /** Rapports de Trivy Operator par page : un rapport détaillé peut peser jusqu'à 1,5 Mio. */
     public const TRIVY_PAGE_SIZE = 50;
 
@@ -148,17 +159,39 @@ final class KubernetesClient
     /**
      * Chemin de l'API d'une ressource lue par le plugin (import, revue des droits, Trivy Operator).
      *
-     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES> $resource
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES>
+     *     |key-of<self::METRICS_RESOURCES> $resource
      */
     public static function pathOf(string $resource): string
     {
-        return self::RESOURCES[$resource] ?? self::RBAC_RESOURCES[$resource] ?? self::TRIVY_RESOURCES[$resource];
+        return self::RESOURCES[$resource] ?? self::RBAC_RESOURCES[$resource] ?? self::TRIVY_RESOURCES[$resource]
+            ?? self::METRICS_RESOURCES[$resource];
+    }
+
+    /**
+     * Consommation des pods de tout le cluster.
+     *
+     * @return list<array<string, mixed>>
+     * @throws KubernetesException NOT_FOUND si aucune version de l'API n'existe.
+     */
+    public function podMetrics(): array
+    {
+        try {
+            return $this->list('podmetrics')['items'];
+        } catch (KubernetesException $e) {
+            if ($e->getMessage() !== KubernetesException::NOT_FOUND) {
+                throw $e;
+            }
+        }
+
+        return $this->list('podmetrics_v1')['items'];
     }
 
     /**
      * Liste complète d'une ressource du cluster (toutes les pages).
      *
-     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES> $resource
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES>
+     *     |key-of<self::METRICS_RESOURCES> $resource
      * @return Page
      * @throws KubernetesException
      */
@@ -195,7 +228,8 @@ final class KubernetesClient
     /**
      * Le compte peut-il lister cette ressource ? Une seule requête (limit=1).
      *
-     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES> $resource
+     * @param key-of<self::RESOURCES>|key-of<self::RBAC_RESOURCES>|key-of<self::TRIVY_RESOURCES>
+     *     |key-of<self::METRICS_RESOURCES> $resource
      * @throws KubernetesException Toute erreur autre qu'un refus (403).
      */
     public function canList(string $resource): bool

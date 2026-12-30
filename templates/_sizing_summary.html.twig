@@ -1,0 +1,43 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# Résumé du dimensionnement au-dessus de la liste des services (#93). sizing : ServiceSizing::overview(),
+   null tant qu'aucune connexion ne mesure la consommation. #}
+{% if sizing %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="text-muted">
+            <i class="ti ti-arrows-minimize me-1" aria-hidden="true"></i>
+            {{ __('Réservations et consommation mesurée :', 'dockerinventory') }}
+        </span>
+        {% for row in sizing.rows %}
+            <a href="{{ row.url }}" class="btn btn-sm btn-outline-secondary" title="{{ row.info.help }}">
+                <i class="{{ row.info.icon }} me-1" aria-hidden="true"></i>{{ row.info.label }}
+                <span class="badge {{ tone.badge(row.info.color) }} ms-1">{{ row.count }}</span>
+            </a>
+        {% endfor %}
+        <a href="{{ sizing.unlimited_url }}" class="btn btn-sm btn-outline-secondary"
+           title="{{ __('Ni limite de processeur ni limite de mémoire.', 'dockerinventory') }}">
+            <i class="ti ti-shield-off me-1" aria-hidden="true"></i>{{ __('Sans limite', 'dockerinventory') }}
+            <span class="badge {{ tone.badge('secondary') }} ms-1">{{ sizing.unlimited }}</span>
+        </a>
+        {% if settings_url %}
+            <a href="{{ settings_url }}" class="btn btn-sm btn-ghost-secondary">
+                <i class="ti ti-settings me-1" aria-hidden="true"></i>{{ __('Seuils', 'dockerinventory') }}
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
