@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- Affichage des éléments liés (tickets) aligné sur les droits de GLPI.
+
 ## [0.28.0] - 2026-12-29
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

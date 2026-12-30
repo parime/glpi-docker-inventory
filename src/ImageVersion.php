@@ -397,33 +397,39 @@ class ImageVersion extends CommonDBTM
     }
 
     /**
-     * Ticket de mise à jour d'un service (lien dans l'onglet), si l'utilisateur peut voir les tickets.
+     * Ticket de mise à jour d'un service (lien dans l'onglet), si l'utilisateur peut lire ce ticket.
      *
      * @return array{id: int, name: string, status: string, is_open: bool, url: string}|null
      */
     private static function updateTicket(CommonGLPI $item): ?array
     {
-        if (!$item instanceof Service || !\Ticket::canView()) {
+        if (!$item instanceof Service) {
             return null;
         }
         $ticket = UpdateTickets::ticketFor((int) $item->getID());
+        if ($ticket === null || !(new \Ticket())->can($ticket['id'], READ)) {
+            return null;
+        }
 
-        return $ticket === null ? null : $ticket + ['url' => \Ticket::getFormURLWithID($ticket['id'])];
+        return $ticket + ['url' => \Ticket::getFormURLWithID($ticket['id'])];
     }
 
     /**
-     * Ticket de fin de support d'un service (lien dans l'onglet), si l'utilisateur peut voir les tickets.
+     * Ticket de fin de support d'un service (lien dans l'onglet), si l'utilisateur peut lire ce ticket.
      *
      * @return array{id: int, name: string, status: string, is_open: bool, url: string}|null
      */
     private static function eolTicket(CommonGLPI $item): ?array
     {
-        if (!$item instanceof Service || !\Ticket::canView()) {
+        if (!$item instanceof Service) {
             return null;
         }
         $ticket = EolTickets::ticketFor((int) $item->getID());
+        if ($ticket === null || !(new \Ticket())->can($ticket['id'], READ)) {
+            return null;
+        }
 
-        return $ticket === null ? null : $ticket + ['url' => \Ticket::getFormURLWithID($ticket['id'])];
+        return $ticket + ['url' => \Ticket::getFormURLWithID($ticket['id'])];
     }
 
     /**

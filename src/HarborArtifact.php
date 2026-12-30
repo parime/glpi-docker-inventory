@@ -523,10 +523,11 @@ class HarborArtifact extends CommonDBTM
         $managed = self::managedHosts();
         $provenance = HarborLinker::provenance($values['image'], $managed);
         $artifact = $link['artifact'] !== null ? self::present($link['artifact']) : null;
-        $ticket = null;
-        if (\Ticket::canView()) {
-            $found = VulnTickets::ticketFor((int) $service->getID());
-            $ticket = $found === null ? null : $found + ['url' => \Ticket::getFormURLWithID($found['id'])];
+        $ticket = VulnTickets::ticketFor((int) $service->getID());
+        if ($ticket !== null) {
+            $ticket = (new \Ticket())->can($ticket['id'], READ)
+                ? $ticket + ['url' => \Ticket::getFormURLWithID($ticket['id'])]
+                : null;
         }
 
         return [
