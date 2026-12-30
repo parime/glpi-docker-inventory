@@ -31,6 +31,7 @@ use GlpiPlugin\Dockerinventory\Harbor\HarborMapper;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
+use GlpiPlugin\Dockerinventory\ImageProvenance;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Kubernetes\NamespaceInventory;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
@@ -52,7 +53,8 @@ use GlpiPlugin\Dockerinventory\VolumeBackup;
 /**
  * API de lecture publique et stable (#10), pour les autres plugins (preuves de GRC Manager :
  * A.5.9, A.8.8, A.8.9, A.8.13, A.8.24, A.8.32 ; revue des accès aux plateformes, A.5.18 et A.8.2 ;
- * combinaisons à risque, #85 ; réseaux et cloisonnement Kubernetes, A.8.20 et A.8.22, #199).
+ * combinaisons à risque, #85 ; provenance et signature des images, A.5.21 et A.8.30, #76 ;
+ * réseaux et cloisonnement Kubernetes, A.8.20 et A.8.22, #199).
  * Lecture seule : aucune méthode n'écrit.
  *
  * Contrat :
@@ -238,7 +240,7 @@ final class Evidence
         if (!self::canRead()) {
             return null;
         }
-        $overview = HarborArtifact::overview('', false, '', false);
+        $overview = HarborArtifact::overview('', '', '', false);
         $entities = self::serviceEntities();
         $rows = [];
         foreach ($overview['deployed'] as $service) {
@@ -331,6 +333,70 @@ final class Evidence
             'provenance_counts' => $counts,
             'provenances'       => HarborArtifact::provenanceInfos(),
             'services_url'      => Service::getSearchURL(),
+        ];
+    }
+
+    /**
+     * Provenance des images des services actifs (#76, A.5.21 et A.8.30) : registre maîtrisé ou non, tag
+     * mobile, signature lue dans Harbor. `signature_counts` sépare les images signées, sans signature et
+     * non vérifiées ('') : une signature non lue n'est jamais comptée comme absente. `services` : ceux
+     * qui ont au moins un constat (`findings` : unmanaged, moving_tag, unsigned).
+     *
+     * @return array{images: int, provenance_counts: array<string, int>, moving_tags: int,
+     *     signature_counts: array{signed: int, unsigned: int, unverified: int},
+     *     findings: array<string, array{label: string, color: string, icon: string, help: string}>,
+     *     services: list<array{service: string, url: string, stack: string, image: string, tag: string,
+     *     digest: string, provenance: string, signature: string, signature_label: string,
+     *     findings: list<string>, entities_id: int}>, services_total: int, page_url: string}|null
+     */
+    public static function imageProvenance(int $limit = 50): ?array
+    {
+        if (!self::canRead()) {
+            return null;
+        }
+        $overview = HarborArtifact::overview('', '', '', false);
+        $found = $overview['findings'];
+        $images = count($overview['deployed']);
+        $provenances = array_fill_keys(array_keys(HarborArtifact::provenanceInfos()), 0);
+        $infos = ImageProvenance::findingInfos();
+        unset($infos[ImageProvenance::SIGNATURE_UNVERIFIED]);
+        $rows = [];
+        foreach ($overview['deployed'] as $service) {
+            $provenances[$service['provenance_code']]++;
+            $findings = array_values(array_intersect($service['findings'], array_keys($infos)));
+            if ($findings === []) {
+                continue;
+            }
+            $rows[] = [
+                'service'         => (string) $service['name'],
+                'url'             => (string) $service['url'],
+                'stack'           => (string) $service['stack_name'],
+                'image'           => (string) $service['image'],
+                'tag'             => (string) $service['tag'],
+                'digest'          => (string) $service['digest'],
+                'provenance'      => (string) $service['provenance_code'],
+                'signature'       => (string) $service['signature_code'],
+                'signature_label' => (string) $service['signature']['label'],
+                'findings'        => $findings,
+                'entities_id'     => (int) $service['entities_id'],
+            ];
+        }
+        $unsigned = $found[ImageProvenance::UNSIGNED];
+        $unverified = $found[ImageProvenance::SIGNATURE_UNVERIFIED];
+
+        return [
+            'images'            => $images,
+            'provenance_counts' => $provenances,
+            'moving_tags'       => $found[ImageProvenance::MOVING_TAG],
+            'signature_counts'  => [
+                'signed'     => $images - $unsigned - $unverified,
+                'unsigned'   => $unsigned,
+                'unverified' => $unverified,
+            ],
+            'findings'          => $infos,
+            'services'          => array_slice($rows, 0, max(0, $limit)),
+            'services_total'    => count($rows),
+            'page_url'          => HarborArtifact::getPageURL(),
         ];
     }
 

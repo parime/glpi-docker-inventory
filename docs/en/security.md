@@ -25,8 +25,8 @@ Profiles**, **Docker Inventory** tab); nothing below changes anything.
    **A.8.32** (version changes of the last 90 days).
 3. **Assets > Docker Inventory**, **Image end of support** sub-page: list the images whose branch
    is no longer maintained.
-4. **Harbor images and vulnerabilities** sub-page, "**Only outside managed registry**" filter: list
-   the images that come from no allowed registry.
+4. **Harbor images and vulnerabilities** sub-page, "**Outside managed registry**" filter: list the
+   images that come from no allowed registry; same for "**Moving tag**" and "**No signature**".
 5. Export if needed with "**Advanced search and export**" (**Image versions** sub-page), and follow
    the gaps through the plugin's tickets or through nonconformities in GRC Manager.
 
@@ -40,6 +40,7 @@ inventory evidence**" section, read live through the plugin's read API
 | --- | --- |
 | A.5.9 Inventory of information and other associated assets | Services, stacks, nodes; date of the last successful import of each connection (inventory freshness) |
 | A.8.8 Management of technical vulnerabilities | Version gaps (major, minor, patch); Harbor vulnerabilities of the deployed images; imported Trivy, Grype or Docker Scout scans, or read in the cluster (Trivy Operator) |
+| A.5.21 ICT supply chain, A.8.30 Outsourced development | `Evidence::imageProvenance()`: images per registry, with a moving tag, signed, without a signature or not checked (to be picked up by GRC Manager) |
 | A.8.9 Configuration management | Service configuration and image provenance (managed registry or not) |
 | A.8.32 Change management | Version changes of the last 90 days (other image, other tag, image rebuilt under the same tag) |
 
@@ -77,6 +78,23 @@ elsewhere is flagged "**Outside managed registry**":
 - counter and filter of the **Harbor images and vulnerabilities** sub-page;
 - alert on the service record;
 - provenance in the A.8.9 evidence of GRC Manager.
+
+### Moving tag and signature
+
+A managed registry is not enough to tell where an image comes from. The plugin also flags, in the same
+places:
+
+- the **moving tag** ("latest" or without a version number): it may point to another image tomorrow;
+- the lack of a cosign or Notation **signature**, read in Harbor (accessories of the artifact).
+
+How to read the result:
+
+- "**Signed**" means that a signature is present in Harbor for the running digest. The plugin checks
+  neither the key nor the identity of the signer: to enforce it, enable the cosign or Notation deployment
+  rule in the Harbor project;
+- "**Not checked**" is neither good nor bad: image missing from Harbor, deployed digest unknown or
+  different, image of an unsigned multi-platform index, or signature that Harbor did not recognise;
+- imported reports (Trivy, Grype, Docker Scout) do not say whether an image is signed.
 
 ## Vulnerabilities
 

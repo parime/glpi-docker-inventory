@@ -208,6 +208,7 @@ final class EvidenceApiTest extends TestCase
             'exposure'        => Evidence::exposure(1000),
             'hardening'       => Evidence::hardening(1000),
             'riskCombinations' => Evidence::riskCombinations(1000),
+            'imageProvenance' => Evidence::imageProvenance(1000),
         ];
         foreach ($results as $name => $result) {
             $this->assertIsArray($result, $name);
@@ -341,5 +342,6 @@ final class EvidenceApiTest extends TestCase
         $this->assertNull(Evidence::exposure());
         $this->assertNull(Evidence::hardening());
         $this->assertNull(Evidence::riskCombinations());
+        $this->assertNull(Evidence::imageProvenance());
     }
 }

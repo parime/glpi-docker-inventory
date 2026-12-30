@@ -120,6 +120,14 @@
                     <dd class="col-sm-9">{{ harbor.method_label }}</dd>
                     <dt class="col-sm-3">{{ __('Empreinte', 'dockerinventory') }}</dt>
                     <dd class="col-sm-9"><code>{{ artifact.digest }}</code></dd>
+                    <dt class="col-sm-3">{{ __('Signature', 'dockerinventory') }}</dt>
+                    <dd class="col-sm-9">
+                        <span class="badge {{ tone.badge(harbor.signature.color) }}">
+                            <i class="{{ harbor.signature.icon }} me-1" aria-hidden="true"></i>
+                            {{- harbor.signature.label -}}
+                        </span>
+                        <span class="text-muted small ms-1">{{ harbor.signature.help }}</span>
+                    </dd>
                     <dt class="col-sm-3">{{ __('Tags', 'dockerinventory') }}</dt>
                     <dd class="col-sm-9">
                         {% for tag in artifact.tags %}

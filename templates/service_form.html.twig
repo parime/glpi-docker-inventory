@@ -127,6 +127,12 @@
     {% endif %}
     {{ fields.readOnlyField('tag', service.tag, __('Tag (version déployée)', 'dockerinventory')) }}
     {{ fields.readOnlyField('digest', service.digest ?: '-', __('Empreinte (digest)', 'dockerinventory')) }}
+    {% if provenance %}
+        {% set provenance_html %}
+            {{ include('@dockerinventory/_provenance_badges.html.twig', {image: provenance, show_help: true}) }}
+        {% endset %}
+        {{ fields.field('provenance', provenance_html, __('Provenance de l’image', 'dockerinventory')) }}
+    {% endif %}
     {{ fields.field(
         'replicas',
         replicas_html,

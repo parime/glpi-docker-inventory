@@ -23,7 +23,7 @@
     {{ include('@dockerinventory/_page_help.html.twig', {
         page: 'harbor',
         purpose: __('Voir les vulnérabilités des images déployées, lues dans Harbor.', 'dockerinventory')
-            ~ ' ' ~ __('Repérer les images qui ne viennent pas d’un registre maîtrisé.', 'dockerinventory'),
+            ~ ' ' ~ __('Repérer les images hors registre maîtrisé, à tag mobile ou sans signature.', 'dockerinventory'),
         expected: __(
             'Filtrez par gravité ou par projet ; traitez d’abord les vulnérabilités critiques et hautes.',
             'dockerinventory'
@@ -86,21 +86,22 @@
                         </div>
                     </a>
                 {% endfor %}
-                <a href="{{ base }}&unmanaged=1"
-                   class="card card-sm text-decoration-none {{ unmanaged_only ? 'border-primary' : '' }}"
-                   style="min-width: 9rem"
-                   title="{{ __('Images qui ne viennent d’aucun registre maîtrisé.', 'dockerinventory') }}"
-                   data-bs-toggle="tooltip">
-                    <div class="card-body d-flex align-items-center gap-2 py-2">
-                        <span class="avatar avatar-sm bg-danger-lt">
-                            <i class="ti ti-world-download" aria-hidden="true"></i>
-                        </span>
-                        <div>
-                            <div class="fw-bold fs-3">{{ unmanaged_count }}</div>
-                            <div class="text-muted small">{{ __('Hors registre maîtrisé', 'dockerinventory') }}</div>
+                {% for code, info in findings %}
+                    <a href="{{ base }}&finding={{ code }}"
+                       class="card card-sm text-decoration-none {{ finding == code ? 'border-primary' : '' }}"
+                       style="min-width: 9rem" title="{{ info.help }}" data-bs-toggle="tooltip"
+                       data-dockerinventory-finding="{{ code }}">
+                        <div class="card-body d-flex align-items-center gap-2 py-2">
+                            <span class="avatar avatar-sm {{ tone.badge(info.color) }}">
+                                <i class="{{ info.icon }}" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <div class="fw-bold fs-3">{{ finding_counts[code]|default(0) }}</div>
+                                <div class="text-muted small">{{ info.label }}</div>
+                            </div>
                         </div>
-                    </div>
-                </a>
+                    </a>
+                {% endfor %}
             </div>
             <p class="text-muted small">
                 <i class="ti ti-building-warehouse me-1" aria-hidden="true"></i>
@@ -154,13 +155,13 @@
                     </select>
                 </div>
                 <div class="col-auto">
-                    <label class="form-check mb-2">
-                        <input type="checkbox" name="unmanaged" value="1" class="form-check-input"
-                               {{ unmanaged_only ? 'checked' : '' }}>
-                        <span class="form-check-label">
-                            {{- __('Seulement hors registre maîtrisé', 'dockerinventory') -}}
-                        </span>
-                    </label>
+                    <label class="form-label" for="harbor-finding">{{ __('Provenance', 'dockerinventory') }}</label>
+                    <select name="finding" id="harbor-finding" class="form-select">
+                        <option value="">{{ __('Toutes', 'dockerinventory') }}</option>
+                        {% for code, info in findings %}
+                            <option value="{{ code }}" {{ finding == code ? 'selected' : '' }}>{{ info.label }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-primary">
@@ -202,13 +203,19 @@
                                             </div>
                                         {% endif %}
                                     </td>
-                                    <td><code>{{ row.image }}{% if row.tag %}:{{ row.tag }}{% endif %}</code></td>
                                     <td>
-                                        <span class="badge {{ tone.badge(row.provenance.color) }} text-nowrap"
-                                              title="{{ row.provenance.help }}" data-bs-toggle="tooltip">
-                                            <i class="{{ row.provenance.icon }} me-1" aria-hidden="true"></i>
-                                            {{ row.provenance.label }}
-                                        </span>
+                                        <code>{{ row.image }}{% if row.tag %}:{{ row.tag }}{% endif %}</code>
+                                        <div class="text-muted small">
+                                            {{ __('Empreinte', 'dockerinventory') }} :
+                                            {% if row.digest %}
+                                                <code title="{{ row.digest }}">{{ row.short_digest }}</code>
+                                            {% else %}
+                                                {{ __('inconnue', 'dockerinventory') }}
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {{ include('@dockerinventory/_provenance_badges.html.twig', {image: row}) }}
                                     </td>
                                     <td>
                                         {% if row.artifact %}
@@ -292,7 +299,16 @@
                                             </span>
                                         {% endfor %}
                                     </td>
-                                    <td><code title="{{ artifact.digest }}">{{ artifact.short_digest }}</code></td>
+                                    <td>
+                                        <code title="{{ artifact.digest }}">{{ artifact.short_digest }}</code>
+                                        <div>
+                                            <span class="badge {{ tone.badge(artifact.signature.color) }}"
+                                                  title="{{ artifact.signature.help }}" data-bs-toggle="tooltip">
+                                                <i class="{{ artifact.signature.icon }} me-1" aria-hidden="true"></i>
+                                                {{- artifact.signature.label -}}
+                                            </span>
+                                        </div>
+                                    </td>
                                     <td>{{ artifact.push_time ? artifact.push_time|formatted_datetime : '-' }}</td>
                                     <td class="text-nowrap">{{ artifact.size ?: '-' }}</td>
                                     <td>

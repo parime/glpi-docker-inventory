@@ -3481,10 +3481,6 @@ msgid "Voir les vulnérabilités des images déployées, lues dans Harbor."
 msgstr ""
 
 #: templates/harbor_images.html.twig
-msgid "Repérer les images qui ne viennent pas d’un registre maîtrisé."
-msgstr ""
-
-#: templates/harbor_images.html.twig
 msgid ""
 "Filtrez par gravité ou par projet ; traitez d’abord les vulnérabilités "
 "critiques et hautes."
@@ -3552,10 +3548,6 @@ msgstr ""
 
 #: templates/harbor_images.html.twig
 msgid "Seulement ceux déployés"
-msgstr ""
-
-#: templates/harbor_images.html.twig
-msgid "Seulement hors registre maîtrisé"
 msgstr ""
 
 #: templates/harbor_images.html.twig
@@ -7346,7 +7338,9 @@ msgid_plural "%d services"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour voir quoi corriger."
+msgid ""
+"De A (rien à signaler) à F (à traiter en premier). Ouvrez un service pour "
+"voir quoi corriger."
 msgstr ""
 
 msgid "« Non évalué » : il manque des données, ce n’est ni bon ni mauvais."
@@ -7405,32 +7399,46 @@ msgstr ""
 msgid "Seuls les services actifs que vous pouvez lire comptent."
 msgstr ""
 
-msgid "Choisir ce qui compte dans le score de santé, de A à F, des services et des applications."
+msgid ""
+"Choisir ce qui compte dans le score de santé, de A à F, des services et des "
+"applications."
 msgstr ""
 
-msgid "Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si vos priorités diffèrent."
+msgid ""
+"Les valeurs par défaut conviennent à la plupart des parcs ; changez-les si "
+"vos priorités diffèrent."
 msgstr ""
 
-msgid "Notes : Parc > Inventaire Docker > Services, et onglet Services des applications."
+msgid ""
+"Notes : Parc > Inventaire Docker > Services, et onglet Services des "
+"applications."
 msgstr ""
 
 msgid "Comment la note est calculée"
 msgstr ""
 
-msgid "Un service part de 100 et perd des points pour chaque problème, selon le poids du critère."
+msgid ""
+"Un service part de 100 et perd des points pour chaque problème, selon le "
+"poids du critère."
 msgstr ""
 
-msgid "Un critère sans donnée sort du calcul ; s’il en manque trop, le service n’est pas évalué."
+msgid ""
+"Un critère sans donnée sort du calcul ; s’il en manque trop, le service "
+"n’est pas évalué."
 msgstr ""
 
 #, php-format
-msgid "Une analyse de plus de %d jours ne compte que si elle montre une faille grave."
+msgid ""
+"Une analyse de plus de %d jours ne compte que si elle montre une faille "
+"grave."
 msgstr ""
 
 msgid "Une application a la note de son service le moins bien noté."
 msgstr ""
 
-msgid "Seules les données déjà relevées par le plugin servent : aucun appel extérieur."
+msgid ""
+"Seules les données déjà relevées par le plugin servent : aucun appel "
+"extérieur."
 msgstr ""
 
 msgid "Poids des critères"
@@ -7457,7 +7465,8 @@ msgstr ""
 msgid "Note %s"
 msgstr ""
 
-msgid "Part minimale des critères connus pour noter, en pourcentage du poids total"
+msgid ""
+"Part minimale des critères connus pour noter, en pourcentage du poids total"
 msgstr ""
 
 msgid "Revenir aux valeurs par défaut"
@@ -7466,16 +7475,22 @@ msgstr ""
 msgid "Non évalué"
 msgstr ""
 
-msgid "Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E."
+msgid ""
+"Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, "
+"seuils décroissants de A à E."
 msgstr ""
 
 msgid "Poids et seuils"
 msgstr ""
 
-msgid "Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans Harbor."
+msgid ""
+"Importer une analyse récente de l’image (Trivy, Grype...) ou la lire dans "
+"Harbor."
 msgstr ""
 
-msgid "Demander à l’administrateur de vérifier les réglages de fin de support du plugin."
+msgid ""
+"Demander à l’administrateur de vérifier les réglages de fin de support du "
+"plugin."
 msgstr ""
 
 msgid "Écart de version"
@@ -7484,7 +7499,9 @@ msgstr ""
 msgid "Prévoir la mise à jour vers la dernière version publiée."
 msgstr ""
 
-msgid "Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la liste des services)."
+msgid ""
+"Lire What’s Up Docker ou vérifier les registres (bloc « Sources » de la "
+"liste des services)."
 msgstr ""
 
 msgid "Copier l’image dans un registre maîtrisé et la déployer de là."
@@ -7518,7 +7535,8 @@ msgid "Aucune analyse réussie pour cette image."
 msgstr ""
 
 #, php-format
-msgid "Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
+msgid ""
+"Analyse de plus de %d jours sans faille grave : trop ancienne pour compter."
 msgstr ""
 
 msgid "Tag non transmis par la source."
@@ -7527,11 +7545,94 @@ msgstr ""
 msgid "Limitée à B : pas d’analyse de vulnérabilités récente"
 msgstr ""
 
-msgid "Note limitée à B : sans analyse récente de l’image, une faille peut passer inaperçue."
+msgid ""
+"Note limitée à B : sans analyse récente de l’image, une faille peut passer "
+"inaperçue."
 msgstr ""
 
-msgid "Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
+msgid ""
+"Importez une analyse récente ou lisez-la dans Harbor pour lever cette limite."
 msgstr ""
 
-msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+msgid ""
+"Sans analyse récente, la note est au mieux B (sauf si le poids des "
+"vulnérabilités est 0)."
+msgstr ""
+
+#: src/ImageProvenance.php:94
+msgid ""
+"Ce tag peut désigner une autre image demain : déployer un numéro de version "
+"précis."
+msgstr ""
+
+#: src/ImageProvenance.php:107
+msgid "Sans signature"
+msgstr ""
+
+#: src/ImageProvenance.php:111
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr ""
+
+#: src/ImageProvenance.php:123
+#, php-format
+msgid "Signée (%s)"
+msgstr ""
+
+#: src/ImageProvenance.php:127
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr ""
+
+#: src/ImageProvenance.php:134
+msgid "Signature : non vérifié"
+msgstr ""
+
+#: src/ImageProvenance.php:139
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr ""
+
+#: src/ImageProvenance.php:143
+msgid ""
+"Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est "
+"celle de Harbor."
+msgstr ""
+
+#: src/ImageProvenance.php:147
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr ""
+
+#: src/ImageProvenance.php:151
+msgid ""
+"Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne "
+"ou format inconnu."
+msgstr ""
+
+#: src/ImageProvenance.php:170
+msgid "Tag mobile"
+msgstr ""
+
+#: src/ImageProvenance.php:173
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr ""
+
+#: src/ImageProvenance.php:178
+msgid ""
+"Images dont la signature n’a pas pu être lue : ce n’est pas un défaut "
+"constaté."
+msgstr ""
+
+#: templates/_harbor_service.html.twig
+msgid "Signature"
+msgstr ""
+
+#: templates/harbor_images.html.twig
+msgid ""
+"Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr ""
+
+#: templates/harbor_images.html.twig
+msgid "inconnue"
+msgstr ""
+
+#: templates/service_form.html.twig
+msgid "Provenance de l’image"
 msgstr ""

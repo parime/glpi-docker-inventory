@@ -11,7 +11,7 @@
       "repositories": {
         "wiki": [
           {
-            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "accessories": ["signature.cosign"],
             "tags": ["3.2.0", "3.2"],
             "push_time": "2026-11-02T09:15:00.000Z",
             "created": "2026-10-30T14:00:00.000Z",
@@ -72,7 +72,7 @@
       "repositories": {
         "api": [
           {
-            "digest": "sha256:a190a190a190a190a190a190a190a190a190a190a190a190a190a190a190a190",
+            "digest": "sha256:a190a190a190a190a190a190a190a190a190a190a190a190a190a190a190a190", "accessories": ["signature.notation"],
             "tags": ["1.9.0"],
             "push_time": "2026-10-05T11:00:00.000Z",
             "size": 98000000,

@@ -100,7 +100,12 @@ final class HarborFixture
             $artifacts = $project['repositories'][rawurldecode(rawurldecode($m[2]))]
                 ?? throw new \RuntimeException('HTTP 404 returned');
 
-            return $slice(array_map(self::expand(...), $artifacts));
+            $withAccessory = ($query['with_accessory'] ?? '') === 'true';
+
+            return $slice(array_map(
+                static fn (array $artifact): array => self::expand($artifact, $withAccessory),
+                $artifacts
+            ));
         }
 
         throw new \RuntimeException('HTTP 404 returned for "' . $path . '".');
@@ -140,7 +145,7 @@ final class HarborFixture
      * @param array<string, mixed> $artifact
      * @return array<string, mixed>
      */
-    private static function expand(array $artifact): array
+    private static function expand(array $artifact, bool $withAccessory): array
     {
         $scan = $artifact['scan'] ?? null;
         $overview = null;
@@ -175,6 +180,14 @@ final class HarborFixture
                 $artifact['children'] ?? []
             ),
             'scan_overview' => $overview,
+            // Accessoires (#76) : null sans accessoire ou sans with_accessory, comme Harbor.
+            'accessories'   => $withAccessory && isset($artifact['accessories']) ? array_map(
+                static fn (string $type): array => [
+                    'type'                    => $type,
+                    'subject_artifact_digest' => $artifact['digest'],
+                ],
+                $artifact['accessories']
+            ) : null,
             // Date de construction de l'image (#91) : « created » de la configuration, recopié par Harbor.
             'extra_attrs'   => ['architecture' => 'amd64', 'os' => 'linux']
                 + (isset($artifact['created']) ? ['created' => $artifact['created']] : []),

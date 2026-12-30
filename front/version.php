@@ -30,6 +30,7 @@ use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\HardeningException;
+use GlpiPlugin\Dockerinventory\ImageProvenance;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Kubernetes\NamespaceInventory;
@@ -328,11 +329,16 @@ if ($view === Menu::TAB_HARBOR) {
     if (!in_array($severity, $known, true)) {
         $severity = '';
     }
-    $unmanagedOnly = !empty($_GET['unmanaged']);
+    // Constat de provenance (#76) ; « unmanaged=1 » : ancienne adresse du filtre, gardée.
+    $findingInfos = ImageProvenance::findingInfos();
+    $finding = (string) ($_GET['finding'] ?? (empty($_GET['unmanaged']) ? '' : ImageProvenance::UNMANAGED));
+    if (!isset($findingInfos[$finding])) {
+        $finding = '';
+    }
     $project = (string) ($_GET['project'] ?? '');
     // Artefacts : par défaut, seulement ceux qui tournent (un dépôt peut en compter des centaines).
     $deployedOnly = ($_GET['artifacts'] ?? 'deployed') !== 'all';
-    $data = HarborArtifact::overview($severity, $unmanagedOnly, $project, $deployedOnly);
+    $data = HarborArtifact::overview($severity, $finding, $project, $deployedOnly);
     if (!in_array($project, $data['projects'], true)) {
         $project = '';
     }
@@ -344,14 +350,15 @@ if ($view === Menu::TAB_HARBOR) {
         'counts'         => $data['counts'],
         'deployed_counts' => $data['deployed_counts'],
         'projects'       => $data['projects'],
-        'unmanaged_count' => $data['unmanaged'],
+        'findings'       => $findingInfos,
+        'finding_counts' => $data['findings'],
+        'finding'        => $finding,
         'managed_hosts'  => $data['managed_hosts'],
         'managed_hidden' => $data['managed_hidden'],
         'severities'     => HarborArtifact::severityInfos(),
         'severity'       => $severity,
         'critical_high'  => HarborArtifact::FILTER_CRITICAL_HIGH,
         'unknown_filter' => HarborArtifact::FILTER_UNKNOWN,
-        'unmanaged_only' => $unmanagedOnly,
         'project'        => $project,
         'deployed_only'  => $deployedOnly,
         'has_harbor'     => $hasHarbor,

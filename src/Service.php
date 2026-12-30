@@ -278,12 +278,24 @@ class Service extends ServiceBase
         $this->initForm($ID, $options);
         // #83 : score de santé et ce qui fait perdre des points ; aucun pour un service retiré.
         $score = ServiceScore::forServices([(int) $ID => $this->fields])[(int) $ID] ?? null;
+        $image = [
+            'image'       => (string) $this->fields['image'],
+            'tag'         => (string) $this->fields['tag'],
+            'digest'      => (string) $this->fields['digest'],
+            'entities_id' => (int) $this->fields['entities_id'],
+        ];
         TemplateRenderer::getInstance()->display('@dockerinventory/service_form.html.twig', [
             'item'      => $this,
             'params'    => ['canedit' => false] + $options,
             'service'   => self::present($this->fields),
             'appliance' => self::applianceLink((int) $this->fields['appliances_id']),
             'nodes'     => $this->getNodes(),
+            // #76 : registre, tag mobile et signature de l'image.
+            'provenance' => $image['image'] !== '' ? ImageProvenance::present(
+                $image,
+                HarborArtifact::linkService($image),
+                HarborArtifact::managedHosts()
+            ) : null,
             'score'     => $score !== null ? ServiceScore::present($score) : null,
             // #85 : badge « combinaison à risque » sur la fiche, détail dans l'onglet Exposition.
             'combinations' => RiskCombination::forServices([(int) $ID => $this->fields])[(int) $ID] ?? [],

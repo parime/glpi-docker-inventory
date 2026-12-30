@@ -950,10 +950,6 @@ msgstr "Artefatos listados"
 msgid "Seulement ceux déployés"
 msgstr "Somente os implantados"
 
-#: templates/harbor_images.html.twig
-msgid "Seulement hors registre maîtrisé"
-msgstr "Somente fora do registro gerenciado"
-
 #: templates/harbor_images.html.twig templates/versions.html.twig
 msgid "Filtrer"
 msgstr "Filtrar"
@@ -2834,9 +2830,6 @@ msgstr "O plugin não atualiza nada sozinho."
 
 msgid "Voir les vulnérabilités des images déployées, lues dans Harbor."
 msgstr "Ver as vulnerabilidades das imagens implantadas, lidas no Harbor."
-
-msgid "Repérer les images qui ne viennent pas d’un registre maîtrisé."
-msgstr "Identificar as imagens que não vêm de um registro gerenciado."
 
 msgid ""
 "Filtrez par gravité ou par projet ; traitez d’abord les vulnérabilités "
@@ -7134,3 +7127,55 @@ msgstr "Importe uma análise recente ou leia-a no Harbor para remover este limit
 
 msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
 msgstr "Sem uma análise recente, a nota é no máximo B (exceto se o peso das vulnerabilidades for 0)."
+
+msgid "Sans signature"
+msgstr "Sem assinatura"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr "O Harbor não conhece nenhuma assinatura cosign ou Notation para esta imagem."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Assinada (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Assinatura presente no Harbor. O plugin não verifica quem assinou."
+
+msgid "Signature : non vérifié"
+msgstr "Assinatura: não verificado"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Imagem ausente do Harbor: sua assinatura não foi lida."
+
+msgid "Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est celle de Harbor."
+msgstr "Digest implantado desconhecido: nada prova que a imagem em execução seja a do Harbor."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "A imagem em execução não tem o mesmo digest que a do Harbor."
+
+msgid "Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne ou format inconnu."
+msgstr "O Harbor não deu informação segura: leitura pendente, versão antiga ou formato desconhecido."
+
+msgid "Ce tag peut désigner une autre image demain : déployer un numéro de version précis."
+msgstr "Este tag pode designar outra imagem amanhã: implantar um número de versão preciso."
+
+msgid "Tag mobile"
+msgstr "Tag móvel"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr "Imagens implantadas por “latest” ou por um tag sem número de versão."
+
+msgid "Images dont la signature n’a pas pu être lue : ce n’est pas un défaut constaté."
+msgstr "Imagens cuja assinatura não pôde ser lida: não é um defeito constatado."
+
+msgid "Provenance de l’image"
+msgstr "Procedência da imagem"
+
+msgid "Signature"
+msgstr "Assinatura"
+
+msgid "inconnue"
+msgstr "desconhecido"
+
+msgid "Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr "Identificar as imagens fora do registro gerenciado, com tag móvel ou sem assinatura."

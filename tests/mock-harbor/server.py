@@ -5,7 +5,7 @@ requête (on peut donc pousser un nouvel artefact ou changer une analyse pendant
   GET /api/v2.0/projects?page=&page_size=                                   projets visibles ;
   GET /api/v2.0/projects/<projet>/repositories?page=&page_size=              dépôts d'un projet ;
   GET /api/v2.0/projects/<projet>/repositories/<dépôt>/artifacts?...         artefacts, tags et
-      résumé d'analyse (with_scan_overview=true) ; nom de dépôt encodé deux fois (a%252Fb) ;
+      résumé d'analyse (with_scan_overview=true), accessoires (with_accessory=true) ; nom de dépôt encodé deux fois (a%252Fb) ;
   GET /v2/                                                                   ping du registre ;
   GET /v2/<projet>/<dépôt>/tags/list                                         tags (repli sans WUD).
 Pagination comme Harbor : page et page_size (100 au plus), en-têtes X-Total-Count et Link.
@@ -78,7 +78,23 @@ def scan_overview(scan):
     return {REPORT_MIME: report}
 
 
-def expand_artifact(index, repository_id, artifact):
+def accessories_of(artifact, repository):
+    """Accessoires (définition Accessory du swagger de Harbor) ; null quand il n'y en a pas, comme Harbor."""
+    return [{
+        'id': i + 1,
+        'artifact_id': 9000 + i,
+        'subject_artifact_id': 0,
+        'subject_artifact_digest': artifact['digest'],
+        'subject_artifact_repo': repository,
+        'size': 1234,
+        'digest': 'sha256:' + format(9000 + i, '064x'),
+        'type': kind,
+        'icon': '',
+        'creation_time': artifact.get('push_time', ''),
+    } for i, kind in enumerate(artifact.get('accessories', []))] or None
+
+
+def expand_artifact(index, repository_id, artifact, accessories):
     return {
         'id': index,
         'type': 'IMAGE',
@@ -96,6 +112,7 @@ def expand_artifact(index, repository_id, artifact):
         'references': [{'child_digest': d, 'platform': {'architecture': 'arm64', 'os': 'linux'}}
                        for d in artifact.get('children', [])] or None,
         'scan_overview': scan_overview(artifact.get('scan')),
+        'accessories': accessories,
         # architecture et os : inconnus du plugin, ignorés ; created : date de construction (#91).
         'extra_attrs': {'architecture': 'amd64', 'os': 'linux',
                         **({'created': artifact['created']} if artifact.get('created') else {})},
@@ -207,9 +224,11 @@ class Handler(BaseHTTPRequestHandler):
             if simulate == '500:' + project['name'] + '/' + repo:
                 return self.reply(500, {'errors': [{'code': 'UNKNOWN', 'message': 'simulated'}]})
             with_scan = (query.get('with_scan_overview') or ['false'])[0] == 'true'
+            with_accessory = (query.get('with_accessory') or ['true'])[0] == 'true'
             items = []
             for i, artifact in enumerate(project['repositories'][repo]):
-                item = expand_artifact(i + 1, project['project_id'] * 100, artifact)
+                accessories = accessories_of(artifact, project['name'] + '/' + repo) if with_accessory else None
+                item = expand_artifact(i + 1, project['project_id'] * 100, artifact, accessories)
                 if not with_scan:
                     item.pop('scan_overview')
                 items.append(item)

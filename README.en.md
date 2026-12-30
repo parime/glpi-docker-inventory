@@ -55,7 +55,7 @@ replicas or version.
 | WUD | Watched containers: local tag and digest, latest version, kind of gap | Deployed version, latest version, gap (patch, minor, major, digest only, not trackable) per service; containers without a service listed separately |
 | Registries (without WUD) | Docker Hub and Harbor v2 API | Same version table, computed by the plugin |
 | Lifecycles (endoflife.date, disabled by default) | End-of-support dates of the image products (explicit mapping) | End of support, soon, maintained or unknown per service; also for the platform (Kubernetes, kubelets, runtime, Docker Engine), with version skew and removed APIs; optional end-of-support tickets |
-| Harbor | Projects, repositories, artifacts, vulnerability scan overview | Vulnerabilities per image, images outside the managed registry flagged |
+| Harbor | Projects, repositories, artifacts, vulnerability scan overview, cosign and Notation signatures | Vulnerabilities per image; images outside the managed registry, with a moving tag or without a signature flagged |
 | Kubernetes | Namespaces, Deployments, StatefulSets, DaemonSets and CronJobs (image, tag, digest, ready and desired replicas, state), nodes, NodePort and LoadBalancer services, ingresses, network policies and Pod Security levels | Namespace = native Appliance; Service record per container; nodes linked to computers (name or IP address); same versions and Harbor vulnerabilities |
 | Traefik (read on click) | Traefik API: applied HTTP and TCP routes, entry points, services, middlewares | Routes compared with labels (matching, different, outside labels, declared but not applied); findings: exposed dashboard, public route without TLS or security headers, administration without authentication |
 | GLPI agent inventory (no connection) | Docker containers the GLPI agent already reported as virtual machines of type "docker" (name, identifier, state) | Host linked to the computer, Service record per container, containers already known from another source not duplicated; computers created for containers reported with the native import rule that avoids it; no image or version (not kept by GLPI) |
@@ -166,7 +166,7 @@ API, what the auditor can check).
    critical or high vulnerabilities.
 3. **Assets > Docker Inventory**, **Image end of support** sub-page: images whose branch is no
    longer maintained.
-4. **Harbor images and vulnerabilities** sub-page, "**Only outside managed registry**" filter:
+4. **Harbor images and vulnerabilities** sub-page, "**Outside managed registry**" filter:
    images from a registry that is not allowed.
 5. **Exposure** sub-page: published ports, Traefik routes and ingresses; "Exposed on the Internet"
    filter and, with GRC Manager, "No documented flow" (**Suggest the flow** button towards the flow

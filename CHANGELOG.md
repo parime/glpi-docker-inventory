@@ -14,6 +14,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
   **Services**. Une donnée absente sort du calcul ; sans données suffisantes, « Non évalué », jamais A.
   Sans analyse de vulnérabilités récente, la note est au mieux B, et la fiche dit pourquoi.
   Poids et seuils réglables depuis la configuration (bouton **Score de santé**).
+- **Provenance et signature des images** (#76). Fiche du service et sous-page **Images Harbor et
+  vulnérabilités** : image hors registre maîtrisé, tag mobile (« latest » ou sans numéro de version),
+  empreinte déployée, et signature cosign ou Notation lue dans Harbor (accessoires des artefacts, mêmes
+  droits du compte robot). Compteurs et filtre par constat. Une signature qui n'a pas pu être lue, ou une
+  image dont l'empreinte n'est pas celle de Harbor, est « non vérifiée », jamais « sans signature ». Preuve
+  `Evidence::imageProvenance()` (A.5.21, A.8.30).
 
 ## [0.28.2] - 2026-12-30
 

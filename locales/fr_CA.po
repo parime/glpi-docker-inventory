@@ -952,10 +952,6 @@ msgstr "Artefacts listés"
 msgid "Seulement ceux déployés"
 msgstr "Seulement ceux déployés"
 
-#: templates/harbor_images.html.twig
-msgid "Seulement hors registre maîtrisé"
-msgstr "Seulement hors registre maîtrisé"
-
 #: templates/harbor_images.html.twig templates/versions.html.twig
 msgid "Filtrer"
 msgstr "Filtrer"
@@ -2838,9 +2834,6 @@ msgstr "Le plugin ne met rien à jour lui-même."
 
 msgid "Voir les vulnérabilités des images déployées, lues dans Harbor."
 msgstr "Voir les vulnérabilités des images déployées, lues dans Harbor."
-
-msgid "Repérer les images qui ne viennent pas d’un registre maîtrisé."
-msgstr "Repérer les images qui ne viennent pas d’un registre maîtrisé."
 
 msgid ""
 "Filtrez par gravité ou par projet ; traitez d’abord les vulnérabilités "
@@ -7166,3 +7159,55 @@ msgstr "Importez une analyse récente ou lisez-la dans Harbor pour lever cette l
 
 msgid "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
 msgstr "Sans analyse récente, la note est au mieux B (sauf si le poids des vulnérabilités est 0)."
+
+msgid "Sans signature"
+msgstr "Sans signature"
+
+msgid "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+msgstr "Harbor ne connaît aucune signature cosign ou Notation pour cette image."
+
+#, php-format
+msgid "Signée (%s)"
+msgstr "Signée (%s)"
+
+msgid "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+msgstr "Signature présente dans Harbor. Le plugin ne contrôle pas qui a signé."
+
+msgid "Signature : non vérifié"
+msgstr "Signature : non vérifié"
+
+msgid "Image absente de Harbor : sa signature n’a pas été lue."
+msgstr "Image absente de Harbor : sa signature n’a pas été lue."
+
+msgid "Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est celle de Harbor."
+msgstr "Empreinte déployée inconnue : rien ne prouve que l’image qui tourne est celle de Harbor."
+
+msgid "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+msgstr "L’image qui tourne n’a pas la même empreinte que celle de Harbor."
+
+msgid "Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne ou format inconnu."
+msgstr "Harbor n’a pas donné d’information sûre : lecture à venir, version ancienne ou format inconnu."
+
+msgid "Ce tag peut désigner une autre image demain : déployer un numéro de version précis."
+msgstr "Ce tag peut désigner une autre image demain : déployer un numéro de version précis."
+
+msgid "Tag mobile"
+msgstr "Tag mobile"
+
+msgid "Images déployées par « latest » ou un tag sans numéro de version."
+msgstr "Images déployées par « latest » ou un tag sans numéro de version."
+
+msgid "Images dont la signature n’a pas pu être lue : ce n’est pas un défaut constaté."
+msgstr "Images dont la signature n’a pas pu être lue : ce n’est pas un défaut constaté."
+
+msgid "Provenance de l’image"
+msgstr "Provenance de l’image"
+
+msgid "Signature"
+msgstr "Signature"
+
+msgid "inconnue"
+msgstr "inconnue"
+
+msgid "Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
+msgstr "Repérer les images hors registre maîtrisé, à tag mobile ou sans signature."
