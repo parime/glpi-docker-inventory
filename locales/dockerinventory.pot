@@ -8724,3 +8724,92 @@ msgstr ""
 
 msgid "Ponts réseau"
 msgstr ""
+
+#, php-format
+msgid "Dépôt de charts refusé : %s. Une adresse HTTPS sans identifiants par ligne."
+msgstr ""
+
+#, php-format
+msgid "Dépôts de charts : %d au plus par connexion."
+msgstr ""
+
+msgid "Dépôt de charts : fichier index.yaml introuvable (404)."
+msgstr ""
+
+msgid "Dépôt de charts : accès refusé (401 ou 403) ; seuls les dépôts sans mot de passe sont lus."
+msgstr ""
+
+msgid "Dépôt de charts : redirection non suivie ; indiquer l’adresse finale du dépôt."
+msgstr ""
+
+msgid "Dépôt de charts : réseau privé refusé par GLPI (contexte HelmContext à autoriser)."
+msgstr ""
+
+msgid "Dépôt de charts : certificat non reconnu par les autorités du système."
+msgstr ""
+
+msgid "Dépôt de charts : index trop volumineux, non lu."
+msgstr ""
+
+msgid "Dépôt de charts : contenu d’index.yaml inattendu."
+msgstr ""
+
+msgid "Dépôt de charts injoignable (réseau, nom, délai...)."
+msgstr ""
+
+msgid "Le chart ne donne pas sa version dans l’étiquette helm.sh/chart."
+msgstr ""
+
+msgid "Un dépôt de charts n’a pas pu être lu : nouvel essai au prochain import."
+msgstr ""
+
+msgid "Aucun des dépôts indiqués ne publie cette version de ce chart."
+msgstr ""
+
+msgid "Aucun dépôt de charts indiqué sur la connexion, ou import à venir."
+msgstr ""
+
+msgid "Aucune release Helm trouvée au dernier import."
+msgstr ""
+
+msgid "Chart"
+msgstr ""
+
+msgid "Charts déployés par Helm, reconnus par les étiquettes des objets Kubernetes : une ligne par chart."
+msgstr ""
+
+msgid "La révision n’est que dans les Secrets de Helm, jamais lus ici : ils peuvent contenir des mots de passe."
+msgstr ""
+
+msgid "Non disponible"
+msgstr ""
+
+msgid "Non indiqué"
+msgstr ""
+
+msgid "Non indiquée"
+msgstr ""
+
+msgid "Release"
+msgstr ""
+
+msgid "Releases Helm"
+msgstr ""
+
+msgid "Révision"
+msgstr ""
+
+msgid "vue le"
+msgstr ""
+
+msgid "Dépôts de charts Helm"
+msgstr ""
+
+msgid "Facultatif : une adresse HTTPS par ligne (https://charts.exemple.test/stable)."
+msgstr ""
+
+msgid "GLPI y lit index.yaml une fois par jour, sans rien envoyer, pour comparer les versions."
+msgstr ""
+
+msgid "Releases Helm à mettre à jour"
+msgstr ""

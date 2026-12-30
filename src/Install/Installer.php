@@ -72,6 +72,7 @@ final class Installer
         'glpi_plugin_dockerinventory_eoltickets',
         'glpi_plugin_dockerinventory_apimigrations',
         'glpi_plugin_dockerinventory_k8snamespaces',
+        'glpi_plugin_dockerinventory_helmreleases',
         'glpi_plugin_dockerinventory_platformtickets',
         'glpi_plugin_dockerinventory_harborprojects',
         'glpi_plugin_dockerinventory_harborartifacts',
@@ -538,6 +539,23 @@ final class Installer
                 `uncovered_egress` mediumtext,
                 `date_mod` timestamp NULL DEFAULT NULL,
                 PRIMARY KEY (`id`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`)",
+            // Releases Helm (#88) : une ligne par release et par chart, comparée aux dépôts de charts.
+            'glpi_plugin_dockerinventory_helmreleases' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `name` varchar(255) NOT NULL DEFAULT '',
+                `namespace` varchar(255) NOT NULL DEFAULT '',
+                `chart` varchar(255) NOT NULL DEFAULT '',
+                `chart_version` varchar(255) NOT NULL DEFAULT '',
+                `app_version` varchar(255) NOT NULL DEFAULT '',
+                `latest_version` varchar(255) NOT NULL DEFAULT '',
+                `repository` varchar(255) NOT NULL DEFAULT '',
+                `check_status` varchar(16) NOT NULL DEFAULT '',
+                `date_check` timestamp NULL DEFAULT NULL,
+                `last_seen` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `name` (`name`),
                 KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`)",
             // Ticket de la plateforme suivi pour chaque connexion (#201), et ce qu'il décrit.
             'glpi_plugin_dockerinventory_platformtickets' => "
@@ -1031,6 +1049,8 @@ final class Installer
         ]);
         // 0.32.0 => modèles de conteneurs de Proxmox VE (#82), lus au prochain import.
         $migration->addField($table, 'pve_templates', 'text', ['after' => 'k8s_server_version']);
+        // 0.33.0 => dépôts de charts Helm (#88), aucun par défaut.
+        $migration->addField($table, 'helm_repositories', 'text', ['after' => 'pve_templates']);
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
         $migration->addKey($table, 'type');

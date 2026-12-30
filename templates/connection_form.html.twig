@@ -197,6 +197,21 @@
                 'dockerinventory'
             ) ~ ' ' ~ __('Trivy Operator doit déjà tourner dans le cluster.', 'dockerinventory'),
         }) }}
+        {# Dépôts de charts Helm (#88) : seul appel sortant de la comparaison, aucun par défaut. #}
+        {{ fields.textareaField(
+            'helm_repositories',
+            item.fields['helm_repositories'] ?? '',
+            __('Dépôts de charts Helm', 'dockerinventory'),
+            {
+                helper: __(
+                    'Facultatif : une adresse HTTPS par ligne (https://charts.exemple.test/stable).',
+                    'dockerinventory'
+                ) ~ ' ' ~ __(
+                    'GLPI y lit index.yaml une fois par jour, sans rien envoyer, pour comparer les versions.',
+                    'dockerinventory'
+                ),
+            }
+        ) }}
         {{ fields.dropdownField(
             'ApplianceEnvironment',
             'applianceenvironments_id',

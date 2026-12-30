@@ -27,6 +27,9 @@ use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
 use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
+use GlpiPlugin\Dockerinventory\Helm\ChartRepository;
+use GlpiPlugin\Dockerinventory\Helm\HelmException;
+use GlpiPlugin\Dockerinventory\Helm\HelmInventory;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesClient;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesException;
@@ -555,8 +558,12 @@ class Connection extends ConnectionBase
                 // Rapports de Trivy Operator lus à chaque import automatique (#89).
                 $input['k8s_trivy_operator'] = (int) (bool) $input['k8s_trivy_operator'];
             }
+            $input = $this->prepareHelmRepositories($input);
+            if ($input === false) {
+                return false;
+            }
         } else {
-            unset($input['k8s_excluded_namespaces'], $input['k8s_trivy_operator']);
+            unset($input['k8s_excluded_namespaces'], $input['k8s_trivy_operator'], $input['helm_repositories']);
         }
         if ($type === self::TYPE_AGENT) {
             // Lecture dans la base de GLPI : ni adresse, ni compte, ni secret.
@@ -637,6 +644,39 @@ class Connection extends ConnectionBase
         unset($input['last_rbac_date'], $input['last_rbac_status'], $input['last_rbac_report']);
         unset($input['pve_templates']);
         unset($input['last_trivy_date'], $input['last_trivy_status'], $input['last_trivy_report']);
+
+        return $input;
+    }
+
+    /**
+     * Dépôts de charts Helm (#88), une adresse HTTPS par ligne ; vide : aucune comparaison.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>|false
+     */
+    private function prepareHelmRepositories(array $input): array|false
+    {
+        if (!array_key_exists('helm_repositories', $input)) {
+            return $input;
+        }
+        $urls = ChartRepository::urls((string) $input['helm_repositories']);
+        $invalid = ChartRepository::invalid($urls);
+        $error = match (true) {
+            $invalid !== null => sprintf(
+                __('Dépôt de charts refusé : %s. Une adresse HTTPS sans identifiants par ligne.', 'dockerinventory'),
+                $invalid
+            ),
+            count($urls) > ChartRepository::MAX_REPOSITORIES => sprintf(
+                __('Dépôts de charts : %d au plus par connexion.', 'dockerinventory'),
+                ChartRepository::MAX_REPOSITORIES
+            ),
+            default => null,
+        };
+        if ($error !== null) {
+            Session::addMessageAfterRedirect(htmlescape($error), false, ERROR);
+            return false;
+        }
+        $input['helm_repositories'] = implode("\n", $urls);
 
         return $input;
     }
@@ -775,6 +815,9 @@ class Connection extends ConnectionBase
         if (in_array('check_env_variables', $this->updates, true) && !$this->checksEnvironment()) {
             Hardening::removeSecretFindings((int) $this->getID());
         }
+        if (in_array('helm_repositories', $this->updates, true)) {
+            HelmInventory::forgetChecks((int) $this->getID());
+        }
     }
 
     /**
@@ -797,6 +840,8 @@ class Connection extends ConnectionBase
         $DB->delete(PlatformTickets::TABLE, $where);
         // Protections des namespaces (#199).
         $DB->delete(NamespaceInventory::TABLE, $where);
+        // Releases Helm (#88).
+        $DB->delete(HelmInventory::TABLE, $where);
     }
 
     /**
@@ -1301,7 +1346,7 @@ class Connection extends ConnectionBase
                 . 'utilisateurs.',
                 'dockerinventory'
             ),
-        ] + ProxmoxImporter::warningLabels();
+        ] + HelmException::labels() + ProxmoxImporter::warningLabels();
     }
 
     /**

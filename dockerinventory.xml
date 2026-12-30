@@ -31,6 +31,7 @@ Compatible GLPI 11 et 12, PHP 8.2 et plus.
 - Ports publiés, routes Traefik, ingress, services NodePort et LoadBalancer, avec la portée de chaque exposition et l’expiration des certificats TLS.
 - Configuration à risque : mode privilégié, socket Docker monté, réseau ou processus de l’hôte partagés, exécution en root, absence de limites. Chaque écart a une gravité, une correction conseillée et peut recevoir une exception justifiée et datée.
 - Services exposés qui cumulent une vulnérabilité grave et une configuration dangereuse mis en tête.
+- Releases Helm des clusters Kubernetes : chart et version, comparés aux dépôts de charts indiqués.
 - Conteneurs LXC de Proxmox VE : réglages à risque, systèmes en fin de support et conteneurs absents de GLPI.
 - Revue des droits Portainer et Kubernetes, sauvegardes déclarées des volumes.
 
@@ -64,6 +65,7 @@ Compatible with GLPI 11 and 12, PHP 8.2 and later.
 - Published ports, Traefik routes, ingresses, NodePort and LoadBalancer services, with the reach of each exposure and TLS certificate expiry.
 - Risky configuration: privileged mode, mounted Docker socket, shared host network or processes, running as root, missing limits. Each finding has a severity, a suggested fix and can get a justified, dated exception.
 - Exposed services that combine a serious vulnerability with a dangerous configuration shown first.
+- Helm releases of Kubernetes clusters: chart and version, compared with the chart repositories you set.
 - Proxmox VE LXC containers: risky settings, systems at end of support and containers missing from GLPI.
 - Review of Portainer and Kubernetes access rights, declared volume backups.
 

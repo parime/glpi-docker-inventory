@@ -8364,3 +8364,92 @@ msgstr "On a cluster node; the secret is shown only once:"
 
 msgid "Ponts réseau"
 msgstr "Network bridges"
+
+#, php-format
+msgid "Dépôt de charts refusé : %s. Une adresse HTTPS sans identifiants par ligne."
+msgstr "Chart repository refused: %s. One HTTPS address without credentials per line."
+
+#, php-format
+msgid "Dépôts de charts : %d au plus par connexion."
+msgstr "Chart repositories: at most %d per connection."
+
+msgid "Dépôt de charts : fichier index.yaml introuvable (404)."
+msgstr "Chart repository: index.yaml file not found (404)."
+
+msgid "Dépôt de charts : accès refusé (401 ou 403) ; seuls les dépôts sans mot de passe sont lus."
+msgstr "Chart repository: access denied (401 or 403); only repositories without a password are read."
+
+msgid "Dépôt de charts : redirection non suivie ; indiquer l’adresse finale du dépôt."
+msgstr "Chart repository: redirect not followed; enter the final address of the repository."
+
+msgid "Dépôt de charts : réseau privé refusé par GLPI (contexte HelmContext à autoriser)."
+msgstr "Chart repository: private network refused by GLPI (allow the HelmContext context)."
+
+msgid "Dépôt de charts : certificat non reconnu par les autorités du système."
+msgstr "Chart repository: certificate not trusted by the system authorities."
+
+msgid "Dépôt de charts : index trop volumineux, non lu."
+msgstr "Chart repository: index too large, not read."
+
+msgid "Dépôt de charts : contenu d’index.yaml inattendu."
+msgstr "Chart repository: unexpected index.yaml content."
+
+msgid "Dépôt de charts injoignable (réseau, nom, délai...)."
+msgstr "Chart repository unreachable (network, name, timeout...)."
+
+msgid "Le chart ne donne pas sa version dans l’étiquette helm.sh/chart."
+msgstr "The chart does not give its version in the helm.sh/chart label."
+
+msgid "Un dépôt de charts n’a pas pu être lu : nouvel essai au prochain import."
+msgstr "A chart repository could not be read: new attempt at the next import."
+
+msgid "Aucun des dépôts indiqués ne publie cette version de ce chart."
+msgstr "None of the listed repositories publishes this version of this chart."
+
+msgid "Aucun dépôt de charts indiqué sur la connexion, ou import à venir."
+msgstr "No chart repository set on the connection, or next import pending."
+
+msgid "Aucune release Helm trouvée au dernier import."
+msgstr "No Helm release found at the last import."
+
+msgid "Chart"
+msgstr "Chart"
+
+msgid "Charts déployés par Helm, reconnus par les étiquettes des objets Kubernetes : une ligne par chart."
+msgstr "Charts deployed by Helm, recognised by the labels of the Kubernetes objects: one row per chart."
+
+msgid "La révision n’est que dans les Secrets de Helm, jamais lus ici : ils peuvent contenir des mots de passe."
+msgstr "The revision is only in the Helm Secrets, never read here: they may contain passwords."
+
+msgid "Non disponible"
+msgstr "Not available"
+
+msgid "Non indiqué"
+msgstr "Not given"
+
+msgid "Non indiquée"
+msgstr "Not given"
+
+msgid "Release"
+msgstr "Release"
+
+msgid "Releases Helm"
+msgstr "Helm releases"
+
+msgid "Révision"
+msgstr "Revision"
+
+msgid "vue le"
+msgstr "seen on"
+
+msgid "Dépôts de charts Helm"
+msgstr "Helm chart repositories"
+
+msgid "Facultatif : une adresse HTTPS par ligne (https://charts.exemple.test/stable)."
+msgstr "Optional: one HTTPS address per line (https://charts.example.test/stable)."
+
+msgid "GLPI y lit index.yaml une fois par jour, sans rien envoyer, pour comparer les versions."
+msgstr "GLPI reads index.yaml there once a day, sending nothing, to compare versions."
+
+msgid "Releases Helm à mettre à jour"
+msgstr "Helm releases to update"

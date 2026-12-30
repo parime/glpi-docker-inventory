@@ -7,6 +7,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ### Added
 
+- **Releases Helm** (#88). Dans **Versions des images**, chaque chart déployé par Helm dans un cluster
+  Kubernetes, avec sa version et celle de l'application, comparé si vous le voulez aux versions publiées
+  par les dépôts de charts indiqués sur la connexion (aucun par défaut, lecture seule d'`index.yaml` une
+  fois par jour). Aucun droit de plus dans le cluster : les Secrets de Helm, qui peuvent contenir des mots
+  de passe, ne sont jamais lus, et la révision est donc « Non disponible ».
 - **Récapitulatif périodique par e-mail** (#86). Un message par entité (jour, semaine ou mois) avec les
   nouvelles vulnérabilités critiques et hautes, les versions majeures disponibles, les fins de support et
   les services retirés, au lieu d'un ticket par service. Désactivé par défaut ; périodicité, rubriques et

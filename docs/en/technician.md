@@ -65,6 +65,9 @@ latest version and **gap**, with a coloured badge:
 | Not trackable | moving tag (`latest`, `stable`) or no version number: only the digest tells whether the image changed |
 | Up to date | nothing newer |
 
+- **Helm releases** (Kubernetes clusters): chart, deployed version and, when the administrator has set
+  chart repositories, latest version and gap. "Not checked" gives the reason; the revision is not
+  available (it is only in Secrets the plugin does not read).
 - Filters by gap, by appliance environment and by end of support; clickable counters.
 - **Image age** under the deployed version: "Built N d ago", or the "**Old image**" badge beyond the
   configured threshold (90 days by default). An up-to-date tag does not mean the image was rebuilt:

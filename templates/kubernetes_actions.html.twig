@@ -81,6 +81,11 @@
                     ({{ __('rattachés à un ordinateur', 'dockerinventory') }} : {{ report.linked_nodes|default(0) }})
                 </li>
                 <li class="list-inline-item">
+                    <i class="ti ti-packages" aria-hidden="true"></i>
+                    {{ __('Releases Helm', 'dockerinventory') }} :
+                    <strong>{{ report.helm_releases|default(0) }}</strong>
+                </li>
+                <li class="list-inline-item">
                     <i class="ti ti-arrows-exchange" aria-hidden="true"></i>
                     {{ __('Requêtes', 'dockerinventory') }} : <strong>{{ report.requests|default(0) }}</strong>
                 </li>

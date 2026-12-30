@@ -140,6 +140,11 @@ dockerinventory/
 │   │   ├── PortainerException.php  codes d'erreur stables, jamais le texte d'origine ni la clé
 │   │   ├── PortainerMapper.php     réponse Docker → valeurs enregistrées (fonctions pures)
 │   │   └── UrlPolicy.php           HTTPS obligatoire sauf autorisation, ni identifiants ni requête
+│   ├── Helm/                  releases Helm (#88), sans jamais lire les Secrets
+│   │   ├── HelmMapper.php          étiquettes des objets lus => releases et charts (fonctions pures)
+│   │   ├── HelmInventory.php       enregistrement, comparaison une fois par jour, affichage
+│   │   ├── ChartRepository.php, HelmContext.php, HelmException.php  GET index.yaml borné, codes stables
+│   │   └── ChartIndex.php          versions d'un chart dans index.yaml (symfony/yaml, sans objets)
 │   ├── Kubernetes/            source Kubernetes (#31)
 │   │   ├── KubernetesClient.php    lecture seule : GET /version, /api/v1/{namespaces,nodes,pods},
 │   │   │                           /apis/apps/v1/{deployments,statefulsets,daemonsets,replicasets},
@@ -229,6 +234,7 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_envtickets` | Ticket « secret en clair » suivi pour chaque service (un seul) et les noms des variables qu'il décrit, jamais une valeur (#200) |
 | `glpi_plugin_dockerinventory_eoltickets` | Ticket de fin de support suivi pour chaque service (un seul) et la branche qu'il décrit |
 | `glpi_plugin_dockerinventory_k8snamespaces` | Namespace Kubernetes (#199) : niveaux Pod Security, politiques réseau lues ou non, refus par défaut, charges non couvertes ; remplacé à chaque import |
+| `glpi_plugin_dockerinventory_helmreleases` | Release Helm (#88) : une ligne par release et par chart, version déployée, dernière version publiée, dépôt et état de la comparaison ; remplacée à chaque import |
 | `glpi_plugin_dockerinventory_apimigrations` | Objet Kubernetes qui utilise une API retirée (#201) : connexion, type, namespace, nom, apiVersion, version de retrait, source de la preuve et gestionnaire de champs ; remplacée par type à chaque import |
 | `glpi_plugin_dockerinventory_platformtickets` | Ticket « plateforme » suivi pour chaque connexion (un seul) et les constats qu'il décrit (#201) |
 | `glpi_plugin_dockerinventory_harborprojects` | Projet d'une connexion Harbor : nom, public ou non, nombre de dépôts, état « retiré » |

@@ -30,6 +30,7 @@ use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\HardeningException;
+use GlpiPlugin\Dockerinventory\Helm\HelmInventory;
 use GlpiPlugin\Dockerinventory\ImageProvenance;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
@@ -454,6 +455,8 @@ TemplateRenderer::getInstance()->display('@dockerinventory/versions.html.twig', 
     'age_old'        => ImageVersion::FILTER_AGE_OLD,
     'old_count'      => $data['old_count'],
     'image_max_age'  => Settings::imageMaxAge(),
+    // Releases Helm des clusters Kubernetes (#88).
+    'helm'           => HelmInventory::visible(),
     // Même application à des versions différentes selon l'environnement (#87).
     'comparison'     => ServiceDrift::environments(),
     'environments_url' => Session::haveRight(Connection::RIGHTNAME, UPDATE)

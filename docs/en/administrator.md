@@ -354,6 +354,41 @@ kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inve
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
 
+### Helm releases
+
+**Helm releases** card of **Assets > Docker Inventory > Image versions**: release, namespace, chart,
+deployed version, application version. **No extra right**: the plugin reads the labels of the objects
+the import already reads.
+
+**Why not the Helm Secrets?** Helm stores its releases in cluster Secrets
+([storage](https://helm.sh/docs/topics/advanced/)), together with the deployment
+values, hence sometimes passwords. Kubernetes cannot grant access to those Secrets only, by type:
+reading all of them would have to be allowed. The plugin therefore never reads them, not even as an
+option, and the **revision** is shown as "Not available". Used instead:
+
+- the `app.kubernetes.io/managed-by: Helm` label and the `meta.helm.sh/release-name` and
+  `meta.helm.sh/release-namespace` annotations, set by Helm itself
+  ([documentation](https://helm.sh/docs/topics/advanced/));
+- the `helm.sh/chart` and `app.kubernetes.io/version` labels,
+  [recommended to chart authors](https://helm.sh/docs/chart_best_practices/labels/): a chart that does
+  not set them is shown without a version.
+
+**Compare with published versions (optional, off by default)**: in the Kubernetes connection, **Helm
+chart repositories** field, one HTTPS address per line, 10 at most (the one given to `helm repo add`).
+
+- One GET of `index.yaml` ([format](https://helm.sh/docs/topics/chart_repository/)) per repository,
+  once a day or when a deployed version changes; no release name, chart name or version is sent.
+  At most 20 MiB and 30 seconds.
+- The certificate must be trusted by the system authorities: the cluster CA certificate is not used
+  here. Redirects are not followed: enter the final address.
+- Internal repository: see the private networks section below, `HelmContext` context.
+- Labels do not tell which repository a chart comes from: the comparison uses the first repository of
+  the list that publishes the deployed version; otherwise the gap stays "Not checked".
+
+Limits: one row per chart (a subchart has its own); a release without workload, service, ingress or
+network policy is not seen; password-protected repositories and OCI registries (no `index.yaml`) are
+not read. When a cluster list could not be read, releases not seen again are kept with their old date.
+
 ### Network policies and Pod Security per namespace
 
 On every import, with nothing to enable: the plugin reads, read only, the
@@ -866,6 +901,7 @@ define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,
     \GlpiPlugin\Dockerinventory\Proxmox\ProxmoxContext::class,
+    \GlpiPlugin\Dockerinventory\Helm\HelmContext::class,
     \GlpiPlugin\Dockerinventory\Lifecycle\LifecycleContext::class,
     \GlpiPlugin\Dockerinventory\ExploitSignal::class,
 ]);

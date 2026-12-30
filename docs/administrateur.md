@@ -362,6 +362,42 @@ kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inve
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
 
+### Releases Helm
+
+Carte **Releases Helm** de **Parc > Inventaire Docker > Versions des images** : release, namespace,
+chart, version déployée, version de l'application. **Aucun droit de plus** : le plugin lit les
+étiquettes des objets que l'import lit déjà.
+
+**Pourquoi pas les Secrets de Helm ?** Helm range ses releases dans des Secrets du cluster
+([stockage](https://helm.sh/docs/topics/advanced/)), avec les valeurs de déploiement,
+donc parfois des mots de passe. Kubernetes ne permet pas de n'autoriser que ces Secrets-là par leur
+type : il faudrait ouvrir la lecture de tous. Le plugin ne les lit donc jamais, même en option, et la
+**révision** est affichée « Non disponible ». Sont utilisées à la place :
+
+- l'étiquette `app.kubernetes.io/managed-by: Helm` et les annotations `meta.helm.sh/release-name` et
+  `meta.helm.sh/release-namespace`, que Helm pose lui-même
+  ([documentation](https://helm.sh/docs/topics/advanced/)) ;
+- les étiquettes `helm.sh/chart` et `app.kubernetes.io/version`,
+  [recommandées aux auteurs de charts](https://helm.sh/docs/chart_best_practices/labels/) : un chart
+  qui ne les pose pas est affiché sans version.
+
+**Comparer aux versions publiées (facultatif, désactivé par défaut)** : dans la connexion Kubernetes,
+champ **Dépôts de charts Helm**, une adresse HTTPS par ligne, 10 au plus (celle de `helm repo add`).
+
+- Un GET de `index.yaml` ([format](https://helm.sh/docs/topics/chart_repository/)) par dépôt, une fois
+  par jour ou quand une version déployée change ; aucun nom de release, de chart ni de version n'est
+  envoyé. 20 Mio et 30 secondes au plus.
+- Le certificat doit être reconnu par les autorités du système : le certificat d'autorité du cluster
+  ne sert pas ici. Aucune redirection n'est suivie : indiquer l'adresse finale.
+- Dépôt interne : voir [réseaux privés](#réseaux-privés-sous-glpi-12-miroirs), contexte `HelmContext`.
+- Les étiquettes ne disent pas de quel dépôt vient un chart : la comparaison se fait avec le premier
+  dépôt de la liste qui publie la version déployée ; sinon l'écart reste « Non vérifié ».
+
+Limites : une ligne par chart (un sous-chart a la sienne) ; une release sans charge, service, ingress
+ni politique réseau n'est pas vue ; dépôts à mot de passe et registres OCI (sans `index.yaml`) non
+lus. Si une liste du cluster n'a pas pu être lue, les releases non revues sont gardées avec leur
+ancienne date.
+
 ### Politiques réseau et Pod Security par namespace
 
 À chaque import, sans réglage à activer : le plugin lit, en lecture seule, les
@@ -896,6 +932,7 @@ define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,
     \GlpiPlugin\Dockerinventory\Proxmox\ProxmoxContext::class,
+    \GlpiPlugin\Dockerinventory\Helm\HelmContext::class,
     \GlpiPlugin\Dockerinventory\Lifecycle\LifecycleContext::class,
     \GlpiPlugin\Dockerinventory\ExploitSignal::class,
 ]);
