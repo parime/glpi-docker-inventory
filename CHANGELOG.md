@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [0.35.1] - 2026-12-30
 
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
 ### Fixed
 
 - **Podman à travers Portainer** (#249). Un hôte Podman est reconnu comme en connexion directe (`/version`), avec le
