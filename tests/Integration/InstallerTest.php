@@ -566,7 +566,8 @@ final class InstallerTest extends TestCase
 
         $row = $DB->doQuery('SHOW CREATE TABLE ' . $DB->quoteName($table))->fetch_row();
 
-        return (string) preg_replace('/ AUTO_INCREMENT=\d+/', '', (string) $row[1]);
+        // MySQL 8.0 répète ou non le jeu de caractères d'une colonne ; l'interclassement, comparé, le fixe déjà.
+        return (string) preg_replace('/ AUTO_INCREMENT=\d+| CHARACTER SET \w+(?= COLLATE)/', '', (string) $row[1]);
     }
 
     /**
