@@ -124,6 +124,40 @@ final class Http
     }
 
     /**
+     * Code HTTP de la réponse en erreur : celui de la réponse elle-même (Symfony, Guzzle), sinon lu
+     * dans le message du client (« HTTP 403 returned for », « resulted in a `403 Forbidden` »), jamais
+     * un nombre pris au hasard dans l'adresse (« limit=500 »). Zéro sans réponse.
+     */
+    public static function statusOf(\Throwable $e): int
+    {
+        if (method_exists($e, 'getResponse')) {
+            try {
+                $response = $e->getResponse();
+                if (is_object($response) && method_exists($response, 'getStatusCode')) {
+                    return (int) $response->getStatusCode();
+                }
+            } catch (\Throwable) {
+                // Réponse illisible : le message est lu ci-dessous.
+            }
+        }
+        if (
+            preg_match('/HTTP\/?[\d.]* (\d{3}) returned|resulted in a `(\d{3})/', $e->getMessage(), $m) === 1
+        ) {
+            return (int) ($m[1] !== '' ? $m[1] : $m[2]);
+        }
+
+        return 0;
+    }
+
+    /**
+     * Échec dû au certificat TLS du serveur (non reconnu, autre nom, expiré).
+     */
+    public static function isCertificateError(\Throwable $e): bool
+    {
+        return preg_match('/certificate|SSL|TLS|self[- ]signed|issuer/i', $e->getMessage()) === 1;
+    }
+
+    /**
      * Refus, avant toute résolution DNS ou connexion, d'une adresse que GLPI n'autorise pas
      * (adresse complète, paramètres de requête compris).
      *
@@ -146,6 +180,8 @@ final class Http
      * @param class-string<\CommonGLPI> $context GLPI 12 : classe qu'un administrateur peut ajouter à
      *        GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS pour autoriser un réseau privé.
      * @param string|null $caFile Fichier PEM des autorités acceptées (null : celles du système).
+     * @param int $maxBytes Taille maximale de la réponse (0 : sans limite) ; au-delà, le téléchargement est
+     *        interrompu. La réponse est alors demandée sans compression et sa durée totale est bornée.
      * @return string Corps de la réponse.
      * @throws UrlNotAllowedException Adresse refusée par GLPI 11, avant tout accès réseau.
      * @throws \Throwable En cas d'échec de transport ou de réponse hors 2xx.
@@ -156,8 +192,12 @@ final class Http
         array $headers,
         string $context,
         int $timeout = 15,
-        ?string $caFile = null
+        ?string $caFile = null,
+        int $maxBytes = 0
     ): string {
+        if ($maxBytes > 0) {
+            $headers['Accept-Encoding'] = 'identity';
+        }
         self::assertAllowedByGlpi($url, $query);
         if (class_exists(\Glpi\Toolbox\HttpClient::class)) {
             return (new \Glpi\Toolbox\HttpClient($context))->get($url, [
@@ -165,7 +205,10 @@ final class Http
                 'headers'       => $headers,
                 'timeout'       => $timeout,
                 'max_redirects' => 0,
-            ] + ($caFile !== null ? ['cafile' => $caFile] : []))->getContent();
+            ] + ($caFile !== null ? ['cafile' => $caFile] : []) + ($maxBytes > 0 ? [
+                'max_duration' => $timeout,
+                'on_progress'  => static fn (int $now, int $size) => self::assertSize(max($now, $size), $maxBytes),
+            ] : []))->getContent();
         }
 
         $response = \Toolbox::getGuzzleClient()->request('GET', $url, [
@@ -174,7 +217,10 @@ final class Http
             'timeout'         => $timeout,
             'allow_redirects' => false,
             'http_errors'     => true,
-        ] + ($caFile !== null ? ['verify' => $caFile] : []));
+        ] + ($caFile !== null ? ['verify' => $caFile] : []) + ($maxBytes > 0 ? [
+            'decode_content' => false,
+            'progress'       => static fn ($size, $now) => self::assertSize((int) max($now, $size), $maxBytes),
+        ] : []));
         // Redirection non suivie : même refus qu'en GLPI 12 (RedirectionException).
         if ($response->getStatusCode() >= 300) {
             throw new \RuntimeException(
@@ -183,6 +229,25 @@ final class Http
         }
 
         return (string) $response->getBody();
+    }
+
+    /**
+     * @throws ResponseTooLargeException
+     */
+    private static function assertSize(int $bytes, int $maxBytes): void
+    {
+        if ($bytes > $maxBytes) {
+            throw new ResponseTooLargeException();
+        }
+    }
+
+    /**
+     * Téléchargement interrompu parce que la réponse dépasse la taille acceptée.
+     */
+    public static function isTooLarge(\Throwable $e): bool
+    {
+        return str_contains($e->getMessage(), ResponseTooLargeException::MESSAGE)
+            || ($e->getPrevious() !== null && self::isTooLarge($e->getPrevious()));
     }
 
     /**

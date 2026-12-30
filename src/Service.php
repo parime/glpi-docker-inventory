@@ -28,7 +28,10 @@ use GlpiPlugin\Dockerinventory\Compat\Base\ServiceBase;
 use GlpiPlugin\Dockerinventory\Drift\DriftComparator;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxMapper;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
+use Profile_User;
 use Session;
 
 /**
@@ -56,6 +59,31 @@ class Service extends ServiceBase
     public static function canView(): bool
     {
         return (bool) Session::haveRight(self::RIGHTNAME, READ);
+    }
+
+    /**
+     * Le compte peut-il lire les services de cette entité ? Il lui faut, sur un profil valable dans
+     * l'entité, le droit de lecture des services du plugin (destinataires des notifications). Une
+     * adresse sans compte ne peut rien lire.
+     */
+    public static function isReadableBy(int $usersId, int $entity): bool
+    {
+        if ($usersId <= 0) {
+            return false;
+        }
+        $profiles = array_map('intval', array_keys(Profile_User::getUserProfiles(
+            $usersId,
+            getEntitiesRestrictCriteria('glpi_profiles_users', '', max(0, $entity), true)
+        )));
+        if ($profiles === []) {
+            return false;
+        }
+
+        return countElementsInTable('glpi_profilerights', [
+            'profiles_id' => $profiles,
+            'name'        => self::RIGHTNAME,
+            'rights'      => ['&', READ],
+        ]) > 0;
     }
 
     public static function canCreate(): bool
@@ -128,6 +156,14 @@ class Service extends ServiceBase
             ],
             // #87 : dérive entre la stack déclarée et ce qui tourne (ServiceDrift).
             ServiceDrift::SEARCH_OPTION => ['drift_status', __('Dérive', 'dockerinventory'), 'specific'],
+            // #82 : conteneurs LXC de Proxmox VE.
+            25 => ['os_name', __('Système du conteneur', 'dockerinventory'), 'string'],
+            26 => ['os_version', __('Version du système', 'dockerinventory'), 'string'],
+            ProxmoxInventory::SEARCH_OPTION_COMPUTER => [
+                'computers_id',
+                __('Conteneur dans GLPI', 'dockerinventory'),
+                'specific',
+            ],
         ];
         $options = parent::rawSearchOptions();
         foreach ($own as $id => [$field, $name, $datatype]) {
@@ -138,7 +174,8 @@ class Service extends ServiceBase
                 'name'          => $name,
                 'datatype'      => $datatype,
                 'massiveaction' => false,
-            ] + ($datatype === 'specific' ? ['searchtype' => ['equals', 'notequals']] : []);
+            ] + ($datatype === 'specific' ? ['searchtype' => ['equals', 'notequals']] : [])
+                + ($field === 'computers_id' ? ['additionalfields' => ['kind']] : []);
         }
         $options[] = [
             'id'            => 8,
@@ -193,11 +230,22 @@ class Service extends ServiceBase
             PortainerMapper::KIND_SWARM     => __('Service Swarm', 'dockerinventory'),
             PortainerMapper::KIND_COMPOSE   => __('Service Compose', 'dockerinventory'),
             PortainerMapper::KIND_CONTAINER => __('Conteneur autonome', 'dockerinventory'),
+            ProxmoxMapper::KIND             => __('Conteneur LXC', 'dockerinventory'),
             KubernetesMapper::KIND_DEPLOYMENT  => 'Deployment',
             KubernetesMapper::KIND_STATEFULSET => 'StatefulSet',
             KubernetesMapper::KIND_DAEMONSET   => 'DaemonSet',
             KubernetesMapper::KIND_CRONJOB     => 'CronJob',
         ];
+    }
+
+    /**
+     * Conteneur LXC absent ou présent parmi les ordinateurs de GLPI (#82).
+     *
+     * @return array{string, string}
+     */
+    private static function computerLinkLabels(): array
+    {
+        return [__('Absent de GLPI', 'dockerinventory'), __('Rattaché à un ordinateur', 'dockerinventory')];
     }
 
     /**
@@ -230,6 +278,13 @@ class Service extends ServiceBase
 
             return htmlescape(self::kindLabels()[$value] ?? $value);
         }
+        if ($field === 'computers_id') {
+            // Rattaché ou non, sans nommer l'ordinateur (droits contrôlés sur la fiche du service).
+            $isLxc = is_array($values) && ($values['kind'] ?? '') === ProxmoxMapper::KIND;
+            $linked = is_array($values) && (int) ($values[$field] ?? 0) > 0;
+
+            return $isLxc ? htmlescape(self::computerLinkLabels()[$linked ? 1 : 0]) : '-';
+        }
         if ($field === 'drift_status') {
             $value = is_array($values) ? (string) ($values[$field] ?? '') : (string) $values;
             $infos = ServiceDrift::statusInfos();
@@ -257,6 +312,13 @@ class Service extends ServiceBase
      */
     public static function getSpecificValueToSelect($field, $name = '', $values = '', array $options = [])
     {
+        if ($field === 'computers_id') {
+            return \Dropdown::showFromArray(
+                (string) $name,
+                [0 => self::computerLinkLabels()[0]],
+                ['display' => false, 'value' => 0] + $options
+            );
+        }
         if ($field === 'kind' || $field === 'drift_status') {
             $value = is_array($values) ? (string) ($values[$field] ?? '') : (string) $values;
 
@@ -288,7 +350,10 @@ class Service extends ServiceBase
     {
         $this->initForm($ID, $options);
         // #83 : score de santé et ce qui fait perdre des points ; aucun pour un service retiré.
-        $score = ServiceScore::forServices([(int) $ID => $this->fields])[(int) $ID] ?? null;
+        // Ni pour un conteneur LXC (#82) : les critères portent sur une image.
+        $score = $this->fields['kind'] === ProxmoxMapper::KIND
+            ? null
+            : (ServiceScore::forServices([(int) $ID => $this->fields])[(int) $ID] ?? null);
         $image = [
             'image'       => (string) $this->fields['image'],
             'tag'         => (string) $this->fields['tag'],
@@ -299,6 +364,8 @@ class Service extends ServiceBase
             'item'      => $this,
             'params'    => ['canedit' => false] + $options,
             'service'   => self::present($this->fields),
+            // #82 : conteneur LXC, son système et son ordinateur.
+            'lxc'       => ProxmoxInventory::present($this->fields),
             'appliance' => self::applianceLink((int) $this->fields['appliances_id']),
             'nodes'     => $this->getNodes(),
             // #76 : registre, tag mobile et signature de l'image.
@@ -403,7 +470,9 @@ class Service extends ServiceBase
             'digest_short' => strlen($digest) > 19 ? substr($digest, 0, 19) . '...' : $digest,
             'mode'         => (string) ($row['mode'] ?? ''),
             'replicas'     => $replicasText,
-            'replicas_ok'  => $isCronJob || ($replicas === null ? $running > 0 : $running >= (int) $replicas),
+            // Conteneur LXC arrêté : un état normal, pas une panne.
+            'replicas_ok'  => $isCronJob || $kind === ProxmoxMapper::KIND
+                || ($replicas === null ? $running > 0 : $running >= (int) $replicas),
             'ports'        => self::split((string) ($row['ports'] ?? '')),
             'networks'     => self::split((string) ($row['networks'] ?? '')),
             'secrets'      => self::split((string) ($row['secrets'] ?? '')),
@@ -419,6 +488,8 @@ class Service extends ServiceBase
             'is_kubernetes' => $isKubernetes,
             // Source « Inventaire de l'agent GLPI » (#184) : hôte = ordinateur, image non transmise.
             'is_agent'     => str_starts_with((string) ($row['service_uid'] ?? ''), AgentMapper::UID_PREFIX . ':'),
+            'is_lxc'       => $kind === ProxmoxMapper::KIND,
+            'os'           => trim(($row['os_name'] ?? '') . ' ' . ($row['os_version'] ?? '')),
             'is_cronjob'   => $isCronJob,
             'stack_label'  => $isKubernetes ? __('Namespace', 'dockerinventory') : __('Stack', 'dockerinventory'),
             'state_labels' => $isKubernetes ? array_map(

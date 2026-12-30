@@ -62,7 +62,7 @@ final class SetupWizard
     // SetupWizardTest vérifie qu'elles restent égales aux constantes de Connection et d'Installer.
 
     /** Types de connexion qui fournissent les services inventoriés (moteurs de conteneurs). */
-    public const ENGINE_TYPES = ['portainer', 'kubernetes', 'glpi_agent'];
+    public const ENGINE_TYPES = ['portainer', 'kubernetes', 'glpi_agent', 'proxmox'];
 
     /** Types de connexion des registres d'images (facultatifs). */
     public const REGISTRY_TYPES = ['harbor', 'wud'];
@@ -72,6 +72,7 @@ final class SetupWizard
         'portainer'  => 'portainerimport',
         'kubernetes' => 'kubernetesimport',
         'glpi_agent' => 'agentimport',
+        'proxmox'    => 'proxmoximport',
         'wud'        => 'wudimport',
         'harbor'     => 'harborimport',
     ];
@@ -129,7 +130,7 @@ final class SetupWizard
                 __('Connecter un moteur de conteneurs', 'dockerinventory'),
                 self::sentences(
                     __(
-                        'Indispensable : au moins une connexion Portainer, Kubernetes ou agent GLPI.',
+                        'Indispensable : au moins une connexion Portainer, Kubernetes, Proxmox VE ou agent GLPI.',
                         'dockerinventory'
                     ),
                     __('C’est elle qui fournit les services inventoriés.', 'dockerinventory'),

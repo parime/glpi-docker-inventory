@@ -24,6 +24,7 @@ accès à Internet).
 - [Score de santé](#score-de-santé)
 - [Dérive et environnements](#dérive-et-environnements)
 - [Tickets de mise à jour, de fin de support et de vulnérabilité](#tickets-de-mise-à-jour-de-fin-de-support-et-de-vulnérabilité)
+- [Récapitulatif périodique par e-mail](#récapitulatif-périodique-par-e-mail)
 - [Droits des utilisateurs de GLPI](#droits-des-utilisateurs-de-glpi)
 - [Actions automatiques](#actions-automatiques)
 - [Sauvegarde des données du plugin](#sauvegarde-des-données-du-plugin)
@@ -361,6 +362,42 @@ kubectl auth can-i list clusterrolebindings --as=system:serviceaccount:glpi-inve
 kubectl auth can-i list secrets -A --as=system:serviceaccount:glpi-inventaire:glpi-lecture            # no
 ```
 
+### Releases Helm
+
+Carte **Releases Helm** de **Parc > Inventaire Docker > Versions des images** : release, namespace,
+chart, version déployée, version de l'application. **Aucun droit de plus** : le plugin lit les
+étiquettes des objets que l'import lit déjà.
+
+**Pourquoi pas les Secrets de Helm ?** Helm range ses releases dans des Secrets du cluster
+([stockage](https://helm.sh/docs/topics/advanced/)), avec les valeurs de déploiement,
+donc parfois des mots de passe. Kubernetes ne permet pas de n'autoriser que ces Secrets-là par leur
+type : il faudrait ouvrir la lecture de tous. Le plugin ne les lit donc jamais, même en option, et la
+**révision** est affichée « Non disponible ». Sont utilisées à la place :
+
+- l'étiquette `app.kubernetes.io/managed-by: Helm` et les annotations `meta.helm.sh/release-name` et
+  `meta.helm.sh/release-namespace`, que Helm pose lui-même
+  ([documentation](https://helm.sh/docs/topics/advanced/)) ;
+- les étiquettes `helm.sh/chart` et `app.kubernetes.io/version`,
+  [recommandées aux auteurs de charts](https://helm.sh/docs/chart_best_practices/labels/) : un chart
+  qui ne les pose pas est affiché sans version.
+
+**Comparer aux versions publiées (facultatif, désactivé par défaut)** : dans la connexion Kubernetes,
+champ **Dépôts de charts Helm**, une adresse HTTPS par ligne, 10 au plus (celle de `helm repo add`).
+
+- Un GET de `index.yaml` ([format](https://helm.sh/docs/topics/chart_repository/)) par dépôt, une fois
+  par jour ou quand une version déployée change ; aucun nom de release, de chart ni de version n'est
+  envoyé. 20 Mio et 30 secondes au plus.
+- Le certificat doit être reconnu par les autorités du système : le certificat d'autorité du cluster
+  ne sert pas ici. Aucune redirection n'est suivie : indiquer l'adresse finale.
+- Dépôt interne : voir [réseaux privés](#réseaux-privés-sous-glpi-12-miroirs), contexte `HelmContext`.
+- Les étiquettes ne disent pas de quel dépôt vient un chart : la comparaison se fait avec le premier
+  dépôt de la liste qui publie la version déployée ; sinon l'écart reste « Non vérifié ».
+
+Limites : une ligne par chart (un sous-chart a la sienne) ; une release sans charge, service, ingress
+ni politique réseau n'est pas vue ; dépôts à mot de passe et registres OCI (sans `index.yaml`) non
+lus. Si une liste du cluster n'a pas pu être lue, les releases non revues sont gardées avec leur
+ancienne date.
+
 ### Politiques réseau et Pod Security par namespace
 
 À chaque import, sans réglage à activer : le plugin lit, en lecture seule, les
@@ -465,6 +502,54 @@ Limites : le cœur de GLPI ne garde pas l'image envoyée par l'agent. Ces servic
 tag, ni empreinte : pas de suivi des versions, des vulnérabilités ni des tickets. Pour ce suivi,
 ajouter Portainer (ou l'API Docker directe, #79) : ses conteneurs remplacent ceux de l'agent sur le
 même hôte.
+
+## Connexion Proxmox VE (conteneurs LXC)
+
+Le plugin lit les conteneurs **LXC** d'un nœud ou d'un cluster
+[Proxmox VE](https://pve.proxmox.com/pve-docs/api-viewer/), **en lecture seule**. Les machines
+virtuelles et les hôtes eux-mêmes ne sont pas suivis ici.
+
+1. Créer un compte et un jeton au rôle **PVEAuditor** (lecture seule), sur un nœud du cluster. Les
+   droits d'un jeton séparé (`-privsep 1`) sont ceux que le compte **et** le jeton ont tous les deux :
+
+   ```sh
+   pveum user add glpi@pve
+   pveum user token add glpi@pve inventaire -privsep 1
+   pveum acl modify /vms -user glpi@pve -role PVEAuditor
+   pveum acl modify /vms -token 'glpi@pve!inventaire' -role PVEAuditor
+   pveum acl modify /storage -user glpi@pve -role PVEAuditor
+   pveum acl modify /storage -token 'glpi@pve!inventaire' -role PVEAuditor
+   ```
+
+   `/storage` ne sert qu'à lire la liste des modèles de conteneurs.
+2. Onglet **Connexions Docker** : « Ajouter une connexion », choisir **Proxmox VE**, saisir un nœud du
+   cluster (port 8006, HTTPS seulement), l'identifiant du jeton (`glpi@pve!inventaire`) et son secret,
+   chiffré et jamais réaffiché. Une autre adresse demande de saisir le secret de nouveau.
+3. Certificat d'origine de Proxmox VE : coller `/etc/pve/pve-root-ca.pem` dans « Certificat d'autorité
+   du cluster ». Le certificat est toujours vérifié.
+4. « Tester la connexion » (version, nœuds, conteneurs visibles). Lecture toutes les heures
+   (`proxmoximport`), ou tout de suite par « **Lire maintenant** » dans **Parc > Inventaire Docker >
+   Services**, bloc « Sources ».
+
+Ce que donne la lecture :
+
+- chaque conteneur devient une fiche de service (nature **Conteneur LXC**) : nœud, état, ressources,
+  adresses IP, étiquettes, ponts réseau. Déplacé vers un autre nœud, il reste le même élément ;
+- il est rattaché à l'ordinateur GLPI du même nom, sinon de la même adresse IP, s'il est unique. Le
+  bouton **Absents de GLPI**, au-dessus de la liste des services, donne les autres ;
+- réglages à risque dans **Configuration à risque** : conteneur privilégié, répertoire de l'hôte monté,
+  imbrication, démarrage automatique d'un conteneur vu arrêté depuis 30 jours ;
+- fin de support des systèmes et des modèles dans **Fin de support des images**. Proxmox VE ne donne pas
+  la version du système : elle vient de l'ordinateur GLPI rattaché, sinon elle reste « inconnue » ;
+- avec GRC Manager, la dernière sauvegarde connue de l'ordinateur rattaché est sur la fiche.
+
+Proxmox VE ne liste que les conteneurs que le jeton peut lire, sans signaler les autres. Un nœud hors
+ligne ou un droit perdu ne retire donc aucun conteneur : un conteneur absent est relu un par un, et
+marqué « retiré » seulement si Proxmox VE ne le connaît plus. Les notes et les variables
+d'environnement des conteneurs ne sont ni enregistrées ni affichées.
+
+> La lecture suit la documentation officielle de Proxmox VE 9 et un faux serveur
+> (`tests/mock-proxmox`) ; elle reste à valider sur une vraie instance.
 
 ## Registres maîtrisés
 
@@ -667,6 +752,28 @@ ticket par service, des suivis quand la situation change, jamais de doublon ni d
 statut, de priorité ou d'affectation. Le détail, côté technicien, est dans le
 [guide du technicien](technicien.md#tickets).
 
+## Récapitulatif périodique par e-mail
+
+Bouton **Récapitulatif périodique** de l'onglet **Connexions Docker**. Un message par entité, au lieu
+d'un ticket par service, avec les rubriques choisies : nouvelles vulnérabilités critiques et hautes,
+versions majeures disponibles, fins de support, services retirés. **Désactivé par défaut.**
+
+1. **Voir l'aperçu** montre ce qui partirait maintenant pour vos entités actives ; rien n'est envoyé.
+2. Choisissez la périodicité (jour, semaine, mois) et les rubriques, puis cochez **Envoyer le
+   récapitulatif**.
+3. Dans **Configuration > Notifications**, vérifiez que les notifications par courriel sont actives et
+   choisissez les destinataires de « Récapitulatif périodique des conteneurs » (à l'installation : les
+   profils qui modifient la configuration de GLPI). Le modèle s'y modifie aussi.
+
+- **Droits** : un compte ne reçoit le récapitulatif d'une entité que s'il peut y lire les services,
+  quelle que soit la cible. Une adresse sans compte GLPI ne reçoit rien.
+- **Contenu** : le premier récapitulatif décrit l'état actuel ; les suivants, seulement ce qui n'a pas
+  encore été annoncé. Sans nouveauté, aucun message. Relancer la tâche n'envoie rien en double.
+- **Vulnérabilités** : une par une avec l'analyse importée de l'image ; à défaut, les nombres de Harbor,
+  annoncés quand ils augmentent.
+- **Envoi** : par la messagerie de GLPI seulement. Si les notifications sont désactivées, rien n'est
+  considéré comme annoncé : le récapitulatif part une fois qu'elles sont actives.
+
 ## Droits des utilisateurs de GLPI
 
 - **Administration > Profils**, onglet **Inventaire Docker** : droit **Lire** sur les services de
@@ -692,6 +799,7 @@ statut, de priorité ou d'affectation. Le détail, côté technicien, est dans l
 | `portainerimport` | toutes les heures | Import Portainer |
 | `kubernetesimport` | toutes les heures | Import Kubernetes |
 | `agentimport` | toutes les heures | Conteneurs déjà inventoriés par l'agent GLPI (base de GLPI seulement) |
+| `proxmoximport` | toutes les heures | Conteneurs LXC de Proxmox VE |
 | `wudimport` | toutes les heures | Lecture de WUD |
 | `registrycheck` | toutes les heures | Versions par Docker Hub et Harbor (sans WUD) |
 | `harborimport` | toutes les heures | Projets, artefacts et vulnérabilités Harbor |
@@ -699,6 +807,7 @@ statut, de priorité ou d'affectation. Le détail, côté technicien, est dans l
 | `exploitsignals` | une fois par jour | Catalogue CISA KEV et scores EPSS (désactivée par défaut) |
 | `hardeningexpiry` | une fois par jour | Rappel des exceptions de configuration qui expirent dans les 30 jours (notification) |
 | `certificatecheck` | une fois par jour | Certificats TLS des routes HTTPS et rappel avant l'expiration (désactivée par défaut) |
+| `servicedigest` | une fois par jour | Récapitulatif périodique (notification), sans effet tant qu'il n'est pas activé et que la période n'est pas écoulée |
 
 ## Sauvegarde des données du plugin
 
@@ -822,6 +931,8 @@ define('GLPI_SERVERSIDE_URL_ALLOWED_PRIVATE_NETWORKS_CONTEXTS', [
     \GlpiPlugin\Dockerinventory\Wud\WudContext::class,
     \GlpiPlugin\Dockerinventory\Registry\RegistryContext::class,
     \GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext::class,
+    \GlpiPlugin\Dockerinventory\Proxmox\ProxmoxContext::class,
+    \GlpiPlugin\Dockerinventory\Helm\HelmContext::class,
     \GlpiPlugin\Dockerinventory\Lifecycle\LifecycleContext::class,
     \GlpiPlugin\Dockerinventory\ExploitSignal::class,
 ]);

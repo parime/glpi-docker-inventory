@@ -269,6 +269,54 @@ class Hardening extends CommonGLPI
                 'help'  => __('Le conteneur voit et peut viser les processus de l’hôte.', 'dockerinventory'),
                 'fix'   => __('Retirer le partage de l’espace des processus de l’hôte.', 'dockerinventory'),
             ],
+            HardeningMapper::LXC_PRIVILEGED => [
+                'label' => __('Conteneur LXC privilégié', 'dockerinventory'),
+                'icon'  => 'ti ti-crown',
+                'help'  => __(
+                    'Le compte root du conteneur est celui de l’hôte : une évasion donne la main sur l’hôte.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'Recréer le conteneur en mode non privilégié, à partir d’une sauvegarde.',
+                    'dockerinventory'
+                ),
+            ],
+            HardeningMapper::LXC_HOST_MOUNT => [
+                'label' => __('Répertoire de l’hôte monté', 'dockerinventory'),
+                'icon'  => 'ti ti-folder-share',
+                'help'  => __(
+                    'Le conteneur accède directement à un répertoire de l’hôte, non compris dans ses sauvegardes.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'Utiliser un volume de stockage, ou limiter le montage au seul répertoire utile en lecture seule.',
+                    'dockerinventory'
+                ),
+            ],
+            HardeningMapper::LXC_NESTING => [
+                'label' => __('Imbrication activée (nesting)', 'dockerinventory'),
+                'icon'  => 'ti ti-box-multiple',
+                'help'  => __(
+                    'Le conteneur voit le contenu de /proc et /sys de l’hôte ; utile pour Docker ou systemd dans LXC.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'La garder seulement si le conteneur en a besoin, et jamais avec un conteneur privilégié.',
+                    'dockerinventory'
+                ),
+            ],
+            HardeningMapper::LXC_STOPPED_ONBOOT => [
+                'label' => __('Arrêté, mais démarré avec l’hôte', 'dockerinventory'),
+                'icon'  => 'ti ti-player-play',
+                'help'  => __(
+                    'Vu arrêté depuis longtemps : il repartirait, sans mises à jour, avec l’hôte.',
+                    'dockerinventory'
+                ),
+                'fix'   => __(
+                    'Désactiver son démarrage automatique, ou le supprimer s’il ne sert plus.',
+                    'dockerinventory'
+                ),
+            ],
             HardeningMapper::DANGEROUS_CAPABILITIES => [
                 'label' => __('Capacités dangereuses ajoutées', 'dockerinventory'),
                 'icon'  => 'ti ti-key',

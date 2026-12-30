@@ -429,6 +429,41 @@ class ImageScan extends ImageScanBase
     }
 
     /**
+     * Vulnérabilités critiques et hautes de l'analyse rattachée à chaque service (#86, récapitulatif) ;
+     * les services sans analyse sont absents. Seules les analyses visibles dans l'entité donnée servent.
+     *
+     * @param array<int, array<string, mixed>> $services Lignes de la table des services, par identifiant.
+     * @return array<int, array<string, string>> Service => identifiant de la vulnérabilité => gravité.
+     */
+    public static function severeFindings(array $services, int $entity): array
+    {
+        global $DB;
+
+        if ($services === []) {
+            return [];
+        }
+        $links = self::link(self::scans(['id', 'image_key', 'tag', 'digest'], $entity), $services);
+        $byScan = [];
+        foreach (array_chunk(array_values(array_unique(array_column($links, 'scan'))), self::FINDINGS_CHUNK) as $ids) {
+            $rows = $DB->request([
+                'SELECT' => ['id', 'findings'], 'FROM' => self::getTable(), 'WHERE' => ['id' => $ids],
+            ]);
+            foreach ($rows as $row) {
+                $byScan[(int) $row['id']] = [];
+                $findings = json_decode((string) ($row['findings'] ?? '[]'), true);
+                foreach (is_array($findings) ? $findings : [] as $finding) {
+                    $severity = is_array($finding) ? (string) ($finding['severity'] ?? '') : '';
+                    if (in_array($severity, [HarborMapper::SEVERITY_CRITICAL, HarborMapper::SEVERITY_HIGH], true)) {
+                        $byScan[(int) $row['id']][(string) ($finding['id'] ?? '')] = $severity;
+                    }
+                }
+            }
+        }
+
+        return array_map(static fn (array $link): array => $byScan[$link['scan']] ?? [], $links);
+    }
+
+    /**
      * Nombre de vulnérabilités du catalogue KEV par analyse. Le détail des analyses, volumineux, est lu
      * par lots, et seulement si un catalogue est chargé.
      *
@@ -727,12 +762,12 @@ class ImageScan extends ImageScanBase
     }
 
     /**
-     * Analyses des entités actives.
+     * Analyses des entités actives, ou visibles dans l'entité donnée.
      *
      * @param list<string> $columns Colonnes lues ; vide : toutes.
      * @return list<array<string, mixed>>
      */
-    private static function scans(array $columns = []): array
+    private static function scans(array $columns = [], ?int $entity = null): array
     {
         global $DB;
 
@@ -740,7 +775,7 @@ class ImageScan extends ImageScanBase
         foreach (
             $DB->request(($columns === [] ? [] : ['SELECT' => $columns]) + [
                 'FROM'  => self::getTable(),
-                'WHERE' => (new DbUtils())->getEntitiesRestrictCriteria(self::getTable(), '', '', true),
+                'WHERE' => (new DbUtils())->getEntitiesRestrictCriteria(self::getTable(), '', $entity ?? '', true),
                 'ORDER' => ['name'],
             ]) as $row
         ) {

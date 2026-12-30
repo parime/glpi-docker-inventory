@@ -1,0 +1,70 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+
+{# Page « Fin de support » (#82) : systèmes des conteneurs LXC et des modèles de Proxmox VE, les plus
+   urgents d'abord. Entités actives. proxmox : ProxmoxInventory::endOfSupport(). #}
+{% if proxmox.containers is not empty or proxmox.templates is not empty %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="ti ti-container me-2" aria-hidden="true"></i>
+                {{ __('Conteneurs LXC et modèles Proxmox VE', 'dockerinventory') }}
+            </h2>
+        </div>
+        <div class="card-body pb-0 text-muted small">
+            <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
+            {{ include('@dockerinventory/_lxc_os_help.html.twig') }}
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('Conteneur ou modèle', 'dockerinventory') }}</th>
+                        <th>{{ __('Nœud ou connexion', 'dockerinventory') }}</th>
+                        <th>{{ __('Système', 'dockerinventory') }}</th>
+                        <th>{{ __('Fin de support', 'dockerinventory') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in proxmox.containers %}
+                        <tr>
+                            <td>
+                                <a href="{{ row.url }}" class="text-decoration-underline">{{ row.name }}</a>
+                            </td>
+                            <td>{{ row.endpoint_name }}</td>
+                            <td>{{ row.os_name ?: '-' }} {{ row.os_version }}</td>
+                            <td>{{ include('@dockerinventory/_eol_badge.html.twig', {eol: row.eol}) }}</td>
+                        </tr>
+                    {% endfor %}
+                    {% for row in proxmox.templates %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-info-subtle text-info-emphasis me-1">
+                                    <i class="ti ti-template me-1" aria-hidden="true"></i>
+                                    {{- __('Modèle', 'dockerinventory') -}}
+                                </span>
+                                <span class="text-break">{{ row.volid }}</span>
+                            </td>
+                            <td>{{ row.node ?: row.connection }}</td>
+                            <td>{{ row.product ?: '-' }} {{ row.version }}</td>
+                            <td>{{ include('@dockerinventory/_eol_badge.html.twig', {eol: row.eol}) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}

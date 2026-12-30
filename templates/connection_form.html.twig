@@ -25,6 +25,10 @@
         {% set key_helper = has_api_key
             ? __('Un jeton est enregistré (chiffré) : laisser vide pour le conserver.', 'dockerinventory')
             : __('Jeton du compte de service en lecture seule (voir README).', 'dockerinventory') %}
+    {% elseif is_proxmox %}
+        {% set key_helper = has_api_key
+            ? __('Un secret est enregistré (chiffré) : laisser vide pour le conserver.', 'dockerinventory')
+            : __('Affiché une seule fois par Proxmox VE à la création du jeton.', 'dockerinventory') %}
     {% elseif is_harbor %}
         {% set key_helper = has_api_key
             ? __('Un mot de passe est enregistré (chiffré) : laisser vide pour le conserver.', 'dockerinventory')
@@ -51,7 +55,7 @@
     ) %}
     {% set type_html %}
         {% set type_color = is_wud ? 'bg-success-subtle text-success-emphasis' : 'bg-info-subtle text-info-emphasis' %}
-        {% set type_icon = is_agent ? 'ti-device-desktop-search' : is_traefik ? 'ti-route'
+        {% set type_icon = is_proxmox ? 'ti-container' : is_agent ? 'ti-device-desktop-search' : is_traefik ? 'ti-route'
             : is_kubernetes ? 'ti-brand-kubernetes'
             : (is_harbor ? 'ti-building-warehouse' : (is_wud ? 'ti-tags' : 'ti-brand-docker')) %}
         <span class="badge {{ type_color }}">
@@ -64,6 +68,8 @@
         required: true,
         helper: is_agent
             ? __('Nom libre, par exemple « Conteneurs de l’agent GLPI ».', 'dockerinventory')
+            : is_proxmox
+            ? __('Nom libre, par exemple « Proxmox VE production ».', 'dockerinventory')
             : is_traefik
             ? __('Nom libre, par exemple « Traefik production ».', 'dockerinventory')
             : is_kubernetes
@@ -95,6 +101,56 @@
                 </div>
             </div>
         </div>
+    {% elseif is_proxmox %}
+        <div class="col-12 mb-3">
+            <div class="alert alert-info d-flex mb-0">
+                <i class="ti ti-info-circle fs-2 me-2" aria-hidden="true"></i>
+                <div>
+                    {{ __(
+                        'Droit minimal : un jeton d’API au rôle PVEAuditor (lecture seule) sur /vms et /storage.',
+                        'dockerinventory'
+                    ) }}
+                    {{ __('Les commandes à copier sont sous ce formulaire, une fois enregistré.', 'dockerinventory') }}
+                    {{ __('Conteneurs LXC seulement : les machines virtuelles ne sont pas lues.', 'dockerinventory') }}
+                </div>
+            </div>
+        </div>
+        {{ include('@dockerinventory/_address_fields.html.twig', {
+            item: item,
+            label: __('Adresse de Proxmox VE', 'dockerinventory'),
+            helper: __(
+                'Nom ou adresse IP d’un nœud du cluster, toujours en HTTPS ; il répond pour tous les autres.',
+                'dockerinventory'
+            ),
+            host_placeholder: 'proxmox.exemple.test',
+            port_placeholder: '8006',
+        }, with_context = false) }}
+        {{ fields.textField(
+            'username',
+            item.fields['username'] ?? '',
+            __('Identifiant du jeton d’API', 'dockerinventory'),
+            {
+                required: true,
+                placeholder: 'glpi@pve!inventaire',
+                helper: __('Forme : utilisateur@domaine!nom du jeton.', 'dockerinventory'),
+            }
+        ) }}
+        {{ fields.passwordField('api_key', '', __('Secret du jeton', 'dockerinventory'), {
+            required: item.isNewItem(),
+            clearable: false,
+            helper: key_helper,
+        }) }}
+        {{ fields.textareaField(
+            'ca_certificate',
+            item.fields['ca_certificate'] ?? '',
+            __("Certificat d'autorité du cluster", 'dockerinventory'),
+            {
+                helper: __(
+                    'Contenu de /etc/pve/pve-root-ca.pem si le cluster garde son certificat d’origine ; sinon vide.',
+                    'dockerinventory'
+                ),
+            }
+        ) }}
     {% elseif is_kubernetes %}
         {{ include('@dockerinventory/_address_fields.html.twig', {
             item: item,
@@ -141,6 +197,21 @@
                 'dockerinventory'
             ) ~ ' ' ~ __('Trivy Operator doit déjà tourner dans le cluster.', 'dockerinventory'),
         }) }}
+        {# Dépôts de charts Helm (#88) : seul appel sortant de la comparaison, aucun par défaut. #}
+        {{ fields.textareaField(
+            'helm_repositories',
+            item.fields['helm_repositories'] ?? '',
+            __('Dépôts de charts Helm', 'dockerinventory'),
+            {
+                helper: __(
+                    'Facultatif : une adresse HTTPS par ligne (https://charts.exemple.test/stable).',
+                    'dockerinventory'
+                ) ~ ' ' ~ __(
+                    'GLPI y lit index.yaml une fois par jour, sans rien envoyer, pour comparer les versions.',
+                    'dockerinventory'
+                ),
+            }
+        ) }}
         {{ fields.dropdownField(
             'ApplianceEnvironment',
             'applianceenvironments_id',
@@ -282,7 +353,7 @@
         ) }}
     {% endif %}
     {{ fields.textareaField('comment', item.fields['comment'], _n('Comment', 'Comments', 1)) }}
-    {% if not is_wud and not is_harbor and not is_traefik and not is_agent %}
+    {% if not is_wud and not is_harbor and not is_traefik and not is_agent and not is_proxmox %}
         {# Secrets en clair (#200) : option désactivée par défaut, avec un avertissement. #}
         {{ fields.largeTitle(__('Secrets en clair', 'dockerinventory'), 'ti ti-lock-open') }}
         {% set env_warning_html %}

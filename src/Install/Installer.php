@@ -26,6 +26,8 @@ use DisplayPreference;
 use GlpiPlugin\Dockerinventory\Certificate;
 use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Digest;
+use GlpiPlugin\Dockerinventory\Digest\DigestSettings;
 use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
@@ -70,6 +72,7 @@ final class Installer
         'glpi_plugin_dockerinventory_eoltickets',
         'glpi_plugin_dockerinventory_apimigrations',
         'glpi_plugin_dockerinventory_k8snamespaces',
+        'glpi_plugin_dockerinventory_helmreleases',
         'glpi_plugin_dockerinventory_platformtickets',
         'glpi_plugin_dockerinventory_harborprojects',
         'glpi_plugin_dockerinventory_harborartifacts',
@@ -87,6 +90,7 @@ final class Installer
         'glpi_plugin_dockerinventory_benchmarks',
         'glpi_plugin_dockerinventory_nucleiscans',
         'glpi_plugin_dockerinventory_nucleifindings',
+        'glpi_plugin_dockerinventory_digests',
     ];
 
     public const CRON_NAME = 'portainerimport';
@@ -95,6 +99,7 @@ final class Installer
     public const CRON_HARBOR = 'harborimport';
     public const CRON_KUBERNETES = 'kubernetesimport';
     public const CRON_AGENT = 'agentimport';
+    public const CRON_PROXMOX = 'proxmoximport';
 
     /** Colonnes affichées par défaut dans la liste des services (options de recherche de Service). */
     private const DEFAULT_COLUMNS = [8, ServiceScore::SEARCH_OPTION, ServiceDrift::SEARCH_OPTION, 3, 4, 6, 7, 10, 11];
@@ -151,6 +156,8 @@ final class Installer
         // Rappels avant expiration (#99, #78) : modèle et notification créés une seule fois.
         ExpiryNotification::install();
         CertificateNotification::install();
+        // Récapitulatif périodique (#86) : même règle ; rien ne part tant qu'il n'est pas activé.
+        DigestNotification::install();
 
         $migration->executeMigration();
 
@@ -166,7 +173,7 @@ final class Installer
     {
         $crons = [
             self::CRON_NAME, self::CRON_WUD, self::CRON_REGISTRY, self::CRON_HARBOR, self::CRON_KUBERNETES,
-            self::CRON_AGENT,
+            self::CRON_AGENT, self::CRON_PROXMOX,
         ];
         foreach ($crons as $cron) {
             CronTask::register(Connection::class, $cron, HOUR_TIMESTAMP, [
@@ -199,6 +206,12 @@ final class Installer
             'state'         => CronTask::STATE_DISABLE,
             'logs_lifetime' => 30,
         ]);
+        // Récapitulatif périodique (#86) : passage quotidien, sans effet tant que le récapitulatif
+        // n'est pas activé dans la configuration du plugin et que la période n'est pas écoulée.
+        CronTask::register(Digest::class, Digest::CRON_NAME, DAY_TIMESTAMP, [
+            'state'         => CronTask::STATE_WAITING,
+            'logs_lifetime' => 30,
+        ]);
     }
 
     public function uninstall(): bool
@@ -215,6 +228,8 @@ final class Installer
         // Avant le nettoyage général : cibles, traductions et liens des notifications avec elles.
         ExpiryNotification::uninstall();
         CertificateNotification::uninstall();
+        DigestNotification::uninstall();
+        DigestSettings::uninstall();
         Certificate::uninstallSettings();
         $this->deleteCoreRowsOfPluginItemtypes();
         Settings::delete();
@@ -349,6 +364,11 @@ final class Installer
                 `drift_status` varchar(16) NOT NULL DEFAULT 'unverified',
                 `drift` text,
                 `environment_label` varchar(64) NOT NULL DEFAULT '',
+                `os_name` varchar(64) NOT NULL DEFAULT '',
+                `os_version` varchar(32) NOT NULL DEFAULT '',
+                `os_product` varchar(64) NOT NULL DEFAULT '',
+                `computers_id` int {$sign} NOT NULL DEFAULT '0',
+                `lxc` text,
                 `is_retired` tinyint NOT NULL DEFAULT '0',
                 `date_retired` timestamp NULL DEFAULT NULL,
                 `last_seen` timestamp NULL DEFAULT NULL,
@@ -519,6 +539,23 @@ final class Installer
                 `uncovered_egress` mediumtext,
                 `date_mod` timestamp NULL DEFAULT NULL,
                 PRIMARY KEY (`id`),
+                KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`)",
+            // Releases Helm (#88) : une ligne par release et par chart, comparée aux dépôts de charts.
+            'glpi_plugin_dockerinventory_helmreleases' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `plugin_dockerinventory_connections_id` int {$sign} NOT NULL DEFAULT '0',
+                `name` varchar(255) NOT NULL DEFAULT '',
+                `namespace` varchar(255) NOT NULL DEFAULT '',
+                `chart` varchar(255) NOT NULL DEFAULT '',
+                `chart_version` varchar(255) NOT NULL DEFAULT '',
+                `app_version` varchar(255) NOT NULL DEFAULT '',
+                `latest_version` varchar(255) NOT NULL DEFAULT '',
+                `repository` varchar(255) NOT NULL DEFAULT '',
+                `check_status` varchar(16) NOT NULL DEFAULT '',
+                `date_check` timestamp NULL DEFAULT NULL,
+                `last_seen` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                KEY `name` (`name`),
                 KEY `plugin_dockerinventory_connections_id` (`plugin_dockerinventory_connections_id`)",
             // Ticket de la plateforme suivi pour chaque connexion (#201), et ce qu'il décrit.
             'glpi_plugin_dockerinventory_platformtickets' => "
@@ -902,6 +939,16 @@ final class Installer
                 KEY `plugin_dockerinventory_nucleiscans_id` (`plugin_dockerinventory_nucleiscans_id`),
                 KEY `plugin_dockerinventory_nucleiscans_id_resolved`
                     (`plugin_dockerinventory_nucleiscans_id_resolved`)",
+            // Récapitulatif périodique (#86) : constats déjà annoncés, une ligne par entité.
+            'glpi_plugin_dockerinventory_digests' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `entities_id` int {$sign} NOT NULL DEFAULT '0',
+                `known` mediumtext,
+                `date_last` timestamp NULL DEFAULT NULL,
+                `date_mod` timestamp NULL DEFAULT NULL,
+                `date_creation` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `entities_id` (`entities_id`)",
         ];
 
         $created = [];
@@ -1000,6 +1047,10 @@ final class Installer
         $migration->addField($table, 'k8s_server_version', "varchar(64) NOT NULL DEFAULT ''", [
             'after' => 'k8s_trivy_operator',
         ]);
+        // 0.32.0 => modèles de conteneurs de Proxmox VE (#82), lus au prochain import.
+        $migration->addField($table, 'pve_templates', 'text', ['after' => 'k8s_server_version']);
+        // 0.33.0 => dépôts de charts Helm (#88), aucun par défaut.
+        $migration->addField($table, 'helm_repositories', 'text', ['after' => 'pve_templates']);
         // 0.25.0 => secrets en clair dans les variables d'environnement (#200), désactivé par défaut.
         $migration->addField($table, 'check_env_variables', "tinyint NOT NULL DEFAULT '0'", ['after' => 'allow_http']);
         $migration->addKey($table, 'type');
@@ -1033,12 +1084,19 @@ final class Installer
             'drift_status'      => "varchar(16) NOT NULL DEFAULT 'unverified'",
             'drift'             => 'text',
             'environment_label' => "varchar(64) NOT NULL DEFAULT ''",
+            // 0.32.0 => conteneurs LXC de Proxmox VE (#82) : système, ordinateur du conteneur, détail.
+            'os_name'           => "varchar(64) NOT NULL DEFAULT ''",
+            'os_version'        => "varchar(32) NOT NULL DEFAULT ''",
+            'os_product'        => "varchar(64) NOT NULL DEFAULT ''",
+            'computers_id'      => "int {$sign} NOT NULL DEFAULT '0'",
+            'lxc'               => 'text',
         ];
         $after = 'volumes_unbacked';
         foreach ($driftFields as $field => $definition) {
             $migration->addField($services, $field, $definition, ['after' => $after]);
             $after = $field;
         }
+        $migration->addKey($services, 'computers_id');
         $migration->migrationOneTable($services);
         $migration->addField(InventoryStore::STACKS_TABLE, 'missing_services', 'text', ['after' => 'appliances_id']);
         $migration->migrationOneTable(InventoryStore::STACKS_TABLE);

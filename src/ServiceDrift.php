@@ -31,6 +31,7 @@ use GlpiPlugin\Dockerinventory\Drift\EnvironmentRules;
 use GlpiPlugin\Dockerinventory\Drift\StackDrift;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxMapper;
 
 /**
  * Affichage de la dérive des services (#87), relevée à l'import de Portainer (Drift\StackDrift), et des
@@ -163,7 +164,7 @@ final class ServiceDrift
     }
 
     /**
-     * Dérive d'un service, prête à afficher (échappée par Twig). Null pour un service retiré.
+     * Dérive d'un service, prête à afficher (échappée par Twig). Null pour un service retiré ou un conteneur LXC.
      *
      * @param array<string, mixed> $row Ligne de la table des services.
      * @return array{info: array<string, string>, reason: string, items: list<array<string, mixed>>}|null
@@ -171,6 +172,10 @@ final class ServiceDrift
     public static function present(array $row): ?array
     {
         if ((bool) ($row['is_retired'] ?? false) || !array_key_exists('drift_status', $row)) {
+            return null;
+        }
+        if (($row['kind'] ?? '') === ProxmoxMapper::KIND) {
+            // Conteneur LXC (#82) : pas de stack déclarée à comparer.
             return null;
         }
         $infos = self::statusInfos();

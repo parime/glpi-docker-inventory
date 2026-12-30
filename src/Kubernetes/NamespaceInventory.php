@@ -79,21 +79,7 @@ final class NamespaceInventory
     {
         global $DB;
 
-        $table = Connection::getTable();
-        $connections = [];
-        $where = ['type' => Connection::TYPE_KUBERNETES, 'is_active' => 1]
-            + (new DbUtils())->getEntitiesRestrictCriteria($table, '', '', true);
-        foreach ($DB->request(['FROM' => $table, 'WHERE' => $where]) as $row) {
-            $id = (int) $row['id'];
-            $connection = new Connection();
-            $connections[$id] = [
-                'connections_id' => $id,
-                'connection'     => (string) $row['name'],
-                // Lien seulement pour qui peut lire la connexion.
-                'connection_url' => $connection->can($id, READ) ? Connection::getFormURLWithID($id) : '',
-                'entities_id'    => (int) $row['entities_id'],
-            ];
-        }
+        $connections = self::connections();
         if ($connections === []) {
             return [];
         }
@@ -126,6 +112,34 @@ final class NamespaceInventory
             <=> [$rank($b), $b['connection'], $b['name']]);
 
         return $rows;
+    }
+
+    /**
+     * Connexions Kubernetes actives des entités de la session.
+     *
+     * @return array<int, array{connections_id: int, connection: string, connection_url: string, entities_id: int}>
+     */
+    public static function connections(): array
+    {
+        global $DB;
+
+        $table = Connection::getTable();
+        $connections = [];
+        $where = ['type' => Connection::TYPE_KUBERNETES, 'is_active' => 1]
+            + (new DbUtils())->getEntitiesRestrictCriteria($table, '', '', true);
+        foreach ($DB->request(['FROM' => $table, 'WHERE' => $where]) as $row) {
+            $id = (int) $row['id'];
+            $connection = new Connection();
+            $connections[$id] = [
+                'connections_id' => $id,
+                'connection'     => (string) $row['name'],
+                // Lien seulement pour qui peut lire la connexion.
+                'connection_url' => $connection->can($id, READ) ? Connection::getFormURLWithID($id) : '',
+                'entities_id'    => (int) $row['entities_id'],
+            ];
+        }
+
+        return $connections;
     }
 
     /**

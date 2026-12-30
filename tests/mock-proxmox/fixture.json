@@ -1,0 +1,59 @@
+{
+  "/version": {"version": "9.0.3", "release": "9.0", "repoid": "025864202ebb6109"},
+  "/nodes": [
+    {"node": "pve-01", "status": "online", "type": "node", "maxcpu": 8},
+    {"node": "pve-02", "status": "online", "type": "node", "maxcpu": 8}
+  ],
+  "/nodes/pve-01/lxc": [
+    {"vmid": 101, "name": "ct-web-01", "status": "running", "type": "lxc", "tags": "prod;web", "cpus": 2, "maxmem": 1073741824},
+    {"vmid": 102, "name": "ct-ancien", "status": "stopped", "type": "lxc", "cpus": 1, "maxmem": 536870912},
+    {"vmid": 900, "name": "ct-modele", "status": "stopped", "type": "lxc", "template": 1}
+  ],
+  "/nodes/pve-02/lxc": [
+    {"vmid": "403", "name": "ct-files", "status": "running", "type": "lxc"}
+  ],
+  "/nodes/pve-01/lxc/101/config": {
+    "arch": "amd64", "cores": 2, "cpulimit": "1.5", "memory": 1024, "swap": 512, "ostype": "debian", "unprivileged": 1,
+    "hostname": "ct-web-01", "tags": "prod;web", "onboot": 1, "digest": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+    "description": "secret_dans_la_note", "env": "MOT_DE_PASSE=secret_dans_env",
+    "rootfs": "local-lvm:vm-101-disk-0,size=8G",
+    "net0": "name=eth0,bridge=vmbr0,hwaddr=BC:24:11:00:00:01,ip=dhcp,type=veth",
+    "mp0": "local-lvm:vm-101-disk-1,mp=/data,size=20G"
+  },
+  "/nodes/pve-01/lxc/101/interfaces": [
+    {"name": "lo", "hwaddr": "00:00:00:00:00:00", "inet": "127.0.0.1/8", "inet6": "::1/128"},
+    {"name": "eth0", "hwaddr": "bc:24:11:00:00:01", "inet": "192.0.2.10/24", "inet6": "fe80::be24:11ff:fe00:1/64",
+      "ip-addresses": [{"ip-address": "192.0.2.10", "ip-address-type": "inet", "prefix": 24},
+        {"ip-address": "2001:db8::10", "ip-address-type": "inet6", "prefix": 64}]},
+    {"name": "docker0", "hwaddr": "02:42:00:00:00:01", "inet": "172.17.0.1/16"}
+  ],
+  "/nodes/pve-01/lxc/102/config": {
+    "arch": "amd64", "memory": 512, "swap": 512, "ostype": "alpine", "hostname": "ct-ancien", "onboot": 1,
+    "features": "nesting=1,keyctl=1", "rootfs": "local-lvm:vm-102-disk-0,size=4G",
+    "net0": "name=eth0,bridge=vmbr1,hwaddr=BC:24:11:00:00:02,ip=192.0.2.20/24,gw=192.0.2.1",
+    "mp0": "/mnt/bindmounts/shared,mp=/shared", "mp1": "/etc,mp=/host-etc",
+    "lxc": [["lxc.mount.entry", "/srv/donnees srv/donnees none bind,create=dir 0 0"], ["lxc.apparmor.profile", "unconfined"]]
+  },
+  "/nodes/pve-01/lxc/900/config": {
+    "arch": "amd64", "memory": 512, "ostype": "ubuntu", "hostname": "ct-modele", "unprivileged": 1, "template": 1,
+    "rootfs": "local-lvm:base-900-disk-0,size=4G"
+  },
+  "/nodes/pve-02/lxc/403/config": {
+    "arch": "amd64", "memory": 2048, "ostype": "centos", "hostname": "ct-files", "unprivileged": 1,
+    "rootfs": "local-lvm:vm-403-disk-0,size=4G", "net0": "name=eth0,bridge=vmbr0,hwaddr=BC:24:11:00:00:03,ip=192.0.2.40/24"
+  },
+  "/nodes/pve-02/lxc/403/interfaces": [],
+  "/nodes/pve-01/storage": [
+    {"storage": "local", "type": "dir", "content": "vztmpl,iso", "active": 1, "enabled": 1, "shared": 0},
+    {"storage": "nfs", "type": "nfs", "content": "vztmpl", "active": 1, "enabled": 1, "shared": 1}
+  ],
+  "/nodes/pve-02/storage": [
+    {"storage": "nfs", "type": "nfs", "content": "vztmpl", "active": 1, "enabled": 1, "shared": 1}
+  ],
+  "/nodes/pve-01/storage/local/content": [
+    {"volid": "local:vztmpl/debian-10-standard_10.7-1_amd64.tar.gz", "format": "tgz", "size": 231060971, "content": "vztmpl"}
+  ],
+  "/nodes/pve-01/storage/nfs/content": [
+    {"volid": "nfs:vztmpl/gentoo-current-default_20200310_amd64.tar.xz", "format": "txz", "size": 100, "content": "vztmpl"}
+  ]
+}

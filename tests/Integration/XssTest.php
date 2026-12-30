@@ -692,6 +692,16 @@ final class XssTest extends TestCase
                 'configuration : certificates',
                 false
             );
+            // Récapitulatif périodique (#86) : aperçu, nom et image lus sur la plateforme.
+            $DB->update(Service::getTable(), [
+                'name'         => 'recap' . self::SCRIPT,
+                'image'        => self::IMG,
+                'is_retired'   => 1,
+                'date_retired' => date('Y-m-d H:i:s'),
+            ], ['id' => $serviceId]);
+            $preview = $this->open('front/config.php', ['tab' => 'digest', 'preview' => '1']);
+            $this->assertEscaped($preview, 'configuration : aperçu du récapitulatif');
+            $this->assertStringContainsString('&lt;img src=x onerror', $preview);
         } finally {
             $DB->delete(Certificate::getTable(), ['host' => $host]);
             (new Service())->delete(['id' => $serviceId], true);

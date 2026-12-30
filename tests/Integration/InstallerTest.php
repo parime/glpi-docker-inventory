@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace GlpiPlugin\Dockerinventory\Tests\Integration;
 
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Digest;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\Harbor\ImageSignature;
@@ -338,6 +339,44 @@ final class InstallerTest extends TestCase
     }
 
     /**
+     * #82 : mise à jour depuis la 0.31.0, sans les colonnes des conteneurs LXC ; schéma identique à une
+     * installation neuve. Deux passages : migration idempotente.
+     */
+    public function testUpgradeFrom031AddsProxmoxColumns(): void
+    {
+        $fresh = self::schema();
+        $migration = new Migration(PLUGIN_DOCKERINVENTORY_VERSION);
+        foreach (['os_name', 'os_version', 'os_product', 'computers_id', 'lxc'] as $field) {
+            $migration->dropField(Service::getTable(), $field);
+        }
+        $migration->migrationOneTable(Service::getTable());
+        $migration->dropField(Connection::getTable(), 'pve_templates');
+        $migration->migrationOneTable(Connection::getTable());
+
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            $this->assertSame($fresh, self::schema());
+        }
+    }
+
+    /**
+     * @return list<string> Définition des tables des connexions et des services.
+     */
+    private static function schema(): array
+    {
+        global $DB;
+
+        return array_map(static function (string $table) use ($DB): string {
+            $row = $DB->doQuery('SHOW CREATE TABLE ' . $DB::quoteName($table))->fetch_row();
+
+            // MySQL n'écrit pas toujours le jeu de caractères d'une colonne, même s'il est celui de la table.
+            $ignored = '/ AUTO_INCREMENT=\d+| CHARACTER SET utf8mb4(?= COLLATE)/';
+
+            return (string) preg_replace($ignored, '', (string) $row[1]);
+        }, [Connection::getTable(), Service::getTable()]);
+    }
+
+    /**
      * #89 : mise à jour depuis la 0.23.0, sans les rapports de Trivy Operator ; les colonnes de la
      * connexion (lecture à chaque import, dernière lecture) et la connexion d'origine des analyses
      * reviennent, désactivées et à 0. Deux passages : migration idempotente.
@@ -453,6 +492,27 @@ final class InstallerTest extends TestCase
             'plugin_dockerinventory_connections_id' => self::CONNECTION,
         ]])->current();
         $this->assertSame(ImageSignature::UNVERIFIED, $row['signature']);
+    }
+
+    /**
+     * #86 : mise à jour depuis une version sans le récapitulatif périodique ; même schéma qu'une
+     * installation neuve, envoi désactivé, une seule notification. Deux passages.
+     */
+    public function testUpgradeFrom030AddsPeriodicDigest(): void
+    {
+        global $DB;
+
+        $table = Digest::getTable();
+        $before = self::structure($table);
+        $DB->dropTable($table, true);
+        $this->assertContains($table, Installer::TABLES);
+
+        for ($run = 1; $run <= 2; $run++) {
+            $this->assertTrue((new Installer())->install(new Migration(PLUGIN_DOCKERINVENTORY_VERSION)));
+            $this->assertSame($before, self::structure($table), 'passage ' . $run);
+        }
+        $this->assertSame(1, countElementsInTable('glpi_notifications', ['itemtype' => Digest::class]));
+        $this->assertSame(1, countElementsInTable('glpi_crontasks', ['itemtype' => Digest::class]));
     }
 
     private static function structure(string $table): string

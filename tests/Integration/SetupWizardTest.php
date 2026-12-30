@@ -234,7 +234,10 @@ final class SetupWizardTest extends TestCase
     public function testDeclaredValuesMatchConnectionAndInstaller(): void
     {
         $this->assertSame(
-            [Connection::TYPE_PORTAINER, Connection::TYPE_KUBERNETES, Connection::TYPE_AGENT],
+            [
+                Connection::TYPE_PORTAINER, Connection::TYPE_KUBERNETES, Connection::TYPE_AGENT,
+                Connection::TYPE_PROXMOX,
+            ],
             SetupWizard::ENGINE_TYPES
         );
         $this->assertSame([Connection::TYPE_HARBOR, Connection::TYPE_WUD], SetupWizard::REGISTRY_TYPES);
@@ -242,6 +245,7 @@ final class SetupWizardTest extends TestCase
             Connection::TYPE_PORTAINER  => Installer::CRON_NAME,
             Connection::TYPE_KUBERNETES => Installer::CRON_KUBERNETES,
             Connection::TYPE_AGENT      => Installer::CRON_AGENT,
+            Connection::TYPE_PROXMOX    => Installer::CRON_PROXMOX,
             Connection::TYPE_WUD        => Installer::CRON_WUD,
             Connection::TYPE_HARBOR     => Installer::CRON_HARBOR,
         ], SetupWizard::IMPORT_TASKS);

@@ -1,0 +1,37 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Contenu HTML du modèle de notification du récapitulatif périodique (#86), rendu une fois à
+   l'installation (DigestNotification::content()) ; GLPI remplace ensuite les balises. sections : rubriques,
+   loop_prefix : préfixe des boucles. Une rubrique sans nouveauté disparaît (##IF…##). #}
+<p><strong>##digest.action## : ##digest.entity##</strong><br>##digest.since##</p>
+{% for section in sections %}
+    {% set tag = 'digest.' ~ section %}
+    {% set loop_name = loop_prefix ~ section %}
+    ##IF{{ tag }}##
+    <h3>##lang.{{ tag }}## (##{{ tag }}##)</h3>
+    <ul>
+        ##FOREACH{{ loop_name }}##
+        <li>
+            <a href="##line.url##">##line.service##</a>##line.stack##
+            <br>##line.image##
+            <br>##line.detail##
+        </li>
+        ##ENDFOREACH{{ loop_name }}##
+    </ul>
+    <p>##{{ tag }}.more##</p>
+    ##ENDIF{{ tag }}##
+{% endfor %}
+<p><a href="##digest.url##">##lang.digest.url##</a></p>

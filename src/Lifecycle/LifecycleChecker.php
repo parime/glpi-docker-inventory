@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Lifecycle;
 
 use GlpiPlugin\Dockerinventory\ImageVersion;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Ticket\EolTickets;
 use GlpiPlugin\Dockerinventory\Ticket\PlatformTickets;
@@ -321,6 +322,10 @@ final class LifecycleChecker
         }
         // Plateforme (#201) : Kubernetes, containerd et Docker Engine des versions relevées.
         foreach (PlatformInventory::products() as $product) {
+            $products[$product] = true;
+        }
+        // Conteneurs LXC et modèles de Proxmox VE (#82).
+        foreach (ProxmoxInventory::products() as $product) {
             $products[$product] = true;
         }
         $list = array_keys($products);

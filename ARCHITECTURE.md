@@ -70,6 +70,9 @@ dockerinventory/
 │   ├── Tls/
 │   │   └── CertificateReader.php poignée de main TLS (SNI), certificat public seulement, sans
 │   │                          validation ; transport injectable (tests)
+│   ├── Digest.php             récapitulatif périodique (#86) : un message par entité, tâche servicedigest,
+│   │                          aperçu ; NotificationTargetDigest limite aux comptes qui lisent les services
+│   ├── Digest/                réglages, constats lus en base, règles pures (nouveauté, échéance, lignes)
 │   ├── ServiceScore.php       score de santé A à F (#83) : données lues par lots pour la personne connectée,
 │   │                          explications, note d'une application ; rien n'est enregistré
 │   ├── Score/
@@ -120,6 +123,11 @@ dockerinventory/
 │   │   └── Settings.php            réglages (configuration de GLPI, désactivé par défaut)
 │   ├── Kubernetes/NamespacePosture.php   Pod Security et NetworkPolicy par namespace (#199, fonctions pures)
 │   ├── Kubernetes/NamespaceInventory.php protections relevées par l'import
+│   ├── Proxmox/               conteneurs LXC de Proxmox VE (#82), GET sous /api2/json seulement
+│   │   ├── ProxmoxClient.php, ProxmoxContext.php, ProxmoxException.php  appels, réseau privé, codes stables
+│   │   ├── ProxmoxMapper.php       réponses => service, écarts, système, modèle (fonctions pures)
+│   │   ├── ProxmoxImporter.php     import, retrait prudent (relecture un par un), test, libellés
+│   │   └── ProxmoxInventory.php    fiche, fin de support, absents de GLPI, sauvegarde lue par GRC
 │   ├── Platform/              fin de support de la plateforme et API retirées (#201)
 │   │   ├── PlatformRules.php       versions, décalage kubelet, table des API retirées (fonctions pures)
 │   │   └── PlatformInventory.php   versions relevées par les imports, objets à migrer
@@ -132,6 +140,11 @@ dockerinventory/
 │   │   ├── PortainerException.php  codes d'erreur stables, jamais le texte d'origine ni la clé
 │   │   ├── PortainerMapper.php     réponse Docker → valeurs enregistrées (fonctions pures)
 │   │   └── UrlPolicy.php           HTTPS obligatoire sauf autorisation, ni identifiants ni requête
+│   ├── Helm/                  releases Helm (#88), sans jamais lire les Secrets
+│   │   ├── HelmMapper.php          étiquettes des objets lus => releases et charts (fonctions pures)
+│   │   ├── HelmInventory.php       enregistrement, comparaison une fois par jour, affichage
+│   │   ├── ChartRepository.php, HelmContext.php, HelmException.php  GET index.yaml borné, codes stables
+│   │   └── ChartIndex.php          versions d'un chart dans index.yaml (symfony/yaml, sans objets)
 │   ├── Kubernetes/            source Kubernetes (#31)
 │   │   ├── KubernetesClient.php    lecture seule : GET /version, /api/v1/{namespaces,nodes,pods},
 │   │   │                           /apis/apps/v1/{deployments,statefulsets,daemonsets,replicasets},
@@ -209,9 +222,9 @@ dockerinventory/
 
 | Table | Contenu |
 | --- | --- |
-| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
+| `glpi_plugin_dockerinventory_connections` | Connexion Portainer, WUD, Harbor, Kubernetes ou Traefik (`type`, Traefik : lecture sur clic, compte rendu des routes dans `last_import_report`, #80) ou Proxmox VE (jeton dans `username`, modèles dans `pve_templates`, #82) : URL, clé, jeton ou mot de passe chiffré, certificat d'autorité et namespaces ignorés (Kubernetes), utilisateur (WUD) ou compte robot (Harbor), hôte du registre dans les images (Harbor), HTTP autorisé ou non, recherche des secrets en clair (`check_env_variables`, #200), entité, environnement des applications créées (Portainer), dernier import et son compte rendu |
 | `glpi_plugin_dockerinventory_stacks` | Stack Swarm ou Compose de Portainer (`stack_uid`), ou projet Compose hors Portainer (`stack_uid` 0, `compose_project`) ↔ Application GLPI, nature (`kind`), état « retiré » |
-| `glpi_plugin_dockerinventory_services` | Service Swarm, service Compose ou conteneur autonome (`kind`) : stack, Application, image, tag, empreinte, réplicas voulus et en cours (conteneurs et conteneurs en cours hors Swarm), ports, réseaux, volumes et secrets par leur nom, état des conteneurs, politique de redémarrage, identifiants et noms des conteneurs (rattachement WUD), état « retiré » |
+| `glpi_plugin_dockerinventory_services` | Service Swarm, service Compose ou conteneur autonome (`kind`) : stack, Application, image, tag, empreinte, réplicas voulus et en cours (conteneurs et conteneurs en cours hors Swarm), ports, réseaux, volumes et secrets par leur nom, état des conteneurs, politique de redémarrage, identifiants et noms des conteneurs (rattachement WUD), état « retiré » ; conteneur LXC (`kind` = `lxc`, #82) : système (`os_name`, `os_version`, `os_product`), ordinateur du conteneur (`computers_id`), détail (`lxc`, JSON, jamais les notes ni les variables) |
 | `glpi_plugin_dockerinventory_nodes` | Nœud Swarm ou hôte autonome (rôle `standalone`) : nom d'hôte, rôle, état, version de Docker, ordinateur GLPI rattaché |
 | `glpi_plugin_dockerinventory_services_nodes` | Tâches en cours d'un service sur chaque nœud (recalculé à chaque import) |
 | `glpi_plugin_dockerinventory_imageversions` | Une ligne par service suivi (ou par conteneur sans service, `plugin_dockerinventory_services_id` = 0) et par connexion WUD : conteneurs, image et registre, tag et empreinte déployés, dernière version, écart, réplicas désynchronisés, méthode de rattachement (ou raison de l'absence), source (`wud` ou `registry`), raison d'une version non vérifiée, date de vérification. Recalculée à chaque lecture de WUD ; repli sans WUD : une ligne par service, connexion Harbor ou 0 (Docker Hub, registre inconnu) |
@@ -221,6 +234,7 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_envtickets` | Ticket « secret en clair » suivi pour chaque service (un seul) et les noms des variables qu'il décrit, jamais une valeur (#200) |
 | `glpi_plugin_dockerinventory_eoltickets` | Ticket de fin de support suivi pour chaque service (un seul) et la branche qu'il décrit |
 | `glpi_plugin_dockerinventory_k8snamespaces` | Namespace Kubernetes (#199) : niveaux Pod Security, politiques réseau lues ou non, refus par défaut, charges non couvertes ; remplacé à chaque import |
+| `glpi_plugin_dockerinventory_helmreleases` | Release Helm (#88) : une ligne par release et par chart, version déployée, dernière version publiée, dépôt et état de la comparaison ; remplacée à chaque import |
 | `glpi_plugin_dockerinventory_apimigrations` | Objet Kubernetes qui utilise une API retirée (#201) : connexion, type, namespace, nom, apiVersion, version de retrait, source de la preuve et gestionnaire de champs ; remplacée par type à chaque import |
 | `glpi_plugin_dockerinventory_platformtickets` | Ticket « plateforme » suivi pour chaque connexion (un seul) et les constats qu'il décrit (#201) |
 | `glpi_plugin_dockerinventory_harborprojects` | Projet d'une connexion Harbor : nom, public ou non, nombre de dépôts, état « retiré » |
@@ -232,6 +246,7 @@ dockerinventory/
 | `glpi_plugin_dockerinventory_exploitsignals` | Exploitation connue (#84) : pour chaque CVE des analyses importées présente dans les fichiers en cache, présence au catalogue CISA KEV (date d'ajout, échéance, rançongiciel, nom) et score EPSS (probabilité, centile) ; refaite depuis le cache |
 | `glpi_plugin_dockerinventory_volumebackups` | Sauvegarde déclarée d'un volume (#78) : service, volume, « sauvegardé par », date de dernière vérification, auteur, entité du service ; une par service et par volume. La colonne `volumes_unbacked` des services (volumes sans déclaration) est recalculée à l'import et à chaque déclaration |
 | `glpi_plugin_dockerinventory_certificates` | Certificat TLS d'une route HTTPS (#78) : hôte, port, sujet, émetteur, noms alternatifs, numéro de série, dates de validité, auto-signé, code d'erreur de la dernière lecture, dates de lecture, date d'expiration déjà rappelée ; un par hôte et par port |
+| `glpi_plugin_dockerinventory_digests` | Récapitulatif périodique (#86) : une ligne par entité, date du dernier passage et clés des constats déjà annoncés (JSON) |
 | `glpi_plugin_dockerinventory_rbacbindings` | Revue des droits Kubernetes (#90) : une ligne par liaison (ClusterRoleBinding, RoleBinding) et par sujet (utilisateur, groupe, compte de service), rôle, niveau et pouvoirs du rôle, objet par défaut de Kubernetes, sujet connu, écarts, gravité ; remplacée à chaque lecture de la connexion |
 | `glpi_plugin_dockerinventory_rbacaccounts` | Comptes de service liés à un rôle ou porteurs d'un jeton longue durée (champ `secrets` du compte) : namespace, nom, montage automatique du jeton, nombre de secrets référencés, niveau, nombre de liaisons, compte `default`, écarts, gravité ; les secrets eux-mêmes ne sont jamais lus |
 | `glpi_plugin_dockerinventory_registrytags` | Cache des tags de Docker Hub : dépôt, tags et empreintes (JSON), raison d'un échec durable (introuvable), date de lecture ; valable un jour |

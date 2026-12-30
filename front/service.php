@@ -20,6 +20,7 @@ use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ManualRead;
 use GlpiPlugin\Dockerinventory\Menu;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\ServiceDrift;
 use GlpiPlugin\Dockerinventory\ServiceScore;
@@ -34,7 +35,7 @@ Html::header(Service::getTypeName(2), '', 'assets', Menu::class, Menu::TAB_SERVI
 TemplateRenderer::getInstance()->display('@dockerinventory/_page_help.html.twig', [
     'page'     => 'services',
     'purpose'  => __(
-        'Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs autonomes et Kubernetes.',
+        'Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs autonomes, Kubernetes et LXC.',
         'dockerinventory'
     ),
     'expected' => __(
@@ -49,6 +50,10 @@ TemplateRenderer::getInstance()->display('@dockerinventory/_section_nav.html.twi
 TemplateRenderer::getInstance()->display('@dockerinventory/_backup_filter.html.twig', [
     'backups'  => VolumeBackup::overview(),
     'list_url' => VolumeBackup::unbackedSearchURL(),
+]);
+// Conteneurs LXC de Proxmox VE (#82), et ceux qu'aucun ordinateur de GLPI ne représente.
+TemplateRenderer::getInstance()->display('@dockerinventory/_lxc_summary.html.twig', [
+    'lxc' => ProxmoxInventory::overview(),
 ]);
 // Dérive (#87) : services qui ne correspondent plus au fichier de leur stack, services déclarés absents.
 TemplateRenderer::getInstance()->display('@dockerinventory/_drift_summary.html.twig', [

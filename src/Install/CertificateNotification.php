@@ -21,11 +21,6 @@ namespace GlpiPlugin\Dockerinventory\Install;
 
 use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Certificate;
-use Notification;
-use Notification_NotificationTemplate;
-use NotificationTarget;
-use NotificationTemplate;
-use NotificationTemplateTranslation;
 
 /**
  * Rappel avant l'expiration d'un certificat TLS (#78) : modèle de notification et notification
@@ -43,65 +38,18 @@ final class CertificateNotification
 
     public static function install(): void
     {
-        global $DB;
-
-        $itemtype = Certificate::class;
-        $template = new NotificationTemplate();
-        if ($template->getFromDBByCrit(['itemtype' => $itemtype, 'name' => self::NAME])) {
-            $templateId = (int) $template->getID();
-        } else {
-            $templateId = (int) $template->add(['name' => self::NAME, 'itemtype' => $itemtype]);
-            if ($templateId <= 0) {
-                return;
-            }
-            (new NotificationTemplateTranslation())->add(['notificationtemplates_id' => $templateId] + self::content());
-        }
-
-        $notification = new Notification();
-        if ($notification->getFromDBByCrit(['itemtype' => $itemtype, 'event' => Certificate::EVENT_EXPIRING])) {
-            return;
-        }
-        $notificationId = (int) $notification->add([
-            'name'         => self::NAME,
-            'entities_id'  => 0,
-            'is_recursive' => 1,
-            'is_active'    => 1,
-            'itemtype'     => $itemtype,
-            'event'        => Certificate::EVENT_EXPIRING,
-        ]);
-        if ($notificationId <= 0) {
-            return;
-        }
-        (new Notification_NotificationTemplate())->add([
-            'notifications_id'         => $notificationId,
-            'notificationtemplates_id' => $templateId,
-            'mode'                     => Notification_NotificationTemplate::MODE_MAIL,
-        ]);
-        // Profils qui modifient la configuration de GLPI (ceux qui reçoivent les droits du plugin).
-        foreach ($DB->request(['FROM' => 'glpi_profilerights', 'WHERE' => ['name' => 'config']]) as $row) {
-            if (((int) $row['rights'] & UPDATE) === UPDATE) {
-                (new NotificationTarget())->add([
-                    'notifications_id' => $notificationId,
-                    'items_id'         => (int) $row['profiles_id'],
-                    'type'             => Notification::PROFILE_TYPE,
-                ]);
-            }
-        }
+        NotificationSeeder::install(
+            Certificate::class,
+            Certificate::EVENT_EXPIRING,
+            self::NAME,
+            self::content(...),
+            NotificationSeeder::administrators()
+        );
     }
 
-    /**
-     * Notifications et modèles du rappel, avec leurs liens, cibles et traductions (cleanDBonPurge()).
-     */
     public static function uninstall(): void
     {
-        global $DB;
-
-        $where = ['itemtype' => Certificate::class];
-        foreach ([new Notification(), new NotificationTemplate()] as $item) {
-            foreach ($DB->request(['SELECT' => 'id', 'FROM' => $item::getTable(), 'WHERE' => $where]) as $row) {
-                $item->delete(['id' => (int) $row['id']], true);
-            }
-        }
+        NotificationSeeder::uninstall(Certificate::class);
     }
 
     /**

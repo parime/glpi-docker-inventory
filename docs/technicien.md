@@ -68,6 +68,9 @@ déployée, dernière version et **écart**, avec un badge coloré :
 | Non suivable | tag mobile (`latest`, `stable`) ou sans numéro de version : seule l'empreinte dit si l'image a changé |
 | À jour | rien de plus récent |
 
+- **Releases Helm** (clusters Kubernetes) : chart, version déployée et, si l'administrateur a indiqué
+  des dépôts de charts, dernière version et écart. « Non vérifié » donne la raison ; la révision n'est
+  pas disponible (elle n'est que dans des Secrets que le plugin ne lit pas).
 - Filtres par écart, par environnement de l'application et par fin de support ; compteurs
   cliquables.
 - **Âge de l'image** sous la version déployée : « Construite il y a N j », ou la pastille

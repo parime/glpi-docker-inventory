@@ -2784,13 +2784,6 @@ msgid "Ce qui est attendu :"
 msgstr "Czego się oczekuje:"
 
 msgid ""
-"Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs "
-"autonomes et Kubernetes."
-msgstr ""
-"Wszystkie zinwentaryzowane usługi kontenerowe: Swarm, Compose, samodzielne "
-"kontenery i Kubernetes."
-
-msgid ""
 "Recherchez ou filtrez, puis ouvrez un service pour voir son image, sa "
 "version et son état."
 msgstr ""
@@ -6296,11 +6289,6 @@ msgstr "Ustawienia > Wtyczki > Inwentarz Docker"
 msgid "Connecter un moteur de conteneurs"
 msgstr "Połącz silnik kontenerów"
 
-msgid ""
-"Indispensable : au moins une connexion Portainer, Kubernetes ou agent GLPI."
-msgstr ""
-"Wymagane: co najmniej jedno połączenie Portainer, Kubernetes lub agent GLPI."
-
 msgid "C’est elle qui fournit les services inventoriés."
 msgstr "To ono dostarcza inwentaryzowane usługi."
 
@@ -8029,3 +8017,581 @@ msgid ""
 msgstr ""
 "Wskazanie obrazów spoza zarządzanego rejestru, z ruchomym tagiem lub bez "
 "podpisu."
+
+#: front/config.php
+msgid "Réglages non enregistrés : choisissez au moins une rubrique."
+msgstr "Ustawienia niezapisane: wybierz co najmniej jedną sekcję."
+
+#: src/Digest.php
+msgid "Récapitulatifs périodiques"
+msgstr "Podsumowania okresowe"
+
+#: src/Digest.php
+#: templates/config_connections.html.twig
+#: templates/config_digest.html.twig
+msgid "Récapitulatif périodique"
+msgstr "Podsumowanie okresowe"
+
+#: src/Digest.php
+msgid "Nouvelles vulnérabilités"
+msgstr "Nowe podatności"
+
+#: src/Digest.php
+msgid "Critiques et hautes, d’après l’analyse importée de l’image ou, à défaut, Harbor."
+msgstr "Krytyczne i wysokie, według zaimportowanego skanu obrazu lub, w razie jego braku, Harbor."
+
+#: src/Digest.php
+msgid "Versions majeures disponibles"
+msgstr "Dostępne wersje główne"
+
+#: src/Digest.php
+msgid "Annoncées une fois par version majeure."
+msgstr "Zgłaszane raz dla każdej wersji głównej."
+
+#: src/Digest.php
+msgid "Fins de support"
+msgstr "Zakończenia wsparcia"
+
+#: src/Digest.php
+msgid "Images bientôt en fin de support, puis en fin de support (source à activer)."
+msgstr "Obrazy zbliżające się do końca wsparcia, a następnie bez wsparcia (źródło do włączenia)."
+
+#: src/Digest.php
+msgid "Services retirés"
+msgstr "Wycofane usługi"
+
+#: src/Digest.php
+msgid "Services disparus de leur plateforme."
+msgstr "Usługi, które zniknęły ze swojej platformy."
+
+#: src/Digest.php
+msgid "Tous les jours"
+msgstr "Codziennie"
+
+#: src/Digest.php
+msgid "Toutes les semaines"
+msgstr "Co tydzień"
+
+#: src/Digest.php
+msgid "Tous les mois"
+msgstr "Co miesiąc"
+
+#: src/Digest.php
+#, php-format
+msgid "%1$s déployée, %2$s disponible"
+msgstr "wdrożona %1$s, dostępna %2$s"
+
+#: src/Digest.php
+#, php-format
+msgid "Retiré le %s"
+msgstr "Wycofano %s"
+
+#: src/Digest.php
+#, php-format
+msgid "%1$d critique(s), %2$d haute(s)"
+msgstr "krytyczne: %1$d, wysokie: %2$d"
+
+#: src/Digest.php
+#, php-format
+msgid "(avant : %1$d et %2$d)"
+msgstr "(wcześniej: %1$d i %2$d)"
+
+#: src/Digest.php
+msgid "Récapitulatif périodique des nouveautés des services de conteneurs, par notification"
+msgstr "Okresowe podsumowanie nowości w usługach kontenerowych, przez powiadomienie"
+
+#: src/Digest.php
+#, php-format
+msgid "%d récapitulatif envoyé"
+msgid_plural "%d récapitulatifs envoyés"
+msgstr[0] "%d podsumowanie wysłane"
+msgstr[1] "%d podsumowania wysłane"
+msgstr[2] "%d podsumowań wysłanych"
+
+#: src/Digest.php
+#: templates/config_digest.html.twig
+msgid "Récapitulatif non envoyé : notifications de GLPI désactivées, ou celle du récapitulatif inactive."
+msgstr "Podsumowanie niewysłane: powiadomienia GLPI są wyłączone lub powiadomienie podsumowania jest nieaktywne."
+
+#: src/NotificationTargetDigest.php
+msgid "Récapitulatif périodique des conteneurs"
+msgstr "Okresowe podsumowanie kontenerów"
+
+#: src/NotificationTargetDigest.php
+#: templates/_digest_preview.html.twig
+msgid "Premier récapitulatif : état actuel"
+msgstr "Pierwsze podsumowanie: stan bieżący"
+
+#: src/NotificationTargetDigest.php
+#: templates/_digest_preview.html.twig
+#, php-format
+msgid "Depuis le %s"
+msgstr "Od %s"
+
+#: src/NotificationTargetDigest.php
+#: templates/_digest_preview.html.twig
+#, php-format
+msgid "et %d autre, dans GLPI"
+msgid_plural "et %d autres, dans GLPI"
+msgstr[0] "i %d kolejny, w GLPI"
+msgstr[1] "i %d kolejne, w GLPI"
+msgstr[2] "i %d kolejnych, w GLPI"
+
+#: src/NotificationTargetDigest.php
+msgid "Période"
+msgstr "Okres"
+
+#: src/NotificationTargetDigest.php
+msgid "Nombre de nouveautés"
+msgstr "Liczba nowości"
+
+#: src/NotificationTargetDigest.php
+msgid "Voir le détail dans GLPI"
+msgstr "Zobacz szczegóły w GLPI"
+
+#: src/NotificationTargetDigest.php
+msgid "Détail"
+msgstr "Szczegóły"
+
+#: templates/_digest_preview.html.twig
+msgid "Aperçu du prochain récapitulatif"
+msgstr "Podgląd następnego podsumowania"
+
+#: templates/_digest_preview.html.twig
+msgid "Rien de nouveau : aucun message ne partirait."
+msgstr "Nic nowego: żadna wiadomość nie zostałaby wysłana."
+
+#: templates/_digest_preview.html.twig
+msgid "Rien n’est envoyé par cet aperçu."
+msgstr "Ten podgląd niczego nie wysyła."
+
+#: templates/_digest_preview.html.twig
+msgid "Un message par entité ; seules vos entités actives sont montrées ici."
+msgstr "Jedna wiadomość na jednostkę; tutaj widać tylko aktywne jednostki."
+
+#: templates/config_digest.html.twig
+#, php-format
+msgid "Dernier passage : %s."
+msgstr "Ostatnie uruchomienie: %s."
+
+#: templates/config_digest.html.twig
+msgid "Destinataires et modèle : Configuration > Notifications."
+msgstr "Odbiorcy i szablon: Konfiguracja > Powiadomienia."
+
+#: templates/config_digest.html.twig
+msgid "Envoyer le récapitulatif"
+msgstr "Wysyłaj podsumowanie"
+
+#: templates/config_digest.html.twig
+msgid "Ouvrir les notifications"
+msgstr "Otwórz powiadomienia"
+
+#: templates/config_digest.html.twig
+msgid "Périodicité"
+msgstr "Częstotliwość"
+
+#: templates/config_digest.html.twig
+msgid "Recevoir par e-mail, à intervalle régulier, ce qui a changé sur vos conteneurs."
+msgstr "Otrzymuj regularnie e-mailem informacje o zmianach w kontenerach."
+
+#: templates/config_digest.html.twig
+msgid "Regardez l’aperçu, choisissez la périodicité et les rubriques, puis activez l’envoi."
+msgstr "Sprawdź podgląd, wybierz częstotliwość i sekcje, a następnie włącz wysyłanie."
+
+#: templates/config_digest.html.twig
+msgid "Rubriques"
+msgstr "Sekcje"
+
+#: templates/config_digest.html.twig
+msgid "Sans nouveauté, aucun message ne part."
+msgstr "Gdy nie ma nowości, żadna wiadomość nie jest wysyłana."
+
+#: templates/config_digest.html.twig
+msgid "Tâche automatique « servicedigest » active : passage quotidien."
+msgstr "Akcja automatyczna „servicedigest” włączona: uruchamiana codziennie."
+
+#: templates/config_digest.html.twig
+msgid "Tâche automatique « servicedigest » désactivée : activez-la pour recevoir le récapitulatif."
+msgstr "Akcja automatyczna „servicedigest” wyłączona: włącz ją, aby otrzymywać podsumowanie."
+
+#: templates/config_digest.html.twig
+msgid "Un message par entité, envoyé seulement aux comptes qui peuvent y lire les services."
+msgstr "Jedna wiadomość na jednostkę, wysyłana tylko do kont, które mogą odczytywać jej usługi."
+
+#: templates/config_digest.html.twig
+msgid "Voir l’aperçu"
+msgstr "Zobacz podgląd"
+
+msgid "Tous les services de conteneurs inventoriés : Swarm, Compose, conteneurs autonomes, Kubernetes et LXC."
+msgstr "Wszystkie zinwentaryzowane usługi kontenerów: Swarm, Compose, samodzielne kontenery, Kubernetes i LXC."
+
+msgid "Le secret du jeton d’API Proxmox VE est obligatoire."
+msgstr "Sekret tokenu API Proxmox VE jest wymagany."
+
+#, php-format
+msgid "Identifiant du jeton invalide : utilisateur@domaine!jeton (exemple : %s)."
+msgstr "Nieprawidłowy identyfikator tokenu: użytkownik@domena!token (przykład: %s)."
+
+msgid "Lecture des conteneurs LXC de Proxmox VE"
+msgstr "Odczyt kontenerów LXC z Proxmox VE"
+
+msgid "Conteneur LXC privilégié"
+msgstr "Uprzywilejowany kontener LXC"
+
+msgid "Le compte root du conteneur est celui de l’hôte : une évasion donne la main sur l’hôte."
+msgstr "Konto root kontenera jest kontem hosta: ucieczka z kontenera daje kontrolę nad hostem."
+
+msgid "Recréer le conteneur en mode non privilégié, à partir d’une sauvegarde."
+msgstr "Odtworzyć kontener jako nieuprzywilejowany z kopii zapasowej."
+
+msgid "Répertoire de l’hôte monté"
+msgstr "Zamontowany katalog hosta"
+
+msgid "Le conteneur accède directement à un répertoire de l’hôte, non compris dans ses sauvegardes."
+msgstr "Kontener ma bezpośredni dostęp do katalogu hosta, którego nie obejmują jego kopie zapasowe."
+
+msgid "Utiliser un volume de stockage, ou limiter le montage au seul répertoire utile en lecture seule."
+msgstr "Użyć woluminu magazynu lub ograniczyć montowanie do potrzebnego katalogu, tylko do odczytu."
+
+msgid "Imbrication activée (nesting)"
+msgstr "Włączone zagnieżdżanie (nesting)"
+
+msgid "Le conteneur voit le contenu de /proc et /sys de l’hôte ; utile pour Docker ou systemd dans LXC."
+msgstr "Kontener widzi zawartość /proc i /sys hosta; przydatne dla Dockera lub systemd w LXC."
+
+msgid "La garder seulement si le conteneur en a besoin, et jamais avec un conteneur privilégié."
+msgstr "Pozostawić tylko, jeśli kontener tego wymaga, i nigdy przy kontenerze uprzywilejowanym."
+
+msgid "Arrêté, mais démarré avec l’hôte"
+msgstr "Zatrzymany, ale uruchamiany z hostem"
+
+msgid "Vu arrêté depuis longtemps : il repartirait, sans mises à jour, avec l’hôte."
+msgstr "Od dawna zatrzymany: uruchomiłby się z hostem bez aktualizacji."
+
+msgid "Désactiver son démarrage automatique, ou le supprimer s’il ne sert plus."
+msgstr "Wyłączyć automatyczne uruchamianie lub usunąć, jeśli nie jest już używany."
+
+#, php-format
+msgid "Connexion réussie : Proxmox VE %1$s, %2$d nœud(s), %3$d conteneur(s) LXC visible(s)."
+msgstr "Połączenie udane: Proxmox VE %1$s, węzły: %2$d, widoczne kontenery LXC: %3$d."
+
+#, php-format
+msgid "Import terminé (%1$s) : %2$d conteneurs LXC sur %3$d nœuds, %4$d rattachés à un ordinateur, %5$d retirés, %6$d modèles."
+msgstr "Import zakończony (%1$s): kontenery LXC: %2$d, węzły: %3$d, powiązane z komputerem: %4$d, wycofane: %5$d, szablony: %6$d."
+
+msgid "Nœud hors ligne : ses conteneurs sont gardés tels quels, rien n’est retiré."
+msgstr "Węzeł offline: jego kontenery pozostają bez zmian, nic nie jest wycofywane."
+
+msgid "Aucun conteneur LXC visible : vérifiez le rôle PVEAuditor du jeton sur /vms (voir README)."
+msgstr "Brak widocznych kontenerów LXC: sprawdź rolę PVEAuditor tokenu na /vms (zob. README)."
+
+msgid "Des conteneurs ne sont plus visibles avec ce jeton : ils sont gardés. Vérifiez son rôle PVEAuditor sur /vms (voir README)."
+msgstr "Niektóre kontenery nie są już widoczne dla tego tokenu: pozostają zachowane. Sprawdź jego rolę PVEAuditor na /vms (zob. README)."
+
+msgid "Configuration de certains conteneurs non lue : leur analyse précédente est gardée."
+msgstr "Nie odczytano konfiguracji niektórych kontenerów: ich poprzednia analiza jest zachowana."
+
+msgid "Modèles de conteneurs non lus : liste précédente gardée."
+msgstr "Nie odczytano szablonów kontenerów: zachowano poprzednią listę."
+
+msgid "Vérifiez le rôle PVEAuditor du jeton sur /storage (voir README)."
+msgstr "Sprawdź rolę PVEAuditor tokenu na /storage (zob. README)."
+
+msgid "Jeton refusé par Proxmox VE (401) : vérifiez son identifiant, son secret et son expiration."
+msgstr "Token odrzucony przez Proxmox VE (401): sprawdź identyfikator, sekret i datę wygaśnięcia."
+
+msgid "Lecture refusée au jeton (403) : vérifiez son rôle PVEAuditor (voir README)."
+msgstr "Odmowa odczytu dla tokenu (403): sprawdź rolę PVEAuditor (zob. README)."
+
+msgid "Adresse introuvable (404) : indiquer un nœud Proxmox VE (port 8006 en général)."
+msgstr "Nie znaleziono adresu (404): podaj węzeł Proxmox VE (zwykle port 8006)."
+
+msgid "Proxmox VE a répondu par une erreur interne (500)."
+msgstr "Proxmox VE odpowiedział błędem wewnętrznym (500)."
+
+msgid "Certificat de Proxmox VE non reconnu : coller le certificat d’autorité du cluster (voir README)."
+msgstr "Certyfikat Proxmox VE nie jest zaufany: wklej certyfikat urzędu klastra (zob. README)."
+
+msgid "Réponse inattendue : est-ce bien l’API de Proxmox VE ?"
+msgstr "Nieoczekiwana odpowiedź: czy to na pewno API Proxmox VE?"
+
+msgid "Proxmox VE injoignable (réseau, nom, délai...)."
+msgstr "Proxmox VE nieosiągalny (sieć, nazwa, limit czasu...)."
+
+msgid "Système du conteneur"
+msgstr "System kontenera"
+
+msgid "Version du système"
+msgstr "Wersja systemu"
+
+msgid "Conteneur dans GLPI"
+msgstr "Kontener w GLPI"
+
+msgid "Conteneur LXC"
+msgstr "Kontener LXC"
+
+msgid "Absent de GLPI"
+msgstr "Brak w GLPI"
+
+msgid "Rattaché à un ordinateur"
+msgstr "Powiązany z komputerem"
+
+msgid "Indispensable : au moins une connexion Portainer, Kubernetes, Proxmox VE ou agent GLPI."
+msgstr "Niezbędne: co najmniej jedno połączenie Portainer, Kubernetes, Proxmox VE lub agent GLPI."
+
+#, php-format
+msgid "%d cœur(s)"
+msgstr "Rdzenie: %d"
+
+msgid "Adresses IP"
+msgstr "Adresy IP"
+
+msgid "Aucun ordinateur unique du même nom ou de la même adresse IP."
+msgstr "Brak jednoznacznego komputera o tej samej nazwie lub adresie IP."
+
+msgid "Aucune sauvegarde réussie connue"
+msgstr "Brak znanej udanej kopii zapasowej"
+
+msgid "Configuration"
+msgstr "Konfiguracja"
+
+msgid "Configuration non lue : elle le sera au prochain import."
+msgstr "Nie odczytano konfiguracji: nastąpi to przy następnym imporcie."
+
+msgid "Dernière sauvegarde connue"
+msgstr "Ostatnia znana kopia zapasowa"
+
+msgid "Démarrage avec l’hôte"
+msgstr "Uruchamianie z hostem"
+
+msgid "Identifiant Proxmox VE (CT)"
+msgstr "Identyfikator Proxmox VE (CT)"
+
+msgid "Lue dans GRC Manager."
+msgstr "Odczytano z GRC Manager."
+
+msgid "Ordinateur du conteneur"
+msgstr "Komputer kontenera"
+
+msgid "Rattaché à un ordinateur que vous ne pouvez pas voir"
+msgstr "Powiązany z komputerem, którego nie możesz zobaczyć"
+
+msgid "Ressources"
+msgstr "Zasoby"
+
+msgid "Répertoires de l’hôte montés"
+msgstr "Zamontowane katalogi hosta"
+
+msgid "Tous les cœurs de l’hôte"
+msgstr "Wszystkie rdzenie hosta"
+
+msgid "Vu arrêté depuis"
+msgstr "Zatrzymany co najmniej od"
+
+#, php-format
+msgid "disque : %s"
+msgstr "dysk: %s"
+
+#, php-format
+msgid "limite de processeur : %s"
+msgstr "limit procesora: %s"
+
+#, php-format
+msgid "mémoire : %d Mio"
+msgstr "pamięć: %d MiB"
+
+#, php-format
+msgid "échange : %d Mio"
+msgstr "wymiana: %d MiB"
+
+msgid "La version vient de l’ordinateur GLPI du même nom ou de la même adresse IP : inventoriez le conteneur."
+msgstr "Wersja pochodzi z komputera GLPI o tej samej nazwie lub adresie IP: zinwentaryzuj kontener."
+
+msgid "Proxmox VE ne donne que la famille du système, pas sa version."
+msgstr "Proxmox VE podaje tylko rodzinę systemu, bez wersji."
+
+msgid "Absents de GLPI"
+msgstr "Brak w GLPI"
+
+#, php-format
+msgid "Conteneurs LXC de Proxmox VE : %d"
+msgstr "Kontenery LXC z Proxmox VE: %d"
+
+msgid "Conteneur ou modèle"
+msgstr "Kontener lub szablon"
+
+msgid "Conteneurs LXC et modèles Proxmox VE"
+msgstr "Kontenery LXC i szablony Proxmox VE"
+
+msgid "Modèle"
+msgstr "Szablon"
+
+msgid "Nœud ou connexion"
+msgstr "Węzeł lub połączenie"
+
+msgid "Système"
+msgstr "System"
+
+msgid "Nœud Proxmox VE"
+msgstr "Węzeł Proxmox VE"
+
+msgid "Adresse de Proxmox VE"
+msgstr "Adres Proxmox VE"
+
+msgid "Affiché une seule fois par Proxmox VE à la création du jeton."
+msgstr "Wyświetlany przez Proxmox VE tylko raz, przy tworzeniu tokenu."
+
+msgid "Conteneurs LXC seulement : les machines virtuelles ne sont pas lues."
+msgstr "Tylko kontenery LXC: maszyny wirtualne nie są odczytywane."
+
+msgid "Contenu de /etc/pve/pve-root-ca.pem si le cluster garde son certificat d’origine ; sinon vide."
+msgstr "Zawartość /etc/pve/pve-root-ca.pem, jeśli klaster używa oryginalnego certyfikatu; w przeciwnym razie puste."
+
+msgid "Droit minimal : un jeton d’API au rôle PVEAuditor (lecture seule) sur /vms et /storage."
+msgstr "Minimalne uprawnienie: token API z rolą PVEAuditor (tylko odczyt) na /vms i /storage."
+
+msgid "Forme : utilisateur@domaine!nom du jeton."
+msgstr "Format: użytkownik@domena!nazwa tokenu."
+
+msgid "Identifiant du jeton d’API"
+msgstr "Identyfikator tokenu API"
+
+msgid "Les commandes à copier sont sous ce formulaire, une fois enregistré."
+msgstr "Polecenia do skopiowania znajdują się pod tym formularzem po jego zapisaniu."
+
+msgid "Nom libre, par exemple « Proxmox VE production »."
+msgstr "Dowolna nazwa, na przykład „Proxmox VE produkcja”."
+
+msgid "Nom ou adresse IP d’un nœud du cluster, toujours en HTTPS ; il répond pour tous les autres."
+msgstr "Nazwa lub adres IP węzła klastra, zawsze przez HTTPS; odpowiada za wszystkie pozostałe."
+
+msgid "Secret du jeton"
+msgstr "Sekret tokenu"
+
+msgid "Un secret est enregistré (chiffré) : laisser vide pour le conserver."
+msgstr "Sekret jest zapisany (zaszyfrowany): pozostaw puste, aby go zachować."
+
+msgid "Conteneurs LXC de vos nœuds, réglages à risque et fin de support des systèmes."
+msgstr "Kontenery LXC Twoich węzłów, ryzykowne ustawienia i koniec wsparcia systemów."
+
+msgid "/storage ne sert qu’à lire la liste des modèles de conteneurs."
+msgstr "/storage służy tylko do odczytu listy szablonów kontenerów."
+
+msgid "Créer le jeton en lecture seule"
+msgstr "Utworzyć token tylko do odczytu"
+
+msgid "Droits et jetons de Proxmox VE"
+msgstr "Uprawnienia i tokeny Proxmox VE"
+
+msgid "Lecture de Proxmox VE"
+msgstr "Odczyt Proxmox VE"
+
+msgid "Lecture toutes les heures, ou sur clic dans Parc > Inventaire Docker > Services, bloc Sources."
+msgstr "Odczyt co godzinę lub po kliknięciu w Zasoby > Inwentarz Docker > Usługi, blok Źródła."
+
+msgid "Pour Proxmox VE seulement, ajouter dans config/local_define.php :"
+msgstr "Tylko dla Proxmox VE, dodać w config/local_define.php:"
+
+msgid "Proxmox VE sur un réseau privé (GLPI 12)"
+msgstr "Proxmox VE w sieci prywatnej (GLPI 12)"
+
+msgid "Rien n’est modifié dans Proxmox VE : seules des lectures GET sont envoyées."
+msgstr "W Proxmox VE nic nie jest zmieniane: wysyłane są tylko odczyty GET."
+
+msgid "Sur un nœud du cluster ; le secret s’affiche une seule fois :"
+msgstr "Na węźle klastra; sekret jest wyświetlany tylko raz:"
+
+msgid "Ponts réseau"
+msgstr "Mostki sieciowe"
+
+#, php-format
+msgid "Dépôt de charts refusé : %s. Une adresse HTTPS sans identifiants par ligne."
+msgstr "Odrzucono repozytorium chartów: %s. Jeden adres HTTPS bez danych logowania w wierszu."
+
+#, php-format
+msgid "Dépôts de charts : %d au plus par connexion."
+msgstr "Repozytoria chartów: najwyżej %d na połączenie."
+
+msgid "Dépôt de charts : fichier index.yaml introuvable (404)."
+msgstr "Repozytorium chartów: nie znaleziono pliku index.yaml (404)."
+
+msgid "Dépôt de charts : accès refusé (401 ou 403) ; seuls les dépôts sans mot de passe sont lus."
+msgstr "Repozytorium chartów: odmowa dostępu (401 lub 403); odczytywane są tylko repozytoria bez hasła."
+
+msgid "Dépôt de charts : redirection non suivie ; indiquer l’adresse finale du dépôt."
+msgstr "Repozytorium chartów: przekierowanie nie jest śledzone; podać końcowy adres repozytorium."
+
+msgid "Dépôt de charts : réseau privé refusé par GLPI (contexte HelmContext à autoriser)."
+msgstr "Repozytorium chartów: sieć prywatna odrzucona przez GLPI (zezwolić na kontekst HelmContext)."
+
+msgid "Dépôt de charts : certificat non reconnu par les autorités du système."
+msgstr "Repozytorium chartów: certyfikat nieuznawany przez urzędy certyfikacji systemu."
+
+msgid "Dépôt de charts : index trop volumineux, non lu."
+msgstr "Repozytorium chartów: indeks zbyt duży, nie odczytano."
+
+msgid "Dépôt de charts : contenu d’index.yaml inattendu."
+msgstr "Repozytorium chartów: nieoczekiwana zawartość index.yaml."
+
+msgid "Dépôt de charts injoignable (réseau, nom, délai...)."
+msgstr "Repozytorium chartów nieosiągalne (sieć, nazwa, limit czasu...)."
+
+msgid "Le chart ne donne pas sa version dans l’étiquette helm.sh/chart."
+msgstr "Chart nie podaje swojej wersji w etykiecie helm.sh/chart."
+
+msgid "Un dépôt de charts n’a pas pu être lu : nouvel essai au prochain import."
+msgstr "Nie udało się odczytać repozytorium chartów: ponowna próba przy następnym imporcie."
+
+msgid "Aucun des dépôts indiqués ne publie cette version de ce chart."
+msgstr "Żadne z podanych repozytoriów nie publikuje tej wersji tego chartu."
+
+msgid "Aucun dépôt de charts indiqué sur la connexion, ou import à venir."
+msgstr "Brak repozytorium chartów w połączeniu lub oczekiwanie na następny import."
+
+msgid "Aucune release Helm trouvée au dernier import."
+msgstr "Nie znaleziono wydań Helm podczas ostatniego importu."
+
+msgid "Chart"
+msgstr "Chart"
+
+msgid "Charts déployés par Helm, reconnus par les étiquettes des objets Kubernetes : une ligne par chart."
+msgstr "Charty wdrożone przez Helm, rozpoznane po etykietach obiektów Kubernetes: jeden wiersz na chart."
+
+msgid "La révision n’est que dans les Secrets de Helm, jamais lus ici : ils peuvent contenir des mots de passe."
+msgstr "Rewizja znajduje się tylko w Secretach Helm, nigdy tu nieodczytywanych: mogą zawierać hasła."
+
+msgid "Non disponible"
+msgstr "Niedostępna"
+
+msgid "Non indiqué"
+msgstr "Nie podano"
+
+msgid "Non indiquée"
+msgstr "Nie podano"
+
+msgid "Release"
+msgstr "Wydanie"
+
+msgid "Releases Helm"
+msgstr "Wydania Helm"
+
+msgid "Révision"
+msgstr "Rewizja"
+
+msgid "vue le"
+msgstr "widziano"
+
+msgid "Dépôts de charts Helm"
+msgstr "Repozytoria chartów Helm"
+
+msgid "Facultatif : une adresse HTTPS par ligne (https://charts.exemple.test/stable)."
+msgstr "Opcjonalnie: jeden adres HTTPS w wierszu (https://charts.exemple.test/stable)."
+
+msgid "GLPI y lit index.yaml une fois par jour, sans rien envoyer, pour comparer les versions."
+msgstr "GLPI odczytuje tam index.yaml raz dziennie, niczego nie wysyłając, aby porównać wersje."
+
+msgid "Releases Helm à mettre à jour"
+msgstr "Wydania Helm do aktualizacji"
+
+msgid "Version de l’application"
+msgstr "Wersja aplikacji"

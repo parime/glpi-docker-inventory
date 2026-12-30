@@ -5,6 +5,26 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Releases Helm** (#88). Dans **Versions des images**, chaque chart déployé par Helm dans un cluster
+  Kubernetes, avec sa version et celle de l'application, comparé si vous le voulez aux versions publiées
+  par les dépôts de charts indiqués sur la connexion (aucun par défaut, lecture seule d'`index.yaml` une
+  fois par jour). Aucun droit de plus dans le cluster : les Secrets de Helm, qui peuvent contenir des mots
+  de passe, ne sont jamais lus, et la révision est donc « Non disponible ».
+- **Récapitulatif périodique par e-mail** (#86). Un message par entité (jour, semaine ou mois) avec les
+  nouvelles vulnérabilités critiques et hautes, les versions majeures disponibles, les fins de support et
+  les services retirés, au lieu d'un ticket par service. Désactivé par défaut ; périodicité, rubriques et
+  aperçu dans la configuration du plugin (bouton **Récapitulatif périodique**), destinataires et modèle
+  dans **Configuration > Notifications**. Seuls les comptes qui peuvent lire les services de l'entité le
+  reçoivent ; rien n'est envoyé sans nouveauté ni en double.
+- **Conteneurs LXC de Proxmox VE** (#82). Nouveau type de connexion, en lecture seule avec un jeton au rôle
+  PVEAuditor : nœud, état, ressources, adresses IP et étiquettes de chaque conteneur dans **Parc >
+  Inventaire Docker > Services**, conteneurs absents de GLPI, réglages à risque (privilégié, répertoire de
+  l'hôte monté, imbrication, arrêté mais démarré avec l'hôte), fin de support des systèmes et des modèles,
+  dernière sauvegarde connue de GRC Manager. Un nœud hors ligne ou un droit manquant ne retire aucun
+  conteneur. Les machines virtuelles ne sont pas lues.
+
 ## [0.31.0] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

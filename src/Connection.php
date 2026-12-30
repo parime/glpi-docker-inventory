@@ -27,6 +27,9 @@ use GlpiPlugin\Dockerinventory\Compat\Base\ConnectionBase;
 use GlpiPlugin\Dockerinventory\Compat\Http;
 use GlpiPlugin\Dockerinventory\Harbor\HarborClient;
 use GlpiPlugin\Dockerinventory\Harbor\HarborImporter;
+use GlpiPlugin\Dockerinventory\Helm\ChartRepository;
+use GlpiPlugin\Dockerinventory\Helm\HelmException;
+use GlpiPlugin\Dockerinventory\Helm\HelmInventory;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesClient;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesContext;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesException;
@@ -41,6 +44,9 @@ use GlpiPlugin\Dockerinventory\Portainer\PortainerException;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
 use GlpiPlugin\Dockerinventory\Portainer\ServerAddress;
 use GlpiPlugin\Dockerinventory\Portainer\UrlPolicy;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxClient;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxContext;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxImporter;
 use GlpiPlugin\Dockerinventory\Registry\RegistryClient;
 use GlpiPlugin\Dockerinventory\Registry\RegistryContext;
 use GlpiPlugin\Dockerinventory\Registry\RegistryException;
@@ -77,6 +83,8 @@ use Session;
  *   ignorés, environnement des applications créées et tickets, comme Portainer (#31).
  * - Traefik : adresse de l'API, utilisateur et mot de passe (basicAuth) ou jeton porteur, chiffré et
  *   jamais réaffiché ; lecture sur clic seulement des routes appliquées (#80).
+ * - Proxmox VE : adresse d'un nœud (HTTPS), jeton d'API d'un compte au rôle PVEAuditor (identifiant dans
+ *   `username`, secret chiffré, jamais réaffiché), certificat d'autorité facultatif ; conteneurs LXC (#82).
  * Le type se choisit à la création et ne change plus.
  *
  * Réservé aux administrateurs de la configuration de GLPI (droit « Configuration » en
@@ -108,9 +116,14 @@ class Connection extends ConnectionBase
     public const TYPE_TRAEFIK = 'traefik';
     /** Conteneurs Docker déjà inventoriés par l'agent GLPI (#184) : ni adresse ni compte. */
     public const TYPE_AGENT = 'glpi_agent';
+    /** Conteneurs LXC de Proxmox VE (#82). */
+    public const TYPE_PROXMOX = 'proxmox';
 
     /** Types dont l'import donne des services (applications, tickets réglés sur la connexion). */
     public const WORKLOAD_TYPES = [self::TYPE_PORTAINER, self::TYPE_KUBERNETES];
+
+    /** Types lus en HTTPS seulement, avec un certificat d'autorité facultatif. */
+    private const HTTPS_ONLY_TYPES = [self::TYPE_KUBERNETES, self::TYPE_PROXMOX];
 
     /** Taille maximale du certificat d'autorité (PEM, chaîne comprise). */
     private const CA_MAX = 65535;
@@ -132,7 +145,13 @@ class Connection extends ConnectionBase
             self::TYPE_KUBERNETES => 'Kubernetes',
             self::TYPE_TRAEFIK => 'Traefik',
             self::TYPE_AGENT   => __("Inventaire de l'agent GLPI", 'dockerinventory'),
+            self::TYPE_PROXMOX => 'Proxmox VE',
         ];
+    }
+
+    public function isProxmox(): bool
+    {
+        return ($this->fields['type'] ?? self::TYPE_PORTAINER) === self::TYPE_PROXMOX;
     }
 
     public function isAgent(): bool
@@ -368,6 +387,7 @@ class Connection extends ConnectionBase
             $this->isKubernetes() => 'kubernetes_actions',
             $this->isTraefik() => 'traefik_actions',
             $this->isAgent()   => 'agent_actions',
+            $this->isProxmox() => 'proxmox_actions',
             default           => 'connection_actions',
         };
 
@@ -379,6 +399,7 @@ class Connection extends ConnectionBase
             'is_kubernetes' => $this->isKubernetes(),
             'is_traefik'  => $this->isTraefik(),
             'is_agent'    => $this->isAgent(),
+            'is_proxmox'  => $this->isProxmox(),
             'excluded_default' => KubernetesMapper::DEFAULT_EXCLUDED,
             'type_label'  => self::typeLabels()[(string) $this->fields['type']] ?? '',
             'has_api_key' => trim((string) ($this->fields['api_key'] ?? '')) !== '',
@@ -401,6 +422,7 @@ class Connection extends ConnectionBase
                     $this->isHarbor() => RegistryContext::class,
                     $this->isKubernetes() => KubernetesContext::class,
                     $this->isTraefik() => TraefikContext::class,
+                    $this->isProxmox() => ProxmoxContext::class,
                     default           => Portainer\PortainerContext::class,
                 },
                 'registry_host' => $this->isHarbor() ? RegistryResolver::harborHost(
@@ -439,6 +461,18 @@ class Connection extends ConnectionBase
                 return false;
             }
             $input['k8s_excluded_namespaces'] ??= KubernetesMapper::DEFAULT_EXCLUDED;
+        }
+        if ($input['type'] === self::TYPE_PROXMOX) {
+            // Identifiant du jeton contrôlé par prepareInput(), même s'il n'est pas envoyé.
+            $input['username'] ??= '';
+            if (trim((string) ($input['api_key'] ?? '')) === '') {
+                Session::addMessageAfterRedirect(
+                    htmlescape(__('Le secret du jeton d’API Proxmox VE est obligatoire.', 'dockerinventory')),
+                    false,
+                    ERROR
+                );
+                return false;
+            }
         }
 
         return $this->prepareInput($input, true);
@@ -479,8 +513,22 @@ class Connection extends ConnectionBase
             }
         }
         $type = $isNew ? (string) ($input['type'] ?? '') : (string) ($this->fields['type'] ?? '');
-        if ($type === self::TYPE_KUBERNETES) {
-            // API Kubernetes : HTTPS seulement (le jeton ne circule jamais en clair).
+        if (
+            $type === self::TYPE_PROXMOX && array_key_exists('username', $input)
+            && preg_match(ProxmoxClient::TOKEN_ID, $input['username']) !== 1
+        ) {
+            Session::addMessageAfterRedirect(
+                htmlescape(sprintf(
+                    __('Identifiant du jeton invalide : utilisateur@domaine!jeton (exemple : %s).', 'dockerinventory'),
+                    ProxmoxClient::EXAMPLE_TOKEN_ID
+                )),
+                false,
+                ERROR
+            );
+            return false;
+        }
+        if (in_array($type, self::HTTPS_ONLY_TYPES, true)) {
+            // HTTPS seulement (le jeton ne circule jamais en clair).
             $input['allow_http'] = 0;
             if (array_key_exists('ca_certificate', $input)) {
                 $pem = trim(str_replace("\r\n", "\n", (string) $input['ca_certificate']));
@@ -497,6 +545,10 @@ class Connection extends ConnectionBase
                 }
                 $input['ca_certificate'] = $pem;
             }
+        } else {
+            unset($input['ca_certificate']);
+        }
+        if ($type === self::TYPE_KUBERNETES) {
             if (array_key_exists('k8s_excluded_namespaces', $input)) {
                 $input['k8s_excluded_namespaces'] = KubernetesMapper::normalizeExcluded(
                     (string) $input['k8s_excluded_namespaces']
@@ -506,8 +558,12 @@ class Connection extends ConnectionBase
                 // Rapports de Trivy Operator lus à chaque import automatique (#89).
                 $input['k8s_trivy_operator'] = (int) (bool) $input['k8s_trivy_operator'];
             }
+            $input = $this->prepareHelmRepositories($input);
+            if ($input === false) {
+                return false;
+            }
         } else {
-            unset($input['ca_certificate'], $input['k8s_excluded_namespaces'], $input['k8s_trivy_operator']);
+            unset($input['k8s_excluded_namespaces'], $input['k8s_trivy_operator'], $input['helm_repositories']);
         }
         if ($type === self::TYPE_AGENT) {
             // Lecture dans la base de GLPI : ni adresse, ni compte, ni secret.
@@ -586,7 +642,41 @@ class Connection extends ConnectionBase
         unset($input['last_import_date'], $input['last_import_status'], $input['last_import_report']);
         unset($input['last_scan_date'], $input['last_scan_status'], $input['last_scan_report']);
         unset($input['last_rbac_date'], $input['last_rbac_status'], $input['last_rbac_report']);
+        unset($input['pve_templates']);
         unset($input['last_trivy_date'], $input['last_trivy_status'], $input['last_trivy_report']);
+
+        return $input;
+    }
+
+    /**
+     * Dépôts de charts Helm (#88), une adresse HTTPS par ligne ; vide : aucune comparaison.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>|false
+     */
+    private function prepareHelmRepositories(array $input): array|false
+    {
+        if (!array_key_exists('helm_repositories', $input)) {
+            return $input;
+        }
+        $urls = ChartRepository::urls((string) $input['helm_repositories']);
+        $invalid = ChartRepository::invalid($urls);
+        $error = match (true) {
+            $invalid !== null => sprintf(
+                __('Dépôt de charts refusé : %s. Une adresse HTTPS sans identifiants par ligne.', 'dockerinventory'),
+                $invalid
+            ),
+            count($urls) > ChartRepository::MAX_REPOSITORIES => sprintf(
+                __('Dépôts de charts : %d au plus par connexion.', 'dockerinventory'),
+                ChartRepository::MAX_REPOSITORIES
+            ),
+            default => null,
+        };
+        if ($error !== null) {
+            Session::addMessageAfterRedirect(htmlescape($error), false, ERROR);
+            return false;
+        }
+        $input['helm_repositories'] = implode("\n", $urls);
 
         return $input;
     }
@@ -606,7 +696,7 @@ class Connection extends ConnectionBase
     /**
      * Adresse de la source (issue #143). Le formulaire envoie l'hôte, le port et le chemin de base
      * séparément, sans URL : le schéma est ajouté ici (https, ou http si « Utiliser HTTP » est
-     * choisi, jamais pour Kubernetes). Un appel direct (API, scripts) peut encore donner `url`
+     * choisi, jamais pour Kubernetes ni Proxmox VE). Un appel direct (API, scripts) peut encore donner `url`
      * complète : ses champs sont alors déduits. Les deux formes restent cohérentes : `url` est
      * toujours l'adresse calculée, et `allow_http` vaut 1 seulement pour une adresse en http.
      *
@@ -616,7 +706,7 @@ class Connection extends ConnectionBase
     private function prepareAddress(array $input, bool $isNew, string $type): array|false
     {
         $split = array_intersect(['host', 'port', 'base_path'], array_keys($input)) !== [];
-        $http = $type !== self::TYPE_KUBERNETES
+        $http = !in_array($type, self::HTTPS_ONLY_TYPES, true)
             && (bool) ($input['allow_http'] ?? ($this->fields['allow_http'] ?? false));
 
         if (!$split && (array_key_exists('url', $input) || $isNew)) {
@@ -725,6 +815,9 @@ class Connection extends ConnectionBase
         if (in_array('check_env_variables', $this->updates, true) && !$this->checksEnvironment()) {
             Hardening::removeSecretFindings((int) $this->getID());
         }
+        if (in_array('helm_repositories', $this->updates, true)) {
+            HelmInventory::forgetChecks((int) $this->getID());
+        }
     }
 
     /**
@@ -747,6 +840,8 @@ class Connection extends ConnectionBase
         $DB->delete(PlatformTickets::TABLE, $where);
         // Protections des namespaces (#199).
         $DB->delete(NamespaceInventory::TABLE, $where);
+        // Releases Helm (#88).
+        $DB->delete(HelmInventory::TABLE, $where);
     }
 
     /**
@@ -782,6 +877,19 @@ class Connection extends ConnectionBase
             (string) $this->fields['url'],
             $this->getDecryptedApiKey(),
             (string) ($this->fields['ca_certificate'] ?? '')
+        );
+    }
+
+    /**
+     * Client de lecture de l'API de ce Proxmox VE.
+     */
+    public function getProxmoxClient(): ProxmoxClient
+    {
+        return new ProxmoxClient(
+            (string) $this->fields['url'],
+            (string) ($this->fields['username'] ?? ''),
+            $this->getDecryptedApiKey(),
+            KubernetesClient::caFile((string) ($this->fields['ca_certificate'] ?? ''))
         );
     }
 
@@ -907,6 +1015,7 @@ class Connection extends ConnectionBase
             $this->isKubernetes() => (new KubernetesImporter())->import($this),
             $this->isTraefik() => (new TraefikReader())->read($this),
             $this->isAgent()   => (new AgentInventoryImporter())->import($this),
+            $this->isProxmox() => (new ProxmoxImporter())->import($this),
             default           => (new Importer())->import($this),
         };
     }
@@ -935,6 +1044,9 @@ class Connection extends ConnectionBase
         }
         if ($this->isAgent()) {
             return self::agentMessage($report);
+        }
+        if ($this->isProxmox()) {
+            return ProxmoxImporter::message($report);
         }
         if ($this->isWud()) {
             return sprintf(
@@ -1234,7 +1346,7 @@ class Connection extends ConnectionBase
                 . 'utilisateurs.',
                 'dockerinventory'
             ),
-        ];
+        ] + HelmException::labels() + ProxmoxImporter::warningLabels();
     }
 
     /**
@@ -1577,6 +1689,9 @@ class Connection extends ConnectionBase
         if ($this->isAgent()) {
             return AgentInventoryImporter::test($this);
         }
+        if ($this->isProxmox()) {
+            return ProxmoxImporter::test($this->getProxmoxClient());
+        }
         $client ??= $this->getClient();
         try {
             $endpoints = $client->endpoints();
@@ -1758,7 +1873,7 @@ class Connection extends ConnectionBase
             WudException::UNEXPECTED => __("Réponse inattendue : est-ce bien What's Up Docker ?", 'dockerinventory'),
             WudException::UNREACHABLE => __('WUD injoignable (réseau, certificat, délai...).', 'dockerinventory'),
             Http::URL_NOT_ALLOWED => Http::urlNotAllowedLabel(),
-        ] + self::kubernetesErrorLabels() + self::registryErrorLabels();
+        ] + ProxmoxImporter::errorLabels() + self::kubernetesErrorLabels() + self::registryErrorLabels();
     }
 
     /**
@@ -1869,6 +1984,7 @@ class Connection extends ConnectionBase
             $this->isHarbor() => 'https://harbor.exemple.test',
             $this->isKubernetes() => 'https://kubernetes.exemple.test:6443',
             $this->isTraefik() => 'https://traefik.exemple.test',
+            $this->isProxmox() => 'https://proxmox.exemple.test:8006',
             default           => 'https://portainer.exemple.test:9443',
         };
     }
@@ -1907,6 +2023,9 @@ class Connection extends ConnectionBase
                 'Lecture des conteneurs Docker déjà inventoriés par l’agent GLPI',
                 'dockerinventory'
             )];
+        }
+        if ($name === Install\Installer::CRON_PROXMOX) {
+            return ['description' => __('Lecture des conteneurs LXC de Proxmox VE', 'dockerinventory')];
         }
         if ($name === Install\Installer::CRON_WUD) {
             return ['description' => __("Lecture des versions des images depuis What's Up Docker", 'dockerinventory')];
@@ -1998,18 +2117,34 @@ class Connection extends ConnectionBase
      */
     public static function cronAgentimport(CronTask $task): int
     {
+        return self::cronImport($task, self::TYPE_AGENT);
+    }
+
+    /**
+     * Tâche automatique (toutes les heures) : conteneurs LXC de chaque connexion Proxmox VE active (#82).
+     */
+    public static function cronProxmoximport(CronTask $task): int
+    {
+        return self::cronImport($task, self::TYPE_PROXMOX);
+    }
+
+    /**
+     * Import de chaque connexion active d'un type, avec son message dans le journal de la tâche.
+     */
+    private static function cronImport(CronTask $task, string $type): int
+    {
         global $DB;
 
         $done = 0;
-        $where = ['is_active' => 1, 'type' => self::TYPE_AGENT];
+        $where = ['is_active' => 1, 'type' => $type];
         foreach ($DB->request(['FROM' => static::getTable(), 'WHERE' => $where]) as $row) {
             $connection = new self();
             if (!$connection->getFromDB((int) $row['id'])) {
                 continue;
             }
-            $report = (new AgentInventoryImporter())->import($connection);
-            $task->addVolume($report['services']);
-            $task->log($connection->fields['name'] . ' : ' . self::agentMessage($report));
+            $report = $connection->runImport();
+            $task->addVolume((int) $report['services']);
+            $task->log($connection->fields['name'] . ' : ' . $connection->importMessage($report));
             $done++;
         }
 

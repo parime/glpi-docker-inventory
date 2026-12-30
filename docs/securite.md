@@ -223,6 +223,13 @@ une exception en cours ne comptent pas. Gravité haute en orange, distincte du j
 moyenne, comme dans GRC Manager. GRC Manager peut lire cette synthèse par `Evidence::hardening()`
 comme preuve de la mesure A.8.9 (champ `expiring` : exceptions qui expirent bientôt).
 
+### Conteneurs LXC de Proxmox VE
+
+Avec une connexion **Proxmox VE** (voir le guide de l'administrateur) : conteneur privilégié (haute),
+répertoire de l'hôte monté (moyenne, haute pour un répertoire sensible), imbrication (basse), conteneur
+vu arrêté depuis 30 jours mais démarré avec l'hôte (basse). Mêmes exceptions datées que pour Docker ;
+rien n'est corrigé par le plugin.
+
 ### Secrets en clair dans les variables d'environnement
 
 Option de chaque connexion Portainer ou Kubernetes, **désactivée par défaut**

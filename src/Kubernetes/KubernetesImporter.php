@@ -22,6 +22,9 @@ namespace GlpiPlugin\Dockerinventory\Kubernetes;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
+use GlpiPlugin\Dockerinventory\Helm\ChartRepository;
+use GlpiPlugin\Dockerinventory\Helm\HelmInventory;
+use GlpiPlugin\Dockerinventory\Helm\HelmMapper;
 use GlpiPlugin\Dockerinventory\InventoryStore;
 use GlpiPlugin\Dockerinventory\Node;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
@@ -41,12 +44,13 @@ use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
  * - liste refusée (403), limitée (429) ou en erreur : rien n'en est retiré, import « partiel » ou
  *   « avertissement » ; après une limite (429), plus aucun appel jusqu'à l'import suivant ;
  * - aucune charge trouvée alors que des services étaient actifs : rien n'est retiré (une perte de
- *   droits ne vide jamais l'inventaire).
+ *   droits ne vide jamais l'inventaire) ;
+ * - releases Helm (#88) déduites des étiquettes des objets déjà lus (HelmMapper).
  *
  * @phpstan-import-type Workload from KubernetesMapper
  * @phpstan-import-type TicketReport from \GlpiPlugin\Dockerinventory\Ticket\UpdateTickets
  * @phpstan-type K8sReport array{status: int, version: string, namespaces: int, stacks: int, services: int,
- *     retired: int, nodes: int, linked_nodes: int, appliances_created: int, requests: int,
+ *     retired: int, nodes: int, linked_nodes: int, appliances_created: int, helm_releases: int, requests: int,
  *     errors: list<array{endpoint: string, code: string}>, warnings: list<array{endpoint: string, code: string}>,
  *     tickets?: TicketReport}
  */
@@ -77,8 +81,10 @@ final class KubernetesImporter
     /**
      * @param (\Closure(Connection): KubernetesClient)|null $clientFactory
      */
-    public function __construct(?\Closure $clientFactory = null)
-    {
+    public function __construct(
+        ?\Closure $clientFactory = null,
+        private readonly ?ChartRepository $chartRepository = null
+    ) {
         $this->clientFactory = $clientFactory ?? static fn (Connection $connection): KubernetesClient
             => $connection->getKubernetesClient();
     }
@@ -103,6 +109,7 @@ final class KubernetesImporter
             'nodes'              => 0,
             'linked_nodes'       => 0,
             'appliances_created' => 0,
+            'helm_releases'      => 0,
             'requests'           => 0,
             'errors'             => [],
             'warnings'           => [],
@@ -323,6 +330,23 @@ final class KubernetesImporter
                 $this->store->retire(Node::getTable(), $connectionId, [], $seenNodes);
             }
         }
+
+        // Releases Helm (#88) : étiquettes des listes déjà lues, jamais les Secrets de Helm.
+        $labelled = [];
+        $helmRead = $seenServices !== [];
+        foreach (HelmMapper::RESOURCES as $resource) {
+            $labelled = array_merge($labelled, $lists[$resource] ?? []);
+            $helmRead = $helmRead && $lists[$resource] !== null && !isset($this->incomplete[$resource]);
+        }
+        $releases = HelmMapper::releases($labelled, $isExcluded);
+        $report['helm_releases'] = count($releases);
+        array_push($report['warnings'], ...HelmInventory::refresh(
+            $connection,
+            $releases,
+            $helmRead,
+            $this->store->now(),
+            $this->chartRepository
+        ));
 
         $report['requests'] = $client->requests();
         $report['appliances_created'] = $this->store->appliancesCreated;

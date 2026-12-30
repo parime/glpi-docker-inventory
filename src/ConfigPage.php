@@ -43,6 +43,11 @@ final class ConfigPage
      */
     public const TAB_ENVIRONMENTS = 'environments';
     /**
+     * Récapitulatif périodique (#86) : activation, périodicité, rubriques, aperçu. Écran hors de la
+     * barre d'onglets, ouvert depuis l'onglet des connexions.
+     */
+    public const TAB_DIGEST = 'digest';
+    /**
      * Gravité des écarts de namespace Kubernetes (#199) : écran hors de la barre d'onglets (elle doit
      * tenir sur une ligne à 1280 px de large), ouvert depuis l'onglet des connexions et depuis la
      * configuration à risque.
@@ -191,7 +196,9 @@ final class ConfigPage
      */
     public static function tab(string $requested): string
     {
-        $screens = [self::TAB_SETUP, self::TAB_SEVERITIES, self::TAB_SCORE, self::TAB_ENVIRONMENTS];
+        $screens = [
+            self::TAB_SETUP, self::TAB_SEVERITIES, self::TAB_SCORE, self::TAB_ENVIRONMENTS, self::TAB_DIGEST,
+        ];
 
         return in_array($requested, [...self::TABS, ...$screens], true) ? $requested : self::TAB_CONNECTIONS;
     }

@@ -27,7 +27,6 @@ use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
 use GlpiPlugin\Dockerinventory\Lifecycle\Settings;
 use GlpiPlugin\Dockerinventory\Tls\CertificateReader;
 use NotificationEvent;
-use Profile_User;
 
 /**
  * Certificat TLS d'une route d'entrée HTTPS (#78) : routes Traefik avec TLS et ingress dont l'hôte
@@ -565,22 +564,6 @@ class Certificate extends CommonDBTM
      */
     public static function canReceive(int $usersId, self $certificate): bool
     {
-        if ($usersId <= 0) {
-            return false;
-        }
-        $entity = max(0, (int) ($certificate->fields['entities_id'] ?? 0));
-        $profiles = array_map('intval', array_keys(Profile_User::getUserProfiles(
-            $usersId,
-            getEntitiesRestrictCriteria('glpi_profiles_users', '', $entity, true)
-        )));
-        if ($profiles === []) {
-            return false;
-        }
-
-        return countElementsInTable('glpi_profilerights', [
-            'profiles_id' => $profiles,
-            'name'        => Service::RIGHTNAME,
-            'rights'      => ['&', READ],
-        ]) > 0;
+        return Service::isReadableBy($usersId, (int) ($certificate->fields['entities_id'] ?? 0));
     }
 }

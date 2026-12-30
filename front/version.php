@@ -30,6 +30,7 @@ use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use GlpiPlugin\Dockerinventory\HardeningException;
+use GlpiPlugin\Dockerinventory\Helm\HelmInventory;
 use GlpiPlugin\Dockerinventory\ImageProvenance;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\ImageVersion;
@@ -47,6 +48,7 @@ use GlpiPlugin\Dockerinventory\NucleiScan;
 use GlpiPlugin\Dockerinventory\Platform\PlatformInventory;
 use GlpiPlugin\Dockerinventory\Platform\PlatformRules;
 use GlpiPlugin\Dockerinventory\PortainerAccess;
+use GlpiPlugin\Dockerinventory\Proxmox\ProxmoxInventory;
 use GlpiPlugin\Dockerinventory\Scan\ScanReportParser;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\ServiceDrift;
@@ -344,6 +346,8 @@ if ($view === Menu::TAB_EOL) {
         'eol_counts'  => $data['eol_counts'],
         'page_url'    => ImageVersion::getEolURL(),
         'platform'    => $platform,
+        // Conteneurs LXC et modèles de Proxmox VE (#82).
+        'proxmox'     => ProxmoxInventory::endOfSupport(LifecycleChecker::current()),
         'migrations'  => $migrations,
         'has_kubernetes' => $migrations !== [] || in_array('server', array_column($platform, 'component'), true),
         'skew_policy_url' => PlatformRules::SKEW_POLICY,
@@ -451,6 +455,8 @@ TemplateRenderer::getInstance()->display('@dockerinventory/versions.html.twig', 
     'age_old'        => ImageVersion::FILTER_AGE_OLD,
     'old_count'      => $data['old_count'],
     'image_max_age'  => Settings::imageMaxAge(),
+    // Releases Helm des clusters Kubernetes (#88).
+    'helm'           => HelmInventory::visible(),
     // Même application à des versions différentes selon l'environnement (#87).
     'comparison'     => ServiceDrift::environments(),
     'environments_url' => Session::haveRight(Connection::RIGHTNAME, UPDATE)

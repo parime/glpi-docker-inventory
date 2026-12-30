@@ -220,6 +220,12 @@ current exception do not count. High severity is orange, distinct from the yello
 severity, as in GRC Manager. GRC Manager can read this summary through `Evidence::hardening()` as
 evidence for control A.8.9 (`expiring` field: exceptions expiring soon).
 
+### Proxmox VE LXC containers
+
+With a **Proxmox VE** connection (see the administrator guide): privileged container (high), mounted
+host directory (medium, high for a sensitive directory), nesting (low), container seen stopped for 30
+days but started with the host (low). Same dated exceptions as for Docker; the plugin fixes nothing.
+
 ### Plaintext secrets in environment variables
 
 Option of each Portainer or Kubernetes connection, **disabled by default**

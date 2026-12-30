@@ -318,6 +318,12 @@ final class InventoryStore
                 $values[$field] = (string) $service[$field];
             }
         }
+        // Conteneurs LXC de Proxmox VE (#82) : système, ordinateur GLPI du conteneur, détail.
+        foreach (['os_name', 'os_version', 'os_product', 'computers_id', 'lxc'] as $field) {
+            if (array_key_exists($field, $service)) {
+                $values[$field] = $service[$field];
+            }
+        }
         $existing = $DB->request([
             'SELECT' => ['id', 'image', 'tag', 'digest'],
             'FROM'   => $table,

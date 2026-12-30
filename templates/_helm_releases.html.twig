@@ -1,0 +1,104 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Releases Helm des clusters Kubernetes (#88) : HelmInventory::visible(). La révision et l'état ne sont
+   que dans les Secrets de Helm, que le plugin ne lit pas : affichés « Non disponible ». #}
+<div class="card mb-3" id="dockerinventory-helm" data-dockerinventory-helm="{{ helm.rows|length }}">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="ti ti-packages me-2" aria-hidden="true"></i>{{ __('Releases Helm', 'dockerinventory') }}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis ms-2">{{ helm.rows|length }}</span>
+        </h3>
+    </div>
+    <div class="card-body text-muted">
+        {{ __(
+            'Charts déployés par Helm, reconnus par les étiquettes des objets Kubernetes : une ligne par chart.',
+            'dockerinventory'
+        ) }}
+        {{ __(
+            'La révision n’est que dans les Secrets de Helm, jamais lus ici : ils peuvent contenir des mots de passe.',
+            'dockerinventory'
+        ) }}
+        {% if helm.rows is empty %}
+            <p class="mt-2 mb-0">{{ __('Aucune release Helm trouvée au dernier import.', 'dockerinventory') }}</p>
+        {% endif %}
+    </div>
+    {% if helm.rows is not empty %}
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('Release', 'dockerinventory') }}</th>
+                        <th>{{ __('Namespace', 'dockerinventory') }}</th>
+                        <th>{{ __('Chart', 'dockerinventory') }}</th>
+                        <th>{{ __('Version déployée', 'dockerinventory') }}</th>
+                        <th>{{ __('Révision', 'dockerinventory') }}</th>
+                        <th>{{ __('Dernière version', 'dockerinventory') }}</th>
+                        <th>{{ __('Écart', 'dockerinventory') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in helm.rows %}
+                        <tr data-dockerinventory-release="{{ row.name }}">
+                            <td>
+                                <strong>{{ row.name }}</strong>
+                                <div class="small text-muted">
+                                    {% if row.connection_url %}
+                                        <a href="{{ row.connection_url }}" class="text-decoration-underline">
+                                            {{- row.connection -}}
+                                        </a>
+                                    {% else %}
+                                        {{ row.connection }}
+                                    {% endif %}
+                                    {% if row.last_seen %}
+                                        · {{ __('vue le', 'dockerinventory') }} {{ row.last_seen|formatted_datetime }}
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ row.namespace }}</td>
+                            <td>{{ row.chart ?: __('Non indiqué', 'dockerinventory') }}</td>
+                            <td>
+                                {{ row.chart_version ?: __('Non indiquée', 'dockerinventory') }}
+                                {% if row.app_version %}
+                                    <div class="small text-muted">
+                                        {{ __('Version de l’application', 'dockerinventory') }} : {{ row.app_version }}
+                                    </div>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted">{{ __('Non disponible', 'dockerinventory') }}</td>
+                            <td>
+                                {% if row.latest_version %}
+                                    {{ row.latest_version }}
+                                    <div class="small text-muted text-break">
+                                        {{ row.repository }}
+                                        ({{ row.date_check|formatted_datetime }})
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">{{ __('Inconnue', 'dockerinventory') }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ include('@dockerinventory/_version_badge.html.twig', {gap: row.gap}) }}
+                                {% if not row.latest_version %}
+                                    <div class="small text-muted">{{ row.gap.help }}</div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>

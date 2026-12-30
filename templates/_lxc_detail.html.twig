@@ -1,0 +1,117 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+
+{% import 'components/form/fields_macros.html.twig' as fields %}
+
+{# Champs propres à un conteneur LXC de Proxmox VE sur sa fiche (#82). lxc : ProxmoxInventory::present(). #}
+{% set details = lxc.details %}
+{% set os_html %}
+    {{ lxc.os_name ?: '-' }} {{ lxc.os_version }}
+    <span class="ms-2">{{ include('@dockerinventory/_eol_badge.html.twig', {eol: lxc.eol, compact: true}) }}</span>
+    <div class="small text-muted">
+        {% if lxc.os_version %}
+            {{ lxc.eol.detail }}
+        {% else %}
+            {{ include('@dockerinventory/_lxc_os_help.html.twig') }}
+        {% endif %}
+    </div>
+{% endset %}
+{% set computer_html %}
+    {% if lxc.computer %}
+        <a href="{{ lxc.computer.url }}">
+            <i class="ti ti-device-desktop me-1" aria-hidden="true"></i>{{ lxc.computer.name }}
+        </a>
+    {% elseif lxc.is_linked %}
+        <span class="text-muted">
+            {{ __('Rattaché à un ordinateur que vous ne pouvez pas voir', 'dockerinventory') }}
+        </span>
+    {% else %}
+        <span class="badge bg-warning-subtle text-warning-emphasis">
+            <i class="ti ti-unlink me-1" aria-hidden="true"></i>{{ __('Absent de GLPI', 'dockerinventory') }}
+        </span>
+        <span class="small text-muted ms-1">
+            {{ __('Aucun ordinateur unique du même nom ou de la même adresse IP.', 'dockerinventory') }}
+        </span>
+    {% endif %}
+{% endset %}
+{{ fields.field('os', os_html, __('Système du conteneur', 'dockerinventory')) }}
+{{ fields.field('computer', computer_html, __('Ordinateur du conteneur', 'dockerinventory')) }}
+{% if lxc.backup %}
+    {% set backup_html %}
+        {% if lxc.backup.last_success %}
+            <span class="badge {{ lxc.backup.status == 'ok' ? 'bg-success-subtle text-success-emphasis'
+                : 'bg-warning-subtle text-warning-emphasis' }}">
+                <i class="ti ti-database-export me-1" aria-hidden="true"></i>
+                {{- lxc.backup.last_success|formatted_datetime -}}
+            </span>
+        {% else %}
+            <span class="badge bg-warning-subtle text-warning-emphasis">
+                {{ __('Aucune sauvegarde réussie connue', 'dockerinventory') }}
+            </span>
+        {% endif %}
+        <span class="small text-muted ms-1">{{ __('Lue dans GRC Manager.', 'dockerinventory') }}</span>
+    {% endset %}
+    {{ fields.field('backup', backup_html, __('Dernière sauvegarde connue', 'dockerinventory')) }}
+{% endif %}
+{% if details is null %}
+    {% set unread_html %}
+        <span class="text-muted">
+            {{ __('Configuration non lue : elle le sera au prochain import.', 'dockerinventory') }}
+        </span>
+    {% endset %}
+    {{ fields.field('config', unread_html, __('Configuration', 'dockerinventory')) }}
+{% else %}
+    {% set resources_html %}
+        {% for text in [
+            details.cores ? __('%d cœur(s)', 'dockerinventory')|format(details.cores)
+                : __('Tous les cœurs de l’hôte', 'dockerinventory'),
+            details.cpulimit ? __('limite de processeur : %s', 'dockerinventory')|format(details.cpulimit) : '',
+            details.memory ? __('mémoire : %d Mio', 'dockerinventory')|format(details.memory) : '',
+            details.swap ? __('échange : %d Mio', 'dockerinventory')|format(details.swap) : '',
+            details.disk ? __('disque : %s', 'dockerinventory')|format(details.disk) : '',
+        ]|filter(text => text) %}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis me-1 mb-1">{{ text }}</span>
+        {% endfor %}
+    {% endset %}
+    {{ fields.readOnlyField('vmid', details.vmid, __('Identifiant Proxmox VE (CT)', 'dockerinventory')) }}
+    {{ fields.field('resources', resources_html, __('Ressources', 'dockerinventory')) }}
+    {% for label, values in {
+        (__('Adresses IP', 'dockerinventory')): details.ips,
+        (__('Étiquettes', 'dockerinventory')): details.tags,
+        (__('Répertoires de l’hôte montés', 'dockerinventory')): details.host_mounts,
+    } %}
+        {% set list_html %}
+            {% for value in values %}
+                <span class="badge bg-info-subtle text-info-emphasis me-1 mb-1">{{ value }}</span>
+            {% else %}
+                <span class="text-muted">-</span>
+            {% endfor %}
+        {% endset %}
+        {{ fields.field('lxc_list_' ~ loop.index, list_html, label) }}
+    {% endfor %}
+    {{ fields.readOnlyField(
+        'onboot',
+        details.onboot ? __('Yes') : __('No'),
+        __('Démarrage avec l’hôte', 'dockerinventory')
+    ) }}
+    {% if details.stopped_since %}
+        {{ fields.readOnlyField(
+            'stopped_since',
+            details.stopped_since|formatted_datetime,
+            __('Vu arrêté depuis', 'dockerinventory')
+        ) }}
+    {% endif %}
+{% endif %}
