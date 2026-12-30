@@ -23,7 +23,6 @@ use CronTask;
 use GlpiPlugin\Dockerinventory\Compat\Base\HardeningExceptionBase;
 use GlpiPlugin\Dockerinventory\Hardening\HardeningMapper;
 use NotificationEvent;
-use Profile_User;
 use Session;
 
 /**
@@ -323,23 +322,7 @@ class HardeningException extends HardeningExceptionBase
      */
     public static function canReceive(int $usersId, self $exception): bool
     {
-        if ($usersId <= 0) {
-            return false;
-        }
-        $entity = max(0, (int) ($exception->fields['entities_id'] ?? 0));
-        $profiles = array_map('intval', array_keys(Profile_User::getUserProfiles(
-            $usersId,
-            getEntitiesRestrictCriteria('glpi_profiles_users', '', $entity, true)
-        )));
-        if ($profiles === []) {
-            return false;
-        }
-
-        return countElementsInTable('glpi_profilerights', [
-            'profiles_id' => $profiles,
-            'name'        => Service::RIGHTNAME,
-            'rights'      => ['&', READ],
-        ]) > 0;
+        return Service::isReadableBy($usersId, (int) ($exception->fields['entities_id'] ?? 0));
     }
 
     /**

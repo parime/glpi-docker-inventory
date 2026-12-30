@@ -19,6 +19,8 @@ use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Certificate;
 use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Digest;
+use GlpiPlugin\Dockerinventory\Digest\DigestSettings;
 use GlpiPlugin\Dockerinventory\Drift\EnvironmentRules;
 use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
@@ -122,6 +124,23 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
         )), false, ERROR);
     }
     Html::redirect(ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS));
+} elseif (isset($_POST['save_digest'])) {
+    // Récapitulatif périodique (#86) : refusé s'il est activé sans aucune rubrique.
+    if (
+        DigestSettings::save(
+            !empty($_POST['digest_enabled']),
+            (string) ($_POST['digest_period'] ?? ''),
+            is_array($_POST['digest_sections'] ?? null) ? $_POST['digest_sections'] : []
+        )
+    ) {
+        Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
+    } else {
+        Session::addMessageAfterRedirect(htmlescape(__(
+            'Réglages non enregistrés : choisissez au moins une rubrique.',
+            'dockerinventory'
+        )), false, ERROR);
+    }
+    Html::redirect(ConfigPage::url(ConfigPage::TAB_DIGEST));
 } elseif (isset($_POST['save_severities'])) {
     // Écarts de namespace Kubernetes (#199) : gravité de chacun.
     Hardening::saveSeverities(is_array($_POST['severity'] ?? null) ? $_POST['severity'] : []);
@@ -216,6 +235,7 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'severities_url' => ConfigPage::url(ConfigPage::TAB_SEVERITIES),
         'score_url'      => ConfigPage::url(ConfigPage::TAB_SCORE),
         'environments_url' => ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS),
+        'digest_url'     => ConfigPage::url(ConfigPage::TAB_DIGEST),
         // Encadré « Version du plugin » (#121), premier onglet seulement : un seul appel à GitHub.
         'plugin_version' => ConfigPage::pluginVersion(),
         'version_check'  => ConfigPage::versionCheck(),
@@ -274,6 +294,13 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'nav_title' => $navTitle,
         'page_url'  => ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS),
     ] + ServiceDrift::settingsView());
+} elseif ($tab === ConfigPage::TAB_DIGEST) {
+    $renderer->display('@dockerinventory/config_digest.html.twig', [
+        'setup_wizard' => $setupWizard,
+        'tabs'      => $tabs,
+        'nav_title' => $navTitle,
+        'page_url'  => ConfigPage::url(ConfigPage::TAB_DIGEST),
+    ] + Digest::settingsView(isset($_GET['preview'])));
 } else {
     $checker = LifecycleChecker::current();
     $map = $checker->map();

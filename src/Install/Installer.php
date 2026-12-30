@@ -26,6 +26,8 @@ use DisplayPreference;
 use GlpiPlugin\Dockerinventory\Certificate;
 use GlpiPlugin\Dockerinventory\ConfigPage;
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\Digest;
+use GlpiPlugin\Dockerinventory\Digest\DigestSettings;
 use GlpiPlugin\Dockerinventory\ExploitSignal;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
@@ -87,6 +89,7 @@ final class Installer
         'glpi_plugin_dockerinventory_benchmarks',
         'glpi_plugin_dockerinventory_nucleiscans',
         'glpi_plugin_dockerinventory_nucleifindings',
+        'glpi_plugin_dockerinventory_digests',
     ];
 
     public const CRON_NAME = 'portainerimport';
@@ -151,6 +154,8 @@ final class Installer
         // Rappels avant expiration (#99, #78) : modèle et notification créés une seule fois.
         ExpiryNotification::install();
         CertificateNotification::install();
+        // Récapitulatif périodique (#86) : même règle ; rien ne part tant qu'il n'est pas activé.
+        DigestNotification::install();
 
         $migration->executeMigration();
 
@@ -199,6 +204,12 @@ final class Installer
             'state'         => CronTask::STATE_DISABLE,
             'logs_lifetime' => 30,
         ]);
+        // Récapitulatif périodique (#86) : passage quotidien, sans effet tant que le récapitulatif
+        // n'est pas activé dans la configuration du plugin et que la période n'est pas écoulée.
+        CronTask::register(Digest::class, Digest::CRON_NAME, DAY_TIMESTAMP, [
+            'state'         => CronTask::STATE_WAITING,
+            'logs_lifetime' => 30,
+        ]);
     }
 
     public function uninstall(): bool
@@ -215,6 +226,8 @@ final class Installer
         // Avant le nettoyage général : cibles, traductions et liens des notifications avec elles.
         ExpiryNotification::uninstall();
         CertificateNotification::uninstall();
+        DigestNotification::uninstall();
+        DigestSettings::uninstall();
         Certificate::uninstallSettings();
         $this->deleteCoreRowsOfPluginItemtypes();
         Settings::delete();
@@ -902,6 +915,16 @@ final class Installer
                 KEY `plugin_dockerinventory_nucleiscans_id` (`plugin_dockerinventory_nucleiscans_id`),
                 KEY `plugin_dockerinventory_nucleiscans_id_resolved`
                     (`plugin_dockerinventory_nucleiscans_id_resolved`)",
+            // Récapitulatif périodique (#86) : constats déjà annoncés, une ligne par entité.
+            'glpi_plugin_dockerinventory_digests' => "
+                `id` int {$sign} NOT NULL AUTO_INCREMENT,
+                `entities_id` int {$sign} NOT NULL DEFAULT '0',
+                `known` mediumtext,
+                `date_last` timestamp NULL DEFAULT NULL,
+                `date_mod` timestamp NULL DEFAULT NULL,
+                `date_creation` timestamp NULL DEFAULT NULL,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `entities_id` (`entities_id`)",
         ];
 
         $created = [];

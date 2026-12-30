@@ -67,6 +67,7 @@ final class AccessControlTest extends TestCase
         'front/imageversion.php',
         'front/lifecycle.php',
         'front/notificationtargetcertificate.form.php',
+        'front/notificationtargetdigest.form.php',
         'front/nuclei.form.php',
         'front/service.form.php',
         'front/service.php',
@@ -355,15 +356,17 @@ final class AccessControlTest extends TestCase
     }
 
     /**
-     * Adresse générique de la cible de notification des certificats (#78) : vers les notifications.
+     * Adresse générique des cibles de notification (#78, #86) : vers les notifications.
      */
     public function testCertificateNotificationTargetRedirectsToNotifications(): void
     {
         $this->setRights(READ, READ | UPDATE);
-        $this->assertSame(
-            \Notification::getSearchURL(),
-            $this->redirectionOf('front/notificationtargetcertificate.form.php')
-        );
+        foreach (['certificate', 'digest'] as $target) {
+            $this->assertSame(
+                \Notification::getSearchURL(),
+                $this->redirectionOf('front/notificationtarget' . $target . '.form.php')
+            );
+        }
     }
 
     /**
@@ -488,7 +491,7 @@ final class AccessControlTest extends TestCase
     {
         $tabs = [
             '', 'connections', 'registries', 'lifecycle', 'exploits', 'certificates', 'score', 'environments', 'setup',
-            'inconnu',
+            'digest', 'inconnu',
         ];
         foreach ($tabs as $tab) {
             yield 'configuration : onglet ' . $tab => ['front/config.php', ['tab' => $tab], []];
@@ -499,7 +502,7 @@ final class AccessControlTest extends TestCase
         $actions = [
             'save_settings', 'refresh', 'save_mappings', 'save_exploits', 'download_exploits', 'import_exploits',
             'save_version_check', 'save_certificates', 'save_combinations', 'save_score', 'reset_score',
-            'save_environments',
+            'save_environments', 'save_digest',
         ];
         foreach ($actions as $action) {
             yield 'configuration : ' . $action => ['front/config.php', [], [$action => 1, 'enabled' => 1]];
@@ -584,6 +587,10 @@ final class AccessControlTest extends TestCase
         yield 'analyses : suppression' => ['front/imagescan.form.php', [], ['purge_scan' => 1, 'id' => 1]];
         // Sauvegardes déclarées des volumes (#78).
         yield 'cible de notification des certificats' => ['front/notificationtargetcertificate.form.php', [], []];
+        yield 'configuration : aperçu du récapitulatif' => [
+            'front/config.php', ['tab' => 'digest', 'preview' => '1'], [],
+        ];
+        yield 'cible de notification du récapitulatif' => ['front/notificationtargetdigest.form.php', [], []];
         yield 'sauvegardes : page' => ['front/volumebackup.form.php', [], []];
         yield 'sauvegardes : déclaration' => [
             'front/volumebackup.form.php', [], ['add_backup' => 1, 'volume' => 'donnees', 'backed_up_by' => 'x'],

@@ -29,6 +29,7 @@ use GlpiPlugin\Dockerinventory\Drift\DriftComparator;
 use GlpiPlugin\Dockerinventory\Kubernetes\KubernetesMapper;
 use GlpiPlugin\Dockerinventory\Portainer\PortainerMapper;
 use GlpiPlugin\Dockerinventory\Ticket\EnvTickets;
+use Profile_User;
 use Session;
 
 /**
@@ -56,6 +57,31 @@ class Service extends ServiceBase
     public static function canView(): bool
     {
         return (bool) Session::haveRight(self::RIGHTNAME, READ);
+    }
+
+    /**
+     * Le compte peut-il lire les services de cette entité ? Il lui faut, sur un profil valable dans
+     * l'entité, le droit de lecture des services du plugin (destinataires des notifications). Une
+     * adresse sans compte ne peut rien lire.
+     */
+    public static function isReadableBy(int $usersId, int $entity): bool
+    {
+        if ($usersId <= 0) {
+            return false;
+        }
+        $profiles = array_map('intval', array_keys(Profile_User::getUserProfiles(
+            $usersId,
+            getEntitiesRestrictCriteria('glpi_profiles_users', '', max(0, $entity), true)
+        )));
+        if ($profiles === []) {
+            return false;
+        }
+
+        return countElementsInTable('glpi_profilerights', [
+            'profiles_id' => $profiles,
+            'name'        => self::RIGHTNAME,
+            'rights'      => ['&', READ],
+        ]) > 0;
     }
 
     public static function canCreate(): bool
