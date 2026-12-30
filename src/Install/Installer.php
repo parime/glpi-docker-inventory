@@ -1027,7 +1027,7 @@ final class Installer
             }
         }
 
-        // 0.30.0 => dérive entre la stack déclarée et ce qui tourne, environnement lu sur les étiquettes
+        // 0.31.0 => dérive entre la stack déclarée et ce qui tourne, environnement lu sur les étiquettes
         // (#87) : « non vérifié » jusqu'au prochain import.
         $driftFields = [
             'drift_status'      => "varchar(16) NOT NULL DEFAULT 'unverified'",
@@ -1065,7 +1065,7 @@ final class Installer
             $migration->migrationOneTable($ageTable);
         }
 
-        // 0.30.0 => signature des images dans Harbor (#76) : vide (non vérifiée) jusqu'à la prochaine lecture.
+        // 0.31.0 => signature des images dans Harbor (#76) : vide (non vérifiée) jusqu'à la prochaine lecture.
         $artifacts = HarborArtifact::getTable();
         $migration->addField($artifacts, 'signature', "varchar(32) NOT NULL DEFAULT ''", ['after' => 'image_created']);
         $migration->migrationOneTable($artifacts);
@@ -1223,7 +1223,7 @@ final class Installer
     }
 
     /**
-     * 0.29.0 => colonne « Score de santé » (#83), 0.30.0 => colonne « Dérive » (#87), ajoutées une seule
+     * 0.29.0 => colonne « Score de santé » (#83), 0.31.0 => colonne « Dérive » (#87), ajoutées une seule
      * fois à l'affichage par défaut de la liste des services : retirées ensuite par l'administrateur,
      * elles ne reviennent pas.
      */
