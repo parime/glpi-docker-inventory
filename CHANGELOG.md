@@ -5,6 +5,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- Contrôles communs de l'intégration continue en version 1.20.0 (glpi-plugin-security).
+
+### Fixed
+
+- Sous GLPI 12, les noms de la revue des accès mènent de nouveau à la fiche du compte pour les personnes qui ont
+  le droit de le lire, sans attendre la ressaisie du mot de passe (la fiche, elle, la demande toujours).
+
 ## [0.35.1] - 2026-12-30
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

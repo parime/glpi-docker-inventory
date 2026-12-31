@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory;
 
 use CommonGLPI;
 use DbUtils;
+use GlpiPlugin\Dockerinventory\Compat\ReAuthentication;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacMapper;
 use GlpiPlugin\Dockerinventory\Kubernetes\RbacReader;
 use User;
@@ -604,7 +605,7 @@ class AccessReview extends CommonGLPI
      */
     public static function userUrl(int $id): string
     {
-        return (new User())->can($id, READ) ? User::getFormURLWithID($id) : '';
+        return ReAuthentication::canReadUser(new User(), $id) ? User::getFormURLWithID($id) : '';
     }
 
     /**
