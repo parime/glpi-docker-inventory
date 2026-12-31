@@ -22,9 +22,11 @@
 {% if nav_title is defined and nav_title %}
 <h1 class="h2 mb-2"><i class="ti ti-settings me-2" aria-hidden="true"></i>{{ nav_title }}</h1>
 {% else %}
-    {% for tab in tabs|filter(t => t.active) %}
-<h1 class="visually-hidden">{{ tab.title ?? tab.label }}</h1>
-    {% endfor %}
+    {# Écran rangé sous un onglet (Licences, Constats Nuclei...) : son nom, pas celui de l'onglet. #}
+    {% set current = (subtabs|default([])|filter(t => t.active))|first|default((tabs|filter(t => t.active))|first) %}
+    {% if current %}
+<h1 class="visually-hidden">{{ current.title ?? current.label }}</h1>
+    {% endif %}
 {% endif %}
 {% if tabs|length > 1 %}
 {# Rôles ARIA (tablist, tab, aria-selected) et texte en text-body : barre reconnue et lisible au

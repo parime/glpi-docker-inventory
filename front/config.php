@@ -234,8 +234,12 @@ if ($_GET === [] && SetupWizard::forPlugin()->shouldOpenAutomatically($_SESSION)
 
 $tab = ConfigPage::tab((string) ($_GET['tab'] ?? ''));
 $renderer = TemplateRenderer::getInstance();
-Html::header(Menu::getTypeName(), '', 'config', 'plugin');
 $tabs = ConfigPage::tabs($tab);
+// Titre du navigateur propre à chaque onglet (WCAG 2.4.2).
+$current = $tab === ConfigPage::TAB_SETUP
+    ? __('Assistant de configuration', 'dockerinventory')
+    : (array_column(array_filter($tabs, static fn (array $item): bool => $item['active']), 'label')[0] ?? __('Setup'));
+Html::header(sprintf('%s - %s', $current, Menu::getTypeName()), '', 'config', 'plugin');
 $navTitle = sprintf('%s : %s', Menu::getTypeName(), __('Setup'));
 // Encadré de l'assistant : toujours dans le premier onglet, après l'encadré de version ; dans les
 // autres onglets seulement quand la page est ouverte depuis une étape (bouton de retour).

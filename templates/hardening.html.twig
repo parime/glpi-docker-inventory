@@ -180,7 +180,11 @@
             <div class="card-body">
                 <div class="empty">
                     <div class="empty-icon"><i class="ti ti-shield-check text-success" aria-hidden="true"></i></div>
-                    <p class="empty-title">{{ __('Aucun service ne correspond à ces filtres.', 'dockerinventory') }}</p>
+                    <p class="empty-title">
+                        {{ filter
+                            ? __('Aucun service ne correspond à ces filtres.', 'dockerinventory')
+                            : __('Aucun service pour le moment.', 'dockerinventory') }}
+                    </p>
                     <p class="empty-subtitle text-muted">
                         {{ __(
                             'La configuration des conteneurs est lue à chaque import Portainer ou Kubernetes.',

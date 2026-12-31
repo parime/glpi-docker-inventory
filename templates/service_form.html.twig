@@ -230,38 +230,40 @@
                 {% endif %}
             </p>
         {% else %}
-            <table class="table table-sm table-hover">
-                <thead>
-                    <tr>
-                        <th>{{ __("Nom d'hôte", 'dockerinventory') }}</th>
-                        <th>{{ __('Ordinateur', 'dockerinventory') }}</th>
-                        <th>
-                            {{ service.is_kubernetes ? __('Pods en cours', 'dockerinventory')
-                                : (service.is_swarm
-                                    ? __('Tâches en cours', 'dockerinventory')
-                                    : __('Conteneurs en cours', 'dockerinventory')) }}
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for node in nodes %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
                         <tr>
-                            <td>{{ node.hostname }}</td>
-                            <td>
-                                {% if node.computer %}
-                                    <a href="{{ node.computer.url }}">
-                                        <i class="ti ti-device-desktop me-1" aria-hidden="true"></i>
-                                        {{- node.computer.name }}
-                                    </a>
-                                {% else %}
-                                    <span class="text-muted">{{ __('Non rattaché', 'dockerinventory') }}</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ node.running_tasks }}</td>
+                            <th>{{ __("Nom d'hôte", 'dockerinventory') }}</th>
+                            <th>{{ __('Ordinateur', 'dockerinventory') }}</th>
+                            <th>
+                                {{ service.is_kubernetes ? __('Pods en cours', 'dockerinventory')
+                                    : (service.is_swarm
+                                        ? __('Tâches en cours', 'dockerinventory')
+                                        : __('Conteneurs en cours', 'dockerinventory')) }}
+                            </th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for node in nodes %}
+                            <tr>
+                                <td>{{ node.hostname }}</td>
+                                <td>
+                                    {% if node.computer %}
+                                        <a href="{{ node.computer.url }}">
+                                            <i class="ti ti-device-desktop me-1" aria-hidden="true"></i>
+                                            {{- node.computer.name }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">{{ __('Non rattaché', 'dockerinventory') }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ node.running_tasks }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         {% endif %}
     </div>
 {% endblock %}

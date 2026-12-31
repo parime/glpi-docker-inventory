@@ -9720,3 +9720,15 @@ msgstr "Without Portainer: the engine API, over TLS or behind a read-only proxy.
 #: templates/registry_actions.html.twig
 msgid "Versions depuis ce registre"
 msgstr "Versions from this registry"
+
+msgid "Aucun service pour le moment. Ajoutez une connexion vers votre plateforme, puis lisez-la."
+msgstr "No service yet. Add a connection to your platform, then read it."
+
+msgid "Demandez-le à l’administrateur de GLPI."
+msgstr "Ask your GLPI administrator to do it."
+
+msgid "Aucun service pour le moment."
+msgstr "No service yet."
+
+msgid "Aucune analyse pour le moment."
+msgstr "No scan yet."

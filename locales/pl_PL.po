@@ -9859,3 +9859,15 @@ msgstr "Bez Portainera: API silnika, przez TLS lub za proxy tylko do odczytu."
 #: templates/registry_actions.html.twig
 msgid "Versions depuis ce registre"
 msgstr "Wersje z tego rejestru"
+
+msgid "Aucun service pour le moment. Ajoutez une connexion vers votre plateforme, puis lisez-la."
+msgstr "Nie ma jeszcze żadnej usługi. Dodaj połączenie z platformą, a następnie je odczytaj."
+
+msgid "Demandez-le à l’administrateur de GLPI."
+msgstr "Poproś o to administratora GLPI."
+
+msgid "Aucun service pour le moment."
+msgstr "Nie ma jeszcze żadnej usługi."
+
+msgid "Aucune analyse pour le moment."
+msgstr "Nie ma jeszcze żadnej analizy."

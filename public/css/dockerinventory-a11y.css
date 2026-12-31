@@ -1,0 +1,116 @@
+/*!
+ * -------------------------------------------------------------------------
+ * Docker Inventory plugin for GLPI
+ * Copyright (C) 2026 Vincent GUILLOTTE
+ * https://github.com/parime/glpi-docker-inventory
+ * -------------------------------------------------------------------------
+ * LICENSE
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version. See LICENSE for the full text.
+ * -------------------------------------------------------------------------
+ */
+
+/*
+ * Accessibilité : règles de forme communes aux écrans du plugin et à ses onglets sur les fiches de GLPI,
+ * dans la même portée que dockerinventory-screens.css, qui porte les couleurs. Aucune couleur fixe.
+ * Vérifiée par tests/Unit/AccessibilityTemplatesTest.php.
+ */
+
+/* Focus visible au clavier (WCAG 2.4.7), aussi sur les boutons sans bordure. */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body)
+    :is(a, .btn, .form-check-input, summary, [data-dockerinventory-tip], [data-dockerinventory-scroller]):focus-visible {
+    outline: 2px solid var(--tblr-body-color);
+    outline-offset: 2px;
+}
+
+/* Cibles de 24 px au moins (WCAG 2.5.8). */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) :is(.btn-sm, summary) {
+    min-height: 24px;
+    min-width: 24px;
+}
+
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) td a[target="_blank"] {
+    display: inline-block;
+    min-height: 24px;
+}
+
+/* Un lien dans un texte ou un tableau se reconnaît sans la couleur (WCAG 1.4.1). */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body)
+    :is(p, li, dd, td, div, small, span) > a:not(.btn, .nav-link, .badge, .dropdown-item, .page-link) {
+    text-decoration: underline;
+}
+
+/*
+ * Tableau large : il défile dans son cadre. « position » y retient aussi les textes réservés aux lecteurs
+ * d'écran, placés en absolu, qui élargissaient sinon la page entière (WCAG 1.4.10).
+ */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) .table-responsive {
+    position: relative;
+}
+
+/* Adresses, chemins et noms d'image : coupés plutôt que de dépasser. */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) :is(p, li, dd, .alert, .form-hint, .card-title) {
+    overflow-wrap: anywhere;
+}
+
+.dockerinventory-field-error {
+    flex-basis: 100%;
+}
+
+/* Explication d'une infobulle, affichée au clavier. */
+.dockerinventory-tip {
+    position: fixed;
+    z-index: 1090;
+    max-width: min(22rem, calc(100vw - 16px));
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--tblr-body-color);
+    border-radius: 4px;
+    background: var(--tblr-body-bg);
+    color: var(--tblr-body-color);
+    font-size: 0.8125rem;
+    pointer-events: none;
+}
+
+/* Écran de 320 px, ou zoom de 400 % (WCAG 1.4.10) : les rangées passent à la ligne, rien ne dépasse. */
+@media (max-width: 575.98px) {
+    :is([id^="tab-GlpiPlugin_Dockerinventory_"], html:has(link[href*="/dockerinventory-page.css"]) .page-body)
+        :is(.card-header, .card-footer.d-flex, .alert.d-flex, .alert:has(> a), .d-flex.gap-3) {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    :is([id^="tab-GlpiPlugin_Dockerinventory_"], html:has(link[href*="/dockerinventory-page.css"]) .page-body)
+        :is(.btn, .alert a, .card-title .badge) {
+        white-space: normal !important;
+    }
+
+    :is([id^="tab-GlpiPlugin_Dockerinventory_"], html:has(link[href*="/dockerinventory-page.css"]) .page-body)
+        :is(.btn, .form-select, .form-control, .card-actions, .card-title, .card-title .badge, .alert > div) {
+        max-width: 100%;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    :is([id^="tab-GlpiPlugin_Dockerinventory_"], html:has(link[href*="/dockerinventory-page.css"]) .page-body) code {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+}
+
+/* Barre d'onglets sur une ligne à 1280 px, dans les langues aux libellés longs (allemand, polonais...). */
+@media (min-width: 992px) {
+    :is([id^="tab-GlpiPlugin_Dockerinventory_"], html:has(link[href*="/dockerinventory-page.css"]) .page-body)
+        .nav-tabs .nav-link {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+}

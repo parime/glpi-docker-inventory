@@ -99,7 +99,7 @@
                             <label class="form-label mb-0" for="dockerinventory-weight-{{ row.code }}">
                                 <i class="{{ row.icon }} me-1" aria-hidden="true"></i>{{ row.label }}
                             </label>
-                            <div class="small text-muted">
+                            <div class="small text-muted" id="dockerinventory-weight-{{ row.code }}-loss">
                                 {{ __('Part du poids perdue :', 'dockerinventory') }}
                                 {% for level in row.levels %}
                                     {{- level.label }} {{ level.loss }} %{{ loop.last ? '' : ' ; ' }}
@@ -110,7 +110,8 @@
                             <input type="number" class="form-control" id="dockerinventory-weight-{{ row.code }}"
                                    name="weights[{{ row.code }}]" min="0" max="{{ max }}" required
                                    value="{{ row.weight }}"
-                                   aria-describedby="dockerinventory-weight-{{ row.code }}-default">
+                                   aria-describedby="dockerinventory-weight-{{ row.code }}-default
+                                       dockerinventory-weight-{{ row.code }}-loss">
                             <div class="form-text" id="dockerinventory-weight-{{ row.code }}-default">
                                 {{ __('Par défaut : %d', 'dockerinventory')|format(row.default) }}
                             </div>
