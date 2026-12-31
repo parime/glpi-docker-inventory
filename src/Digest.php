@@ -386,15 +386,21 @@ class Digest extends CommonDBTM
     /**
      * Écran de réglage : réglages, choix possibles, état de l'envoi et, sur demande, aperçu.
      *
+     * @param array<mixed> $draft Saisie refusée à rendre (FormDraft), vide sinon.
      * @return array<string, mixed>
      */
-    public static function settingsView(bool $preview): array
+    public static function settingsView(bool $preview, array $draft = []): array
     {
         $cron = new CronTask();
         $found = $cron->getFromDBbyName(self::class, self::CRON_NAME);
 
         return [
-            'settings'       => DigestSettings::get(),
+            // Seul refus : activé sans aucune rubrique.
+            'settings'       => ($draft === [] ? [] : [
+                'enabled'  => !empty($draft['digest_enabled']),
+                'period'   => FormDraft::text($draft, 'digest_period', ''),
+                'sections' => [],
+            ]) + DigestSettings::get(),
             'periods'        => self::periodLabels(),
             'section_infos'  => self::sectionInfos(),
             'can_notify'     => self::canNotify(),

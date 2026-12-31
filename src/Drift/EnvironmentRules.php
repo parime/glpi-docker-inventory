@@ -116,17 +116,41 @@ final class EnvironmentRules
     {
         $rules = [];
         foreach (self::lines($text) as $line) {
-            [$pattern, $environment] = array_map('trim', explode('=', $line, 2)) + [1 => ''];
-            if (
-                trim($pattern, '*') === '' || !self::isName($environment)
-                || mb_strlen($pattern) > self::MAX_LENGTH || count($rules) >= self::MAX_LINES
-            ) {
+            $rule = self::parseRule($line);
+            if ($rule === null || count($rules) >= self::MAX_LINES) {
                 return null;
             }
-            $rules[] = ['pattern' => $pattern, 'environment' => $environment];
+            $rules[] = $rule;
         }
 
         return $rules;
+    }
+
+    /**
+     * @return Rule|null
+     */
+    private static function parseRule(string $line): ?array
+    {
+        [$pattern, $environment] = array_map('trim', explode('=', $line, 2)) + [1 => ''];
+        if (trim($pattern, '*') === '' || !self::isName($environment) || mb_strlen($pattern) > self::MAX_LENGTH) {
+            return null;
+        }
+
+        return ['pattern' => $pattern, 'environment' => $environment];
+    }
+
+    /**
+     * Première ligne mal écrite, pour la nommer dans le message d'erreur ; vide si toutes conviennent.
+     */
+    public static function refusedLine(string $text): string
+    {
+        foreach (self::lines($text) as $line) {
+            if (self::parseRule($line) === null) {
+                return mb_substr($line, 0, self::MAX_LENGTH);
+            }
+        }
+
+        return '';
     }
 
     /**

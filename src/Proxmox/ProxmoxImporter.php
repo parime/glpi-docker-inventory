@@ -461,7 +461,7 @@ final class ProxmoxImporter
     {
         return sprintf(
             __(
-                'Import terminé (%1$s) : %2$d conteneurs LXC sur %3$d nœuds, %4$d rattachés à un ordinateur, '
+                'Lecture terminée (%1$s) : %2$d conteneurs LXC sur %3$d nœuds, %4$d rattachés à un ordinateur, '
                 . '%5$d retirés, %6$d modèles.',
                 'dockerinventory'
             ),
@@ -485,12 +485,12 @@ final class ProxmoxImporter
                 'dockerinventory'
             ),
             self::WARNING_NO_CONTAINER => __(
-                'Aucun conteneur LXC visible : vérifiez le rôle PVEAuditor du jeton sur /vms (voir README).',
+                'Aucun conteneur LXC visible : vérifiez le rôle PVEAuditor du jeton sur /vms (voir le guide).',
                 'dockerinventory'
             ),
             self::WARNING_HIDDEN => __(
                 'Des conteneurs ne sont plus visibles avec ce jeton : ils sont gardés. '
-                . 'Vérifiez son rôle PVEAuditor sur /vms (voir README).',
+                . 'Vérifiez son rôle PVEAuditor sur /vms (voir le guide).',
                 'dockerinventory'
             ),
             self::WARNING_CONFIG => __(
@@ -500,7 +500,7 @@ final class ProxmoxImporter
             self::WARNING_TEMPLATES => __(
                 'Modèles de conteneurs non lus : liste précédente gardée.',
                 'dockerinventory'
-            ) . ' ' . __('Vérifiez le rôle PVEAuditor du jeton sur /storage (voir README).', 'dockerinventory'),
+            ) . ' ' . __('Vérifiez le rôle PVEAuditor du jeton sur /storage (voir le guide).', 'dockerinventory'),
         ];
     }
 
@@ -515,7 +515,7 @@ final class ProxmoxImporter
                 'dockerinventory'
             ),
             ProxmoxException::FORBIDDEN => __(
-                'Lecture refusée au jeton (403) : vérifiez son rôle PVEAuditor (voir README).',
+                'Lecture refusée au jeton (403) : vérifiez son rôle PVEAuditor (voir le guide).',
                 'dockerinventory'
             ),
             ProxmoxException::NOT_FOUND => __(
@@ -526,9 +526,12 @@ final class ProxmoxImporter
                 'Proxmox VE a répondu par une erreur interne (500).',
                 'dockerinventory'
             ),
-            ProxmoxException::PRIVATE_NETWORK => __('Réseau privé refusé par GLPI (voir README).', 'dockerinventory'),
+            ProxmoxException::PRIVATE_NETWORK => __(
+                'Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion.',
+                'dockerinventory'
+            ),
             ProxmoxException::CERTIFICATE => __(
-                'Certificat de Proxmox VE non reconnu : coller le certificat d’autorité du cluster (voir README).',
+                'Certificat de Proxmox VE non reconnu : coller le certificat d’autorité du cluster (voir le guide).',
                 'dockerinventory'
             ),
             ProxmoxException::UNEXPECTED => __(

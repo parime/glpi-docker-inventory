@@ -52,6 +52,11 @@ $sources = Connection::sourceRows();
 if ($sources === []) {
     TemplateRenderer::getInstance()->display('@dockerinventory/_no_source.html.twig');
 }
+// Dernière lecture en échec : dit avant les données, qui peuvent être anciennes.
+TemplateRenderer::getInstance()->display('@dockerinventory/_failed_sources.html.twig', [
+    'failures' => Connection::failures($sources),
+    'form_url' => Connection::canView() ? Connection::getFormURL() : '',
+]);
 // Filtre « sans sauvegarde » (#78) : services actifs dont un volume n'a pas de sauvegarde déclarée.
 TemplateRenderer::getInstance()->display('@dockerinventory/_backup_filter.html.twig', [
     'backups'  => VolumeBackup::overview(),

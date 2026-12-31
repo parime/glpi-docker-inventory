@@ -5,6 +5,28 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- **Première connexion guidée.** Les types de connexion sont groupés par usage, avec celui par lequel commencer. La
+  fiche d'une connexion s'ouvre sur l'état de sa dernière lecture, la raison d'un échec, « Tester la connexion », le
+  menu où voir le résultat et le guide. Pour une adresse de réseau privé (GLPI 12), un lien mène à la ligne à ajouter.
+- **Lectures en échec annoncées** en haut de la liste des services et de l'onglet « Connexions Docker », avec la raison
+  et la date de la dernière lecture réussie.
+- **Le résultat d'abord.** Les options rares d'une connexion (secrets en clair, dimensionnement, tickets), les
+  formulaires d'import et le mode hors ligne sont repliés ; une option activée reste ouverte.
+- **Un seul mot par notion** : « lecture » pour les plateformes, « import » pour les fichiers déposés. Les « Bancs de
+  conformité » deviennent « Rapports de conformité » ; les messages renvoient au guide de l'administrateur.
+- **Une suppression pose une question** : analyse, SBOM, import Nuclei, rapport de conformité, exception, déclaration
+  de sauvegarde, correspondances cochées, retour aux valeurs par défaut du score.
+
+### Fixed
+
+- Une connexion ou un réglage refusé garde la saisie, sauf la clé, le jeton ou le mot de passe, à saisir de nouveau.
+  Une règle d'environnement ou une licence refusée est nommée dans le message.
+- Nouvelle connexion : le délai avant la fin de support est proposé à 90 jours, comme prévu, et non à 0.
+- Icône de Kubernetes absente, dates d'exception dans le format de la personne, noms d'image coupés lettre à lettre
+  dans les tableaux des versions et de Harbor, étapes de l'assistant et champs obligatoires mieux présentés.
+
 ## [0.36.0] - 2026-12-31
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

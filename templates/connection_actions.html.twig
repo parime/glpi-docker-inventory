@@ -25,15 +25,15 @@
     <div class="card-header">
         <h2 class="card-title">
             <i class="ti ti-refresh me-2" aria-hidden="true"></i>
-            {{- is_docker ? __('Import depuis le moteur', 'dockerinventory')
-                : __('Import depuis Portainer', 'dockerinventory') -}}
+            {{- is_docker ? __('Lecture du moteur Docker', 'dockerinventory')
+                : __('Lecture de Portainer', 'dockerinventory') -}}
         </h2>
     </div>
     <div class="card-body">
         <p class="text-muted">
             {{ is_docker
-                ? __('L’import lit le moteur sans rien y modifier et tourne toutes les heures.', 'dockerinventory')
-                : __("L'import lit Portainer sans rien y modifier et tourne toutes les heures.", 'dockerinventory') }}
+                ? __('Le moteur est lu toutes les heures, sans rien y modifier.', 'dockerinventory')
+                : __('Portainer est lu toutes les heures, sans rien y modifier.', 'dockerinventory') }}
             {{ __(
                 'Pour lire sans attendre : Parc > Inventaire Docker > Services, bloc « Sources ».',
                 'dockerinventory'
@@ -41,7 +41,7 @@
         </p>
 
         <div class="mb-3">
-            <span class="me-2">{{ __('Dernier import', 'dockerinventory') }} :</span>
+            <span class="me-2">{{ __('Dernière lecture', 'dockerinventory') }} :</span>
             <span class="badge {{ tone.badge(status_colors[status] ?? 'secondary') }}">{{ status_label }}</span>
             {% if item.fields['last_import_date'] %}
                 <span class="ms-2 text-muted">{{ item.fields['last_import_date']|formatted_datetime }}</span>
@@ -52,25 +52,27 @@
             <ul class="list-inline mb-3">
                 <li class="list-inline-item">
                     <i class="ti ti-stack-2" aria-hidden="true"></i>
-                    {{ __('Stacks', 'dockerinventory') }} : <strong>{{ report.stacks }}</strong>
+                    {{ __('Stacks', 'dockerinventory') }} : <strong>{{ report.stacks|default(0) }}</strong>
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-brand-docker" aria-hidden="true"></i>
-                    {{ __('Services', 'dockerinventory') }} : <strong>{{ report.services }}</strong>
+                    {{ __('Services', 'dockerinventory') }} : <strong>{{ report.services|default(0) }}</strong>
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-archive" aria-hidden="true"></i>
-                    {{ __('Retirés à cet import', 'dockerinventory') }} : <strong>{{ report.retired }}</strong>
+                    {{ __('Retirés à cette lecture', 'dockerinventory') }} :
+                    <strong>{{ report.retired|default(0) }}</strong>
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-server" aria-hidden="true"></i>
-                    {{ __('Nœuds Swarm et hôtes Docker', 'dockerinventory') }} : <strong>{{ report.nodes }}</strong>
-                    ({{ __('rattachés à un ordinateur', 'dockerinventory') }} : {{ report.linked_nodes }})
+                    {{ __('Nœuds Swarm et hôtes Docker', 'dockerinventory') }} :
+                    <strong>{{ report.nodes|default(0) }}</strong>
+                    ({{ __('rattachés à un ordinateur', 'dockerinventory') }} : {{ report.linked_nodes|default(0) }})
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-apps" aria-hidden="true"></i>
                     {{ __('Applications créées', 'dockerinventory') }} :
-                    <strong>{{ report.appliances_created }}</strong>
+                    <strong>{{ report.appliances_created|default(0) }}</strong>
                 </li>
             </ul>
             {% if metrics_message %}
@@ -109,16 +111,7 @@
             {% endif %}
         {% endif %}
 
-        <form method="post" action="{{ item.getFormURL() }}" class="d-flex flex-wrap gap-2">
-            <input type="hidden" name="id" value="{{ item.getID() }}">
-            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" name="test" value="1" class="btn btn-outline-secondary">
-                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
-                {{ __('Tester la connexion', 'dockerinventory') }}
-            </button>
-        </form>
-
-        <details class="mt-3 text-muted">
+        <details class="mt-3 text-muted" id="dockerinventory-private-network">
             <summary>{{ is_docker ? __('Moteur sur un réseau privé (GLPI 12)', 'dockerinventory')
                 : __('Portainer sur un réseau privé (GLPI 12)', 'dockerinventory') }}</summary>
             <p class="mt-2 mb-1">

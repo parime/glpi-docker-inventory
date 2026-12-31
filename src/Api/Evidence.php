@@ -595,7 +595,7 @@ final class Evidence
     }
 
     /**
-     * Bancs de conformité importés (#75, A.8.9) : dernier rapport de chaque outil, hôte, nœud ou
+     * Rapports de conformité importés (#75, A.8.9) : dernier rapport de chaque outil, hôte, nœud ou
      * cluster, avec son taux et le nombre de contrôles conformes, en échec et non évalués. Les plus
      * en échec d'abord.
      *

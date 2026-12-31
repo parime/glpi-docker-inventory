@@ -57,7 +57,11 @@
     </td>
     {% if can_purge %}
         <td class="text-end">
-            <form method="post" action="{{ form_url }}" class="d-inline">
+            <form method="post" action="{{ form_url }}" class="d-inline"
+                  data-dockerinventory-confirm="{{ __(
+                    'Supprimer cette analyse ? Ses vulnérabilités ne seront plus affichées.',
+                    'dockerinventory'
+                ) }}">
                 <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="id" value="{{ scan.id }}">
                 <button type="submit" name="purge_scan" value="1" class="btn btn-sm btn-ghost-danger"

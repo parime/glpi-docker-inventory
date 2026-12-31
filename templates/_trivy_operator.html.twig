@@ -17,11 +17,11 @@
 
 {# Rapports de Trivy Operator lus dans les clusters Kubernetes (#89) : dernière lecture, « Lire
    maintenant », compteurs des contrôles de configuration, des secrets exposés et des droits
-   (ImageScan::trivyClusters()). Les vulnérabilités des images rejoignent la liste ci-dessous. #}
+   (ImageScan::trivyClusters()). Les vulnérabilités des images rejoignent la liste ci-dessus. #}
 <div class="card mb-3" id="dockerinventory-trivy-operator">
     <div class="card-header">
         <h2 class="card-title mb-0">
-            <i class="ti ti-brand-kubernetes me-2" aria-hidden="true"></i>
+            <i class="ti ti-steering-wheel me-2" aria-hidden="true"></i>
             {{- __('Rapports de Trivy Operator', 'dockerinventory') }}
             <span class="badge bg-secondary-subtle text-secondary-emphasis ms-2">{{ clusters|length }}</span>
         </h2>
@@ -86,7 +86,7 @@
                                 <div class="small text-muted">
                                     {% if cluster.automatic %}
                                         <i class="ti ti-clock-play me-1" aria-hidden="true"></i>
-                                        {{- __('Lu aussi à chaque import automatique', 'dockerinventory') }}
+                                        {{- __('Lu aussi à chaque lecture automatique du cluster', 'dockerinventory') }}
                                     {% else %}
                                         <i class="ti ti-hand-click me-1" aria-hidden="true"></i>
                                         {{- __('Lu seulement sur demande', 'dockerinventory') }}

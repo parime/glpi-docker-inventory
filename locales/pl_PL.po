@@ -353,22 +353,8 @@ msgid "Aucune tâche de service en cours sur ce nœud."
 msgstr "Na tym węźle nie działa żadne zadanie usługi."
 
 #: templates/connection_actions.html.twig
-msgid "Import depuis Portainer"
-msgstr "Import z Portainera"
-
-#: templates/connection_actions.html.twig
-msgid ""
-"L'import lit Portainer sans rien y modifier et tourne toutes les heures."
-msgstr ""
-"Import odczytuje Portainer niczego w nim nie zmieniając i działa co godzinę."
-
-#: templates/connection_actions.html.twig
 msgid "Le bouton « Importer maintenant » le lance tout de suite."
 msgstr "Przycisk „Importuj teraz” uruchamia go od razu."
-
-#: templates/connection_actions.html.twig src/Connection.php
-msgid "Dernier import"
-msgstr "Ostatni import"
 
 #: templates/connection_actions.html.twig
 msgid "Stacks"
@@ -378,10 +364,6 @@ msgstr "Stosy"
 #: src/Service.php
 msgid "Services"
 msgstr "Usługi"
-
-#: templates/connection_actions.html.twig
-msgid "Retirés à cet import"
-msgstr "Wycofane w tym imporcie"
 
 #: templates/connection_actions.html.twig
 msgid "Nœuds Swarm et hôtes Docker"
@@ -435,19 +417,6 @@ msgstr "Opcjonalne: tylko jeśli WUD wymaga uwierzytelnienia."
 msgid "Une clé est enregistrée (chiffrée) : laisser vide pour la conserver."
 msgstr "Klucz jest zapisany (zaszyfrowany): pozostaw puste, aby go zachować."
 
-#: templates/connection_form.html.twig
-msgid ""
-"Jeton d'accès d'un utilisateur Portainer dédié, aux droits de lecture seuls."
-msgstr ""
-"Token dostępu dedykowanego użytkownika Portainera z prawami tylko do odczytu."
-
-#: templates/connection_form.html.twig
-msgid ""
-"Appliqué seulement aux applications créées par l'import, jamais aux "
-"applications existantes."
-msgstr ""
-"Stosowane tylko do aplikacji utworzonych przez import, nigdy do istniejących."
-
 #: templates/connection_form.html.twig src/Connection.php
 msgid "Type"
 msgstr "Typ"
@@ -463,10 +432,6 @@ msgstr "Dowolna nazwa, na przykład „WUD produkcja”."
 #: templates/connection_form.html.twig
 msgid "Nom libre, par exemple « Portainer production »."
 msgstr "Dowolna nazwa, na przykład „Portainer produkcja”."
-
-#: templates/connection_form.html.twig
-msgid "Une connexion inactive n'est pas importée par la tâche automatique."
-msgstr "Nieaktywne połączenie nie jest importowane przez akcję automatyczną."
 
 #: templates/connection_form.html.twig
 msgid "Adresse de Harbor"
@@ -616,16 +581,6 @@ msgstr ""
 "Zgłoszenie, gdy wdrożona gałąź osiągnie koniec wsparcia w tym czasie (0: po "
 "osiągnięciu)."
 
-#: templates/connection_form.html.twig
-msgid ""
-"Catégorie, groupe et modèle : ceux des tickets de mise à jour ci-dessus."
-msgstr ""
-"Kategoria, grupa i szablon: te same co dla zgłoszeń aktualizacji powyżej."
-
-#: templates/connection_form.html.twig
-msgid "Réglages communs"
-msgstr "Wspólne ustawienia"
-
 #: templates/connection_form.html.twig src/Connection.php
 msgid "Tickets de vulnérabilité"
 msgstr "Zgłoszenia podatności"
@@ -656,20 +611,6 @@ msgstr "Wtyczka odczytuje te narzędzia, nigdy niczego w nich nie zmieniając."
 
 #: templates/connection_type_choice.html.twig
 msgid ""
-"Commencez par Portainer : WUD complète les services que Portainer a importés."
-msgstr ""
-"Zacznij od Portainera: WUD uzupełnia usługi zaimportowane przez Portainera."
-
-#: templates/connection_type_choice.html.twig
-msgid ""
-"Sans WUD, Docker Hub est lu directement ; Harbor sert aux images de vos "
-"projets."
-msgstr ""
-"Bez WUD Docker Hub jest odczytywany bezpośrednio; Harbor służy do obrazów "
-"Twoich projektów."
-
-#: templates/connection_type_choice.html.twig
-msgid ""
 "Stacks Swarm et Compose, services, conteneurs et hôtes : ce qui tourne, et "
 "où."
 msgstr "Stosy Swarm i Compose, usługi, kontenery i hosty: co działa i gdzie."
@@ -677,10 +618,6 @@ msgstr "Stosy Swarm i Compose, usługi, kontenery i hosty: co działa i gdzie."
 #: templates/connection_type_choice.html.twig
 msgid "Version déployée et dernière version disponible de chaque image."
 msgstr "Wdrożona wersja i najnowsza dostępna wersja każdego obrazu."
-
-#: templates/connection_type_choice.html.twig
-msgid "Registre privé : dernières versions de vos images, sans WUD."
-msgstr "Rejestr prywatny: najnowsze wersje Twoich obrazów, bez WUD."
 
 #: templates/eol_ticket_content.html.twig
 msgid ""
@@ -1596,14 +1533,6 @@ msgstr ""
 "Portainera."
 
 #: templates/wud_actions.html.twig
-msgid ""
-"Lancez d’abord l’import Portainer, sinon ils seront tous listés « sans "
-"service »."
-msgstr ""
-"Najpierw uruchom import z Portainera, w przeciwnym razie wszystkie będą „bez "
-"usługi”."
-
-#: templates/wud_actions.html.twig
 msgid "Conteneurs suivis"
 msgstr "Obserwowane kontenery"
 
@@ -1697,15 +1626,6 @@ msgstr "Zgłoszenia podatności: utworzono %1$d, dodano %2$d działań."
 
 #: src/Connection.php
 #, php-format
-msgid ""
-"Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds "
-"ou hôtes."
-msgstr ""
-"Import zakończony (%1$s): stosy: %2$d, usługi: %3$d, wycofane: %4$d, węzły "
-"lub hosty: %5$d."
-
-#: src/Connection.php
-#, php-format
 msgid "Tickets de mise à jour : %1$d créé(s), %2$d suivi(s) ajouté(s)."
 msgstr "Zgłoszenia aktualizacji: utworzone: %1$d, dodane działania: %2$d."
 
@@ -1779,10 +1699,6 @@ msgstr "Nie znaleziono adresu (404): sprawdź adres."
 #: src/Connection.php
 msgid "Cet environnement n'est pas un cluster Swarm."
 msgstr "To środowisko nie jest klastrem Swarm."
-
-#: src/Connection.php
-msgid "Réseau privé refusé par GLPI (voir README)."
-msgstr "Sieć prywatna odrzucona przez GLPI (zob. README)."
 
 #: src/Connection.php
 msgid "Réponse inattendue : est-ce bien Portainer ?"
@@ -2395,36 +2311,8 @@ msgstr ""
 
 #: src/Connection.php
 msgid ""
-"Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer "
-"(voir README)."
-msgstr ""
-"Konto nie widzi żadnego środowiska: sprawdź jego uprawnienia w Portainerze "
-"(zob. README)."
-
-#: src/Connection.php
-msgid ""
 "Portainer annonce des services ou des conteneurs que ce compte ne voit pas."
 msgstr "Portainer zgłasza usługi lub kontenery, których to konto nie widzi."
-
-#: src/Connection.php
-msgid ""
-"Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir "
-"README)."
-msgstr ""
-"Niczego tu nie wycofano: sprawdź uprawnienia konta w Portainerze (zob. "
-"README)."
-
-#: src/Connection.php
-msgid ""
-"Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été "
-"retiré."
-msgstr ""
-"Nic nie znaleziono, choć poprzedni import znajdował elementy: niczego nie "
-"wycofano."
-
-#: src/Connection.php
-msgid "Vérifiez les accès du compte dans Portainer (voir README)."
-msgstr "Sprawdź uprawnienia konta w Portainerze (zob. README)."
 
 #: src/Connection.php
 #, php-format
@@ -2471,14 +2359,6 @@ msgstr "Węzeł Kubernetes"
 msgid "Version du kubelet"
 msgstr "Wersja kubeleta"
 
-msgid "Import depuis Kubernetes"
-msgstr "Import z Kubernetes"
-
-msgid ""
-"L'import lit le cluster sans rien y modifier et tourne toutes les heures."
-msgstr ""
-"Import odczytuje klaster bez wprowadzania zmian i uruchamia się co godzinę."
-
 msgid ""
 "Chaque namespace qui a des charges devient une application ; chaque "
 "conteneur, une fiche de service."
@@ -2501,21 +2381,11 @@ msgstr "Do sprawdzenia w klastrze"
 msgid "Créer le compte de service en lecture seule"
 msgstr "Utwórz konto usługi tylko do odczytu"
 
-msgid ""
-"Appliquer le manifeste du README (kubectl apply -f), puis lire le jeton :"
-msgstr ""
-"Zastosuj manifest z README (kubectl apply -f), a następnie odczytaj token:"
-
 msgid "Cluster sur un réseau privé (GLPI 12)"
 msgstr "Klaster w sieci prywatnej (GLPI 12)"
 
 msgid "Pour Kubernetes seulement, ajouter dans config/local_define.php :"
 msgstr "Tylko dla Kubernetes dodaj w config/local_define.php:"
-
-msgid ""
-"Kubernetes remplace Portainer pour les applications qui tournent sur un "
-"cluster."
-msgstr "Kubernetes zastępuje Portainer dla aplikacji działających w klastrze."
 
 msgid ""
 "Namespaces, Deployments, StatefulSets, DaemonSets, CronJobs et nœuds d’un "
@@ -2553,9 +2423,6 @@ msgstr "Dane zaimportowane z Kubernetes tylko do odczytu."
 
 msgid "Un jeton est enregistré (chiffré) : laisser vide pour le conserver."
 msgstr "Token jest zapisany (zaszyfrowany): pozostaw puste, aby go zachować."
-
-msgid "Jeton du compte de service en lecture seule (voir README)."
-msgstr "Token konta usługi tylko do odczytu (zobacz README)."
 
 msgid "Nom libre, par exemple « Cluster production »."
 msgstr "Dowolna nazwa, np. „Klaster produkcyjny”."
@@ -2607,35 +2474,8 @@ msgstr ""
 "Nieprawidłowy certyfikat urzędu: wklej treść PEM (-----BEGIN "
 "CERTIFICATE-----...)."
 
-#, php-format
-msgid ""
-"Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, "
-"%5$d retirés, %6$d nœuds."
-msgstr ""
-"Import zakończony (%1$s): %2$d przestrzeni nazw, %3$d aplikacji, %4$d usług, "
-"%5$d wycofanych, %6$d węzłów."
-
-msgid ""
-"Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README)."
-msgstr ""
-"Konto nie widzi żadnej przestrzeni nazw: sprawdź jego ClusterRole (zobacz "
-"README)."
-
 msgid "Lecture refusée au compte de service (403) : rien n’en a été retiré."
 msgstr "Odczyt odmówiony kontu usługi (403): nic nie zostało wycofane."
-
-msgid "Vérifiez son ClusterRole (voir README)."
-msgstr "Sprawdź jego ClusterRole (zobacz README)."
-
-msgid ""
-"Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été "
-"retiré."
-msgstr ""
-"Nie znaleziono obciążeń, choć poprzedni import je znalazł: nic nie zostało "
-"wycofane."
-
-msgid "Vérifiez les droits du compte de service (voir README)."
-msgstr "Sprawdź uprawnienia konta usługi (zobacz README)."
 
 msgid "Liste trop longue, lue en partie : rien n’en a été retiré."
 msgstr "Lista zbyt długa, odczytana częściowo: nic nie zostało wycofane."
@@ -2648,10 +2488,6 @@ msgstr ""
 "Połączenie udane: Kubernetes %1$s, %2$d przestrzeni nazw widocznych z tym "
 "tokenem."
 
-#, php-format
-msgid "Lecture refusée (403) : %s. Complétez le ClusterRole (voir README)."
-msgstr "Odczyt odmówiony (403): %s. Uzupełnij ClusterRole (zobacz README)."
-
 msgid ""
 "Jeton refusé par le cluster (401) : jeton expiré ou compte de service "
 "supprimé ?"
@@ -2659,40 +2495,13 @@ msgstr ""
 "Token odrzucony przez klaster (401): token wygasł lub konto usługi usunięto?"
 
 msgid ""
-"Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir "
-"README)."
-msgstr ""
-"Odczyt odmówiony kontu usługi (403): sprawdź jego ClusterRole (zobacz "
-"README)."
-
-msgid ""
 "Adresse introuvable (404) : indiquer l'adresse de l'API du cluster (port "
 "6443 en général)."
 msgstr ""
 "Nie znaleziono adresu (404): podaj adres API klastra (zwykle port 6443)."
 
-msgid ""
-"Liste modifiée pendant la lecture (410) : nouvel essai au prochain import."
-msgstr ""
-"Lista zmieniła się podczas odczytu (410): ponowna próba przy następnym "
-"imporcie."
-
-msgid ""
-"Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain "
-"import."
-msgstr ""
-"Osiągnięto limit żądań API (429): reszta zostanie odczytana przy następnym "
-"imporcie."
-
 msgid "L'API du cluster a répondu par une erreur interne (5xx)."
 msgstr "API klastra odpowiedziało błędem wewnętrznym (5xx)."
-
-msgid ""
-"Certificat du cluster non reconnu : coller le certificat d'autorité du "
-"cluster (voir README)."
-msgstr ""
-"Nie rozpoznano certyfikatu klastra: wklej certyfikat urzędu klastra (zobacz "
-"README)."
 
 msgid "Réponse inattendue : est-ce bien l'API d'un cluster Kubernetes ?"
 msgstr "Nieoczekiwana odpowiedź: czy to na pewno API klastra Kubernetes?"
@@ -2817,16 +2626,6 @@ msgid "Le plugin les lit seulement, sans rien y modifier."
 msgstr "Wtyczka tylko je odczytuje, niczego w nich nie zmieniając."
 
 msgid ""
-"Ajoutez une connexion avec un compte aux droits minimaux, testez-la, puis "
-"lancez un import."
-msgstr ""
-"Dodaj połączenie z kontem o minimalnych uprawnieniach, przetestuj je, a "
-"następnie uruchom import."
-
-msgid "Les imports tournent ensuite tout seuls."
-msgstr "Importy działają potem samodzielnie."
-
-msgid ""
 "Demandez à l’administrateur de GLPI de l’activer dans la configuration du "
 "plugin."
 msgstr ""
@@ -2880,12 +2679,6 @@ msgstr "Wystawione w Internecie"
 
 msgid "Sans flux documenté"
 msgstr "Bez opisanego przepływu"
-
-msgid ""
-"Les ports et les routes sont relevés à chaque import Portainer ou Kubernetes."
-msgstr ""
-"Porty i trasy są odczytywane przy każdym imporcie z Portainera lub "
-"Kubernetes."
 
 msgid ""
 "Une route HTTP est comptée sur le port 443 avec TLS, 80 sinon : le port réel "
@@ -3243,18 +3036,8 @@ msgstr ""
 msgid "En cours ou expirée"
 msgstr "Bieżący lub wygasły"
 
-msgid ""
-"La configuration des conteneurs est lue à chaque import Portainer ou "
-"Kubernetes."
-msgstr ""
-"Konfiguracja kontenerów jest odczytywana przy każdym imporcie z Portainera "
-"lub Kubernetesa."
-
 msgid "Le plugin ne modifie rien sur les plateformes."
 msgstr "Wtyczka niczego nie zmienia na platformach."
-
-msgid "Lus au prochain import"
-msgstr "Odczytywane przy następnym imporcie"
 
 msgid "Pas encore analysés"
 msgstr "Jeszcze nieprzeanalizowane"
@@ -3291,13 +3074,6 @@ msgid ""
 msgstr ""
 "Popraw na platformie lub zaakceptuj ryzyko z uzasadnieniem i datą końcową."
 
-msgid ""
-"La configuration est lue au prochain import Portainer ou Kubernetes de ce "
-"service."
-msgstr ""
-"Konfiguracja zostanie odczytana przy następnym imporcie tej usługi z "
-"Portainera lub Kubernetesa."
-
 msgid "Pas encore analysé."
 msgstr "Jeszcze nieprzeanalizowane."
 
@@ -3313,13 +3089,6 @@ msgstr "Popraw krytyczne i wysokie odstępstwa na platformie."
 
 msgid "Pour un écart voulu, enregistrez une exception justifiée et datée."
 msgstr "Dla zamierzonego odstępstwa zapisz uzasadniony wyjątek z datą."
-
-msgid ""
-"Réglages de sécurité relevés à chaque import : privilégié, root, accès à "
-"l’hôte, limites, montages."
-msgstr ""
-"Ustawienia bezpieczeństwa zbierane przy każdym imporcie: uprzywilejowanie, "
-"root, dostęp do hosta, limity, montowania."
 
 msgid ""
 "Traefik lu (%1$s) : %2$d route(s), %3$d signalement(s), %4$d déclarée(s) non "
@@ -3410,11 +3179,6 @@ msgid ""
 msgstr ""
 "Zastosowane trasy, punkty wejścia i middleware, kontrole TLS i "
 "uwierzytelniania."
-
-msgid ""
-"Traefik montre les routes réellement appliquées, à comparer aux étiquettes."
-msgstr ""
-"Traefik pokazuje faktycznie zastosowane trasy do porównania z etykietami."
 
 msgid "%d serveur"
 msgid_plural "%d serveurs"
@@ -3850,10 +3614,6 @@ msgstr ""
 "wynikiem EPSS."
 
 #: templates/exploits.html.twig
-msgid "Données en cache"
-msgstr "Dane w pamięci podręcznej"
-
-#: templates/exploits.html.twig
 msgid "EPSS élevé à partir de (%)"
 msgstr "Wysoki EPSS od (%)"
 
@@ -3932,19 +3692,6 @@ msgid ""
 msgstr ""
 "Serwer bez dostępu do Internetu: pobierz plik na innym komputerze, a "
 "następnie prześlij go tutaj."
-
-#: templates/exploits.html.twig
-msgid "Tâche automatique « exploitsignals » active : une mise à jour par jour."
-msgstr ""
-"Akcja automatyczna „exploitsignals” włączona: jedna aktualizacja dziennie."
-
-#: templates/exploits.html.twig
-msgid ""
-"Tâche automatique « exploitsignals » désactivée : activez-la pour une mise à "
-"jour par jour."
-msgstr ""
-"Akcja automatyczna „exploitsignals” wyłączona: włącz ją, aby aktualizować "
-"codziennie."
 
 #: templates/exploits.html.twig
 msgid "Téléchargement"
@@ -4332,22 +4079,6 @@ msgstr "Alert przed wygaśnięciem (dni)"
 #: templates/config_certificates.html.twig
 msgid "Lecture et rappel quotidiens"
 msgstr "Codzienny odczyt i przypomnienie"
-
-#: templates/config_certificates.html.twig
-msgid ""
-"Tâche automatique « certificatecheck » active : lecture et rappel une fois "
-"par jour."
-msgstr ""
-"Akcja automatyczna „certificatecheck” aktywna: odczyt i przypomnienie raz "
-"dziennie."
-
-#: templates/config_certificates.html.twig
-msgid ""
-"Tâche automatique « certificatecheck » désactivée : activez-la pour être "
-"prévenu à temps."
-msgstr ""
-"Akcja automatyczna „certificatecheck” wyłączona: włącz ją, aby otrzymać "
-"ostrzeżenie na czas."
 
 #: templates/config_certificates.html.twig
 msgid ""
@@ -5679,13 +5410,6 @@ msgstr ""
 "Adres odrzucony przez GLPI: jego protokół lub host nie znajduje się na "
 "liście GLPI_SERVERSIDE_URL_ALLOWLIST (config/local_define.php)."
 
-msgid ""
-"Sans aucun de ces outils, l’inventaire de l’agent GLPI donne déjà les "
-"conteneurs de vos hôtes."
-msgstr ""
-"Bez żadnego z tych narzędzi inwentarz agenta GLPI już zawiera kontenery "
-"Twoich hostów."
-
 msgid "Inventaire de l'agent GLPI"
 msgstr "Inwentarz agenta GLPI"
 
@@ -5774,9 +5498,6 @@ msgstr "Już znane z innego źródła"
 
 msgid "Retirés à cette lecture"
 msgstr "Wycofane przy tym odczycie"
-
-msgid "Compter les conteneurs visibles"
-msgstr "Policz widoczne kontenery"
 
 msgid "Limites de cette source"
 msgstr "Ograniczenia tego źródła"
@@ -6060,9 +5781,6 @@ msgstr ""
 msgid "Lire aussi les rapports de Trivy Operator"
 msgstr "Odczytuj także raporty Trivy Operator"
 
-msgid "Lu aussi à chaque import automatique"
-msgstr "Odczytywane także przy każdym automatycznym imporcie"
-
 msgid "Lu seulement sur demande"
 msgstr "Odczytywane tylko na żądanie"
 
@@ -6128,9 +5846,6 @@ msgid ""
 msgstr ""
 "Trivy Operator nie jest zainstalowany w tym klastrze (brak zasobu "
 "VulnerabilityReport, 404)."
-
-msgid "À chaque import automatique, en lecture seule."
-msgstr "Przy każdym automatycznym imporcie, tylko odczyt."
 
 #: src/Console/AbstractBackupCommand.php
 #, php-format
@@ -6374,14 +6089,6 @@ msgstr "Zmienne, które nie są już zgłaszane"
 
 #: templates/hardening_tab.html.twig
 msgid ""
-"Variables d’environnement examinées à chaque import : noms seulement, jamais "
-"les valeurs."
-msgstr ""
-"Zmienne środowiskowe sprawdzane przy każdym imporcie: tylko nazwy, nigdy "
-"wartości."
-
-#: templates/hardening_tab.html.twig
-msgid ""
 "Variables d’environnement non examinées : l’option de la connexion est "
 "désactivée."
 msgstr ""
@@ -6394,13 +6101,6 @@ msgstr "Zgłoszenie „jawny sekret”"
 #: templates/connection_form.html.twig
 msgid "Secrets en clair"
 msgstr "Jawne sekrety"
-
-#: templates/connection_form.html.twig
-msgid ""
-"Avec cette option, chaque import lit en mémoire les variables "
-"d’environnement des services."
-msgstr ""
-"Z tą opcją każdy import odczytuje w pamięci zmienne środowiskowe usług."
 
 #: templates/connection_form.html.twig
 msgid ""
@@ -6589,12 +6289,6 @@ msgstr "Środowisko uruchomieniowe kontenerów"
 
 msgid "Plateforme : Kubernetes, runtime et Docker Engine"
 msgstr "Platforma: Kubernetes, środowisko uruchomieniowe i Docker Engine"
-
-msgid ""
-"Aucune version de plateforme relevée : elles le sont au prochain import."
-msgstr ""
-"Nie odczytano jeszcze wersji platformy: zostaną odczytane przy następnym "
-"imporcie."
 
 msgid ""
 "Dates de fin de support non lues : la source des cycles de vie est "
@@ -6833,12 +6527,6 @@ msgid ""
 msgstr ""
 "Utwórz polityki sieciowe w przestrzeni nazw, zaczynając od domyślnej odmowy."
 
-msgid "Bancs de conformité"
-msgstr "Testy zgodności"
-
-msgid "Banc de conformité"
-msgstr "Test zgodności"
-
 #, php-format
 msgid "En échec : %d"
 msgstr "Niezaliczone: %d"
@@ -6856,12 +6544,6 @@ msgstr ""
 
 msgid "Corrigez les contrôles en échec, puis importez un nouveau rapport."
 msgstr "Popraw niezaliczone kontrole, a następnie zaimportuj nowy raport."
-
-msgid ""
-"Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion."
-msgstr ""
-"Brak zinwentaryzowanego hosta, węzła i klastra: najpierw zaimportuj "
-"połączenie."
 
 msgid "Rapport (JSON)"
 msgstr "Raport (JSON)"
@@ -7192,9 +6874,6 @@ msgstr "Tag obrazu"
 
 msgid "Déployer un numéro de version précis plutôt qu’un tag mobile."
 msgstr "Wdrażaj konkretny numer wersji zamiast ruchomego tagu."
-
-msgid "Relancer l’import de la source du service."
-msgstr "Uruchom ponownie import źródła usługi."
 
 msgid "Tag « latest »"
 msgstr "Tag „latest”"
@@ -7669,10 +7348,6 @@ msgid ""
 "Portainer."
 msgstr "Konto połączenia nie ma dostępu do pliku tego stacka w Portainerze."
 
-#: src/ServiceDrift.php:121
-msgid "Portainer n’a pas donné le fichier de la stack au dernier import."
-msgstr "Portainer nie podał pliku stacka podczas ostatniego importu."
-
 #: src/ServiceDrift.php:125
 msgid "Stack en plusieurs fichiers : Portainer n’en donne qu’un."
 msgstr "Stack z kilku plików: Portainer podaje tylko jeden."
@@ -7718,10 +7393,6 @@ msgstr ""
 #: src/ServiceDrift.php:158
 msgid "Comparaison réservée aux stacks gérées par Portainer."
 msgstr "Porównanie dostępne tylko dla stacków zarządzanych przez Portainer."
-
-#: src/ServiceDrift.php:161
-msgid "Comparaison faite au prochain import."
-msgstr "Porównanie przy następnym imporcie."
 
 #: src/ServiceDrift.php:303
 msgid "Étiquette Docker"
@@ -7774,19 +7445,8 @@ msgid "En place"
 msgstr "Stan faktyczny"
 
 #: templates/_drift_detail.html.twig
-msgid "Relevé au dernier import de Portainer, sans rien y modifier."
-msgstr ""
-"Odczytano podczas ostatniego importu z Portainera, niczego tam nie "
-"zmieniając."
-
-#: templates/_drift_detail.html.twig
 msgid "Valeur"
 msgstr "Wartość"
-
-#: templates/_drift_summary.html.twig
-msgid "Déclarés dans le fichier de la stack, mais absents au dernier import :"
-msgstr ""
-"Zadeklarowane w pliku stacka, ale nieobecne podczas ostatniego importu:"
 
 #: templates/_drift_summary.html.twig
 msgid "Stack déclarée et services en place :"
@@ -7860,10 +7520,6 @@ msgid ""
 msgstr ""
 "Kolejność: etykieta Dockera usługi, potem pierwsza pasująca reguła, potem "
 "aplikacja GLPI."
-
-#: templates/config_environments.html.twig
-msgid "Pris en compte au prochain import."
-msgstr "Uwzględnione przy następnym imporcie."
 
 #: templates/config_environments.html.twig
 msgid "Reconnu par"
@@ -8160,14 +7816,6 @@ msgid "Sans nouveauté, aucun message ne part."
 msgstr "Gdy nie ma nowości, żadna wiadomość nie jest wysyłana."
 
 #: templates/config_digest.html.twig
-msgid "Tâche automatique « servicedigest » active : passage quotidien."
-msgstr "Akcja automatyczna „servicedigest” włączona: uruchamiana codziennie."
-
-#: templates/config_digest.html.twig
-msgid "Tâche automatique « servicedigest » désactivée : activez-la pour recevoir le récapitulatif."
-msgstr "Akcja automatyczna „servicedigest” wyłączona: włącz ją, aby otrzymywać podsumowanie."
-
-#: templates/config_digest.html.twig
 msgid "Un message par entité, envoyé seulement aux comptes qui peuvent y lire les services."
 msgstr "Jedna wiadomość na jednostkę, wysyłana tylko do kont, które mogą odczytywać jej usługi."
 
@@ -8228,18 +7876,8 @@ msgstr "Wyłączyć automatyczne uruchamianie lub usunąć, jeśli nie jest już
 msgid "Connexion réussie : Proxmox VE %1$s, %2$d nœud(s), %3$d conteneur(s) LXC visible(s)."
 msgstr "Połączenie udane: Proxmox VE %1$s, węzły: %2$d, widoczne kontenery LXC: %3$d."
 
-#, php-format
-msgid "Import terminé (%1$s) : %2$d conteneurs LXC sur %3$d nœuds, %4$d rattachés à un ordinateur, %5$d retirés, %6$d modèles."
-msgstr "Import zakończony (%1$s): kontenery LXC: %2$d, węzły: %3$d, powiązane z komputerem: %4$d, wycofane: %5$d, szablony: %6$d."
-
 msgid "Nœud hors ligne : ses conteneurs sont gardés tels quels, rien n’est retiré."
 msgstr "Węzeł offline: jego kontenery pozostają bez zmian, nic nie jest wycofywane."
-
-msgid "Aucun conteneur LXC visible : vérifiez le rôle PVEAuditor du jeton sur /vms (voir README)."
-msgstr "Brak widocznych kontenerów LXC: sprawdź rolę PVEAuditor tokenu na /vms (zob. README)."
-
-msgid "Des conteneurs ne sont plus visibles avec ce jeton : ils sont gardés. Vérifiez son rôle PVEAuditor sur /vms (voir README)."
-msgstr "Niektóre kontenery nie są już widoczne dla tego tokenu: pozostają zachowane. Sprawdź jego rolę PVEAuditor na /vms (zob. README)."
 
 msgid "Configuration de certains conteneurs non lue : leur analyse précédente est gardée."
 msgstr "Nie odczytano konfiguracji niektórych kontenerów: ich poprzednia analiza jest zachowana."
@@ -8247,23 +7885,14 @@ msgstr "Nie odczytano konfiguracji niektórych kontenerów: ich poprzednia anali
 msgid "Modèles de conteneurs non lus : liste précédente gardée."
 msgstr "Nie odczytano szablonów kontenerów: zachowano poprzednią listę."
 
-msgid "Vérifiez le rôle PVEAuditor du jeton sur /storage (voir README)."
-msgstr "Sprawdź rolę PVEAuditor tokenu na /storage (zob. README)."
-
 msgid "Jeton refusé par Proxmox VE (401) : vérifiez son identifiant, son secret et son expiration."
 msgstr "Token odrzucony przez Proxmox VE (401): sprawdź identyfikator, sekret i datę wygaśnięcia."
-
-msgid "Lecture refusée au jeton (403) : vérifiez son rôle PVEAuditor (voir README)."
-msgstr "Odmowa odczytu dla tokenu (403): sprawdź rolę PVEAuditor (zob. README)."
 
 msgid "Adresse introuvable (404) : indiquer un nœud Proxmox VE (port 8006 en général)."
 msgstr "Nie znaleziono adresu (404): podaj węzeł Proxmox VE (zwykle port 8006)."
 
 msgid "Proxmox VE a répondu par une erreur interne (500)."
 msgstr "Proxmox VE odpowiedział błędem wewnętrznym (500)."
-
-msgid "Certificat de Proxmox VE non reconnu : coller le certificat d’autorité du cluster (voir README)."
-msgstr "Certyfikat Proxmox VE nie jest zaufany: wklej certyfikat urzędu klastra (zob. README)."
 
 msgid "Réponse inattendue : est-ce bien l’API de Proxmox VE ?"
 msgstr "Nieoczekiwana odpowiedź: czy to na pewno API Proxmox VE?"
@@ -8304,9 +7933,6 @@ msgstr "Brak znanej udanej kopii zapasowej"
 
 msgid "Configuration"
 msgstr "Konfiguracja"
-
-msgid "Configuration non lue : elle le sera au prochain import."
-msgstr "Nie odczytano konfiguracji: nastąpi to przy następnym imporcie."
 
 msgid "Dernière sauvegarde connue"
 msgstr "Ostatnia znana kopia zapasowa"
@@ -8489,17 +8115,11 @@ msgstr "Repozytorium chartów nieosiągalne (sieć, nazwa, limit czasu...)."
 msgid "Le chart ne donne pas sa version dans l’étiquette helm.sh/chart."
 msgstr "Chart nie podaje swojej wersji w etykiecie helm.sh/chart."
 
-msgid "Un dépôt de charts n’a pas pu être lu : nouvel essai au prochain import."
-msgstr "Nie udało się odczytać repozytorium chartów: ponowna próba przy następnym imporcie."
-
 msgid "Aucun des dépôts indiqués ne publie cette version de ce chart."
 msgstr "Żadne z podanych repozytoriów nie publikuje tej wersji tego chartu."
 
 msgid "Aucun dépôt de charts indiqué sur la connexion, ou import à venir."
 msgstr "Brak repozytorium chartów w połączeniu lub oczekiwanie na następny import."
-
-msgid "Aucune release Helm trouvée au dernier import."
-msgstr "Nie znaleziono wydań Helm podczas ostatniego importu."
 
 msgid "Chart"
 msgstr "Chart"
@@ -8645,11 +8265,6 @@ msgstr "API metrics.k8s.io nie odpowiada (awaria metrics-server?)"
 #: src/ServiceSizing.php:111
 msgid "le compte de service n’a pas le droit de lire les pods de metrics.k8s.io"
 msgstr "konto usługi nie ma prawa odczytu podów z metrics.k8s.io"
-
-#: src/ServiceSizing.php:130
-#, php-format
-msgid "Consommation : %1$d service(s) mesuré(s), %2$d remis au prochain import."
-msgstr "Zużycie: zmierzone usługi: %1$d, odłożone do następnego importu: %2$d."
 
 #: src/ServiceSizing.php:136
 #, php-format
@@ -8828,11 +8443,6 @@ msgstr "Próg przewymiarowania (%)"
 #: templates/config_sizing.html.twig
 msgid "Signalé si le maximum mesuré reste sous cette part de la réservation."
 msgstr "Zgłaszane, jeśli zmierzone maksimum pozostaje poniżej tej części rezerwacji."
-
-#: templates/config_sizing.html.twig
-#, php-format
-msgid "Une mesure est faite à chaque import et gardée %d jours, résumée par jour."
-msgstr "Pomiar jest wykonywany przy każdym imporcie i przechowywany %d dni, w podsumowaniu dziennym."
 
 #: templates/connection_form.html.twig
 msgid "Compare processeur et mémoire réservés à ce qui est consommé. Désactivé par défaut."
@@ -9671,10 +9281,6 @@ msgstr "Ten węzeł Swarm nie jest menedżerem: połącz menedżera, aby odczyta
 msgid "Accès refusé par le proxy placé devant le moteur (401)."
 msgstr "Dostęp odrzucony przez proxy przed silnikiem (401)."
 
-#: src/Docker/EngineException.php:66
-msgid "Lecture refusée (403) : le proxy placé devant le moteur doit autoriser ce chemin (voir README)."
-msgstr "Odczyt odrzucony (403): proxy przed silnikiem musi zezwalać na tę ścieżkę (zob. README)."
-
 #: src/Docker/EngineException.php:71
 msgid "Échec TLS : vérifiez le certificat d’autorité, le nom du serveur et le certificat client."
 msgstr "Błąd TLS: sprawdź urząd certyfikacji, nazwę serwera i certyfikat klienta."
@@ -9805,14 +9411,6 @@ msgid "Seule cette liste est lue : rien n’est modifié dans le registre."
 msgstr "Odczytywana jest tylko ta lista: w rejestrze nic nie jest zmieniane."
 
 #: templates/connection_actions.html.twig
-msgid "Import depuis le moteur"
-msgstr "Import z silnika"
-
-#: templates/connection_actions.html.twig
-msgid "L’import lit le moteur sans rien y modifier et tourne toutes les heures."
-msgstr "Import odczytuje silnik, niczego nie zmieniając, i działa co godzinę."
-
-#: templates/connection_actions.html.twig
 msgid "Moteur sur un réseau privé (GLPI 12)"
 msgstr "Silnik w sieci prywatnej (GLPI 12)"
 
@@ -9871,3 +9469,431 @@ msgstr "Nie ma jeszcze żadnej usługi."
 
 msgid "Aucune analyse pour le moment."
 msgstr "Nie ma jeszcze żadnej analizy."
+
+#: front/config.php
+#, php-format
+msgid "Réglages non enregistrés. Ligne refusée : « %1$s » (%2$d caractères au plus)."
+msgstr "Ustawienia niezapisane. Odrzucony wiersz: „%1$s” (maksymalnie %2$d znaków)."
+
+#: front/config.php
+#, php-format
+msgid "Ligne refusée : « %s »."
+msgstr "Odrzucony wiersz: „%s”."
+
+#: src/Benchmark.php
+#: templates/computer_nodes.html.twig
+msgid "Rapports de conformité"
+msgstr "Raporty zgodności"
+
+#: src/Benchmark.php
+msgid "Rapport de conformité"
+msgstr "Raport zgodności"
+
+#: src/Connection.php
+#, php-format
+msgid "Lecture terminée (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds ou hôtes."
+msgstr "Odczyt zakończony (%1$s): stosy: %2$d, usługi: %3$d, wycofane: %4$d, węzły lub hosty: %5$d."
+
+#: src/Connection.php
+#, php-format
+msgid "Lecture terminée (%1$s) : %2$d namespaces, %3$d applications, %4$d services, %5$d retirés, %6$d nœuds."
+msgstr "Odczyt zakończony (%1$s): %2$d przestrzeni nazw, %3$d aplikacji, %4$d usług, %5$d wycofanych, %6$d węzłów."
+
+#: src/Connection.php
+msgid "Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer (voir le guide)."
+msgstr "Konto nie widzi żadnego środowiska: sprawdź jego uprawnienia w Portainerze (zob. przewodnik)."
+
+#: src/Connection.php
+msgid "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir le guide)."
+msgstr "Niczego tu nie wycofano: sprawdź uprawnienia konta w Portainerze (zob. przewodnik)."
+
+#: src/Connection.php
+msgid "Aucun élément trouvé alors que la dernière lecture en trouvait : rien n'a été retiré."
+msgstr "Nic nie znaleziono, choć poprzedni odczyt znajdował elementy: niczego nie wycofano."
+
+#: src/Connection.php
+msgid "Vérifiez les accès du compte dans Portainer (voir le guide)."
+msgstr "Sprawdź uprawnienia konta w Portainerze (zob. przewodnik)."
+
+#: src/Connection.php
+msgid "Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir le guide)."
+msgstr "Konto nie widzi żadnej przestrzeni nazw: sprawdź jego ClusterRole (zob. przewodnik)."
+
+#: src/Connection.php
+msgid "Vérifiez son ClusterRole (voir le guide)."
+msgstr "Sprawdź jego ClusterRole (zob. przewodnik)."
+
+#: src/Connection.php
+msgid "Aucune charge trouvée alors que la dernière lecture en trouvait : rien n'a été retiré."
+msgstr "Nie znaleziono obciążeń, choć poprzedni odczyt je znalazł: nic nie zostało wycofane."
+
+#: src/Connection.php
+msgid "Vérifiez les droits du compte de service (voir le guide)."
+msgstr "Sprawdź uprawnienia konta usługi (zob. przewodnik)."
+
+#: src/Connection.php
+#, php-format
+msgid "Lecture refusée (403) : %s. Complétez le ClusterRole (voir le guide)."
+msgstr "Odczyt odmówiony (403): %s. Uzupełnij ClusterRole (zob. przewodnik)."
+
+#: src/Connection.php
+#: src/Docker/EngineException.php
+#: src/Falco/FalcoImporter.php
+#: src/Proxmox/ProxmoxImporter.php
+msgid "Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion."
+msgstr "Sieć prywatna odrzucona przez GLPI: wiersz do dodania znajduje się na karcie połączenia."
+
+#: src/Connection.php
+msgid "Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir le guide)."
+msgstr "Odczyt odmówiony kontu usługi (403): sprawdź jego ClusterRole (zob. przewodnik)."
+
+#: src/Connection.php
+msgid "Liste modifiée pendant la lecture (410) : nouvel essai à la prochaine lecture."
+msgstr "Lista zmieniła się podczas odczytu (410): ponowna próba przy następnym odczycie."
+
+#: src/Connection.php
+msgid "Limite de requêtes de l'API atteinte (429) : la suite est lue la prochaine fois."
+msgstr "Osiągnięto limit zapytań API (429): reszta zostanie odczytana następnym razem."
+
+#: src/Connection.php
+msgid "Certificat du cluster non reconnu : coller le certificat d'autorité du cluster (voir le guide)."
+msgstr "Nie rozpoznano certyfikatu klastra: wklej certyfikat urzędu klastra (zob. przewodnik)."
+
+#: src/Docker/EngineException.php
+msgid "Lecture refusée (403) : le proxy placé devant le moteur doit autoriser ce chemin (voir le guide)."
+msgstr "Odczyt odrzucony (403): proxy przed silnikiem musi zezwalać na tę ścieżkę (zob. przewodnik)."
+
+#: src/Helm/HelmInventory.php
+msgid "Un dépôt de charts n’a pas pu être lu : nouvel essai à la prochaine lecture."
+msgstr "Nie udało się odczytać repozytorium chartów: ponowna próba przy następnym odczycie."
+
+#: src/Proxmox/ProxmoxImporter.php
+#, php-format
+msgid "Lecture terminée (%1$s) : %2$d conteneurs LXC sur %3$d nœuds, %4$d rattachés à un ordinateur, %5$d retirés, %6$d modèles."
+msgstr "Odczyt zakończony (%1$s): kontenery LXC: %2$d, węzły: %3$d, powiązane z komputerem: %4$d, wycofane: %5$d, szablony: %6$d."
+
+#: src/Proxmox/ProxmoxImporter.php
+msgid "Aucun conteneur LXC visible : vérifiez le rôle PVEAuditor du jeton sur /vms (voir le guide)."
+msgstr "Brak widocznych kontenerów LXC: sprawdź rolę PVEAuditor tokenu na /vms (zob. przewodnik)."
+
+#: src/Proxmox/ProxmoxImporter.php
+msgid "Des conteneurs ne sont plus visibles avec ce jeton : ils sont gardés. Vérifiez son rôle PVEAuditor sur /vms (voir le guide)."
+msgstr "Niektóre kontenery nie są już widoczne dla tego tokenu: pozostają zachowane. Sprawdź jego rolę PVEAuditor na /vms (zob. przewodnik)."
+
+#: src/Proxmox/ProxmoxImporter.php
+msgid "Vérifiez le rôle PVEAuditor du jeton sur /storage (voir le guide)."
+msgstr "Sprawdź rolę PVEAuditor tokenu na /storage (zob. przewodnik)."
+
+#: src/Proxmox/ProxmoxImporter.php
+msgid "Lecture refusée au jeton (403) : vérifiez son rôle PVEAuditor (voir le guide)."
+msgstr "Odmowa odczytu dla tokenu (403): sprawdź rolę PVEAuditor (zob. przewodnik)."
+
+#: src/Proxmox/ProxmoxImporter.php
+msgid "Certificat de Proxmox VE non reconnu : coller le certificat d’autorité du cluster (voir le guide)."
+msgstr "Certyfikat Proxmox VE nie jest zaufany: wklej certyfikat urzędu klastra (zob. przewodnik)."
+
+#: src/ServiceDrift.php
+msgid "Portainer n’a pas donné le fichier de la stack à la dernière lecture."
+msgstr "Portainer nie podał pliku stacka podczas ostatniego odczytu."
+
+#: src/ServiceDrift.php
+msgid "Comparaison faite à la prochaine lecture."
+msgstr "Porównanie przy następnym odczycie."
+
+#: src/ServiceScore.php
+msgid "Relancer la lecture de la source du service."
+msgstr "Odczytaj ponownie źródło usługi."
+
+#: src/ServiceSizing.php
+#, php-format
+msgid "Consommation : %1$d service(s) mesuré(s), %2$d remis à la prochaine lecture."
+msgstr "Zużycie: zmierzone usługi: %1$d, odłożone do następnego odczytu: %2$d."
+
+#: templates/_connection_back.html.twig
+msgid "Choisir un autre type"
+msgstr "Wybierz inny typ"
+
+#: templates/_connection_back.html.twig
+msgid "Retour aux connexions"
+msgstr "Powrót do połączeń"
+
+#: templates/_connection_options.html.twig
+msgid "Activé"
+msgstr "Włączony"
+
+#: templates/_connection_options.html.twig
+msgid "Avec cette option, chaque lecture examine en mémoire les variables d’environnement des services."
+msgstr "Z tą opcją każdy odczyt sprawdza w pamięci zmienne środowiskowe usług."
+
+#: templates/_connection_options.html.twig
+msgid "Réglages communs à ces tickets"
+msgstr "Wspólne ustawienia tych zgłoszeń"
+
+#: templates/_connection_options.html.twig
+msgid "Tickets créés automatiquement"
+msgstr "Zgłoszenia tworzone automatycznie"
+
+#: templates/_connection_state.html.twig
+msgid "Autoriser cette adresse de réseau privé"
+msgstr "Zezwól na ten adres sieci prywatnej"
+
+#: templates/_connection_state.html.twig
+msgid "En cas d’échec :"
+msgstr "W razie niepowodzenia:"
+
+#: templates/_connection_state.html.twig
+msgid "Testez la connexion après chaque changement."
+msgstr "Testuj połączenie po każdej zmianie."
+
+#: templates/_connection_state.html.twig
+msgid "guide de l’administrateur"
+msgstr "przewodnik administratora (po angielsku)"
+
+#: templates/_drift_detail.html.twig
+msgid "Relevé à la dernière lecture de Portainer, sans rien y modifier."
+msgstr "Odczytano podczas ostatniego odczytu z Portainera, niczego tam nie zmieniając."
+
+#: templates/_drift_summary.html.twig
+msgid "Déclarés dans le fichier de la stack, mais absents à la dernière lecture :"
+msgstr "Zadeklarowane w pliku stacka, ale nieobecne podczas ostatniego odczytu:"
+
+#: templates/_exploit_catalogs.html.twig
+msgid "Catalogues chargés"
+msgstr "Załadowane katalogi"
+
+#: templates/_exploit_catalogs.html.twig
+#: templates/exploits.html.twig
+msgid "Tâche automatique active : une mise à jour par jour."
+msgstr "Akcja automatyczna włączona: jedna aktualizacja dziennie."
+
+#: templates/_exploit_catalogs.html.twig
+#: templates/exploits.html.twig
+msgid "Tâche automatique désactivée : activez-la pour une mise à jour par jour."
+msgstr "Akcja automatyczna wyłączona: włącz ją, aby aktualizować codziennie."
+
+#: templates/_failed_sources.html.twig
+msgid "Dernière lecture en échec : les données affichées peuvent être anciennes."
+msgstr "Ostatni odczyt nie powiódł się: wyświetlane dane mogą być nieaktualne."
+
+#: templates/_failed_sources.html.twig
+#, php-format
+msgid "dernière lecture réussie : %s"
+msgstr "ostatni udany odczyt: %s"
+
+#: templates/_hardening_rows.html.twig
+msgid "Supprimer cette exception ? Le constat sera de nouveau à traiter."
+msgstr "Usunąć ten wyjątek? Ustalenie znów będzie wymagało obsługi."
+
+#: templates/_helm_releases.html.twig
+msgid "Aucune release Helm trouvée à la dernière lecture."
+msgstr "Nie znaleziono wydań Helm podczas ostatniego odczytu."
+
+#: templates/_image_scan_row.html.twig
+msgid "Supprimer cette analyse ? Ses vulnérabilités ne seront plus affichées."
+msgstr "Usunąć tę analizę? Jej podatności nie będą już wyświetlane."
+
+#: templates/_lxc_detail.html.twig
+msgid "Configuration non lue : elle le sera à la prochaine lecture."
+msgstr "Nie odczytano konfiguracji: nastąpi to przy następnym odczycie."
+
+#: templates/_platform.html.twig
+msgid "Aucune version de plateforme relevée : elles le sont à la prochaine lecture."
+msgstr "Nie odczytano jeszcze wersji platformy: zostaną odczytane przy następnym odczycie."
+
+#: templates/_sbom_row.html.twig
+msgid "Supprimer ce SBOM ? Ses composants et ses licences ne seront plus affichés."
+msgstr "Usunąć ten SBOM? Jego komponenty i licencje nie będą już wyświetlane."
+
+#: templates/_trivy_operator.html.twig
+msgid "Lu aussi à chaque lecture automatique du cluster"
+msgstr "Odczytywane także przy każdym automatycznym odczycie klastra"
+
+#: templates/benchmarks.html.twig
+msgid "Aucun hôte, nœud ni cluster inventorié : lisez d’abord une connexion."
+msgstr "Brak zinwentaryzowanego hosta, węzła lub klastra: najpierw odczytaj połączenie."
+
+#: templates/benchmarks.html.twig
+msgid "Choisir..."
+msgstr "Wybierz..."
+
+#: templates/benchmarks.html.twig
+msgid "Supprimer ce rapport ?"
+msgstr "Usunąć ten raport?"
+
+#: templates/config_certificates.html.twig
+msgid "Tâche automatique active : lecture et rappel une fois par jour."
+msgstr "Akcja automatyczna aktywna: odczyt i przypomnienie raz dziennie."
+
+#: templates/config_certificates.html.twig
+msgid "Tâche automatique désactivée : activez-la pour être prévenu à temps."
+msgstr "Akcja automatyczna wyłączona: włącz ją, aby otrzymać ostrzeżenie na czas."
+
+#: templates/config_connections.html.twig
+msgid "Ajoutez une connexion avec un compte aux droits minimaux, testez-la, puis lisez-la."
+msgstr "Dodaj połączenie z kontem o minimalnych uprawnieniach, przetestuj je, a następnie odczytaj."
+
+#: templates/config_connections.html.twig
+msgid "Aucune connexion pour le moment : commencez par en ajouter une."
+msgstr "Nie ma jeszcze żadnego połączenia: zacznij od dodania pierwszego."
+
+#: templates/config_connections.html.twig
+msgid "Autres réglages :"
+msgstr "Inne ustawienia:"
+
+#: templates/config_connections.html.twig
+msgid "La lecture se fait ensuite toute seule."
+msgstr "Potem odczyt odbywa się samoczynnie."
+
+#: templates/config_digest.html.twig
+msgid "Tâche automatique active : passage quotidien."
+msgstr "Akcja automatyczna włączona: uruchamiana codziennie."
+
+#: templates/config_digest.html.twig
+msgid "Tâche automatique désactivée : activez-la pour recevoir le récapitulatif."
+msgstr "Akcja automatyczna wyłączona: włącz ją, aby otrzymywać podsumowanie."
+
+#: templates/config_environments.html.twig
+msgid "Pris en compte à la prochaine lecture."
+msgstr "Uwzględnione przy następnym odczycie."
+
+#: templates/config_score.html.twig
+msgid "Revenir aux valeurs par défaut ? Vos poids et vos scores minimaux seront perdus."
+msgstr "Przywrócić wartości domyślne? Twoje wagi i minimalne wyniki zostaną utracone."
+
+#: templates/config_sizing.html.twig
+#, php-format
+msgid "Une mesure est faite à chaque lecture et gardée %d jours, résumée par jour."
+msgstr "Pomiar jest wykonywany przy każdym odczycie i przechowywany %d dni, w podsumowaniu dziennym."
+
+#: templates/connection_actions.html.twig
+msgid "Le moteur est lu toutes les heures, sans rien y modifier."
+msgstr "Silnik jest odczytywany co godzinę, bez żadnych zmian."
+
+#: templates/connection_actions.html.twig
+msgid "Lecture de Portainer"
+msgstr "Odczyt Portainera"
+
+#: templates/connection_actions.html.twig
+msgid "Lecture du moteur Docker"
+msgstr "Odczyt silnika Docker"
+
+#: templates/connection_actions.html.twig
+msgid "Portainer est lu toutes les heures, sans rien y modifier."
+msgstr "Portainer jest odczytywany co godzinę, bez żadnych zmian."
+
+#: templates/connection_form.html.twig
+msgid "Appliqué seulement aux applications créées par le plugin, jamais à celles qui existent déjà."
+msgstr "Stosowane tylko do aplikacji utworzonych przez wtyczkę, nigdy do już istniejących."
+
+#: templates/connection_form.html.twig
+msgid "Jeton du compte de service en lecture seule (voir le guide)."
+msgstr "Token konta usługi tylko do odczytu (zob. przewodnik)."
+
+#: templates/connection_form.html.twig
+msgid "Rien n’a été enregistré : corrigez le champ indiqué, puis enregistrez."
+msgstr "Nic nie zapisano: popraw wskazane pole, a następnie zapisz."
+
+#: templates/connection_form.html.twig
+msgid "Une connexion inactive n’est pas lue par la tâche automatique."
+msgstr "Nieaktywne połączenie nie jest odczytywane przez akcję automatyczną."
+
+#: templates/connection_form.html.twig
+msgid "Votre saisie est conservée, sauf la clé, le jeton ou le mot de passe."
+msgstr "Wpisane dane zostały zachowane, z wyjątkiem klucza, tokena lub hasła."
+
+#: templates/connection_form.html.twig
+msgid "À chaque lecture automatique du cluster, sans rien y modifier."
+msgstr "Przy każdym automatycznym odczycie klastra, bez żadnych zmian."
+
+#: templates/connection_form.html.twig
+msgid "À créer dans Portainer, menu « My account > Access tokens », avec un compte en lecture seule."
+msgstr "Utwórz w Portainerze, menu „My account > Access tokens”, na koncie tylko do odczytu."
+
+#: templates/connection_type_choice.html.twig
+msgid "Ce qui tourne"
+msgstr "Co jest uruchomione"
+
+#: templates/connection_type_choice.html.twig
+msgid "Commencez ici : une seule de ces sources suffit pour voir vos services."
+msgstr "Zacznij tutaj: wystarczy jedno z tych źródeł, aby zobaczyć usługi."
+
+#: templates/connection_type_choice.html.twig
+msgid "Facultatif : complète les services déjà lus."
+msgstr "Opcjonalnie: uzupełnia już odczytane usługi."
+
+#: templates/connection_type_choice.html.twig
+msgid "Facultatif : les images de Docker Hub sont déjà comparées sans connexion."
+msgstr "Opcjonalnie: obrazy z Docker Hub są już porównywane bez połączenia."
+
+#: templates/connection_type_choice.html.twig
+msgid "Registre privé : dernières versions de vos images et leurs vulnérabilités."
+msgstr "Prywatny rejestr: najnowsze wersje obrazów i ich podatności."
+
+#: templates/connection_type_choice.html.twig
+msgid "Routes et alertes"
+msgstr "Trasy i alerty"
+
+#: templates/connection_type_choice.html.twig
+msgid "Versions et vulnérabilités des images"
+msgstr "Wersje i podatności obrazów"
+
+#: templates/eol.html.twig
+msgid "Rien à surveiller parmi les images reconnues."
+msgstr "Nic do obserwowania wśród rozpoznanych obrazów."
+
+#: templates/eol.html.twig
+#, php-format
+msgid "Support inconnu, donc non vérifié : %d"
+msgstr "Wsparcie nieznane, więc niesprawdzone: %d"
+
+#: templates/exposure.html.twig
+msgid "Les ports et les routes sont relevés à chaque lecture de Portainer ou de Kubernetes."
+msgstr "Porty i trasy są zbierane przy każdym odczycie Portainera lub Kubernetesa."
+
+#: templates/hardening.html.twig
+msgid "La configuration des conteneurs est lue avec Portainer ou Kubernetes."
+msgstr "Konfiguracja kontenerów jest odczytywana razem z Portainerem lub Kubernetesem."
+
+#: templates/hardening.html.twig
+msgid "Lus à la prochaine lecture"
+msgstr "Odczytywane przy następnym odczycie"
+
+#: templates/hardening_tab.html.twig
+msgid "La configuration est lue à la prochaine lecture de Portainer ou de Kubernetes."
+msgstr "Konfiguracja zostanie odczytana przy następnym odczycie Portainera lub Kubernetesa."
+
+#: templates/hardening_tab.html.twig
+msgid "Réglages de sécurité relevés à chaque lecture : privilégié, root, accès à l’hôte, limites, montages."
+msgstr "Ustawienia bezpieczeństwa zbierane przy każdym odczycie: uprzywilejowanie, root, dostęp do hosta, limity, montowania."
+
+#: templates/hardening_tab.html.twig
+msgid "Variables d’environnement examinées à chaque lecture : noms seulement, jamais les valeurs."
+msgstr "Zmienne środowiskowe sprawdzane przy każdym odczycie: tylko nazwy, nigdy wartości."
+
+#: templates/kubernetes_actions.html.twig
+msgid "Appliquer le manifeste du guide de l’administrateur (kubectl apply -f), puis lire le jeton :"
+msgstr "Zastosuj manifest z przewodnika administratora (kubectl apply -f), a następnie odczytaj token:"
+
+#: templates/kubernetes_actions.html.twig
+msgid "Le cluster est lu toutes les heures, sans rien y modifier."
+msgstr "Klaster jest odczytywany co godzinę, bez żadnych zmian."
+
+#: templates/kubernetes_actions.html.twig
+msgid "Lecture de Kubernetes"
+msgstr "Odczyt Kubernetesa"
+
+#: templates/lifecycle.html.twig
+msgid "Supprimer les correspondances cochées ? La fin de support de ces images deviendra inconnue."
+msgstr "Usunąć zaznaczone powiązania? Koniec wsparcia tych obrazów stanie się nieznany."
+
+#: templates/nuclei.html.twig
+msgid "Supprimer cet import ?"
+msgstr "Usunąć ten import?"
+
+#: templates/volume_backups_tab.html.twig
+msgid "Supprimer cette déclaration de sauvegarde ?"
+msgstr "Usunąć tę deklarację kopii zapasowej?"
+
+#: templates/wud_actions.html.twig
+msgid "Lisez d’abord Portainer, sinon ils seront tous listés « sans service »."
+msgstr "Najpierw odczytaj Portainera, inaczej wszystkie będą wymienione „bez usługi”."

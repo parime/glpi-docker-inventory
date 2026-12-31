@@ -23,6 +23,7 @@ use GlpiPlugin\Dockerinventory\Digest;
 use GlpiPlugin\Dockerinventory\Digest\DigestSettings;
 use GlpiPlugin\Dockerinventory\Drift\EnvironmentRules;
 use GlpiPlugin\Dockerinventory\ExploitSignal;
+use GlpiPlugin\Dockerinventory\FormDraft;
 use GlpiPlugin\Dockerinventory\Harbor\HarborSettings;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
 use GlpiPlugin\Dockerinventory\Hardening;
@@ -102,6 +103,7 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     if (ScoreSettings::save($_POST)) {
         Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     } else {
+        FormDraft::keep(ConfigPage::TAB_SCORE, $_POST);
         Session::addMessageAfterRedirect(htmlescape(__(
             'Réglages non enregistrés : nombres entiers de 0 à 100, au moins un poids, seuils décroissants de A à E.',
             'dockerinventory'
@@ -129,7 +131,16 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     if (LicenseSettings::save((string) ($_POST['watched_licenses'] ?? ''))) {
         Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     } else {
-        Session::addMessageAfterRedirect(htmlescape(sprintf(
+        FormDraft::keep(ConfigPage::TAB_LICENSES, $_POST);
+        $refused = LicenseSettings::refusedLine((string) $_POST['watched_licenses']);
+        Session::addMessageAfterRedirect(htmlescape($refused !== '' ? sprintf(
+            __(
+                'Réglages non enregistrés. Ligne refusée : « %1$s » (%2$d caractères au plus).',
+                'dockerinventory'
+            ),
+            $refused,
+            LicenseSettings::MAX_LENGTH
+        ) : sprintf(
             __(
                 'Réglages non enregistrés : %1$d lignes au plus, de %2$d caractères au plus.',
                 'dockerinventory'
@@ -149,7 +160,12 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     ) {
         Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     } else {
-        Session::addMessageAfterRedirect(htmlescape(__(
+        FormDraft::keep(ConfigPage::TAB_ENVIRONMENTS, $_POST);
+        $refused = EnvironmentRules::refusedLine((string) ($_POST['environment_rules'] ?? ''));
+        Session::addMessageAfterRedirect(htmlescape(($refused !== '' ? sprintf(
+            __('Ligne refusée : « %s ».', 'dockerinventory'),
+            $refused
+        ) . ' ' : '') . __(
             'Réglages non enregistrés : une règle par ligne, sous la forme « *-prod = Production ».',
             'dockerinventory'
         )), false, ERROR);
@@ -166,6 +182,7 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     ) {
         Session::addMessageAfterRedirect(htmlescape(__('Réglages enregistrés.', 'dockerinventory')), false, INFO);
     } else {
+        FormDraft::keep(ConfigPage::TAB_DIGEST, $_POST);
         Session::addMessageAfterRedirect(htmlescape(__(
             'Réglages non enregistrés : choisissez au moins une rubrique.',
             'dockerinventory'
@@ -211,8 +228,9 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
     if ($newImage !== '' || $newProduct !== '') {
         if ((new LifecycleProduct())->add(['image' => $newImage, 'product' => $newProduct]) === false) {
             $failed = true;
-            // Nouvelle ligne refusée : l'image saisie reste dans le formulaire.
+            // Nouvelle ligne refusée : l'image et le produit saisis restent dans le formulaire.
             $keep = $newImage;
+            FormDraft::keep(ConfigPage::TAB_LIFECYCLE, $_POST);
         }
     }
     if (!$failed) {
@@ -262,7 +280,10 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'page_url'  => ConfigPage::url(ConfigPage::TAB_SETUP),
     ]);
 } elseif ($tab === ConfigPage::TAB_CONNECTIONS) {
+    $sources = Connection::sourceRows();
     $renderer->display('@dockerinventory/config_connections.html.twig', [
+        'failures'  => Connection::failures($sources),
+        'is_empty'  => $sources === [],
         'setup_wizard' => $setupWizard,
         'tabs'      => $tabs,
         'nav_title' => $navTitle,
@@ -323,7 +344,7 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'tabs'      => $tabs,
         'nav_title' => $navTitle,
         'page_url'  => ConfigPage::url(ConfigPage::TAB_SCORE),
-    ] + ServiceScore::settingsView());
+    ] + ServiceScore::settingsView(FormDraft::take(ConfigPage::TAB_SCORE)));
 } elseif ($tab === ConfigPage::TAB_SIZING) {
     $renderer->display('@dockerinventory/config_sizing.html.twig', [
         'setup_wizard' => $setupWizard,
@@ -341,7 +362,11 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'tabs'         => $tabs,
         'nav_title'    => $navTitle,
         'page_url'     => ConfigPage::url(ConfigPage::TAB_LICENSES),
-        'text'         => implode("\n", LicenseSettings::get()),
+        'text'         => FormDraft::text(
+            FormDraft::take(ConfigPage::TAB_LICENSES),
+            'watched_licenses',
+            implode("\n", LicenseSettings::get())
+        ),
         'defaults'     => implode(', ', LicenseSettings::DEFAULTS),
     ]);
 } elseif ($tab === ConfigPage::TAB_ENVIRONMENTS) {
@@ -350,14 +375,14 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'tabs'      => $tabs,
         'nav_title' => $navTitle,
         'page_url'  => ConfigPage::url(ConfigPage::TAB_ENVIRONMENTS),
-    ] + ServiceDrift::settingsView());
+    ] + ServiceDrift::settingsView(FormDraft::take(ConfigPage::TAB_ENVIRONMENTS)));
 } elseif ($tab === ConfigPage::TAB_DIGEST) {
     $renderer->display('@dockerinventory/config_digest.html.twig', [
         'setup_wizard' => $setupWizard,
         'tabs'      => $tabs,
         'nav_title' => $navTitle,
         'page_url'  => ConfigPage::url(ConfigPage::TAB_DIGEST),
-    ] + Digest::settingsView(isset($_GET['preview'])));
+    ] + Digest::settingsView(isset($_GET['preview']), FormDraft::take(ConfigPage::TAB_DIGEST)));
 } else {
     $checker = LifecycleChecker::current();
     $map = $checker->map();
@@ -399,6 +424,7 @@ if ($tab === ConfigPage::TAB_SETUP) {
         'mappings'     => $mappings,
         'unmapped'     => $unmapped,
         'add_image'    => ProductMap::normalizeImage((string) ($_GET['add'] ?? '')),
+        'add_product'  => FormDraft::text(FormDraft::take(ConfigPage::TAB_LIFECYCLE), 'new_product', ''),
         'page_url'     => LifecycleProduct::getPageURL(),
         'max_days'     => Settings::MAX_DAYS,
     ]);

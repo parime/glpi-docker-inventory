@@ -24,7 +24,7 @@ use GlpiPlugin\Dockerinventory\Service;
 
 /**
  * Droits des rapports déposés par une personne, ceux des analyses importées (ImageScan) : lecture des
- * services, importer (CREATE, aussi pour modifier) et supprimer (PURGE). Bancs de conformité (#75) et
+ * services, importer (CREATE, aussi pour modifier) et supprimer (PURGE). Rapports de conformité (#75) et
  * résultats Nuclei (#74).
  */
 trait ImportRightsTrait

@@ -161,7 +161,7 @@ class Menu extends CommonGLPI
      * (subtabs()) et présents dans le fil d'Ariane. Depuis #90, « Fin de support des images »
      * (?view=eol) est rangé sous « Versions » pour laisser la place à « Accès et activité » ; depuis
      * #81, « Utilisateurs Portainer » (?view=access_portainer) est rangé sous « Accès et activité ».
-     * Depuis #75, « Bancs de conformité » (?view=benchmarks) est rangé sous « Configuration à risque » ;
+     * Depuis #75, « Rapports de conformité » (?view=benchmarks) est rangé sous « Configuration à risque » ;
      * depuis #74, « Constats Nuclei » (?view=nuclei) est rangé sous « Exposition », comme depuis #202
      * « Alertes d'exécution » (?view=runtime) ;
      * depuis #77, « Licences des composants » (?view=licenses) est rangé sous « Analyses importées ».

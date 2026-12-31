@@ -168,8 +168,18 @@
                             <i class="ti ti-shield-check text-success" aria-hidden="true"></i>
                         </div>
                         <p class="empty-title">
-                            {{ __('Aucun service ne correspond à ces filtres.', 'dockerinventory') }}
+                            {{ eol == eol_watch
+                                ? __('Rien à surveiller parmi les images reconnues.', 'dockerinventory')
+                                : __('Aucun service ne correspond à ces filtres.', 'dockerinventory') }}
                         </p>
+                        {% if eol == eol_watch and eol_counts['unknown']|default(0) > 0 %}
+                            <p class="empty-subtitle text-muted">
+                                <a href="{{ page_url }}&eol=unknown">
+                                    {{- __('Support inconnu, donc non vérifié : %d', 'dockerinventory')
+                                        |format(eol_counts['unknown']) -}}
+                                </a>
+                            </p>
+                        {% endif %}
                     </div>
                 </div>
             {% else %}

@@ -15,7 +15,7 @@
 
 {% import '@dockerinventory/_tone.html.twig' as tone %}
 
-{# Écran « Bancs de conformité » (#75), rangé sous « Configuration à risque » : rapports de Docker
+{# Écran « Rapports de conformité » (#75), rangé sous « Configuration à risque » : rapports de Docker
    Bench for Security, kube-bench et Kubescape déposés (Benchmark::series()). Les libellés des
    contrôles viennent du rapport : échappés par Twig. #}
 <div class="container-fluid">
@@ -35,19 +35,19 @@
     }) }}
     {{ include('@dockerinventory/_section_nav.html.twig') }}
     {% if can_create %}
-        <div class="card mb-3">
-            <div class="card-header">
+        <details class="card mb-3" id="dockerinventory-import"{{ series is empty ? ' open' : '' }}>
+            <summary class="card-header">
                 <h2 class="card-title mb-0">
                     <i class="ti ti-upload me-2" aria-hidden="true"></i>
                     {{- __('Importer un rapport', 'dockerinventory') -}}
                 </h2>
-            </div>
+            </summary>
             <div class="card-body">
                 {% if targets.node is empty and targets.cluster is empty %}
                     <p class="text-warning-emphasis mb-2">
                         <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
                         {{ __(
-                            'Aucun hôte, nœud ni cluster inventorié : importez d’abord une connexion.',
+                            'Aucun hôte, nœud ni cluster inventorié : lisez d’abord une connexion.',
                             'dockerinventory'
                         ) }}
                     </p>
@@ -68,7 +68,7 @@
                             {{ __('Hôte, nœud ou cluster analysé', 'dockerinventory') }}
                         </label>
                         <select class="form-select" id="dockerinventory-bench-target" name="target" required>
-                            <option value=""></option>
+                            <option value="">{{ __('Choisir...', 'dockerinventory') }}</option>
                             {% for type, group in targets %}
                                 {% if group is not empty %}
                                     <optgroup label="{{ type == 'node'
@@ -104,7 +104,7 @@
                     {% endfor %}
                 </ul>
             </div>
-        </div>
+        </details>
     {% endif %}
     <p class="small text-muted">
         <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
@@ -242,7 +242,11 @@
                                 </span>
                                 <span class="small text-muted text-break">{{ entry.filename }}</span>
                                 {% if can_purge %}
-                                    <form method="post" action="{{ form_url }}" class="d-inline">
+                                    <form method="post" action="{{ form_url }}" class="d-inline"
+                                          data-dockerinventory-confirm="{{ __(
+                                            'Supprimer ce rapport ?',
+                                            'dockerinventory'
+                                        ) }}">
                                         <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
                                         <input type="hidden" name="id" value="{{ entry.id }}">
                                         <button type="submit" name="purge_benchmark" value="1"

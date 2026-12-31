@@ -20,7 +20,7 @@ use GlpiPlugin\Dockerinventory\Benchmark\BenchmarkParser;
 use GlpiPlugin\Dockerinventory\ImageScan;
 use GlpiPlugin\Dockerinventory\Service;
 
-// Bancs de conformité (#75) : déposer un rapport ou en supprimer un, rien d'autre. Le fichier est lu
+// Rapports de conformité (#75) : déposer un rapport ou en supprimer un, rien d'autre. Le fichier est lu
 // dans la limite de taille, jamais exécuté ni gardé ; aucune page affichée.
 Session::checkRight(Service::RIGHTNAME, READ);
 

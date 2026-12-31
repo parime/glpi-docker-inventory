@@ -23,13 +23,13 @@
 <div class="card mt-3">
     <div class="card-header">
         <h2 class="card-title">
-            <i class="ti ti-brand-kubernetes me-2" aria-hidden="true"></i>
-            {{ __('Import depuis Kubernetes', 'dockerinventory') }}
+            <i class="ti ti-steering-wheel me-2" aria-hidden="true"></i>
+            {{ __('Lecture de Kubernetes', 'dockerinventory') }}
         </h2>
     </div>
     <div class="card-body">
         <p class="text-muted">
-            {{ __("L'import lit le cluster sans rien y modifier et tourne toutes les heures.", 'dockerinventory') }}
+            {{ __('Le cluster est lu toutes les heures, sans rien y modifier.', 'dockerinventory') }}
             {{ __(
                 'Pour lire sans attendre : Parc > Inventaire Docker > Services, bloc « Sources ».',
                 'dockerinventory'
@@ -41,14 +41,14 @@
         </p>
 
         <div class="mb-3">
-            <span class="me-2">{{ __('Dernier import', 'dockerinventory') }} :</span>
+            <span class="me-2">{{ __('Dernière lecture', 'dockerinventory') }} :</span>
             <span class="badge {{ tone.badge(status_colors[status] ?? 'secondary') }}">{{ status_label }}</span>
             {% if item.fields['last_import_date'] %}
                 <span class="ms-2 text-muted">{{ item.fields['last_import_date']|formatted_datetime }}</span>
             {% endif %}
             {% if report and report.version|default('') %}
                 <span class="badge bg-info-subtle text-info-emphasis ms-2">
-                    <i class="ti ti-brand-kubernetes me-1" aria-hidden="true"></i>{{ report.version }}
+                    <i class="ti ti-steering-wheel me-1" aria-hidden="true"></i>{{ report.version }}
                 </span>
             {% endif %}
         </div>
@@ -72,7 +72,7 @@
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-archive" aria-hidden="true"></i>
-                    {{ __('Retirés à cet import', 'dockerinventory') }} :
+                    {{ __('Retirés à cette lecture', 'dockerinventory') }} :
                     <strong>{{ report.retired|default(0) }}</strong>
                 </li>
                 <li class="list-inline-item">
@@ -126,20 +126,11 @@
             {% endif %}
         {% endif %}
 
-        <form method="post" action="{{ item.getFormURL() }}" class="d-flex flex-wrap gap-2">
-            <input type="hidden" name="id" value="{{ item.getID() }}">
-            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" name="test" value="1" class="btn btn-outline-secondary">
-                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
-                {{ __('Tester la connexion', 'dockerinventory') }}
-            </button>
-        </form>
-
         <details class="mt-3 text-muted">
             <summary>{{ __('Créer le compte de service en lecture seule', 'dockerinventory') }}</summary>
             <p class="mt-2 mb-1">
                 {{ __(
-                    'Appliquer le manifeste du README (kubectl apply -f), puis lire le jeton :',
+                    'Appliquer le manifeste du guide de l’administrateur (kubectl apply -f), puis lire le jeton :',
                     'dockerinventory'
                 ) }}
             </p>
@@ -148,7 +139,7 @@
 kubectl -n glpi-inventaire get secret glpi-lecture-jeton \
     -o jsonpath='{.data.ca\.crt}' | base64 -d</code></pre>
         </details>
-        <details class="mt-2 text-muted">
+        <details class="mt-2 text-muted" id="dockerinventory-private-network">
             <summary>{{ __('Cluster sur un réseau privé (GLPI 12)', 'dockerinventory') }}</summary>
             <p class="mt-2 mb-1">
                 {{ __('GLPI 12 refuse par défaut les appels vers un réseau privé.', 'dockerinventory') }}

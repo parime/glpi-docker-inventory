@@ -1,0 +1,28 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+{# Retour à la liste des connexions (page de configuration du plugin), et au choix du type pour une connexion
+   pas encore enregistrée. Variables : list_url, choice_url (vide : pas de second lien). #}
+<p class="mb-3 d-flex flex-wrap gap-3">
+    <a href="{{ list_url }}">
+        <i class="ti ti-arrow-left me-1" aria-hidden="true"></i>
+        {{- __('Retour aux connexions', 'dockerinventory') -}}
+    </a>
+    {% if choice_url|default('') %}
+        <a href="{{ choice_url }}">
+            <i class="ti ti-arrows-exchange me-1" aria-hidden="true"></i>
+            {{- __('Choisir un autre type', 'dockerinventory') -}}
+        </a>
+    {% endif %}
+</p>

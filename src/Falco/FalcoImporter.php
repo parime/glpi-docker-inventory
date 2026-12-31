@@ -454,7 +454,10 @@ final class FalcoImporter
                 'Falcosidekick-UI a répondu par une erreur : vérifier sa base Redis.',
                 'dockerinventory'
             ),
-            FalcoException::PRIVATE_NETWORK => __('Réseau privé refusé par GLPI (voir README).', 'dockerinventory'),
+            FalcoException::PRIVATE_NETWORK => __(
+                'Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion.',
+                'dockerinventory'
+            ),
             FalcoException::UNEXPECTED   => __(
                 'Réponse inattendue : est-ce bien Falcosidekick-UI ?',
                 'dockerinventory'

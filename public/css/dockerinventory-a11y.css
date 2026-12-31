@@ -80,6 +80,58 @@
     pointer-events: none;
 }
 
+/* Champ obligatoire : signalé avant l'envoi, comme le fait GLPI. */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) .form-label:has(+ :required)::after {
+    content: " *";
+}
+
+/* Bloc replié (import, options rares) : flèche qui dit s'il est ouvert. */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) details > summary.card-header {
+    cursor: pointer;
+    list-style: none;
+}
+
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) details > summary.card-header::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: auto;
+    border-right: 2px solid currentcolor;
+    border-bottom: 2px solid currentcolor;
+    transform: rotate(45deg);
+}
+
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) details[open] > summary.card-header::after {
+    transform: rotate(-135deg);
+}
+
+/* Nom d'image lisible dans un tableau chargé : le tableau défile, le nom n'est pas haché. */
+.dockerinventory-image {
+    min-width: 14rem;
+}
+
+/* Numéro d'une étape et son point sur une ligne. */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) .list-group-numbered > .list-group-item::before {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Texte d'introduction d'un bloc : séparé du tableau, sans trait avant le texte qui le suit. */
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) .card-body.pb-0 + .table-responsive {
+    margin-top: 0.75rem;
+}
+
+:is([id^="tab-GlpiPlugin_Dockerinventory_"],
+    html:has(link[href*="/dockerinventory-page.css"]) .page-body) .card-body.pb-0 + .card-body {
+    border-top: 0;
+}
+
 /* Écran de 320 px, ou zoom de 400 % (WCAG 1.4.10) : les rangées passent à la ligne, rien ne dépasse. */
 @media (max-width: 575.98px) {
     :is([id^="tab-GlpiPlugin_Dockerinventory_"], html:has(link[href*="/dockerinventory-page.css"]) .page-body)

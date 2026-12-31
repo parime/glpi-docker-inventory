@@ -139,15 +139,6 @@
             {% endif %}
         {% endif %}
 
-        <form method="post" action="{{ item.getFormURL() }}" class="d-flex flex-wrap gap-2">
-            <input type="hidden" name="id" value="{{ item.getID() }}">
-            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" name="test" value="1" class="btn btn-outline-secondary">
-                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
-                {{ __('Compter les conteneurs visibles', 'dockerinventory') }}
-            </button>
-        </form>
-
         <div class="alert alert-info d-flex mt-3 mb-0">
             <i class="ti ti-info-circle fs-2 me-2" aria-hidden="true"></i>
             <div>

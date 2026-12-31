@@ -119,7 +119,7 @@ final class ServiceDrift
                 'dockerinventory'
             ),
             StackDrift::FILE_UNREADABLE    => __(
-                'Portainer n’a pas donné le fichier de la stack au dernier import.',
+                'Portainer n’a pas donné le fichier de la stack à la dernière lecture.',
                 'dockerinventory'
             ),
             StackDrift::SEVERAL_FILES      => __(
@@ -159,7 +159,7 @@ final class ServiceDrift
                 'Comparaison réservée aux stacks gérées par Portainer.',
                 'dockerinventory'
             ),
-            self::NOT_COMPARED             => __('Comparaison faite au prochain import.', 'dockerinventory'),
+            self::NOT_COMPARED             => __('Comparaison faite à la prochaine lecture.', 'dockerinventory'),
         ];
     }
 
@@ -299,10 +299,11 @@ final class ServiceDrift
     /**
      * Page de réglage : environnement reconnu pour chaque stack, et comment.
      *
+     * @param array<mixed> $draft Saisie refusée à rendre (FormDraft), vide sinon.
      * @return array{rules: string, labels: string, default_labels: list<string>,
      *     detected: list<array<string, string>>}
      */
-    public static function settingsView(): array
+    public static function settingsView(array $draft = []): array
     {
         $sources = [
             EnvironmentRules::SOURCE_LABEL     => __('Étiquette Docker', 'dockerinventory'),
@@ -325,8 +326,16 @@ final class ServiceDrift
         $settings = EnvironmentRules::get();
 
         return [
-            'rules'          => EnvironmentRules::rulesText($settings['rules']),
-            'labels'         => implode("\n", $settings['labels']),
+            'rules'          => FormDraft::text(
+                $draft,
+                EnvironmentRules::NAME_RULES,
+                EnvironmentRules::rulesText($settings['rules'])
+            ),
+            'labels'         => FormDraft::text(
+                $draft,
+                EnvironmentRules::NAME_LABELS,
+                implode("\n", $settings['labels'])
+            ),
             'default_labels' => EnvironmentRules::DEFAULT_LABELS,
             'detected'       => array_values($detected),
         ];

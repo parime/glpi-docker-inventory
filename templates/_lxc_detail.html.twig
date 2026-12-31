@@ -69,7 +69,7 @@
 {% if details is null %}
     {% set unread_html %}
         <span class="text-muted">
-            {{ __('Configuration non lue : elle le sera au prochain import.', 'dockerinventory') }}
+            {{ __('Configuration non lue : elle le sera à la prochaine lecture.', 'dockerinventory') }}
         </span>
     {% endset %}
     {{ fields.field('config', unread_html, __('Configuration', 'dockerinventory')) }}

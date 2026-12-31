@@ -52,8 +52,9 @@ se rouvrir seul, et l'encadré sous « Version du plugin » (onglet Connexions D
 3. **Configuration > Plugins > Inventaire Docker**, onglet **Connexions Docker** : « Ajouter une
    connexion », choisir **Portainer** (ou **Kubernetes**), saisir l'adresse et le jeton, choisir
    l'environnement des applications créées, puis « Ajouter ».
-4. Sur la connexion : **« Tester la connexion »**. Un avertissement (et non un succès) signale un
-   compte qui ne voit rien. Pour lire sans attendre la tâche automatique : **Parc > Inventaire Docker > Services**, bloc « Sources »,
+4. En haut de la fiche de la connexion : **« Tester la connexion »**. Un avertissement (et non un succès) signale
+   un compte qui ne voit rien ; en cas d'échec, la raison est écrite au même endroit, avec un lien vers la ligne
+   à ajouter pour une adresse de réseau privé (GLPI 12). Pour lire sans attendre la tâche automatique : **Parc > Inventaire Docker > Services**, bloc « Sources »,
    « **Lire maintenant** » (la configuration ne garde que les réglages, #118).
 5. Facultatif : ajouter une connexion **What's Up Docker** ou **Harbor** pour les versions et les
    vulnérabilités.
@@ -147,7 +148,7 @@ d'environnement ne sont pas examinées, sauf si l'option suivante est activée.
 
 ### Signaler les secrets en clair dans les variables (facultatif)
 
-Connexions **Portainer** et **Kubernetes**, section « **Secrets en clair** » de la connexion :
+Connexions **Portainer** et **Kubernetes**, bloc repliable « **Secrets en clair** » de la connexion :
 « **Signaler les secrets en clair dans les variables** », désactivée par défaut.
 
 - **Ce qui est lu** : à chaque import, les variables écrites dans la configuration des services
@@ -623,8 +624,8 @@ adresse, aucun compte, aucun appel extérieur, rien n'est modifié dans l'invent
    connexion », choisir **Inventaire de l'agent GLPI** ; un nom et une entité, « Ajouter ». Seuls les ordinateurs de cette entité et de ses sous-entités sont
    lus.
 3. Lecture toutes les heures (`agentimport`), ou sans attendre avec « **Lire maintenant** » dans
-   **Parc > Inventaire Docker > Services**, bloc « Sources ». « Compter les conteneurs visibles »,
-   sous la connexion, donne le nombre de conteneurs et d'ordinateurs trouvés.
+   **Parc > Inventaire Docker > Services**, bloc « Sources ». « Tester la connexion »,
+   en haut de la fiche, donne le nombre de conteneurs et d'ordinateurs trouvés.
 
 Ce que donne la lecture :
 
@@ -803,7 +804,7 @@ configuration :
 4. **Mode hors ligne** : télécharger le même fichier sur un autre poste, puis le déposer dans
    « Mode hors ligne » (JSON du KEV, CSV de l'EPSS compressé ou non, 64 Mo au plus).
 
-Le tableau **Données en cache** donne, pour chaque catalogue, la date, l'origine (téléchargement ou
+Le tableau **Catalogues chargés** donne, pour chaque catalogue, la date, l'origine (téléchargement ou
 fichier déposé), le nombre de CVE et la dernière erreur ; une panne de la source garde les données
 déjà en cache.
 
@@ -965,8 +966,8 @@ deux imports n'est pas vue. Vérifiez une période chargée (paie, clôture) ava
 ## Tickets de mise à jour, de fin de support et de vulnérabilité
 
 **Désactivés par défaut.** Ils se règlent sur la connexion **Portainer** ou **Kubernetes** des
-services, sections « Tickets de mise à jour », « Tickets de fin de support » et « Tickets de
-vulnérabilité » :
+services, bloc repliable « **Tickets créés automatiquement** », parties « Tickets de mise à jour », « Tickets de fin
+de support » et « Tickets de vulnérabilité » :
 
 | Ticket | Réglage | Déclencheur |
 | --- | --- | --- |

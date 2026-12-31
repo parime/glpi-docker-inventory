@@ -1,0 +1,60 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+{% import '@dockerinventory/_tone.html.twig' as tone %}
+
+{# En tête de la fiche d'une connexion enregistrée : dernier résultat, « Tester la connexion » et étape
+   suivante, avant les réglages. Le compte rendu complet reste sous le formulaire.
+   Variables : item, status_label, status_color, status_date, reasons (raisons de l'échec),
+   private_network, usage (où lire la connexion), guide_url, list_url. #}
+{{ include('@dockerinventory/_connection_back.html.twig', {list_url: list_url}, with_context = false) }}
+<div class="card mb-3" id="dockerinventory-connection-state">
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span>{{ __('Dernière lecture', 'dockerinventory') }} :</span>
+            <span class="badge {{ tone.badge(status_color) }}">{{ status_label }}</span>
+            {% if status_date %}
+                <span class="text-muted">{{ status_date|formatted_datetime }}</span>
+            {% endif %}
+            <form method="post" action="{{ item.getFormURL() }}" class="ms-auto">
+                <input type="hidden" name="id" value="{{ item.getID() }}">
+                <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" name="test" value="1" class="btn btn-primary">
+                    <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
+                    {{- __('Tester la connexion', 'dockerinventory') -}}
+                </button>
+            </form>
+        </div>
+        {% if reasons is not empty %}
+            <ul class="mt-2 mb-0">
+                {% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}
+            </ul>
+        {% endif %}
+        {% if private_network %}
+            <p class="mt-2 mb-0">
+                <a href="#dockerinventory-private-network">
+                    {{- __('Autoriser cette adresse de réseau privé', 'dockerinventory') -}}
+                </a>
+            </p>
+        {% endif %}
+        <p class="mt-2 mb-0 text-muted">
+            {{ __('Testez la connexion après chaque changement.', 'dockerinventory') }}
+            {{ usage }}
+            {{ __('En cas d’échec :', 'dockerinventory') }}
+            <a href="{{ guide_url }}" target="_blank" rel="noopener noreferrer">
+                {{- __('guide de l’administrateur', 'dockerinventory') -}}
+            </a>.
+        </p>
+    </div>
+</div>

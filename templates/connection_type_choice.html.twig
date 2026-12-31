@@ -12,218 +12,100 @@
  # (at your option) any later version. See LICENSE for the full text.
  # -------------------------------------------------------------------------
  #}
-
-{# Nouvelle connexion : choix du type, dont dépendent les champs du formulaire. #}
+{# Nouvelle connexion : choix du type, dont dépendent les champs du formulaire. Les sources sont rangées par ce
+   qu'elles apportent : la première rangée suffit pour commencer. Variables : form_url, list_url. #}
+{% set groups = [
+    {
+        title: __('Ce qui tourne', 'dockerinventory'),
+        help: __('Commencez ici : une seule de ces sources suffit pour voir vos services.', 'dockerinventory'),
+        types: [
+            {type: 'portainer', icon: 'ti-brand-docker', color: 'bg-blue', name: 'Portainer', help: __(
+                'Stacks Swarm et Compose, services, conteneurs et hôtes : ce qui tourne, et où.',
+                'dockerinventory'
+            )},
+            {type: 'docker', icon: 'ti-server-2', color: 'bg-blue', name: 'Docker Engine / Podman', help: __(
+                'Sans Portainer : l’API du moteur, en TLS ou derrière un proxy en lecture seule.',
+                'dockerinventory'
+            )},
+            {type: 'kubernetes', icon: 'ti-steering-wheel', color: 'bg-azure', name: 'Kubernetes', help: __(
+                'Namespaces, Deployments, StatefulSets, DaemonSets, CronJobs et nœuds d’un cluster.',
+                'dockerinventory'
+            )},
+            {type: 'proxmox', icon: 'ti-container', color: 'bg-orange', name: 'Proxmox VE', help: __(
+                'Conteneurs LXC de vos nœuds, réglages à risque et fin de support des systèmes.',
+                'dockerinventory'
+            )},
+            {
+                type: 'glpi_agent', icon: 'ti-device-desktop-search', color: 'bg-green',
+                name: __("Inventaire de l'agent GLPI", 'dockerinventory'),
+                help: __(
+                    'Conteneurs déjà remontés par l’agent GLPI sur vos ordinateurs : ni adresse, ni compte.',
+                    'dockerinventory'
+                ),
+            },
+        ],
+    },
+    {
+        title: __('Versions et vulnérabilités des images', 'dockerinventory'),
+        help: __('Facultatif : les images de Docker Hub sont déjà comparées sans connexion.', 'dockerinventory'),
+        types: [
+            {type: 'wud', icon: 'ti-tags', color: 'bg-teal', name: "What's Up Docker (WUD)", help: __(
+                'Version déployée et dernière version disponible de chaque image.',
+                'dockerinventory'
+            )},
+            {type: 'harbor', icon: 'ti-building-warehouse', color: 'bg-indigo', name: 'Harbor', help: __(
+                'Registre privé : dernières versions de vos images et leurs vulnérabilités.',
+                'dockerinventory'
+            )},
+            {type: 'gitlab', icon: 'ti-brand-gitlab', color: 'bg-orange', name: 'GitLab Container Registry', help: __(
+                'Dernières versions des images de vos projets GitLab, sans WUD.',
+                'dockerinventory'
+            )},
+            {type: 'ghcr', icon: 'ti-brand-github', color: 'bg-dark', name: 'GitHub Container Registry', help: __(
+                'Dernières versions des images de ghcr.io, publiques ou privées.',
+                'dockerinventory'
+            )},
+        ],
+    },
+    {
+        title: __('Routes et alertes', 'dockerinventory'),
+        help: __('Facultatif : complète les services déjà lus.', 'dockerinventory'),
+        types: [
+            {type: 'traefik', icon: 'ti-route', color: 'bg-cyan', name: 'Traefik', help: __(
+                'Routes, points d’entrée et middlewares appliqués, contrôles TLS et authentification.',
+                'dockerinventory'
+            )},
+            {type: 'falco', icon: 'ti-urgent', color: 'bg-red', name: 'Falco', help: __(
+                'Alertes d’exécution des conteneurs, lues dans Falcosidekick-UI et reliées aux services.',
+                'dockerinventory'
+            )},
+        ],
+    },
+] %}
 <div class="container-fluid py-3">
+    {{ include('@dockerinventory/_connection_back.html.twig') }}
     <h1 class="h3 mb-1">{{ __('Quelle source voulez-vous connecter ?', 'dockerinventory') }}</h1>
-    <p class="text-muted mb-4">
-        {{ __('Le plugin lit ces outils sans jamais rien y modifier.', 'dockerinventory') }}
-        {{ __('Commencez par Portainer : WUD complète les services que Portainer a importés.', 'dockerinventory') }}
-        {{ __('Sans WUD, Docker Hub est lu directement ; Harbor sert aux images de vos projets.', 'dockerinventory') }}
-        {{ __('Kubernetes remplace Portainer pour les applications qui tournent sur un cluster.', 'dockerinventory') }}
-        {{ __('Traefik montre les routes réellement appliquées, à comparer aux étiquettes.', 'dockerinventory') }}
-        {{ __(
-            'Sans aucun de ces outils, l’inventaire de l’agent GLPI donne déjà les conteneurs de vos hôtes.',
-            'dockerinventory'
-        ) }}
-    </p>
-    <div class="row g-3">
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=portainer">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-blue text-white me-3">
-                            <i class="ti ti-brand-docker fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">Portainer</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __(
-                            'Stacks Swarm et Compose, services, conteneurs et hôtes : ce qui tourne, et où.',
-                            'dockerinventory'
-                        ) }}
-                    </p>
+    <p class="text-muted mb-0">{{ __('Le plugin lit ces outils sans jamais rien y modifier.', 'dockerinventory') }}</p>
+    {% for group in groups %}
+        <h2 class="h4 mt-4 mb-1">{{ group.title }}</h2>
+        <p class="text-muted mb-2">{{ group.help }}</p>
+        <div class="row g-3">
+            {% for source in group.types %}
+                <div class="col-md-6 col-xl-3">
+                    <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
+                       href="{{ form_url }}?type={{ source.type }}">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="avatar {{ source.color }} text-white me-3 flex-shrink-0">
+                                    <i class="ti {{ source.icon }} fs-2" aria-hidden="true"></i>
+                                </span>
+                                <h3 class="h4 card-title mb-0">{{ source.name }}</h3>
+                            </div>
+                            <p class="text-muted mb-0">{{ source.help }}</p>
+                        </div>
+                    </a>
                 </div>
-            </a>
+            {% endfor %}
         </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=docker">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-blue text-white me-3">
-                            <i class="ti ti-server-2 fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">Docker Engine / Podman</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __(
-                            'Sans Portainer : l’API du moteur, en TLS ou derrière un proxy en lecture seule.',
-                            'dockerinventory'
-                        ) }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=wud">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-teal text-white me-3">
-                            <i class="ti ti-tags fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">What's Up Docker (WUD)</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __('Version déployée et dernière version disponible de chaque image.', 'dockerinventory') }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=harbor">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-indigo text-white me-3">
-                            <i class="ti ti-building-warehouse fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">Harbor</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __('Registre privé : dernières versions de vos images, sans WUD.', 'dockerinventory') }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=gitlab">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-orange text-white me-3">
-                            <i class="ti ti-brand-gitlab fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">GitLab Container Registry</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __('Dernières versions des images de vos projets GitLab, sans WUD.', 'dockerinventory') }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=ghcr">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-dark text-white me-3">
-                            <i class="ti ti-brand-github fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">GitHub Container Registry</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __('Dernières versions des images de ghcr.io, publiques ou privées.', 'dockerinventory') }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=kubernetes">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-azure text-white me-3">
-                            <i class="ti ti-brand-kubernetes fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">Kubernetes</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __(
-                            'Namespaces, Deployments, StatefulSets, DaemonSets, CronJobs et nœuds d’un cluster.',
-                            'dockerinventory'
-                        ) }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=traefik">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-cyan text-white me-3">
-                            <i class="ti ti-route fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">Traefik</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __(
-                            'Routes, points d’entrée et middlewares appliqués, contrôles TLS et authentification.',
-                            'dockerinventory'
-                        ) }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=glpi_agent">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-green text-white me-3">
-                            <i class="ti ti-device-desktop-search fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">{{ __("Inventaire de l'agent GLPI", 'dockerinventory') }}</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __(
-                            'Conteneurs déjà remontés par l’agent GLPI sur vos ordinateurs : ni adresse, ni compte.',
-                            'dockerinventory'
-                        ) }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=proxmox">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-orange text-white me-3">
-                            <i class="ti ti-container fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">Proxmox VE</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __(
-                            'Conteneurs LXC de vos nœuds, réglages à risque et fin de support des systèmes.',
-                            'dockerinventory'
-                        ) }}
-                    </p>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-6 col-xl-3">
-            <a class="card card-link card-link-pop h-100 text-reset text-decoration-none"
-               href="{{ form_url }}?type=falco">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="avatar bg-red text-white me-3">
-                            <i class="ti ti-urgent fs-2" aria-hidden="true"></i>
-                        </span>
-                        <h2 class="h4 card-title mb-0">Falco</h2>
-                    </div>
-                    <p class="text-muted mb-0">
-                        {{ __(
-                            'Alertes d’exécution des conteneurs, lues dans Falcosidekick-UI et reliées aux services.',
-                            'dockerinventory'
-                        ) }}
-                    </p>
-                </div>
-            </a>
-        </div>
-    </div>
+    {% endfor %}
 </div>
