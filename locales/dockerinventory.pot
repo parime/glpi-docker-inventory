@@ -10155,10 +10155,6 @@ msgid "Rapport de conformité"
 msgstr ""
 
 #: src/Connection.php
-msgid "Services, bloc « Sources »"
-msgstr ""
-
-#: src/Connection.php
 #, php-format
 msgid "Lecture terminée (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds ou hôtes."
 msgstr ""
@@ -10308,10 +10304,6 @@ msgstr ""
 
 #: templates/_connection_state.html.twig
 msgid "En cas d’échec :"
-msgstr ""
-
-#: templates/_connection_state.html.twig
-msgid "Pour lire sans attendre et voir le résultat :"
 msgstr ""
 
 #: templates/_connection_state.html.twig

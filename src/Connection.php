@@ -567,7 +567,7 @@ class Connection extends ConnectionBase
     }
 
     /**
-     * En-tête de la fiche : dernier résultat, raisons d'un échec et page où lire la connexion.
+     * En-tête de la fiche : dernier résultat, raisons d'un échec et menu où lire la connexion.
      *
      * @return array<string, mixed>
      */
@@ -576,15 +576,21 @@ class Connection extends ConnectionBase
         $status = (int) ($this->fields['last_import_status'] ?? 0);
         $report = json_decode((string) ($this->fields['last_import_report'] ?? ''), true);
         $codes = $status === self::STATUS_ERROR ? self::reportErrors($report) : [];
+        // Phrase, et non un lien : la configuration ne mène pas à l'exploitation (charte commune, section 9).
         $usage = match (true) {
-            $this->isTraefik() => [Exposure::getPageURL(), Exposure::getTypeName(1)],
-            $this->isFalco() => [RuntimeAlert::getPageURL(), RuntimeAlert::getTypeName(2)],
-            default => [
-                Service::getSearchURL() . '#dockerinventory-sources',
-                __('Services, bloc « Sources »', 'dockerinventory'),
-            ],
+            $this->isTraefik() => __(
+                'Routes lues et lecture sur clic : Parc > Inventaire Docker > Exposition.',
+                'dockerinventory'
+            ),
+            $this->isFalco() => __(
+                'Alertes et lecture sur clic : Parc > Inventaire Docker > Exposition > Alertes d’exécution.',
+                'dockerinventory'
+            ),
+            default => __(
+                'Pour lire sans attendre : Parc > Inventaire Docker > Services, bloc « Sources ».',
+                'dockerinventory'
+            ),
         };
-        $canRead = Service::canView();
 
         return [
             'item'            => $this,
@@ -593,8 +599,7 @@ class Connection extends ConnectionBase
             'status_date'     => (string) ($this->fields['last_import_date'] ?? ''),
             'reasons'         => array_map(self::errorLabel(...), $codes),
             'private_network' => preg_grep('/(^|_)private_network$/', $codes) !== [],
-            'usage_url'       => $canRead ? $usage[0] : '',
-            'usage_label'     => $usage[1],
+            'usage'           => $usage,
             'guide_url'       => self::guideURL(),
             'list_url'        => ConfigPage::url(),
         ];

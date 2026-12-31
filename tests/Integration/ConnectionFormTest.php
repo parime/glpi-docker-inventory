@@ -203,7 +203,8 @@ final class ConnectionFormTest extends TestCase
         self::assertSame(1, substr_count($html, 'name="test"'), 'Un seul bouton de test.');
         self::assertStringContainsString('href="#dockerinventory-private-network"', $html);
         self::assertStringContainsString('id="dockerinventory-private-network"', $html);
-        self::assertStringContainsString('#dockerinventory-sources', $html);
+        // La configuration nomme le menu d'exploitation, sans lien vers lui.
+        self::assertStringNotContainsString('front/service.php', $html);
     }
 
     /**

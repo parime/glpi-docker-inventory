@@ -8,8 +8,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 ### Changed
 
 - **Première connexion guidée.** Les types de connexion sont groupés par usage, avec celui par lequel commencer. La
-  fiche d'une connexion s'ouvre sur l'état de sa dernière lecture, la raison d'un échec, « Tester la connexion », la
-  page où voir le résultat et le guide. Pour une adresse de réseau privé (GLPI 12), un lien mène à la ligne à ajouter.
+  fiche d'une connexion s'ouvre sur l'état de sa dernière lecture, la raison d'un échec, « Tester la connexion », le
+  menu où voir le résultat et le guide. Pour une adresse de réseau privé (GLPI 12), un lien mène à la ligne à ajouter.
 - **Lectures en échec annoncées** en haut de la liste des services et de l'onglet « Connexions Docker », avec la raison
   et la date de la dernière lecture réussie.
 - **Le résultat d'abord.** Les options rares d'une connexion (secrets en clair, dimensionnement, tickets), les

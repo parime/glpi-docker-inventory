@@ -9523,10 +9523,6 @@ msgid "Rapport de conformité"
 msgstr "Relatório de conformidade"
 
 #: src/Connection.php
-msgid "Services, bloc « Sources »"
-msgstr "Serviços, bloco “Fontes”"
-
-#: src/Connection.php
 #, php-format
 msgid "Lecture terminée (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds ou hôtes."
 msgstr "Leitura concluída (%1$s): %2$d stacks, %3$d serviços, %4$d retirados, %5$d nós ou hosts."
@@ -9677,10 +9673,6 @@ msgstr "Autorizar este endereço de rede privada"
 #: templates/_connection_state.html.twig
 msgid "En cas d’échec :"
 msgstr "Em caso de falha:"
-
-#: templates/_connection_state.html.twig
-msgid "Pour lire sans attendre et voir le résultat :"
-msgstr "Para ler sem esperar e ver o resultado:"
 
 #: templates/_connection_state.html.twig
 msgid "Testez la connexion après chaque changement."

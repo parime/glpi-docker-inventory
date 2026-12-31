@@ -9490,10 +9490,6 @@ msgid "Rapport de conformité"
 msgstr "Raport zgodności"
 
 #: src/Connection.php
-msgid "Services, bloc « Sources »"
-msgstr "Usługi, sekcja „Źródła”"
-
-#: src/Connection.php
 #, php-format
 msgid "Lecture terminée (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds ou hôtes."
 msgstr "Odczyt zakończony (%1$s): stosy: %2$d, usługi: %3$d, wycofane: %4$d, węzły lub hosty: %5$d."
@@ -9644,10 +9640,6 @@ msgstr "Zezwól na ten adres sieci prywatnej"
 #: templates/_connection_state.html.twig
 msgid "En cas d’échec :"
 msgstr "W razie niepowodzenia:"
-
-#: templates/_connection_state.html.twig
-msgid "Pour lire sans attendre et voir le résultat :"
-msgstr "Aby odczytać od razu i zobaczyć wynik:"
 
 #: templates/_connection_state.html.twig
 msgid "Testez la connexion après chaque changement."
