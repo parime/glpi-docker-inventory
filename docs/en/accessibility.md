@@ -19,6 +19,10 @@ palettes, 96 views, axe-core in Chromium.
 
 The 26 remaining nodes in the light palette are the contrast of the header and read-only fields of GLPI forms.
 
+On GLPI 11.0.13 (light palette, same views), the only axe findings are in the rights grid of the Profile tab,
+drawn by GLPI (checkboxes without a label, empty header). The focus outline of text fields there also follows
+GLPI's own, barely visible, style.
+
 ## Fixed on the plugin screens
 
 - Wide tables scroll inside their frame; long addresses and image names wrap (WCAG 1.4.10).

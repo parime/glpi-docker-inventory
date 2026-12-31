@@ -108,6 +108,10 @@ Corrigé sur les écrans et onglets du plugin :
 | Titres qui sautent un niveau, sous-écran portant le nom de son onglet, réglages au même titre de navigateur | 1.3.1, 2.4.2 | Niveau annoncé corrigé, `h1` du sous-écran, un titre par onglet et par type de connexion |
 | Colonne d'actions sans en-tête (constats Nuclei), petites cibles | 1.3.1, 2.5.8 | Texte réservé aux lecteurs d'écran, cibles de 24 px |
 
+Sur GLPI 11.0.13 (palette claire, même parcours), axe ne relève de défaut que dans la grille des droits de
+l'onglet Profil, affichée par GLPI (cases sans libellé, en-tête vide). Le contour de focus des champs de
+saisie y suit aussi le style de GLPI, peu visible.
+
 Pages vides : tant qu'aucune connexion n'existe, la liste des services dit quoi faire ; les écrans concernés
 proposent « Ajouter une connexion » à qui en a le droit.
 
