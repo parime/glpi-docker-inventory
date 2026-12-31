@@ -84,6 +84,11 @@ function plugin_init_dockerinventory(): void
 
     // Couleur propre à la gravité haute (#99) : classes orange absentes de Tabler.
     $PLUGIN_HOOKS[Hooks::ADD_CSS]['dockerinventory'] = ['css/dockerinventory.css'];
+    // Contraste des textes (palettes sombres comprises) : écrans et onglets du plugin seulement.
+    $PLUGIN_HOOKS[Hooks::ADD_CSS]['dockerinventory'][] = 'css/dockerinventory-screens.css';
+    if (str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), '/dockerinventory/front/')) {
+        $PLUGIN_HOOKS[Hooks::ADD_CSS]['dockerinventory'][] = 'css/dockerinventory-page.css';
+    }
 }
 
 /**
