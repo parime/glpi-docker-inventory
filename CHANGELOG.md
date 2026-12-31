@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.35.2] - 2026-12-31
+
 ### Changed
 
 - Contrôles communs de l'intégration continue en version 1.20.0 (glpi-plugin-security).
