@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [0.37.0] - 2026-12-31
 
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
 ### Changed
 
 - **Première connexion guidée.** Les types de connexion sont groupés par usage, avec celui par lequel commencer. La
