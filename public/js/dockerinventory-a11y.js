@@ -124,8 +124,9 @@
             }
         });
     };
-    const fieldSelector = 'select, textarea, input:not([type="hidden"]):not([type="submit"]):not([type="button"])'
-        + ':not(.select2-search__field)';
+    // « :is() » : l'exclusion de la recherche de Select2 vaut pour toute la liste, pas pour le seul « input ».
+    const fieldSelector = ':is(select, textarea, input:not([type="hidden"]):not([type="submit"])'
+        + ':not([type="button"])):not(.select2-search__field)';
     const linkHint = function (hint) {
         const before = hint.previousElementSibling;
         let fields = Array.from(hint.parentElement.querySelectorAll(fieldSelector)).filter(function (field) {
