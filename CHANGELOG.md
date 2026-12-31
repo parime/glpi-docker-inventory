@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-31
+
 ### Changed
 
 - **Écrans plus faciles à utiliser au clavier, sur petit écran et avec un lecteur d'écran.** Sur les écrans et les
