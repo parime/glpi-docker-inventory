@@ -148,9 +148,9 @@ d'ajouter la correspondance. Branche d'un tag : la plus précise qui commence la
 `1.24.0-alpine`, `13` pour `13.4`) ; un tag moins précis (`7`) suit la branche la plus récente
 (`7.4`) ; un nom de code (`bookworm-slim`) donne la branche de ce nom.
 
-## Bancs de conformité
+## Rapports de conformité
 
-**Parc > Inventaire Docker**, onglet **Configuration à risque**, écran **Bancs de conformité** :
+**Parc > Inventaire Docker**, onglet **Configuration à risque**, écran **Rapports de conformité** :
 résultats de Docker Bench for Security, de kube-bench et de Kubescape, que vous lancez vous-même.
 Le plugin ne lance rien.
 

@@ -28,7 +28,7 @@
     <div class="card-body">
         <p class="text-muted mb-0">
             {{ __(
-                'Réglages de sécurité relevés à chaque import : privilégié, root, accès à l’hôte, limites, montages.',
+                'Réglages de sécurité relevés à chaque lecture : privilégié, root, accès à l’hôte, limites, montages.',
                 'dockerinventory'
             ) }}
             {{ __(
@@ -41,7 +41,7 @@
             <i class="ti {{ env_checked ? 'ti-eye-check' : 'ti-eye-off' }} me-1" aria-hidden="true"></i>
             {% if env_checked %}
                 {{ __(
-                    'Variables d’environnement examinées à chaque import : noms seulement, jamais les valeurs.',
+                    'Variables d’environnement examinées à chaque lecture : noms seulement, jamais les valeurs.',
                     'dockerinventory'
                 ) }}
             {% else %}
@@ -67,7 +67,7 @@
                 <p class="empty-title">{{ __('Pas encore analysé.', 'dockerinventory') }}</p>
                 <p class="empty-subtitle text-muted">
                     {{ __(
-                        'La configuration est lue au prochain import Portainer ou Kubernetes de ce service.',
+                        'La configuration est lue à la prochaine lecture de Portainer ou de Kubernetes.',
                         'dockerinventory'
                     ) }}
                 </p>

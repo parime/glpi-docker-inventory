@@ -135,7 +135,7 @@ if (($legacy = ManualRead::legacy($_POST, $_FILES)) !== null) {
         $refused = LicenseSettings::refusedLine((string) $_POST['watched_licenses']);
         Session::addMessageAfterRedirect(htmlescape($refused !== '' ? sprintf(
             __(
-                'Réglages non enregistrés. Ligne refusée : « %1$s » (%2$d caractères au plus, dont une lettre).',
+                'Réglages non enregistrés. Ligne refusée : « %1$s » (%2$d caractères au plus).',
                 'dockerinventory'
             ),
             $refused,

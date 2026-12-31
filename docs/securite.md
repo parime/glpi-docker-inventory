@@ -260,7 +260,7 @@ Correction : déplacer le secret dans un [secret Docker](https://docs.docker.com
 ou [Kubernetes](https://kubernetes.io/docs/concepts/configuration/secret/), puis le renouveler, car il
 a pu être lu.
 
-## Bancs de conformité (A.8.9)
+## Rapports de conformité (A.8.9)
 
 Les rapports de Docker Bench for Security, de kube-bench et de Kubescape déposés dans **Bancs de
 conformité** sont tous conservés, avec leur date d'import et la personne : ils prouvent que le

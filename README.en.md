@@ -22,7 +22,7 @@ It also reports the **exposure** of services (published ports, Traefik routes, i
 **risky configuration** (privileged mode, mounted Docker socket, running as root...), and imports the
 Trivy, Grype or Docker Scout **image scans** run in CI for images outside Harbor, or reads Trivy
 Operator's ones in Kubernetes clusters. It also keeps Docker Bench for Security, kube-bench
-and Kubescape results (compliance benchmarks). It compares the stacks
+and Kubescape results (compliance reports). It compares the stacks
 declared in Portainer with what is running, and versions between environments. It matches those
 scans with known exploited CVEs (CISA KEV, FIRST EPSS), puts first the exposed services that combine
 a serious vulnerability with a dangerous configuration, watches the expiry of the TLS certificates

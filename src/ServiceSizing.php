@@ -127,7 +127,7 @@ final class ServiceSizing
         }
         $error = (string) ($metrics['error'] ?? '');
         $message = ' ' . sprintf(
-            __('Consommation : %1$d service(s) mesuré(s), %2$d remis au prochain import.', 'dockerinventory'),
+            __('Consommation : %1$d service(s) mesuré(s), %2$d remis à la prochaine lecture.', 'dockerinventory'),
             (int) ($metrics['measured'] ?? 0),
             (int) ($metrics['skipped'] ?? 0)
         );

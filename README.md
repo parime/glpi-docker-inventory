@@ -22,7 +22,7 @@ Il relève aussi l'**exposition** des services (ports publiés, routes Traefik, 
 **configuration à risque** (mode privilégié, socket Docker monté, exécution en root...), et importe les
 **analyses d'images** de Trivy, Grype ou Docker Scout faites en CI pour les images hors de Harbor,
 ou lit celles de Trivy Operator dans les clusters Kubernetes.
-Il garde les résultats de Docker Bench for Security, kube-bench et Kubescape (bancs de conformité).
+Il garde les résultats de Docker Bench for Security, kube-bench et Kubescape (rapports de conformité).
 Il compare les stacks déclarées dans Portainer à ce qui tourne, et les versions entre environnements.
 Il croise ces analyses avec les CVE exploitées connues (CISA KEV, FIRST EPSS), met en tête les
 services exposés qui cumulent une vulnérabilité grave et une configuration dangereuse, surveille

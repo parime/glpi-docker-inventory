@@ -119,7 +119,7 @@ final class ServiceDrift
                 'dockerinventory'
             ),
             StackDrift::FILE_UNREADABLE    => __(
-                'Portainer n’a pas donné le fichier de la stack au dernier import.',
+                'Portainer n’a pas donné le fichier de la stack à la dernière lecture.',
                 'dockerinventory'
             ),
             StackDrift::SEVERAL_FILES      => __(
@@ -159,7 +159,7 @@ final class ServiceDrift
                 'Comparaison réservée aux stacks gérées par Portainer.',
                 'dockerinventory'
             ),
-            self::NOT_COMPARED             => __('Comparaison faite au prochain import.', 'dockerinventory'),
+            self::NOT_COMPARED             => __('Comparaison faite à la prochaine lecture.', 'dockerinventory'),
         ];
     }
 

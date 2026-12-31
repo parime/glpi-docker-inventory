@@ -492,10 +492,6 @@ class Connection extends ConnectionBase
             if (!$restored) {
                 $this->setFormDefaults();
             }
-            $renderer->display('@dockerinventory/_connection_back.html.twig', [
-                'list_url'   => ConfigPage::url(),
-                'choice_url' => self::getFormURL(),
-            ]);
         } else {
             $restored = $this->restoreRefusedUpdate();
             $renderer->display('@dockerinventory/_connection_state.html.twig', $this->stateView());
@@ -531,6 +527,8 @@ class Connection extends ConnectionBase
             // Saisie d'un ajout refusé : rien n'est encore enregistré.
             'has_api_key' => !$this->isNewItem() && trim((string) ($this->fields['api_key'] ?? '')) !== '',
             'restored'    => $restored,
+            'list_url'    => ConfigPage::url(),
+            'choice_url'  => self::getFormURL(),
             'thresholds'  => self::ticketThresholdLabels(),
             'vuln_thresholds' => self::vulnThresholdLabels(),
         ]);
@@ -2350,11 +2348,11 @@ class Connection extends ConnectionBase
                 'dockerinventory'
             ),
             KubernetesException::EXPIRED => __(
-                'Liste modifiée pendant la lecture (410) : nouvel essai au prochain import.',
+                'Liste modifiée pendant la lecture (410) : nouvel essai à la prochaine lecture.',
                 'dockerinventory'
             ),
             KubernetesException::RATE_LIMITED => __(
-                "Limite de requêtes de l'API atteinte (429) : la suite est lue au prochain import.",
+                "Limite de requêtes de l'API atteinte (429) : la suite est lue la prochaine fois.",
                 'dockerinventory'
             ),
             KubernetesException::SERVER_ERROR => __(

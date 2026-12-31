@@ -50,8 +50,9 @@ tab) leads back to it.
 3. **Setup > Plugins > Docker Inventory**, **Docker connections** tab: "Add a connection", choose
    **Portainer** (or **Kubernetes**), enter the address and the token, choose the environment of
    the created applications, then "Add".
-4. On the connection: **"Test the connection"**. A warning (not a success) reports an account that
-   sees nothing. To read without waiting for the automatic action: **Assets > Docker Inventory > Services**, "Sources" block, "**Read now**"
+4. At the top of the connection page: **"Test the connection"**. A warning (not a success) reports an account that
+   sees nothing; when it fails, the reason is written in the same place, with a link to the line to add for a
+   private network address (GLPI 12). To read without waiting for the automatic action: **Assets > Docker Inventory > Services**, "Sources" block, "**Read now**"
    (the setup page only keeps settings, #118).
 5. Optional: add a **What's Up Docker** or **Harbor** connection for versions and vulnerabilities.
 6. Optional: **Managed registries** tab (where images must come from) and **Image end of support**
@@ -144,7 +145,7 @@ is enabled.
 
 ### Report plaintext secrets in variables (optional)
 
-**Portainer** and **Kubernetes** connections, "**Plaintext secrets**" section of the connection:
+**Portainer** and **Kubernetes** connections, "**Plaintext secrets**" folding section of the connection:
 "**Report plaintext secrets in variables**", disabled by default.
 
 - **What is read**: at each import, the variables written in the configuration of the services
@@ -610,7 +611,7 @@ account, no outgoing call, nothing is changed in the GLPI inventory.
 2. **Setup > Plugins > Docker Inventory**, **Docker connections** tab: "Add a connection", choose
    **GLPI agent inventory**; a name and an entity, "Add". Only computers of this entity and its sub-entities are read.
 3. Read every hour (`agentimport`), or at once with "**Read now**" in **Assets > Docker Inventory >
-   Services**, "Sources" block. "Count visible containers", under the connection, gives the number
+   Services**, "Sources" block. "Test the connection", at the top of its page, gives the number
    of containers and computers found.
 
 What the read gives:
@@ -781,7 +782,7 @@ reports the platform, then follow-ups.
 4. **Offline mode**: download the same file on another computer, then upload it in "Offline mode"
    (KEV JSON, EPSS CSV compressed or not, 64 MB at most).
 
-The **Cached data** table gives, for each catalog, the date, the origin (download or uploaded file),
+The **Loaded catalogs** table gives, for each catalog, the date, the origin (download or uploaded file),
 the number of CVEs and the last error; a source failure keeps the data already cached.
 
 The same tab holds the **risk combinations** setting ("Exposure taken into account"): only services
@@ -941,7 +942,8 @@ not seen. Check a busy period (payroll, closing) before lowering a reservation.
 ## Update, end-of-support and vulnerability tickets
 
 **Disabled by default.** They are set on the **Portainer** or **Kubernetes** connection of the
-services, "Update tickets", "End-of-support tickets" and "Vulnerability tickets" sections:
+services, in the folding section "**Automatically created tickets**": "Update tickets", "End-of-support tickets" and
+"Vulnerability tickets":
 
 | Ticket | Setting | Trigger |
 | --- | --- | --- |

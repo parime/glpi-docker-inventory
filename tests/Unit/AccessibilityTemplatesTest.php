@@ -41,6 +41,25 @@ final class AccessibilityTemplatesTest extends TestCase
         ), 'Bouton ou lien réduit à une icône : ajouter aria-label.');
     }
 
+    /** Une suppression pose une question, dans la langue de la personne, avant de partir. */
+    public function testDeletionsAskForConfirmation(): void
+    {
+        $forms = [];
+        foreach (self::screens() as $path => $source) {
+            preg_match_all('#<form\b' . self::ATTRIBUTES . '>.*?</form>#s', $source, $found);
+            foreach ($found[0] as $form) {
+                if (preg_match('/name="(?:purge_|reset_)|\[delete\]"/', $form) === 1) {
+                    $forms[basename($path)] = str_contains($form, 'data-dockerinventory-confirm=');
+                }
+            }
+        }
+
+        self::assertGreaterThanOrEqual(8, count($forms));
+        self::assertSame([], array_keys($forms, false, true));
+        $setup = (string) file_get_contents(self::ROOT . '/setup.php');
+        self::assertStringContainsString("'js/dockerinventory-actions.js'", $setup);
+    }
+
     public function testTableHeadersAreNotEmpty(): void
     {
         self::assertSame(

@@ -134,7 +134,7 @@
             {% if source.last_success %}
                 <p class="mb-2">
                     <i class="ti ti-database me-1 text-muted" aria-hidden="true"></i>
-                    {{ __('Catalogues chargés du', 'dockerinventory') }}
+                    {{ __('Données en cache du', 'dockerinventory') }}
                     <strong>{{ source.last_success|formatted_datetime }}</strong>
                     {% if source.last_attempt and source.last_attempt != source.last_success %}
                         <span class="text-muted">

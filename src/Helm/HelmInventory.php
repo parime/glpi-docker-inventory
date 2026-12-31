@@ -226,7 +226,7 @@ final class HelmInventory
                 'dockerinventory'
             ),
             $status === self::CHECK_UNREAD => __(
-                'Un dépôt de charts n’a pas pu être lu : nouvel essai au prochain import.',
+                'Un dépôt de charts n’a pas pu être lu : nouvel essai à la prochaine lecture.',
                 'dockerinventory'
             ),
             $status === self::CHECK_NOT_PUBLISHED => __(

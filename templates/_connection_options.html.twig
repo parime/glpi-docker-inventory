@@ -26,7 +26,7 @@
 {% set has_tickets = (item.fields['ticket_enabled'] ?? 0) or (item.fields['ticket_eol_enabled'] ?? 0)
     or (item.fields['ticket_vuln_enabled'] ?? 0) %}
 {# Secrets en clair (#200) : option désactivée par défaut, avec un avertissement. #}
-<details class="col-12 mb-3 border rounded" id="dockerinventory-options-env"{{ has_env ? ' open' : '' }}>
+<details class="col-12 my-2 border rounded" id="dockerinventory-options-env"{{ has_env ? ' open' : '' }}>
     <summary class="p-3">
         <i class="ti ti-lock-open me-1" aria-hidden="true"></i>{{ __('Secrets en clair', 'dockerinventory') }}
         {{ _self.state(has_env) }}
@@ -58,7 +58,7 @@
     </div>
 </details>
 {# Dimensionnement (#93) : appels de plus, et un droit de plus pour Kubernetes, d'où l'option. #}
-<details class="col-12 mb-3 border rounded" id="dockerinventory-options-sizing"{{ has_usage ? ' open' : '' }}>
+<details class="col-12 my-2 border rounded" id="dockerinventory-options-sizing"{{ has_usage ? ' open' : '' }}>
     <summary class="p-3">
         <i class="ti ti-arrows-minimize me-1" aria-hidden="true"></i>{{ __('Dimensionnement', 'dockerinventory') }}
         {{ _self.state(has_usage) }}
@@ -80,7 +80,7 @@
     </div>
 </details>
 {# Tickets des services de cette connexion : mise à jour, fin de support (#26), vulnérabilité (#9). #}
-<details class="col-12 mb-3 border rounded" id="dockerinventory-options-tickets"{{ has_tickets ? ' open' : '' }}>
+<details class="col-12 my-2 border rounded" id="dockerinventory-options-tickets"{{ has_tickets ? ' open' : '' }}>
     <summary class="p-3">
         <i class="ti ti-ticket me-1" aria-hidden="true"></i>{{ __('Tickets créés automatiquement', 'dockerinventory') }}
         {{ _self.state(has_tickets) }}

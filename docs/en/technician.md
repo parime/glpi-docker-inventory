@@ -142,9 +142,9 @@ mapping. Branch of a tag: the most precise one that starts the version (`1.24` f
 `1.24.0-alpine`, `13` for `13.4`); a less precise tag (`7`) follows the most recent branch
 (`7.4`); a code name (`bookworm-slim`) gives the branch of that name.
 
-## Compliance benchmarks
+## Compliance reports
 
-**Assets > Docker inventory**, tab **Risky configuration**, screen **Compliance benchmarks**:
+**Assets > Docker inventory**, tab **Risky configuration**, screen **Compliance reports**:
 results of Docker Bench for Security, kube-bench and Kubescape, which you run yourself. The plugin
 runs nothing.
 

@@ -32,7 +32,7 @@
             'dockerinventory'
         ) }}
         {% if helm.rows is empty %}
-            <p class="mt-2 mb-0">{{ __('Aucune release Helm trouvée au dernier import.', 'dockerinventory') }}</p>
+            <p class="mt-2 mb-0">{{ __('Aucune release Helm trouvée à la dernière lecture.', 'dockerinventory') }}</p>
         {% endif %}
     </div>
     {% if helm.rows is not empty %}
