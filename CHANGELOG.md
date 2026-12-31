@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.37.0] - 2026-12-31
+
 ### Changed
 
 - **Première connexion guidée.** Les types de connexion sont groupés par usage, avec celui par lequel commencer. La
