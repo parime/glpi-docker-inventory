@@ -86,7 +86,10 @@
         {{ _self.state(has_tickets) }}
     </summary>
     <div class="row p-3 pt-0">
-        {{ fields.smallTitle(__('Tickets de mise à jour', 'dockerinventory'), 'ti ti-ticket') }}
+        <h3 class="h4 col-12 mt-3 mb-2">
+            <i class="ti ti-ticket me-1" aria-hidden="true"></i>
+            {{- __('Tickets de mise à jour', 'dockerinventory') }}
+        </h3>
         {{ fields.dropdownYesNo('ticket_enabled', item.fields['ticket_enabled'] ?? 0,
             __('Créer des tickets de mise à jour', 'dockerinventory'), {
             helper: __(
@@ -98,7 +101,10 @@
             __('Seuil', 'dockerinventory'), {
             helper: __('Écart minimal entre la version déployée et la dernière version.', 'dockerinventory'),
         }) }}
-        {{ fields.smallTitle(__('Tickets de fin de support', 'dockerinventory'), 'ti ti-calendar-x') }}
+        <h3 class="h4 col-12 mt-3 mb-2">
+            <i class="ti ti-calendar-x me-1" aria-hidden="true"></i>
+            {{- __('Tickets de fin de support', 'dockerinventory') }}
+        </h3>
         {{ fields.dropdownYesNo('ticket_eol_enabled', item.fields['ticket_eol_enabled'] ?? 0,
             __('Créer des tickets de fin de support', 'dockerinventory'), {
             helper: __(
@@ -125,7 +131,10 @@
             </span>
         {% endset %}
         {{ fields.htmlField('_ticket_eol_platform', eol_platform_html, __('Plateforme', 'dockerinventory')) }}
-        {{ fields.smallTitle(__('Tickets de vulnérabilité', 'dockerinventory'), 'ti ti-shield-exclamation') }}
+        <h3 class="h4 col-12 mt-3 mb-2">
+            <i class="ti ti-shield-exclamation me-1" aria-hidden="true"></i>
+            {{- __('Tickets de vulnérabilité', 'dockerinventory') }}
+        </h3>
         {{ fields.dropdownYesNo('ticket_vuln_enabled', item.fields['ticket_vuln_enabled'] ?? 0,
             __('Créer des tickets de vulnérabilité', 'dockerinventory'), {
             helper: __(
@@ -140,7 +149,10 @@
                 'dockerinventory'
             ),
         }) }}
-        {{ fields.smallTitle(__('Réglages communs à ces tickets', 'dockerinventory'), 'ti ti-settings') }}
+        <h3 class="h4 col-12 mt-3 mb-2">
+            <i class="ti ti-settings me-1" aria-hidden="true"></i>
+            {{- __('Réglages communs à ces tickets', 'dockerinventory') }}
+        </h3>
         {{ fields.dropdownField('ITILCategory', 'ticket_itilcategories_id',
             item.fields['ticket_itilcategories_id'] ?? 0, __('Catégorie', 'dockerinventory')) }}
         {{ fields.dropdownField('Group', 'ticket_groups_id', item.fields['ticket_groups_id'] ?? 0,
