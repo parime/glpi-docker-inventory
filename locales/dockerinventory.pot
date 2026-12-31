@@ -10562,3 +10562,25 @@ msgstr ""
 #: templates/wud_actions.html.twig
 msgid "Lisez d’abord Portainer, sinon ils seront tous listés « sans service »."
 msgstr ""
+
+#: src/NotificationTargetConnection.php:38
+msgid "Lecture d’une connexion Docker en échec"
+msgstr ""
+
+#: src/NotificationTargetConnection.php:93
+msgid ""
+"Ouvrez la connexion, corrigez la cause, puis « Tester la connexion ». Vous "
+"ne recevrez pas d’autre message avant une lecture réussie."
+msgstr ""
+
+#: src/NotificationTargetConnection.php:105
+msgid "Date de l’échec"
+msgstr ""
+
+#: src/NotificationTargetConnection.php:106
+msgid "Raison"
+msgstr ""
+
+#: src/NotificationTargetConnection.php:107
+msgid "Dernière lecture réussie"
+msgstr ""

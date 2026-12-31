@@ -67,6 +67,7 @@ final class AccessControlTest extends TestCase
         'front/imageversion.php',
         'front/lifecycle.php',
         'front/notificationtargetcertificate.form.php',
+        'front/notificationtargetconnection.form.php',
         'front/notificationtargetdigest.form.php',
         'front/nuclei.form.php',
         'front/runtimealert.form.php',
@@ -363,7 +364,7 @@ final class AccessControlTest extends TestCase
     public function testCertificateNotificationTargetRedirectsToNotifications(): void
     {
         $this->setRights(READ, READ | UPDATE);
-        foreach (['certificate', 'digest'] as $target) {
+        foreach (['certificate', 'connection', 'digest'] as $target) {
             $this->assertSame(
                 \Notification::getSearchURL(),
                 $this->redirectionOf('front/notificationtarget' . $target . '.form.php')
@@ -600,6 +601,7 @@ final class AccessControlTest extends TestCase
         yield 'analyses : suppression' => ['front/imagescan.form.php', [], ['purge_scan' => 1, 'id' => 1]];
         // Sauvegardes déclarées des volumes (#78).
         yield 'cible de notification des certificats' => ['front/notificationtargetcertificate.form.php', [], []];
+        yield 'cible de notification des connexions' => ['front/notificationtargetconnection.form.php', [], []];
         yield 'configuration : aperçu du récapitulatif' => [
             'front/config.php', ['tab' => 'digest', 'preview' => '1'], [],
         ];

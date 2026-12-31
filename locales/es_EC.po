@@ -10003,3 +10003,18 @@ msgstr "¿Eliminar esta declaración de copia de seguridad?"
 #: templates/wud_actions.html.twig
 msgid "Lisez d’abord Portainer, sinon ils seront tous listés « sans service »."
 msgstr "Lea primero Portainer; si no, todos aparecerán «sin servicio»."
+
+msgid "Lecture d’une connexion Docker en échec"
+msgstr "No se pudo leer una conexión Docker"
+
+msgid "Ouvrez la connexion, corrigez la cause, puis « Tester la connexion ». Vous ne recevrez pas d’autre message avant une lecture réussie."
+msgstr "Abra la conexión, corrija la causa y pruebe la conexión. No recibirá otro mensaje hasta que una lectura se realice correctamente."
+
+msgid "Raison"
+msgstr "Motivo"
+
+msgid "Dernière lecture réussie"
+msgstr "Última lectura correcta"
+
+msgid "Date de l’échec"
+msgstr "Fecha del fallo"

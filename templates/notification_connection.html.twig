@@ -1,0 +1,30 @@
+{#
+ # -------------------------------------------------------------------------
+ # Docker Inventory plugin for GLPI
+ # Copyright (C) 2026 Vincent GUILLOTTE
+ # https://github.com/parime/glpi-docker-inventory
+ # -------------------------------------------------------------------------
+ # LICENSE
+ #
+ # This program is free software: you can redistribute it and/or modify
+ # it under the terms of the GNU General Public License as published by
+ # the Free Software Foundation, either version 3 of the License, or
+ # (at your option) any later version. See LICENSE for the full text.
+ # -------------------------------------------------------------------------
+ #}
+
+{# Contenu HTML du modèle de notification « Lecture d'une connexion Docker en échec », rendu une fois à
+   l'installation (ConnectionNotification::content()) ; GLPI remplace ensuite les balises
+   ##connection.*##. fields : balises affichées avec leur libellé (##lang.connection.x##, traduit à
+   l'envoi). #}
+<p><strong>##connection.action##</strong></p>
+<table cellpadding="4">
+    {% for field in fields %}
+        <tr>
+            <th align="left" valign="top">##lang.connection.{{ field }}##</th>
+            <td>##connection.{{ field }}##</td>
+        </tr>
+    {% endfor %}
+</table>
+<p>##connection.advice##</p>
+<p><a href="##connection.url##">##connection.url##</a></p>

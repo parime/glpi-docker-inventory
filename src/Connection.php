@@ -658,6 +658,41 @@ class Connection extends ConnectionBase
         return $failures;
     }
 
+    /** Date de la lecture en échec, la plus récente s'il y en a deux (Harbor). */
+    public function failureDate(): string
+    {
+        $dates = array_map(fn (array $read): string => $read[0], $this->failedReads());
+
+        return $dates === [] ? '' : max($dates);
+    }
+
+    /** Raison de l'échec, en clair et dans la langue de la session. */
+    public function failureReason(): string
+    {
+        $codes = array_merge(...array_map(
+            static fn (array $read): array => self::reportErrors(json_decode($read[1], true)),
+            $this->failedReads()
+        ));
+
+        return implode(' ', array_unique(array_map(self::errorLabel(...), $codes)));
+    }
+
+    /** @return list<array{string, string}> Date et compte rendu de chaque lecture en échec. */
+    private function failedReads(): array
+    {
+        $failed = [];
+        foreach (['last_import', 'last_scan'] as $read) {
+            if ((int) ($this->fields[$read . '_status'] ?? 0) === self::STATUS_ERROR) {
+                $failed[] = [
+                    (string) ($this->fields[$read . '_date'] ?? ''),
+                    (string) ($this->fields[$read . '_report'] ?? ''),
+                ];
+            }
+        }
+
+        return $failed;
+    }
+
     public function prepareInputForAdd($input)
     {
         $input['type'] = (string) ($input['type'] ?? self::TYPE_PORTAINER);

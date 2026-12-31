@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Wud;
 use DbUtils;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ImageVersion;
+use GlpiPlugin\Dockerinventory\ReadFailure;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Ticket\UpdateTickets;
 use GlpiPlugin\Dockerinventory\Version\VersionComparator;
@@ -283,15 +284,11 @@ final class WudImporter
      */
     private function saveReport(Connection $connection, array $report): void
     {
-        global $DB;
-
-        $DB->update(Connection::getTable(), [
+        ReadFailure::save((int) $connection->getID(), [
             'last_import_date'   => $this->now,
             'last_import_status' => $report['status'],
             'last_import_report' => (string) json_encode($report),
-        ] + Connection::successValues((int) $report['status'], $this->now), [
-            'id' => (int) $connection->getID(),
-        ]);
+        ] + Connection::successValues((int) $report['status'], $this->now));
         $connection->getFromDB((int) $connection->getID());
     }
 }

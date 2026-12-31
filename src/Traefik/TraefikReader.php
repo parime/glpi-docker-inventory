@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Traefik;
 use DbUtils;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\Exposure\ExposureMapper;
+use GlpiPlugin\Dockerinventory\ReadFailure;
 use GlpiPlugin\Dockerinventory\Service;
 
 /**
@@ -51,8 +52,6 @@ final class TraefikReader
      */
     public function read(Connection $connection): array
     {
-        global $DB;
-
         $now = (string) ($_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s'));
         $report = ['status' => Connection::STATUS_OK, 'traefik_version' => '', 'errors' => []];
         try {
@@ -67,11 +66,11 @@ final class TraefikReader
             $report['status'] = Connection::STATUS_ERROR;
         }
 
-        $DB->update(Connection::getTable(), [
+        ReadFailure::save((int) $connection->getID(), [
             'last_import_date'   => $now,
             'last_import_status' => $report['status'],
             'last_import_report' => (string) json_encode($report, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-        ] + Connection::successValues((int) $report['status'], $now), ['id' => (int) $connection->getID()]);
+        ] + Connection::successValues((int) $report['status'], $now));
         $connection->getFromDB((int) $connection->getID());
 
         return $report;

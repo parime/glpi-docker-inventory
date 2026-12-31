@@ -9979,3 +9979,18 @@ msgstr "Eliminare questa dichiarazione di backup?"
 #: templates/wud_actions.html.twig
 msgid "Lisez d’abord Portainer, sinon ils seront tous listés « sans service »."
 msgstr "Legga prima Portainer, altrimenti saranno tutti elencati «senza servizio»."
+
+msgid "Lecture d’une connexion Docker en échec"
+msgstr "Lettura di una connessione Docker non riuscita"
+
+msgid "Ouvrez la connexion, corrigez la cause, puis « Tester la connexion ». Vous ne recevrez pas d’autre message avant une lecture réussie."
+msgstr "Aprite la connessione, correggete la causa, poi provate la connessione. Non riceverete altri messaggi prima di una lettura riuscita."
+
+msgid "Raison"
+msgstr "Motivo"
+
+msgid "Dernière lecture réussie"
+msgstr "Ultima lettura riuscita"
+
+msgid "Date de l’échec"
+msgstr "Data dell’errore"

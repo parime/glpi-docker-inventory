@@ -164,6 +164,8 @@ final class Installer
         // Rappels avant expiration (#99, #78) : modèle et notification créés une seule fois.
         ExpiryNotification::install();
         CertificateNotification::install();
+        // Premier échec de lecture d'une connexion : même règle.
+        ConnectionNotification::install();
         // Récapitulatif périodique (#86) : même règle ; rien ne part tant qu'il n'est pas activé.
         DigestNotification::install();
 
@@ -236,6 +238,7 @@ final class Installer
         // Avant le nettoyage général : cibles, traductions et liens des notifications avec elles.
         ExpiryNotification::uninstall();
         CertificateNotification::uninstall();
+        ConnectionNotification::uninstall();
         DigestNotification::uninstall();
         DigestSettings::uninstall();
         Certificate::uninstallSettings();

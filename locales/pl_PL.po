@@ -9897,3 +9897,18 @@ msgstr "Usunąć tę deklarację kopii zapasowej?"
 #: templates/wud_actions.html.twig
 msgid "Lisez d’abord Portainer, sinon ils seront tous listés « sans service »."
 msgstr "Najpierw odczytaj Portainera, inaczej wszystkie będą wymienione „bez usługi”."
+
+msgid "Lecture d’une connexion Docker en échec"
+msgstr "Odczyt połączenia Docker nie powiódł się"
+
+msgid "Ouvrez la connexion, corrigez la cause, puis « Tester la connexion ». Vous ne recevrez pas d’autre message avant une lecture réussie."
+msgstr "Otwórz połączenie, usuń przyczynę, a następnie przetestuj połączenie. Do czasu udanego odczytu nie otrzymasz kolejnej wiadomości."
+
+msgid "Raison"
+msgstr "Przyczyna"
+
+msgid "Dernière lecture réussie"
+msgstr "Ostatni udany odczyt"
+
+msgid "Date de l’échec"
+msgstr "Data niepowodzenia"

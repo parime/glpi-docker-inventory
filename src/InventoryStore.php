@@ -541,15 +541,11 @@ final class InventoryStore
      */
     public function saveReport(Connection $connection, array $report, int $status): void
     {
-        global $DB;
-
-        $DB->update(Connection::getTable(), [
+        ReadFailure::save((int) $connection->getID(), [
             'last_import_date'   => $this->now,
             'last_import_status' => $status,
             'last_import_report' => (string) json_encode($report),
-        ] + Connection::successValues($status, $this->now), [
-            'id' => (int) $connection->getID(),
-        ]);
+        ] + Connection::successValues($status, $this->now));
         $connection->getFromDB((int) $connection->getID());
         if (!$connection->checksEnvironment()) {
             // Option désactivée pendant l'import, ou service non relu cette fois (#200).
