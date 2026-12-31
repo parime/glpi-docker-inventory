@@ -119,7 +119,7 @@ jobs:
         if: env.HEAVY != 'false'
         run: |
           docker exec glpi mkdir -p /var/www/glpi/plugins/dockerinventory
-          tar cf - setup.php hook.php src front templates locales | \
+          tar cf - setup.php hook.php src front templates locales public | \
             docker cp - glpi:/var/www/glpi/plugins/dockerinventory
           docker exec -u root glpi chown -R www-data:www-data /var/www/glpi/plugins/dockerinventory
           c="docker exec -u www-data glpi php bin/console"
