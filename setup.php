@@ -32,7 +32,7 @@ if (is_readable(__DIR__ . '/vendor/autoload.php')) {
     require_once __DIR__ . '/vendor/autoload.php';
 }
 
-define('PLUGIN_DOCKERINVENTORY_VERSION', '0.36.0');
+define('PLUGIN_DOCKERINVENTORY_VERSION', '0.37.0');
 define('PLUGIN_DOCKERINVENTORY_MIN_GLPI', '11.0.0');
 // GLPI 11 et 12 depuis un seul code source (voir src/Compat/).
 define('PLUGIN_DOCKERINVENTORY_MAX_GLPI', '12.99.99');
