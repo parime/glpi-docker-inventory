@@ -21,10 +21,22 @@
 
 {% block form_fields %}
     <input type="hidden" name="type" value="{{ item.fields['type'] }}">
+    {% if restored %}
+        <div class="col-12 mb-3">
+            <div class="alert alert-warning mb-0" role="alert" id="dockerinventory-restored">
+                <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
+                {{ __('Rien n’a été enregistré : corrigez le champ indiqué, puis enregistrez.', 'dockerinventory') }}
+                {{ __('Votre saisie est conservée, sauf la clé, le jeton ou le mot de passe.', 'dockerinventory') }}
+            </div>
+        </div>
+    {% endif %}
     {% if is_kubernetes %}
         {% set key_helper = has_api_key
             ? __('Un jeton est enregistré (chiffré) : laisser vide pour le conserver.', 'dockerinventory')
-            : __('Jeton du compte de service en lecture seule (voir README).', 'dockerinventory') %}
+            : __(
+                'Jeton du compte de service en lecture seule (voir le guide).',
+                'dockerinventory'
+            ) %}
     {% elseif is_docker %}
         {% set key_helper = has_api_key
             ? __('Une clé privée est enregistrée (chiffrée) : laisser vide pour la conserver.', 'dockerinventory')
@@ -64,17 +76,20 @@
     {% else %}
         {% set key_helper = has_api_key
             ? __('Une clé est enregistrée (chiffrée) : laisser vide pour la conserver.', 'dockerinventory')
-            : __("Jeton d'accès d'un utilisateur Portainer dédié, aux droits de lecture seuls.", 'dockerinventory') %}
+            : __(
+                'À créer dans Portainer, menu « My account > Access tokens », avec un compte en lecture seule.',
+                'dockerinventory'
+            ) %}
     {% endif %}
     {% set environment_helper = __(
-        "Appliqué seulement aux applications créées par l'import, jamais aux applications existantes.",
+        'Appliqué seulement aux applications créées par le plugin, jamais à celles qui existent déjà.',
         'dockerinventory'
     ) %}
     {% set type_html %}
         {% set type_color = is_wud ? 'bg-success-subtle text-success-emphasis' : 'bg-info-subtle text-info-emphasis' %}
         {% set type_icon = is_falco ? 'ti-urgent' : is_proxmox ? 'ti-container'
             : is_agent ? 'ti-device-desktop-search' : is_traefik ? 'ti-route'
-            : is_kubernetes ? 'ti-brand-kubernetes'
+            : is_kubernetes ? 'ti-steering-wheel'
             : is_registry ? (item.fields['type'] == 'gitlab' ? 'ti-brand-gitlab' : 'ti-brand-github')
             : (is_harbor ? 'ti-building-warehouse' : (is_wud ? 'ti-tags' : 'ti-brand-docker')) %}
         <span class="badge {{ type_color }}">
@@ -105,8 +120,8 @@
                 ? __('Nom libre, par exemple « WUD production ».', 'dockerinventory')
                 : __('Nom libre, par exemple « Portainer production ».', 'dockerinventory')),
     }) }}
-    {{ fields.dropdownYesNo('is_active', item.isNewItem() ? 1 : item.fields['is_active'], __('Active'), {
-        helper: __("Une connexion inactive n'est pas importée par la tâche automatique.", 'dockerinventory'),
+    {{ fields.dropdownYesNo('is_active', item.fields['is_active'], __('Active'), {
+        helper: __('Une connexion inactive n’est pas lue par la tâche automatique.', 'dockerinventory'),
     }) }}
     {% if is_agent %}
         <div class="col-12 mb-3">
@@ -211,7 +226,7 @@
         ) }}
         {{ fields.textareaField(
             'k8s_excluded_namespaces',
-            item.isNewItem() ? excluded_default : (item.fields['k8s_excluded_namespaces'] ?? ''),
+            item.fields['k8s_excluded_namespaces'] ?? '',
             __('Namespaces ignorés', 'dockerinventory'),
             {
                 helper: __(
@@ -224,7 +239,7 @@
            chaque import automatique si l'administrateur le choisit (désactivé par défaut). #}
         {{ fields.dropdownYesNo('k8s_trivy_operator', item.fields['k8s_trivy_operator'] ?? 0,
             __('Lire aussi les rapports de Trivy Operator', 'dockerinventory'), {
-            helper: __('À chaque import automatique, en lecture seule.', 'dockerinventory') ~ ' ' ~ __(
+            helper: __('À chaque lecture automatique du cluster, sans rien y modifier.', 'dockerinventory') ~ ' ' ~ __(
                 'Sinon : « Lire maintenant » dans Parc > Inventaire Docker > Analyses importées.',
                 'dockerinventory'
             ) ~ ' ' ~ __('Trivy Operator doit déjà tourner dans le cluster.', 'dockerinventory'),
@@ -469,124 +484,11 @@
     {% endif %}
     {{ fields.textareaField('comment', item.fields['comment'], _n('Comment', 'Comments', 1)) }}
     {% if not (is_wud or is_harbor or is_registry or is_traefik or is_agent or is_proxmox or is_falco) %}
-        {# Secrets en clair (#200) : option désactivée par défaut, avec un avertissement. #}
-        {{ fields.largeTitle(__('Secrets en clair', 'dockerinventory'), 'ti ti-lock-open') }}
-        {% set env_warning_html %}
-            <div class="alert alert-warning mb-0" role="note">
-                <i class="ti ti-alert-triangle me-1" aria-hidden="true"></i>
-                {{ __(
-                    'Avec cette option, chaque import lit en mémoire les variables d’environnement des services.',
-                    'dockerinventory'
-                ) }}
-                {{ __(
-                    'Seuls le nom des variables suspectes et la raison sont enregistrés, jamais une valeur.',
-                    'dockerinventory'
-                ) }}
-                {{ __(
-                    'Ces noms sont visibles des personnes qui voient les services. La désactiver retire les constats.',
-                    'dockerinventory'
-                ) }}
-            </div>
-        {% endset %}
-        {{ fields.dropdownYesNo('check_env_variables', item.fields['check_env_variables'] ?? 0,
-            __('Signaler les secrets en clair dans les variables', 'dockerinventory'), {
-            helper: __('Désactivé par défaut. Aucun droit de plus : le contenu des secrets n’est jamais lu.',
-                'dockerinventory'),
-        }) }}
-        {{ fields.htmlField('_env_warning', env_warning_html, __('Avant d’activer', 'dockerinventory')) }}
-        {# Dimensionnement (#93) : appels de plus, et un droit de plus pour Kubernetes, d'où l'option. #}
-        {{ fields.largeTitle(__('Dimensionnement', 'dockerinventory'), 'ti ti-arrows-minimize') }}
-        {{ fields.dropdownYesNo('measure_usage', item.fields['measure_usage'] ?? 0,
-            __('Mesurer la consommation', 'dockerinventory'), {
-            helper: __(
-                'Compare processeur et mémoire réservés à ce qui est consommé. Désactivé par défaut.',
-                'dockerinventory'
-            ) ~ ' ' ~ (is_kubernetes ? __(
-                'Demande metrics-server et le droit de lire les pods de metrics.k8s.io.',
-                'dockerinventory'
-            ) : __(
-                'Un appel de plus par conteneur en marche ; services Swarm non mesurés.',
-                'dockerinventory'
-            )),
-        }) }}
-        {# Tickets de mise à jour des services de cette connexion (désactivés par défaut). #}
-        {{ fields.largeTitle(__('Tickets de mise à jour', 'dockerinventory'), 'ti ti-ticket') }}
-        {{ fields.dropdownYesNo('ticket_enabled', item.fields['ticket_enabled'] ?? 0,
-            __('Créer des tickets de mise à jour', 'dockerinventory'), {
-            helper: __(
-                'Désactivé par défaut. Un ticket par service, puis des suivis : jamais de doublon.',
-                'dockerinventory'
-            ),
-        }) }}
-        {{ fields.dropdownArrayField('ticket_threshold', item.fields['ticket_threshold'] ?? 'major', thresholds,
-            __('Seuil', 'dockerinventory'), {
-            helper: __('Écart minimal entre la version déployée et la dernière version.', 'dockerinventory'),
-        }) }}
-        {{ fields.dropdownField('ITILCategory', 'ticket_itilcategories_id',
-            item.fields['ticket_itilcategories_id'] ?? 0, __('Catégorie', 'dockerinventory')) }}
-        {{ fields.dropdownField('Group', 'ticket_groups_id', item.fields['ticket_groups_id'] ?? 0,
-            __('Groupe chargé du ticket', 'dockerinventory'), {
-            condition: {is_assign: 1},
-            helper: __('Affecté à la création seulement ; jamais modifié ensuite.', 'dockerinventory'),
-        }) }}
-        {{ fields.dropdownField('TicketTemplate', 'ticket_tickettemplates_id',
-            item.fields['ticket_tickettemplates_id'] ?? 0, __('Modèle de ticket', 'dockerinventory'), {
-            helper: __(
-                'Ses champs prédéfinis (type, urgence, demandeur...) servent de départ.',
-                'dockerinventory'
-            ),
-        }) }}
-        {# Tickets de fin de support (#26) : mêmes catégorie, groupe et modèle de ticket. #}
-        {{ fields.largeTitle(__('Tickets de fin de support', 'dockerinventory'), 'ti ti-calendar-x') }}
-        {{ fields.dropdownYesNo('ticket_eol_enabled', item.fields['ticket_eol_enabled'] ?? 0,
-            __('Créer des tickets de fin de support', 'dockerinventory'), {
-            helper: __(
-                'Désactivé par défaut. La source des cycles de vie doit aussi être activée.',
-                'dockerinventory'
-            ),
-        }) }}
-        {{ fields.numberField('ticket_eol_days', item.fields['ticket_eol_days'] ?? 90,
-            __('Délai avant la fin de support (jours)', 'dockerinventory'), {
-            min: 0,
-            max: 3650,
-            helper: __(
-                'Ticket quand la branche déployée arrive en fin de support dans ce délai (0 : une fois atteinte).',
-                'dockerinventory'
-            ),
-        }) }}
-        {% set eol_platform_html %}
-            <span class="text-muted">
-                <i class="ti ti-stack-2 me-1" aria-hidden="true"></i>
-                {{ __(
-                    'Aussi un ticket par connexion pour la plateforme (versions, décalage, API retirées).',
-                    'dockerinventory'
-                ) }}
-            </span>
-        {% endset %}
-        {{ fields.htmlField('_ticket_eol_platform', eol_platform_html, __('Plateforme', 'dockerinventory')) }}
-        {% set eol_common_html %}
-            <span class="text-muted">
-                <i class="ti ti-info-circle me-1" aria-hidden="true"></i>
-                {{ __('Catégorie, groupe et modèle : ceux des tickets de mise à jour ci-dessus.', 'dockerinventory') }}
-            </span>
-        {% endset %}
-        {{ fields.htmlField('_ticket_eol_common', eol_common_html, __('Réglages communs', 'dockerinventory')) }}
-        {# Tickets de vulnérabilité (#9) : analyses Harbor de l'image qui tourne, mêmes réglages communs. #}
-        {{ fields.largeTitle(__('Tickets de vulnérabilité', 'dockerinventory'), 'ti ti-shield-exclamation') }}
-        {{ fields.dropdownYesNo('ticket_vuln_enabled', item.fields['ticket_vuln_enabled'] ?? 0,
-            __('Créer des tickets de vulnérabilité', 'dockerinventory'), {
-            helper: __(
-         'Désactivé par défaut. Selon l’analyse Harbor de l’image qui tourne : un ticket par service, puis des suivis.',
-                'dockerinventory'
-            ),
-        }) }}
-        {{ fields.dropdownArrayField('ticket_vuln_severity', item.fields['ticket_vuln_severity'] ?? 'critical',
-            vuln_thresholds, __('Seuil', 'dockerinventory'), {
-            helper: __('Gravité minimale des vulnérabilités qui donne un ticket.', 'dockerinventory') ~ ' ' ~ __(
-                'Avec « haute », un secret en clair signalé donne aussi un ticket par service.',
-                'dockerinventory'
-            ),
-        }) }}
-        {{ fields.htmlField('_ticket_vuln_common', eol_common_html, __('Réglages communs', 'dockerinventory')) }}
+        {{ include('@dockerinventory/_connection_options.html.twig', {
+            item: item,
+            is_kubernetes: is_kubernetes,
+            thresholds: thresholds,
+            vuln_thresholds: vuln_thresholds,
+        }, with_context = false) }}
     {% endif %}
 {% endblock %}

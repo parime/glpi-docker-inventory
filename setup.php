@@ -92,6 +92,8 @@ function plugin_init_dockerinventory(): void
     // Accessibilité des écrans et onglets du plugin : clavier, aides des champs, infobulles, 320 px.
     $PLUGIN_HOOKS[Hooks::ADD_CSS]['dockerinventory'][] = 'css/dockerinventory-a11y.css';
     $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['dockerinventory'][] = 'js/dockerinventory-a11y.js';
+    // Confirmation avant une suppression, blocs repliés ouverts par un lien.
+    $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['dockerinventory'][] = 'js/dockerinventory-actions.js';
 }
 
 /**

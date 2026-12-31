@@ -60,7 +60,7 @@ final class LicenseSettings
             if ($line === '') {
                 continue;
             }
-            if (mb_strlen($line) > self::MAX_LENGTH || preg_match('/[\p{L}\p{N}]/u', $line) !== 1) {
+            if (!self::isPattern($line)) {
                 return null;
             }
             $patterns[mb_strtolower($line)] ??= $line;
@@ -69,6 +69,26 @@ final class LicenseSettings
         return count($patterns) > self::MAX_PATTERNS || !mb_check_encoding($text, 'UTF-8')
             ? null
             : array_values($patterns);
+    }
+
+    private static function isPattern(string $line): bool
+    {
+        return mb_strlen($line) <= self::MAX_LENGTH && preg_match('/[\p{L}\p{N}]/u', $line) === 1;
+    }
+
+    /**
+     * Première ligne refusée, pour la nommer dans le message d'erreur ; vide si toutes conviennent.
+     */
+    public static function refusedLine(string $text): string
+    {
+        foreach (preg_split('/\R/u', $text) ?: [] as $line) {
+            $line = trim((string) preg_replace('/\s+/u', ' ', $line));
+            if ($line !== '' && !self::isPattern($line)) {
+                return mb_substr($line, 0, self::MAX_LENGTH);
+            }
+        }
+
+        return '';
     }
 
     public static function save(string $text): bool

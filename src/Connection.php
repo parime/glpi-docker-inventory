@@ -138,6 +138,16 @@ class Connection extends ConnectionBase
     public const TYPE_PROXMOX = 'proxmox';
 
     /** Alertes d'exécution de Falco, lues dans Falcosidekick-UI (#202). */
+    /** Champs du formulaire rendus après une modification refusée : jamais le secret. */
+    private const FORM_FIELDS = [
+        'name', 'is_active', 'host', 'port', 'base_path', 'allow_http', 'username', 'registry_host',
+        'ca_certificate', 'client_certificate', 'comment', 'applianceenvironments_id', 'k8s_excluded_namespaces',
+        'k8s_trivy_operator', 'helm_repositories', 'harbor_details', 'harbor_sbom', 'check_env_variables',
+        'measure_usage', 'falco_priority', 'falco_retention', 'falco_ticket_priority', 'ticket_enabled',
+        'ticket_threshold', 'ticket_itilcategories_id', 'ticket_groups_id', 'ticket_tickettemplates_id',
+        'ticket_eol_enabled', 'ticket_eol_days', 'ticket_vuln_enabled', 'ticket_vuln_severity',
+    ];
+
     public const TYPE_FALCO = 'falco';
 
     /** Moteur Docker joint directement, sans Portainer (#79). */
@@ -336,7 +346,7 @@ class Connection extends ConnectionBase
             'id'         => 5,
             'table'      => static::getTable(),
             'field'      => 'last_import_date',
-            'name'       => __('Dernier import', 'dockerinventory'),
+            'name'       => __('Dernière lecture', 'dockerinventory'),
             'datatype'   => 'datetime',
             'massiveaction' => false,
         ];
@@ -417,8 +427,54 @@ class Connection extends ConnectionBase
         return parent::getSpecificValueToSelect($field, $name, $values, $options);
     }
 
+    /**
+     * Saisie gardée par GLPI pour la rendre après un refus : sans la clé, le jeton ou le mot de passe, qui
+     * n'ont pas à rester en session.
+     */
+    protected function saveInput()
+    {
+        $input = $this->input;
+        unset($this->input['api_key']);
+        parent::saveInput();
+        $this->input = $input;
+    }
+
+    /**
+     * Modification refusée : le formulaire reprend la saisie, sauf le secret. L'enregistrement n'est pas touché.
+     */
+    private function restoreRefusedUpdate(): bool
+    {
+        $saved = $_SESSION['saveInput'][self::class] ?? null;
+        if (!is_array($saved) || (int) ($saved['id'] ?? 0) !== (int) $this->getID()) {
+            return false;
+        }
+        $this->clearSavedInput();
+        foreach (array_intersect_key($saved, array_flip(self::FORM_FIELDS)) as $field => $value) {
+            if (array_key_exists($field, $this->fields) && is_scalar($value)) {
+                $this->fields[$field] = $value;
+            }
+        }
+
+        return true;
+    }
+
+    /** Valeurs proposées pour une nouvelle connexion : un objet neuf n'a pas celles de la base. */
+    private function setFormDefaults(): void
+    {
+        $this->fields['is_active'] = 1;
+        $this->fields['falco_priority'] = FalcoMapper::WARNING;
+        $this->fields['falco_retention'] = FalcoImporter::DEFAULT_RETENTION;
+        $this->fields['falco_ticket_priority'] = -1;
+        $this->fields['k8s_excluded_namespaces'] = KubernetesMapper::DEFAULT_EXCLUDED;
+        $this->fields['ticket_threshold'] = TicketPolicy::THRESHOLD_MAJOR;
+        $this->fields['ticket_eol_days'] = Lifecycle\Settings::DEFAULT_WARNING_DAYS;
+        $this->fields['ticket_vuln_severity'] = VulnTicketPolicy::THRESHOLD_CRITICAL;
+    }
+
     public function showForm($ID, array $options = [])
     {
+        // Lu avant initForm(), qui rend la saisie d'un ajout refusé puis l'oublie.
+        $restored = self::isNewID($ID) && isset($_SESSION['saveInput'][self::class]);
         $this->initForm($ID, $options);
         $renderer = TemplateRenderer::getInstance();
         if ($this->isNewItem()) {
@@ -427,15 +483,22 @@ class Connection extends ConnectionBase
                 // Nouvelle connexion : d'abord le type (les champs en dépendent).
                 $renderer->display('@dockerinventory/connection_type_choice.html.twig', [
                     'form_url' => self::getFormURL(),
+                    'list_url' => ConfigPage::url(),
                 ]);
 
                 return true;
             }
             $this->fields['type'] = $type;
-            // Un objet neuf n'a pas les valeurs par défaut de la base : elles sont proposées ici.
-            $this->fields['falco_priority'] = FalcoMapper::WARNING;
-            $this->fields['falco_retention'] = FalcoImporter::DEFAULT_RETENTION;
-            $this->fields['falco_ticket_priority'] = -1;
+            if (!$restored) {
+                $this->setFormDefaults();
+            }
+            $renderer->display('@dockerinventory/_connection_back.html.twig', [
+                'list_url'   => ConfigPage::url(),
+                'choice_url' => self::getFormURL(),
+            ]);
+        } else {
+            $restored = $this->restoreRefusedUpdate();
+            $renderer->display('@dockerinventory/_connection_state.html.twig', $this->stateView());
         }
         $report = json_decode((string) ($this->fields['last_import_report'] ?? ''), true);
         $actions = match (true) {
@@ -464,9 +527,10 @@ class Connection extends ConnectionBase
             'is_registry' => $this->isTagRegistry(),
             'falco_priorities' => RuntimeAlert::priorityChoices(),
             'falco_max_retention' => FalcoImporter::MAX_RETENTION,
-            'excluded_default' => KubernetesMapper::DEFAULT_EXCLUDED,
             'type_label'  => self::typeLabels()[(string) $this->fields['type']] ?? '',
-            'has_api_key' => trim((string) ($this->fields['api_key'] ?? '')) !== '',
+            // Saisie d'un ajout refusé : rien n'est encore enregistré.
+            'has_api_key' => !$this->isNewItem() && trim((string) ($this->fields['api_key'] ?? '')) !== '',
+            'restored'    => $restored,
             'thresholds'  => self::ticketThresholdLabels(),
             'vuln_thresholds' => self::vulnThresholdLabels(),
         ]);
@@ -502,6 +566,93 @@ class Connection extends ConnectionBase
         }
 
         return true;
+    }
+
+    /**
+     * En-tête de la fiche : dernier résultat, raisons d'un échec et page où lire la connexion.
+     *
+     * @return array<string, mixed>
+     */
+    private function stateView(): array
+    {
+        $status = (int) ($this->fields['last_import_status'] ?? 0);
+        $report = json_decode((string) ($this->fields['last_import_report'] ?? ''), true);
+        $codes = $status === self::STATUS_ERROR ? self::reportErrors($report) : [];
+        $usage = match (true) {
+            $this->isTraefik() => [Exposure::getPageURL(), Exposure::getTypeName(1)],
+            $this->isFalco() => [RuntimeAlert::getPageURL(), RuntimeAlert::getTypeName(2)],
+            default => [
+                Service::getSearchURL() . '#dockerinventory-sources',
+                __('Services, bloc « Sources »', 'dockerinventory'),
+            ],
+        };
+        $canRead = Service::canView();
+
+        return [
+            'item'            => $this,
+            'status_label'    => self::statusLabel($status),
+            'status_color'    => self::statusColor($status),
+            'status_date'     => (string) ($this->fields['last_import_date'] ?? ''),
+            'reasons'         => array_map(self::errorLabel(...), $codes),
+            'private_network' => preg_grep('/(^|_)private_network$/', $codes) !== [],
+            'usage_url'       => $canRead ? $usage[0] : '',
+            'usage_label'     => $usage[1],
+            'guide_url'       => self::guideURL(),
+            'list_url'        => ConfigPage::url(),
+        ];
+    }
+
+    /**
+     * Codes d'erreur d'un compte rendu de lecture, sans doublon.
+     *
+     * @return list<string>
+     */
+    private static function reportErrors(mixed $report): array
+    {
+        $errors = is_array($report) && is_array($report['errors'] ?? null) ? $report['errors'] : [];
+
+        return array_values(array_unique(array_filter(array_map(
+            static fn (mixed $error): string => is_array($error) ? (string) ($error['code'] ?? '') : '',
+            $errors
+        ))));
+    }
+
+    private static function errorLabel(string $code): string
+    {
+        return self::errorLabels()[$code] ?? $code;
+    }
+
+    /** Guide de l'administrateur, en français ou en anglais selon la langue de la personne. */
+    public static function guideURL(): string
+    {
+        $french = str_starts_with((string) ($_SESSION['glpilanguage'] ?? ''), 'fr');
+
+        return 'https://github.com/' . ConfigPage::REPOSITORY . '/blob/main/docs/'
+            . ($french ? 'administrateur.md' : 'en/administrator.md');
+    }
+
+    /**
+     * Connexions actives, visibles, dont la dernière lecture a échoué.
+     *
+     * @param list<array<string, mixed>> $sources sourceRows()
+     * @return list<array{id: int, name: string, reason: string, success: string}>
+     */
+    public static function failures(array $sources): array
+    {
+        $failures = [];
+        foreach ($sources as $source) {
+            if (!$source['is_active'] || $source['status'] !== self::STATUS_ERROR) {
+                continue;
+            }
+            $failures[] = [
+                'id'      => (int) $source['id'],
+                'name'    => (string) $source['name'],
+                'reason'  => implode(' ', array_map(self::errorLabel(...), self::reportErrors($source['report']))),
+                'success' => (string) $source['success_date'],
+            ];
+        }
+
+        return $failures;
     }
 
     public function prepareInputForAdd($input)
@@ -1328,7 +1479,7 @@ class Connection extends ConnectionBase
 
         return sprintf(
             __(
-                'Import terminé (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds ou hôtes.',
+                'Lecture terminée (%1$s) : %2$d stacks, %3$d services, %4$d retirés, %5$d nœuds ou hôtes.',
                 'dockerinventory'
             ),
             self::statusLabel((int) $report['status']),
@@ -1364,11 +1515,13 @@ class Connection extends ConnectionBase
      */
     public static function kubernetesMessage(array $report): string
     {
+        $message = __(
+            'Lecture terminée (%1$s) : %2$d namespaces, %3$d applications, %4$d services, %5$d retirés, %6$d nœuds.',
+            'dockerinventory'
+        );
+
         return sprintf(
-            __(
-                'Import terminé (%1$s) : %2$d namespaces, %3$d applications, %4$d services, %5$d retirés, %6$d nœuds.',
-                'dockerinventory'
-            ),
+            $message,
             self::statusLabel((int) $report['status']),
             (int) ($report['namespaces'] ?? 0),
             (int) ($report['stacks'] ?? 0),
@@ -1561,36 +1714,36 @@ class Connection extends ConnectionBase
     {
         return [
             Importer::WARNING_NO_ENDPOINT => __(
-                'Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer (voir README).',
+                'Le compte ne voit aucun environnement : vérifiez ses accès dans Portainer (voir le guide).',
                 'dockerinventory'
             ),
             Importer::WARNING_HIDDEN => __(
                 'Portainer annonce des services ou des conteneurs que ce compte ne voit pas.',
                 'dockerinventory'
             ) . ' ' . __(
-                "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir README).",
+                "Rien n'a été retiré ici : vérifiez les accès du compte dans Portainer (voir le guide).",
                 'dockerinventory'
             ),
             Importer::WARNING_ENGINE_EMPTY => __(
-                "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été retiré.",
+                "Aucun élément trouvé alors que la dernière lecture en trouvait : rien n'a été retiré.",
                 'dockerinventory'
             ) . ' ' . __('Vérifiez l’adresse du moteur et son proxy.', 'dockerinventory'),
             Importer::WARNING_EMPTY_KEPT => __(
-                "Aucun élément trouvé alors que le dernier import en trouvait : rien n'a été retiré.",
+                "Aucun élément trouvé alors que la dernière lecture en trouvait : rien n'a été retiré.",
                 'dockerinventory'
-            ) . ' ' . __('Vérifiez les accès du compte dans Portainer (voir README).', 'dockerinventory'),
+            ) . ' ' . __('Vérifiez les accès du compte dans Portainer (voir le guide).', 'dockerinventory'),
             KubernetesImporter::WARNING_NO_NAMESPACE => __(
-                'Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir README).',
+                'Le compte ne voit aucun namespace : vérifiez son ClusterRole (voir le guide).',
                 'dockerinventory'
             ),
             KubernetesImporter::WARNING_FORBIDDEN => __(
                 'Lecture refusée au compte de service (403) : rien n’en a été retiré.',
                 'dockerinventory'
-            ) . ' ' . __('Vérifiez son ClusterRole (voir README).', 'dockerinventory'),
+            ) . ' ' . __('Vérifiez son ClusterRole (voir le guide).', 'dockerinventory'),
             KubernetesImporter::WARNING_EMPTY_KEPT => __(
-                "Aucune charge trouvée alors que le dernier import en trouvait : rien n'a été retiré.",
+                "Aucune charge trouvée alors que la dernière lecture en trouvait : rien n'a été retiré.",
                 'dockerinventory'
-            ) . ' ' . __('Vérifiez les droits du compte de service (voir README).', 'dockerinventory'),
+            ) . ' ' . __('Vérifiez les droits du compte de service (voir le guide).', 'dockerinventory'),
             KubernetesImporter::WARNING_INCOMPLETE => __(
                 'Liste trop longue, lue en partie : rien n’en a été retiré.',
                 'dockerinventory'
@@ -1821,7 +1974,7 @@ class Connection extends ConnectionBase
         }
         if ($forbidden !== []) {
             $checks[] = sprintf(
-                __('Lecture refusée (403) : %s. Complétez le ClusterRole (voir README).', 'dockerinventory'),
+                __('Lecture refusée (403) : %s. Complétez le ClusterRole (voir le guide).', 'dockerinventory'),
                 implode(', ', $forbidden)
             );
         }
@@ -2079,6 +2232,7 @@ class Connection extends ConnectionBase
                 'SELECT' => [
                     'id', 'name', 'type', 'is_active', 'last_import_date', 'last_import_status',
                     'last_import_report', 'last_scan_date', 'last_scan_status',
+                    ...(self::hasSuccessDate() ? ['last_success_date'] : []),
                 ],
                 'FROM'   => self::getTable(),
                 'WHERE'  => $where,
@@ -2095,6 +2249,8 @@ class Connection extends ConnectionBase
                 'type_label'   => self::typeLabels()[(string) $row['type']] ?? (string) $row['type'],
                 'is_active'    => (bool) $row['is_active'],
                 'date'         => (string) ($row['last_import_date'] ?? ''),
+                'success_date' => (string) ($row['last_success_date'] ?? ''),
+                'status'       => $status,
                 'status_label' => self::statusLabel($status),
                 'status_color' => self::statusColor($status),
                 'scan_date'    => (string) ($row['last_scan_date'] ?? ''),
@@ -2128,7 +2284,10 @@ class Connection extends ConnectionBase
             PortainerException::FORBIDDEN => __('Accès refusé par Portainer (403) pour cette clé.', 'dockerinventory'),
             PortainerException::NOT_FOUND => __("Adresse introuvable (404) : vérifier l'adresse.", 'dockerinventory'),
             PortainerException::NOT_SWARM => __("Cet environnement n'est pas un cluster Swarm.", 'dockerinventory'),
-            PortainerException::PRIVATE_NETWORK => __('Réseau privé refusé par GLPI (voir README).', 'dockerinventory'),
+            PortainerException::PRIVATE_NETWORK => __(
+                'Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion.',
+                'dockerinventory'
+            ),
             PortainerException::UNEXPECTED => __("Réponse inattendue : est-ce bien Portainer ?", 'dockerinventory'),
             PortainerException::UNREACHABLE => __('Portainer injoignable (réseau, certificat...).', 'dockerinventory'),
             WudException::UNAUTHORIZED => __('Identifiants refusés par WUD (401).', 'dockerinventory'),
@@ -2139,7 +2298,10 @@ class Connection extends ConnectionBase
                 'dockerinventory'
             ),
             TraefikException::SERVER_ERROR => __('Traefik a répondu par une erreur interne (5xx).', 'dockerinventory'),
-            TraefikException::PRIVATE_NETWORK => __('Réseau privé refusé par GLPI (voir README).', 'dockerinventory'),
+            TraefikException::PRIVATE_NETWORK => __(
+                'Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion.',
+                'dockerinventory'
+            ),
             TraefikException::UNEXPECTED => __(
                 "Réponse inattendue : est-ce bien l'API de Traefik ?",
                 'dockerinventory'
@@ -2151,7 +2313,10 @@ class Connection extends ConnectionBase
             WudException::FORBIDDEN => __('Accès refusé par WUD (403).', 'dockerinventory'),
             WudException::NOT_FOUND => __("Adresse introuvable (404) : vérifier l'adresse.", 'dockerinventory'),
             WudException::SERVER_ERROR => __('WUD a répondu par une erreur interne (5xx).', 'dockerinventory'),
-            WudException::PRIVATE_NETWORK => __('Réseau privé refusé par GLPI (voir README).', 'dockerinventory'),
+            WudException::PRIVATE_NETWORK => __(
+                'Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion.',
+                'dockerinventory'
+            ),
             WudException::UNEXPECTED => __("Réponse inattendue : est-ce bien What's Up Docker ?", 'dockerinventory'),
             WudException::UNREACHABLE => __('WUD injoignable (réseau, certificat, délai...).', 'dockerinventory'),
             Http::URL_NOT_ALLOWED => Http::urlNotAllowedLabel(),
@@ -2177,7 +2342,7 @@ class Connection extends ConnectionBase
                 'dockerinventory'
             ),
             KubernetesException::FORBIDDEN => __(
-                'Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir README).',
+                'Lecture refusée au compte de service (403) : vérifiez son ClusterRole (voir le guide).',
                 'dockerinventory'
             ),
             KubernetesException::NOT_FOUND => __(
@@ -2197,11 +2362,11 @@ class Connection extends ConnectionBase
                 'dockerinventory'
             ),
             KubernetesException::PRIVATE_NETWORK => __(
-                'Réseau privé refusé par GLPI (voir README).',
+                'Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion.',
                 'dockerinventory'
             ),
             KubernetesException::CERTIFICATE => __(
-                "Certificat du cluster non reconnu : coller le certificat d'autorité du cluster (voir README).",
+                "Certificat du cluster non reconnu : coller le certificat d'autorité du cluster (voir le guide).",
                 'dockerinventory'
             ),
             KubernetesException::UNEXPECTED => __(
@@ -2231,7 +2396,10 @@ class Connection extends ConnectionBase
                 'Le registre a répondu par une erreur interne (5xx).',
                 'dockerinventory'
             ),
-            RegistryException::PRIVATE_NETWORK => __('Réseau privé refusé par GLPI (voir README).', 'dockerinventory'),
+            RegistryException::PRIVATE_NETWORK => __(
+                'Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion.',
+                'dockerinventory'
+            ),
             RegistryException::UNEXPECTED => __('Réponse inattendue du registre.', 'dockerinventory'),
             RegistryException::UNREACHABLE => __(
                 'Registre injoignable (réseau, certificat, délai...).',

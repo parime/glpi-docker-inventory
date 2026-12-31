@@ -436,7 +436,7 @@ final class ServiceScore
                 'label'   => __('Tag de l’image', 'dockerinventory'),
                 'icon'    => 'ti ti-tag',
                 'fix'     => __('Déployer un numéro de version précis plutôt qu’un tag mobile.', 'dockerinventory'),
-                'missing' => __('Relancer l’import de la source du service.', 'dockerinventory'),
+                'missing' => __('Relancer la lecture de la source du service.', 'dockerinventory'),
             ],
             HealthScore::RUNTIME => [
                 'label'   => RuntimeAlert::getTypeName(2),
@@ -610,12 +610,15 @@ final class ServiceScore
     /**
      * Onglet « Score » de la configuration : réglages, valeurs par défaut, points perdus par constat.
      *
+     * @param array<mixed> $draft Saisie refusée à rendre (FormDraft), vide sinon.
      * @return array<string, mixed>
      */
-    public static function settingsView(): array
+    public static function settingsView(array $draft = []): array
     {
         $settings = ScoreSettings::get();
         $defaults = ScoreSettings::defaults();
+        $weights = is_array($draft['weights'] ?? null) ? $draft['weights'] : [];
+        $minimums = is_array($draft['thresholds'] ?? null) ? $draft['thresholds'] : [];
         $criteria = [];
         foreach (self::criterionInfos() as $code => $info) {
             $levels = [];
@@ -624,7 +627,7 @@ final class ServiceScore
             }
             $criteria[] = $info + [
                 'code'    => $code,
-                'weight'  => $settings['weights'][$code],
+                'weight'  => FormDraft::text($weights, $code, (string) $settings['weights'][$code]),
                 'default' => $defaults['weights'][$code],
                 'levels'  => $levels,
             ];
@@ -632,14 +635,19 @@ final class ServiceScore
         $thresholds = [];
         foreach ($settings['thresholds'] as $grade => $minimum) {
             $thresholds[] = self::badge($grade, null) + [
-                'minimum' => $minimum, 'default' => $defaults['thresholds'][$grade],
+                'minimum' => FormDraft::text($minimums, $grade, (string) $minimum),
+                'default' => $defaults['thresholds'][$grade],
             ];
         }
 
         return [
             'criteria'             => $criteria,
             'thresholds'           => $thresholds,
-            'min_coverage'         => $settings['min_coverage'],
+            'min_coverage'         => FormDraft::text(
+                $draft,
+                'min_coverage',
+                (string) $settings['min_coverage']
+            ),
             'default_min_coverage' => $defaults['min_coverage'],
             'max'                  => ScoreSettings::MAX_WEIGHT,
             'stale_days'           => ImageScan::STALE_DAYS,

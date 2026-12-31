@@ -134,7 +134,7 @@
             {% if source.last_success %}
                 <p class="mb-2">
                     <i class="ti ti-database me-1 text-muted" aria-hidden="true"></i>
-                    {{ __('Données en cache du', 'dockerinventory') }}
+                    {{ __('Catalogues chargés du', 'dockerinventory') }}
                     <strong>{{ source.last_success|formatted_datetime }}</strong>
                     {% if source.last_attempt and source.last_attempt != source.last_success %}
                         <span class="text-muted">
@@ -248,7 +248,11 @@
                 'dockerinventory'
             ) }}
         </div>
-        <form method="post" action="{{ page_url }}">
+        <form method="post" action="{{ page_url }}" data-dockerinventory-confirm-checked="[name$='[delete]']"
+              data-dockerinventory-confirm="{{ __(
+                  'Supprimer les correspondances cochées ? La fin de support de ces images deviendra inconnue.',
+                  'dockerinventory'
+              ) }}">
             <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
             <div class="table-responsive">
                 <table class="table table-sm table-hover card-table align-middle">
@@ -271,7 +275,7 @@
                             </td>
                             <td>
                                 <input type="text" class="form-control form-control-sm" name="new_product"
-                                       maxlength="64" {{ add_image ? 'autofocus' : '' }}
+                                       value="{{ add_product }}" maxlength="64" {{ add_image ? 'autofocus' : '' }}
                                        placeholder="{{ __('Produit', 'dockerinventory') }}"
                                        aria-label="{{ __('Produit de la nouvelle image', 'dockerinventory') }}">
                             </td>

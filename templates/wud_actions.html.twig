@@ -42,7 +42,7 @@
             <i class="ti ti-info-circle me-2" aria-hidden="true"></i>
             {{ __('Les conteneurs vus par WUD sont rattachés aux services importés de Portainer.', 'dockerinventory') }}
             {{ __(
-                'Lancez d’abord l’import Portainer, sinon ils seront tous listés « sans service ».',
+                'Lisez d’abord Portainer, sinon ils seront tous listés « sans service ».',
                 'dockerinventory'
             ) }}
         </div>
@@ -104,16 +104,7 @@
             </div>
         {% endif %}
 
-        <form method="post" action="{{ item.getFormURL() }}" class="d-flex flex-wrap gap-2">
-            <input type="hidden" name="id" value="{{ item.getID() }}">
-            <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" name="test" value="1" class="btn btn-outline-secondary">
-                <i class="ti ti-plug-connected me-1" aria-hidden="true"></i>
-                {{ __('Tester la connexion', 'dockerinventory') }}
-            </button>
-        </form>
-
-        <details class="mt-3 text-muted">
+        <details class="mt-3 text-muted" id="dockerinventory-private-network">
             <summary>{{ __('WUD sur un réseau privé (GLPI 12)', 'dockerinventory') }}</summary>
             <p class="mt-2 mb-1">
                 {{ __('GLPI 12 refuse par défaut les appels vers un réseau privé.', 'dockerinventory') }}

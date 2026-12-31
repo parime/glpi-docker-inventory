@@ -63,10 +63,13 @@ class EngineException extends \RuntimeException
         return [
             self::UNAUTHORIZED => __('Accès refusé par le proxy placé devant le moteur (401).', 'dockerinventory'),
             self::FORBIDDEN => __(
-                'Lecture refusée (403) : le proxy placé devant le moteur doit autoriser ce chemin (voir README).',
+                'Lecture refusée (403) : le proxy placé devant le moteur doit autoriser ce chemin (voir le guide).',
                 'dockerinventory'
             ),
-            self::PRIVATE_NETWORK => __('Réseau privé refusé par GLPI (voir README).', 'dockerinventory'),
+            self::PRIVATE_NETWORK => __(
+                'Réseau privé refusé par GLPI : la ligne à ajouter est sur la fiche de la connexion.',
+                'dockerinventory'
+            ),
             self::CERTIFICATE => __(
                 'Échec TLS : vérifiez le certificat d’autorité, le nom du serveur et le certificat client.',
                 'dockerinventory'

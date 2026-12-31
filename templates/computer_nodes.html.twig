@@ -33,7 +33,7 @@
             </h2>
             {% if node.role in ['k8s_control_plane', 'k8s_worker'] %}
                 <span class="badge {{ tone.badge(node.role == 'k8s_control_plane' ? 'secondary' : 'info') }}">
-                    <i class="ti ti-brand-kubernetes me-1" aria-hidden="true"></i>
+                    <i class="ti ti-steering-wheel me-1" aria-hidden="true"></i>
                     {{- node.role == 'k8s_control_plane'
                         ? __('Nœud Kubernetes (control plane)', 'dockerinventory')
                         : __('Nœud Kubernetes', 'dockerinventory') -}}
@@ -102,7 +102,7 @@
             <div class="card-body pt-0">
                 <h3 class="h4">
                     <i class="ti ti-clipboard-check me-1" aria-hidden="true"></i>
-                    {{- __('Bancs de conformité', 'dockerinventory') -}}
+                    {{- __('Rapports de conformité', 'dockerinventory') -}}
                 </h3>
                 <ul class="list-unstyled mb-1">
                     {% for report in node.benchmarks %}

@@ -25,7 +25,7 @@ use GlpiPlugin\Dockerinventory\Scan\ScanReportException;
 use Session;
 
 /**
- * Banc de conformité importé (#75) : rapport de Docker Bench for Security, de kube-bench (rattaché
+ * Rapport de conformité importé (#75) : rapport de Docker Bench for Security, de kube-bench (rattaché
  * à un nœud inventorié) ou de Kubescape (rattaché à un cluster Kubernetes), déposé par une
  * personne. Chaque dépôt est gardé, pour voir l'évolution d'un import à l'autre. Rien n'est lancé.
  *
@@ -45,8 +45,8 @@ class Benchmark extends BenchmarkBase
     public static function getTypeName($nb = 0)
     {
         return $nb > 1
-            ? __('Bancs de conformité', 'dockerinventory')
-            : __('Banc de conformité', 'dockerinventory');
+            ? __('Rapports de conformité', 'dockerinventory')
+            : __('Rapport de conformité', 'dockerinventory');
     }
 
     public static function getIcon()
@@ -79,7 +79,7 @@ class Benchmark extends BenchmarkBase
             ],
             BenchmarkParser::TOOL_KUBE_BENCH => [
                 'label'   => 'kube-bench',
-                'icon'    => 'ti ti-brand-kubernetes',
+                'icon'    => 'ti ti-steering-wheel',
                 'command' => 'kube-bench run --json --outputfile rapport.json',
             ],
             BenchmarkParser::TOOL_KUBESCAPE => [

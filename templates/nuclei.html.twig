@@ -33,13 +33,13 @@
     }) }}
     {{ include('@dockerinventory/_section_nav.html.twig') }}
     {% if can_create %}
-        <div class="card mb-3">
-            <div class="card-header">
+        <details class="card mb-3" id="dockerinventory-import"{{ scans is empty ? ' open' : '' }}>
+            <summary class="card-header">
                 <h2 class="card-title mb-0">
                     <i class="ti ti-upload me-2" aria-hidden="true"></i>
                     {{- __('Importer un fichier Nuclei', 'dockerinventory') -}}
                 </h2>
-            </div>
+            </summary>
             <div class="card-body">
                 <form method="post" action="{{ form_url }}" enctype="multipart/form-data">
                     <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
@@ -103,7 +103,7 @@
                     </details>
                 </form>
             </div>
-        </div>
+        </details>
     {% endif %}
 
     <div class="card mb-3">
@@ -273,7 +273,14 @@
                                 </td>
                                 {% if can_purge %}
                                     <td class="text-end">
-                                        <form method="post" action="{{ form_url }}">
+                                        <form method="post" action="{{ form_url }}"
+                                              data-dockerinventory-confirm="{{ __(
+                                                'Supprimer cet import ?',
+                                                'dockerinventory'
+                                            ) ~ ' ' ~ __(
+                                                'Supprime aussi les constats que cet import est seul à montrer.',
+                                                'dockerinventory'
+                                            ) }}">
                                             <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="id" value="{{ scan.id }}">
                                             <button type="submit" name="purge_nuclei" value="1" title="{{ __(

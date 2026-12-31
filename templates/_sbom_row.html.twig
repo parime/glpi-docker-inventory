@@ -65,7 +65,11 @@
     </td>
     {% if can_purge %}
         <td class="text-end">
-            <form method="post" action="{{ form_url }}" class="d-inline">
+            <form method="post" action="{{ form_url }}" class="d-inline"
+                  data-dockerinventory-confirm="{{ __(
+                    'Supprimer ce SBOM ? Ses composants et ses licences ne seront plus affichés.',
+                    'dockerinventory'
+                ) }}">
                 <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="id" value="{{ sbom.id }}">
                 <button type="submit" name="purge_sbom" value="1" class="btn btn-sm btn-outline-danger"

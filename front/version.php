@@ -60,7 +60,7 @@ use GlpiPlugin\Dockerinventory\Version\VersionComparator;
 
 // Sous-pages « Versions des images » (par défaut), « Images Harbor et vulnérabilités »
 // (?view=harbor), « Licences des composants » (?view=licenses, #77, rangé sous Analyses importées),
-// « Bancs de conformité » (?view=benchmarks, #75, rangé sous Configuration à risque),
+// « Rapports de conformité » (?view=benchmarks, #75, rangé sous Configuration à risque),
 // « Analyses importées » (?view=scans, #73), « Fin de support des images »
 // (?view=eol), « Exposition » (?view=exposure, #72), « Constats Nuclei » (?view=nuclei,
 // #74, rangé sous Exposition), « Configuration à risque » (?view=hardening, #71), « Accès et activité »
@@ -270,7 +270,7 @@ if ($view === Menu::TAB_RUNTIME) {
     return;
 }
 if ($view === Menu::TAB_BENCHMARKS) {
-    // Bancs de conformité (#75) : rapports déposés par front/benchmark.form.php ; rien n'est lancé.
+    // Rapports de conformité (#75) : rapports déposés par front/benchmark.form.php ; rien n'est lancé.
     Html::header(Benchmark::getTypeName(2), '', 'assets', Menu::class, Menu::TAB_BENCHMARKS);
     TemplateRenderer::getInstance()->display('@dockerinventory/benchmarks.html.twig', $tabs + [
         'series'     => Benchmark::series(),

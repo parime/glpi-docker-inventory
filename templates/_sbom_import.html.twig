@@ -15,13 +15,13 @@
 
 {# Dépôt d'un SBOM (#77), pour qui peut importer une analyse : form_url, max_mb. #}
 {% if can_create %}
-    <div class="card mb-3">
-        <div class="card-header">
+    <details class="card mb-3" id="dockerinventory-import"{{ counts.images == 0 ? ' open' : '' }}>
+        <summary class="card-header">
             <h2 class="card-title mb-0">
                 <i class="ti ti-upload me-2" aria-hidden="true"></i>
                 {{- __('Importer un SBOM', 'dockerinventory') -}}
             </h2>
-        </div>
+        </summary>
         <div class="card-body">
             <form method="post" action="{{ form_url }}" enctype="multipart/form-data" class="row g-2 align-items-end">
                 <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
@@ -59,5 +59,5 @@
                 <li><code>syft IMAGE -o spdx-json=sbom.json</code></li>
             </ul>
         </div>
-    </div>
+    </details>
 {% endif %}

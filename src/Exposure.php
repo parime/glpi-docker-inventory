@@ -178,7 +178,7 @@ class Exposure extends CommonGLPI
                 ExposureMapper::SOURCE_INGRESS     => ['label' => 'Ingress', 'icon' => 'ti ti-route'],
                 ExposureMapper::SOURCE_K8S_SERVICE => [
                     'label' => __('Service Kubernetes', 'dockerinventory'),
-                    'icon'  => 'ti ti-brand-kubernetes',
+                    'icon'  => 'ti ti-steering-wheel',
                 ],
             ],
         ];
