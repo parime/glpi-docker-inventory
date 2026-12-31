@@ -127,6 +127,16 @@ class Connection extends ConnectionBase
      */
     public const SUCCESS_STATUSES = [self::STATUS_OK, self::STATUS_PARTIAL];
 
+    /** Champs du formulaire rendus après une modification refusée : jamais le secret. */
+    private const FORM_FIELDS = [
+        'name', 'is_active', 'host', 'port', 'base_path', 'allow_http', 'username', 'registry_host',
+        'ca_certificate', 'client_certificate', 'comment', 'applianceenvironments_id', 'k8s_excluded_namespaces',
+        'k8s_trivy_operator', 'helm_repositories', 'harbor_details', 'harbor_sbom', 'check_env_variables',
+        'measure_usage', 'falco_priority', 'falco_retention', 'falco_ticket_priority', 'ticket_enabled',
+        'ticket_threshold', 'ticket_itilcategories_id', 'ticket_groups_id', 'ticket_tickettemplates_id',
+        'ticket_eol_enabled', 'ticket_eol_days', 'ticket_vuln_enabled', 'ticket_vuln_severity',
+    ];
+
     public const TYPE_PORTAINER = 'portainer';
     public const TYPE_WUD = 'wud';
     public const TYPE_HARBOR = 'harbor';
@@ -138,16 +148,6 @@ class Connection extends ConnectionBase
     public const TYPE_PROXMOX = 'proxmox';
 
     /** Alertes d'exécution de Falco, lues dans Falcosidekick-UI (#202). */
-    /** Champs du formulaire rendus après une modification refusée : jamais le secret. */
-    private const FORM_FIELDS = [
-        'name', 'is_active', 'host', 'port', 'base_path', 'allow_http', 'username', 'registry_host',
-        'ca_certificate', 'client_certificate', 'comment', 'applianceenvironments_id', 'k8s_excluded_namespaces',
-        'k8s_trivy_operator', 'helm_repositories', 'harbor_details', 'harbor_sbom', 'check_env_variables',
-        'measure_usage', 'falco_priority', 'falco_retention', 'falco_ticket_priority', 'ticket_enabled',
-        'ticket_threshold', 'ticket_itilcategories_id', 'ticket_groups_id', 'ticket_tickettemplates_id',
-        'ticket_eol_enabled', 'ticket_eol_days', 'ticket_vuln_enabled', 'ticket_vuln_severity',
-    ];
-
     public const TYPE_FALCO = 'falco';
 
     /** Moteur Docker joint directement, sans Portainer (#79). */
