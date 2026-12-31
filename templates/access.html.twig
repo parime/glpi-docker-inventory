@@ -61,6 +61,7 @@
                         'dockerinventory'
                     ) }}
                 </p>
+                {{ include('@dockerinventory/_add_connection.html.twig', {type: 'kubernetes'}) }}
             </div>
         {% else %}
             <div class="card-body pb-0">

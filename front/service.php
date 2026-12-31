@@ -47,6 +47,11 @@ TemplateRenderer::getInstance()->display('@dockerinventory/_page_help.html.twig'
 TemplateRenderer::getInstance()->display('@dockerinventory/_section_nav.html.twig', [
     'tabs' => Menu::tabs(Menu::TAB_SERVICES),
 ]);
+// Aucune connexion : la liste est vide, on dit quoi faire avant tout le reste.
+$sources = Connection::sourceRows();
+if ($sources === []) {
+    TemplateRenderer::getInstance()->display('@dockerinventory/_no_source.html.twig');
+}
 // Filtre « sans sauvegarde » (#78) : services actifs dont un volume n'a pas de sauvegarde déclarée.
 TemplateRenderer::getInstance()->display('@dockerinventory/_backup_filter.html.twig', [
     'backups'  => VolumeBackup::overview(),
@@ -74,7 +79,7 @@ Search::show(Service::class);
 // Bloc « Sources » sous la liste (#118) : état de chaque connexion et « Lire maintenant » (avant sur la fiche de
 // la connexion, dans la configuration). Les registres Harbor y sont vérifiés (versions des images).
 TemplateRenderer::getInstance()->display('@dockerinventory/_sources.html.twig', [
-    'sources'  => Connection::sourceRows(),
+    'sources'  => $sources,
     'title'    => __('Sources', 'dockerinventory'),
     'help'     => __(
         'Plateformes lues par le plugin, sans rien y modifier, par les tâches automatiques ou sur clic.',

@@ -9927,3 +9927,15 @@ msgstr "Sans Portainer : l’API du moteur, en TLS ou derrière un proxy en lect
 #: templates/registry_actions.html.twig
 msgid "Versions depuis ce registre"
 msgstr "Versions depuis ce registre"
+
+msgid "Aucun service pour le moment. Ajoutez une connexion vers votre plateforme, puis lisez-la."
+msgstr "Aucun service pour le moment. Ajoutez une connexion vers votre plateforme, puis lisez-la."
+
+msgid "Demandez-le à l’administrateur de GLPI."
+msgstr "Demandez-le à l’administrateur de GLPI."
+
+msgid "Aucun service pour le moment."
+msgstr "Aucun service pour le moment."
+
+msgid "Aucune analyse pour le moment."
+msgstr "Aucune analyse pour le moment."

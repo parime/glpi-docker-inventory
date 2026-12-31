@@ -200,7 +200,9 @@
                 <div class="empty">
                     <div class="empty-icon"><i class="ti ti-file-search text-muted" aria-hidden="true"></i></div>
                     <p class="empty-title">
-                        {{ __('Aucune analyse ne correspond à ces filtres.', 'dockerinventory') }}
+                        {{ filter
+                            ? __('Aucune analyse ne correspond à ces filtres.', 'dockerinventory')
+                            : __('Aucune analyse pour le moment.', 'dockerinventory') }}
                     </p>
                     <p class="empty-subtitle text-muted">
                         {{ __(

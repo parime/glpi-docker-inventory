@@ -55,7 +55,10 @@ if (isset($_POST['add'])) {
 }
 
 $connection->check($id > 0 ? $id : -1, $id > 0 ? READ : CREATE);
-Html::header(Connection::getTypeName(2), '', 'config', 'plugin');
+// Titre du navigateur : le type choisi distingue les formulaires de nouvelle connexion (WCAG 2.4.2).
+$typeLabel = Connection::typeLabels()[$id > 0 ? '' : (string) ($_GET['type'] ?? '')] ?? '';
+$title = Connection::getTypeName($typeLabel === '' ? 2 : 1);
+Html::header($typeLabel === '' ? $title : sprintf('%s - %s', $title, $typeLabel), '', 'config', 'plugin');
 // Nouvelle connexion : type choisi sur la première page (Portainer ou WUD).
 $connection->display(['id' => $id, 'type' => (string) ($_GET['type'] ?? '')]);
 Html::footer();

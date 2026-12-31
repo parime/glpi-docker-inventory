@@ -218,7 +218,7 @@
 :is([id^="tab-GlpiPlugin_Dockerinventory_"],
     html:has(link[href*="/dockerinventory-page.css"]) .page-body) a.btn.btn-success:not(:hover, :active, .active, .show), :is([id^="tab-GlpiPlugin_Dockerinventory_"],
     html:has(link[href*="/dockerinventory-page.css"]) .page-body) button.btn.btn-success:not(:hover, :active, .active, .show) {
-    background-color: oklch(from var(--tblr-success) min(l, 0.5) c h);
+    background-color: oklch(from var(--tblr-success) min(l, 0.46) c h);
 }
 
 :is([id^="tab-GlpiPlugin_Dockerinventory_"],

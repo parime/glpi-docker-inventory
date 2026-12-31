@@ -5,6 +5,27 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Changed
+
+- **Écrans plus faciles à utiliser au clavier, sur petit écran et avec un lecteur d'écran.** Sur les écrans et les
+  onglets du plugin, sans toucher aux pages de GLPI :
+  - à 320 px de large (ou zoom de 400 %), les tableaux défilent dans leur cadre et la page ne dépasse plus ; les
+    adresses et les noms d'image longs sont coupés ;
+  - les infobulles des pastilles et des empreintes s'atteignent avec la touche Tab, s'affichent aussi au clavier,
+    restent visibles quand la page défile et se ferment avec Échap ;
+  - les aides des champs sont reliées aux champs, et un champ refusé à l'envoi est signalé sous lui ;
+  - les liens d'un texte ou d'un tableau sont soulignés ;
+  - chaque écran porte son propre nom en titre (Licences, Constats Nuclei...), et chaque onglet des réglages et
+    chaque type de nouvelle connexion a son titre de navigateur.
+- **Pages vides plus claires.** Tant qu'aucune connexion n'existe, la liste des services dit quoi faire ; les
+  écrans concernés proposent « Ajouter une connexion » à qui en a le droit ; une liste vide sans filtre ne parle plus
+  de filtres.
+
+### Security
+
+- Dépendance de développement `twig/twig` en version 3.32.1 (avis publiés sur la version 3.30.0). L'archive publiée
+  utilise le Twig de GLPI.
+
 ## [0.35.2] - 2026-12-31
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

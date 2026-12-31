@@ -89,6 +89,9 @@ function plugin_init_dockerinventory(): void
     if (str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), '/dockerinventory/front/')) {
         $PLUGIN_HOOKS[Hooks::ADD_CSS]['dockerinventory'][] = 'css/dockerinventory-page.css';
     }
+    // Accessibilité des écrans et onglets du plugin : clavier, aides des champs, infobulles, 320 px.
+    $PLUGIN_HOOKS[Hooks::ADD_CSS]['dockerinventory'][] = 'css/dockerinventory-a11y.css';
+    $PLUGIN_HOOKS[Hooks::ADD_JAVASCRIPT]['dockerinventory'][] = 'js/dockerinventory-a11y.js';
 }
 
 /**
