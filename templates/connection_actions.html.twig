@@ -60,11 +60,13 @@
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-archive" aria-hidden="true"></i>
-                    {{ __('Retirés à cette lecture', 'dockerinventory') }} : <strong>{{ report.retired|default(0) }}</strong>
+                    {{ __('Retirés à cette lecture', 'dockerinventory') }} :
+                    <strong>{{ report.retired|default(0) }}</strong>
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-server" aria-hidden="true"></i>
-                    {{ __('Nœuds Swarm et hôtes Docker', 'dockerinventory') }} : <strong>{{ report.nodes|default(0) }}</strong>
+                    {{ __('Nœuds Swarm et hôtes Docker', 'dockerinventory') }} :
+                    <strong>{{ report.nodes|default(0) }}</strong>
                     ({{ __('rattachés à un ordinateur', 'dockerinventory') }} : {{ report.linked_nodes|default(0) }})
                 </li>
                 <li class="list-inline-item">
