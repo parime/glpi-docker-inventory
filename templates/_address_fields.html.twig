@@ -26,7 +26,7 @@
             <i class="ti ti-lock me-1" aria-hidden="true"></i>{{ scheme }}
         </span>
         <input type="text" class="form-control" name="host" id="{{ address_id }}" required maxlength="253"
-               autocomplete="off" spellcheck="false" placeholder="{{ host_placeholder }}"
+               autocomplete="off" spellcheck="false" placeholder="{{ host_placeholder }}" style="min-width: 10rem;"
                value="{{ item.fields['host'] ?? '' }}">
         <span class="input-group-text">:</span>
         <input type="number" class="form-control" style="max-width: 5.5rem;" name="port" min="1" max="65535"
