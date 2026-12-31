@@ -52,25 +52,25 @@
             <ul class="list-inline mb-3">
                 <li class="list-inline-item">
                     <i class="ti ti-stack-2" aria-hidden="true"></i>
-                    {{ __('Stacks', 'dockerinventory') }} : <strong>{{ report.stacks }}</strong>
+                    {{ __('Stacks', 'dockerinventory') }} : <strong>{{ report.stacks|default(0) }}</strong>
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-brand-docker" aria-hidden="true"></i>
-                    {{ __('Services', 'dockerinventory') }} : <strong>{{ report.services }}</strong>
+                    {{ __('Services', 'dockerinventory') }} : <strong>{{ report.services|default(0) }}</strong>
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-archive" aria-hidden="true"></i>
-                    {{ __('Retirés à cette lecture', 'dockerinventory') }} : <strong>{{ report.retired }}</strong>
+                    {{ __('Retirés à cette lecture', 'dockerinventory') }} : <strong>{{ report.retired|default(0) }}</strong>
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-server" aria-hidden="true"></i>
-                    {{ __('Nœuds Swarm et hôtes Docker', 'dockerinventory') }} : <strong>{{ report.nodes }}</strong>
-                    ({{ __('rattachés à un ordinateur', 'dockerinventory') }} : {{ report.linked_nodes }})
+                    {{ __('Nœuds Swarm et hôtes Docker', 'dockerinventory') }} : <strong>{{ report.nodes|default(0) }}</strong>
+                    ({{ __('rattachés à un ordinateur', 'dockerinventory') }} : {{ report.linked_nodes|default(0) }})
                 </li>
                 <li class="list-inline-item">
                     <i class="ti ti-apps" aria-hidden="true"></i>
                     {{ __('Applications créées', 'dockerinventory') }} :
-                    <strong>{{ report.appliances_created }}</strong>
+                    <strong>{{ report.appliances_created|default(0) }}</strong>
                 </li>
             </ul>
             {% if metrics_message %}
