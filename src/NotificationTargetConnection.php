@@ -61,15 +61,16 @@ class NotificationTargetConnection extends NotificationTarget
         $connection = $this->obj;
         $fields = $connection->fields;
         $type = (string) ($fields['type'] ?? '');
+        $success = (string) ($fields['last_success_date'] ?? '');
 
         $this->data['##connection.action##']  = $this->getAllEvents()[$event] ?? '';
         $this->data['##connection.name##']    = (string) ($fields['name'] ?? '');
         $this->data['##connection.type##']    = Connection::typeLabels()[$type] ?? $type;
         $this->data['##connection.date##']    = (string) \Html::convDateTime($connection->failureDate());
         $this->data['##connection.reason##']  = $connection->failureReason();
-        $this->data['##connection.success##'] = (string) \Html::convDateTime(
-            (string) ($fields['last_success_date'] ?? '')
-        ) ?: __('Jamais', 'dockerinventory');
+        $this->data['##connection.success##'] = $success !== ''
+            ? (string) \Html::convDateTime($success)
+            : __('Jamais', 'dockerinventory');
         $this->data['##connection.entity##']  = (string) Dropdown::getDropdownName(
             Entity::getTable(),
             (int) ($fields['entities_id'] ?? 0)
