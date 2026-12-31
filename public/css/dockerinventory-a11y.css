@@ -105,3 +105,12 @@
         word-break: break-word;
     }
 }
+
+/* Barre d'onglets sur une ligne à 1280 px, dans les langues aux libellés longs (allemand, polonais...). */
+@media (min-width: 992px) {
+    :is([id^="tab-GlpiPlugin_Dockerinventory_"], html:has(link[href*="/dockerinventory-page.css"]) .page-body)
+        .nav-tabs .nav-link {
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+}

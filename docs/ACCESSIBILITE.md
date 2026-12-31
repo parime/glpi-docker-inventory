@@ -1,5 +1,8 @@
 # Audit d'accessibilité
 
+[English version](en/accessibility.md). Dernier complément : [clavier, petit écran et pages vides](#complément-clavier-petit-écran-et-pages-vides),
+sur GLPI 12.0.2.
+
 Audit initial des écrans du plugin Inventaire Docker
 ([#42](https://github.com/parime/glpi-docker-inventory/issues/42)), version 0.9.0, sur GLPI 12 en
 français, thème « auror », navigateur Chromium sans interface, fenêtre de 1366 × 900. Référentiel :
@@ -78,6 +81,36 @@ points ci-dessous.
 | Bouton « Réduire le menu » de 22 px de haut | Menu latéral | 2.5.8 Taille de la cible |
 | Pas de `h1` sur les pages de recherche ; focus des boutons fantômes et des listes Select2 peu visible | Recherche, navigation entre fiches | 1.3.1, 2.4.7 |
 
+## Complément : clavier, petit écran et pages vides
+
+Mesure sur GLPI 12.0.2 en français, données d'essai fictives, fenêtres de 1280 et 320 px, palettes claire
+(« auror ») et sombre (« midnight »), 96 vues des écrans et onglets du plugin, axe-core dans Chromium.
+
+| Contrôle | Avant | Après |
+| --- | --- | --- |
+| Nœuds en défaut relevés par axe, palette claire | 90 | 26 (GLPI) |
+| Nœuds en défaut relevés par axe, palette sombre | 65 | 0 |
+| Vues qui dépassent à 320 px | 45 | 0 |
+| Infobulles atteintes au clavier et affichées | non | oui |
+
+Les 26 nœuds restants en palette claire sont le contraste de l'en-tête et des champs en lecture seule des
+formulaires de GLPI (voir ci-dessus).
+
+Corrigé sur les écrans et onglets du plugin :
+
+| Constat | Critère WCAG | Correction |
+| --- | --- | --- |
+| Pages plus larges que l'écran à 320 px (tableaux, adresses, noms d'image) | 1.4.10 | Tableaux contenus dans leur cadre, textes longs coupés, boutons à la ligne (`public/css/dockerinventory-a11y.css`) |
+| Explications données par la seule infobulle, hors de portée du clavier | 2.1.1, 1.4.13 | Un arrêt au clavier par explication, bulle affichée au focus, qui suit le défilement et se ferme avec Échap |
+| Tableaux et blocs de commandes défilants non atteints au clavier | 2.1.1 | Zone nommée, atteinte par Tab |
+| Aides non reliées aux champs, erreurs de saisie non annoncées | 1.3.1, 3.3.1 | `aria-describedby`, `aria-invalid` et message sous le champ |
+| Liens reconnaissables à la couleur seule | 1.4.1 | Liens des textes et des tableaux soulignés |
+| Titres qui sautent un niveau, sous-écran portant le nom de son onglet, réglages au même titre de navigateur | 1.3.1, 2.4.2 | Niveau annoncé corrigé, `h1` du sous-écran, un titre par onglet et par type de connexion |
+| Colonne d'actions sans en-tête (constats Nuclei), petites cibles | 1.3.1, 2.5.8 | Texte réservé aux lecteurs d'écran, cibles de 24 px |
+
+Pages vides : tant qu'aucune connexion n'existe, la liste des services dit quoi faire ; les écrans concernés
+proposent « Ajouter une connexion » à qui en a le droit.
+
 ## Reste à faire
 
 - Passer à axe les onglets **Services du nœud** d'un ordinateur, **Versions** d'un service et
@@ -85,9 +118,9 @@ points ci-dessous.
   créés par le plugin.
 - Ajouter une **légende** (`caption` ou `aria-labelledby`) aux tableaux du plugin pour les relier au
   titre de leur carte.
-- Tester avec un **lecteur d'écran** (NVDA, VoiceOver) et un zoom à 200 % et 400 % (reflow).
-- Vérifier les **thèmes sombres** de GLPI : les variantes sombres de `bg-*-subtle` et
-  `text-*-emphasis` sont fournies par Tabler, mais n'ont pas été mesurées.
+- Tester avec un **lecteur d'écran** (NVDA, VoiceOver) et d'autres navigateurs que Chromium.
+- Une même infobulle répétée dans un tableau ne donne qu'un arrêt au clavier : les répétitions ne sont pas
+  atteintes.
 - Faire remonter à la charte commune le choix des classes de badge (`bg-*-lt` y est prescrit et
   n'atteint pas 4,5:1) pour que tous les plugins suivent le même correctif.
 - Signaler les points du cœur à GLPI.
