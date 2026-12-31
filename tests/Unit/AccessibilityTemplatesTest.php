@@ -57,7 +57,10 @@ final class AccessibilityTemplatesTest extends TestCase
         foreach ($screens as $path => $source) {
             $name = basename($path);
             // Courriels, tickets et suivis : pas des écrans.
-            if (preg_match('/<table\b/', $source) !== 1 || preg_match('/(ticket|followup|notification)/', $name) === 1) {
+            if (
+                preg_match('/<table\b/', $source) !== 1
+                || preg_match('/(ticket|followup|notification)/', $name) === 1
+            ) {
                 continue;
             }
             $callers = array_filter($screens, static fn (string $other): bool => str_contains($other, '/' . $name));
@@ -87,8 +90,14 @@ final class AccessibilityTemplatesTest extends TestCase
     {
         $setup = self::read('setup.php');
 
-        self::assertStringContainsString("[Hooks::ADD_CSS]['dockerinventory'][] = 'css/dockerinventory-a11y.css'", $setup);
-        self::assertStringContainsString("[Hooks::ADD_JAVASCRIPT]['dockerinventory'][] = 'js/dockerinventory-a11y.js'", $setup);
+        self::assertStringContainsString(
+            "[Hooks::ADD_CSS]['dockerinventory'][] = 'css/dockerinventory-a11y.css'",
+            $setup
+        );
+        self::assertStringContainsString(
+            "[Hooks::ADD_JAVASCRIPT]['dockerinventory'][] = 'js/dockerinventory-a11y.js'",
+            $setup
+        );
     }
 
     /** @return array<string, array{string}> */

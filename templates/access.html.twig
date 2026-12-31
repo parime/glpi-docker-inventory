@@ -278,7 +278,7 @@
                                 'Les droits sont relus à chaque clic sur « Lire les droits maintenant ».',
                                 'dockerinventory'
                             ) }}
-                        {% else %}
+                        {% elseif clusters is not empty %}
                             {{ __(
                                 'Aucun cluster n’a encore été lu : cliquez sur « Lire les droits maintenant ».',
                                 'dockerinventory'

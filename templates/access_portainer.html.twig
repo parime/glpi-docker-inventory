@@ -299,7 +299,7 @@
                                 'Les accès sont relus à chaque clic sur « Lire les accès maintenant ».',
                                 'dockerinventory'
                             ) }}
-                        {% else %}
+                        {% elseif connections is not empty %}
                             {{ __(
                                 'Aucun serveur n’a encore été lu : cliquez sur « Lire les accès maintenant ».',
                                 'dockerinventory'
