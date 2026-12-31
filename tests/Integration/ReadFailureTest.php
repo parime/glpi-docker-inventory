@@ -48,9 +48,10 @@ final class ReadFailureTest extends TestCase
         global $CFG_GLPI, $DB;
 
         $DB->beginTransaction();
-        $this->config = $CFG_GLPI;
-        $CFG_GLPI['use_notifications'] = 1;
-        $CFG_GLPI['notifications_mailing'] = 1;
+        foreach (['use_notifications', 'notifications_mailing'] as $key) {
+            $this->config[$key] = $CFG_GLPI[$key] ?? 0;
+            $CFG_GLPI[$key] = 1;
+        }
         \Session::changeActiveEntities(0, true);
         (new \UserEmail())->add([
             'users_id' => \Session::getLoginUserID(), 'email' => 'admin@exemple.test', 'is_default' => 1,
@@ -62,7 +63,9 @@ final class ReadFailureTest extends TestCase
         global $CFG_GLPI, $DB;
 
         $DB->rollBack();
-        $CFG_GLPI = $this->config;
+        foreach ($this->config as $key => $value) {
+            $CFG_GLPI[$key] = $value;
+        }
         $_SESSION['MESSAGE_AFTER_REDIRECT'] = [];
     }
 
