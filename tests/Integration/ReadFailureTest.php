@@ -170,7 +170,8 @@ final class ReadFailureTest extends TestCase
             $data['##connection.reason##']
         );
         $this->assertSame(\Html::convDateTime(self::NOW), $data['##connection.date##']);
-        $this->assertMatchesRegularExpression('/\pL/u', $data['##connection.success##'], 'Jamais lue : en toutes lettres.');
+        // Jamais lue : dit en toutes lettres.
+        $this->assertMatchesRegularExpression('/\pL/u', $data['##connection.success##']);
         $this->assertStringEndsWith('?id=' . $connection->getID(), $data['##connection.url##']);
         $this->assertNotSame('', $data['##lang.connection.reason##']);
         $this->assertStringNotContainsString('source.exemple.test', implode(' ', array_map('strval', $data)));
