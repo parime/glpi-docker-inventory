@@ -7,6 +7,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [0.38.0] - 2027-01-01
 
+- Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).
+
 ### Added
 
 - **Un message au premier échec de lecture d'une connexion**, avec la raison et la date de la dernière lecture réussie.
