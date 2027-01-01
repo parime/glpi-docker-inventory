@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory\Install;
 
-use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ReadFailure;
 
@@ -52,29 +51,15 @@ final class ConnectionNotification
     }
 
     /**
-     * Sujet et contenus du modèle. Libellés et conduite à tenir sont des balises, traduites à
-     * l'envoi dans la langue de chaque destinataire.
-     *
      * @return array{language: string, subject: string, content_text: string, content_html: string}
      */
     public static function content(): array
     {
-        $text = ['##connection.action##', ''];
-        foreach (self::FIELDS as $field) {
-            $text[] = '##lang.connection.' . $field . '## : ##connection.' . $field . '##';
-        }
-        $text = array_merge($text, ['', '##connection.advice##', '##connection.url##']);
-
-        return [
-            'language'     => '',
-            'subject'      => '##connection.action## : ##connection.name##',
-            'content_text' => implode("\n", $text),
-            // Gabarit lu comme une chaîne : pendant l'installation, l'espace Twig @dockerinventory
-            // n'est pas encore monté (GLPI ne le monte que pour les plugins actifs).
-            'content_html' => TemplateRenderer::getInstance()->renderFromStringTemplate(
-                (string) file_get_contents(dirname(__DIR__, 2) . '/templates/notification_connection.html.twig'),
-                ['fields' => self::FIELDS]
-            ),
-        ];
+        return NotificationSeeder::content(
+            'connection',
+            '##connection.action## : ##connection.name##',
+            self::FIELDS,
+            'notification_connection.html.twig'
+        );
     }
 }

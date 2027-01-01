@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory\Install;
 
+use Glpi\Application\View\TemplateRenderer;
 use Notification;
 use Notification_NotificationTemplate;
 use NotificationTarget;
@@ -78,6 +79,36 @@ final class NotificationSeeder
         foreach ($targets as $target) {
             (new NotificationTarget())->add(['notifications_id' => $notificationId] + $target);
         }
+    }
+
+    /**
+     * Sujet et contenus d'un modèle. Libellés et conduite à tenir sont des balises, traduites à l'envoi dans
+     * la langue de chaque destinataire : le modèle ne dépend pas de la langue de l'installation.
+     *
+     * @param string       $tag      Début des balises (##<tag>.action##).
+     * @param list<string> $fields   Balises affichées avec leur libellé, dans cet ordre.
+     * @param string       $template Gabarit HTML, dans templates/.
+     *
+     * @return array{language: string, subject: string, content_text: string, content_html: string}
+     */
+    public static function content(string $tag, string $subject, array $fields, string $template): array
+    {
+        $text = ["##$tag.action##", ''];
+        foreach ($fields as $field) {
+            $text[] = "##lang.$tag.$field## : ##$tag.$field##";
+        }
+
+        return [
+            'language'     => '',
+            'subject'      => $subject,
+            'content_text' => implode("\n", array_merge($text, ['', "##$tag.advice##", "##$tag.url##"])),
+            // Gabarit lu comme une chaîne : pendant l'installation, l'espace Twig @dockerinventory
+            // n'est pas encore monté (GLPI ne le monte que pour les plugins actifs).
+            'content_html' => TemplateRenderer::getInstance()->renderFromStringTemplate(
+                (string) file_get_contents(dirname(__DIR__, 2) . '/templates/' . $template),
+                ['fields' => $fields]
+            ),
+        ];
     }
 
     /**
