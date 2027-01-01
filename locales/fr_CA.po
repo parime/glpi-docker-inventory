@@ -9969,3 +9969,18 @@ msgstr "Supprimer cette déclaration de sauvegarde ?"
 #: templates/wud_actions.html.twig
 msgid "Lisez d’abord Portainer, sinon ils seront tous listés « sans service »."
 msgstr "Lisez d’abord Portainer, sinon ils seront tous listés « sans service »."
+
+msgid "Lecture d’une connexion Docker en échec"
+msgstr "Lecture d’une connexion Docker en échec"
+
+msgid "Ouvrez la connexion, corrigez la cause, puis « Tester la connexion ». Vous ne recevrez pas d’autre message avant une lecture réussie."
+msgstr "Ouvrez la connexion, corrigez la cause, puis « Tester la connexion ». Vous ne recevrez pas d’autre message avant une lecture réussie."
+
+msgid "Raison"
+msgstr "Raison"
+
+msgid "Dernière lecture réussie"
+msgstr "Dernière lecture réussie"
+
+msgid "Date de l’échec"
+msgstr "Date de l’échec"

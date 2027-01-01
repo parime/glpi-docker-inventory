@@ -10038,3 +10038,18 @@ msgstr "Diese Sicherungsangabe löschen?"
 #: templates/wud_actions.html.twig
 msgid "Lisez d’abord Portainer, sinon ils seront tous listés « sans service »."
 msgstr "Lesen Sie zuerst Portainer aus, sonst werden alle „ohne Dienst“ aufgeführt."
+
+msgid "Lecture d’une connexion Docker en échec"
+msgstr "Eine Docker-Verbindung konnte nicht gelesen werden"
+
+msgid "Ouvrez la connexion, corrigez la cause, puis « Tester la connexion ». Vous ne recevrez pas d’autre message avant une lecture réussie."
+msgstr "Öffnen Sie die Verbindung, beheben Sie die Ursache und testen Sie dann die Verbindung. Bis zum nächsten erfolgreichen Lesen erhalten Sie keine weitere Nachricht."
+
+msgid "Raison"
+msgstr "Grund"
+
+msgid "Dernière lecture réussie"
+msgstr "Letztes erfolgreiches Lesen"
+
+msgid "Date de l’échec"
+msgstr "Datum des Fehlers"

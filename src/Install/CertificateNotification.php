@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace GlpiPlugin\Dockerinventory\Install;
 
-use Glpi\Application\View\TemplateRenderer;
 use GlpiPlugin\Dockerinventory\Certificate;
 
 /**
@@ -53,29 +52,15 @@ final class CertificateNotification
     }
 
     /**
-     * Sujet et contenus du modèle. Libellés et conduite à tenir sont des balises, traduites à
-     * l'envoi dans la langue de chaque destinataire.
-     *
      * @return array{language: string, subject: string, content_text: string, content_html: string}
      */
     public static function content(): array
     {
-        $text = ['##certificate.action##', ''];
-        foreach (self::FIELDS as $field) {
-            $text[] = '##lang.certificate.' . $field . '## : ##certificate.' . $field . '##';
-        }
-        $text = array_merge($text, ['', '##certificate.advice##', '##certificate.url##']);
-
-        return [
-            'language'     => '',
-            'subject'      => '##certificate.action## : ##certificate.host## (##certificate.enddate##)',
-            'content_text' => implode("\n", $text),
-            // Gabarit lu comme une chaîne : pendant l'installation, l'espace Twig @dockerinventory
-            // n'est pas encore monté (GLPI ne le monte que pour les plugins actifs).
-            'content_html' => TemplateRenderer::getInstance()->renderFromStringTemplate(
-                (string) file_get_contents(dirname(__DIR__, 2) . '/templates/notification_certificate.html.twig'),
-                ['fields' => self::FIELDS]
-            ),
-        ];
+        return NotificationSeeder::content(
+            'certificate',
+            '##certificate.action## : ##certificate.host## (##certificate.enddate##)',
+            self::FIELDS,
+            'notification_certificate.html.twig'
+        );
     }
 }

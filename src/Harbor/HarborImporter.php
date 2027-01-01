@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Harbor;
 
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\HarborArtifact;
+use GlpiPlugin\Dockerinventory\ReadFailure;
 use GlpiPlugin\Dockerinventory\Registry\RegistryException;
 use GlpiPlugin\Dockerinventory\Ticket\UpdateTickets;
 use GlpiPlugin\Dockerinventory\Ticket\VulnTickets;
@@ -394,15 +395,11 @@ final class HarborImporter
      */
     private function save(int $connectionId, array $report): void
     {
-        global $DB;
-
         unset($report['tickets']);
-        $DB->update(Connection::getTable(), [
+        ReadFailure::save($connectionId, [
             'last_scan_date'   => $this->now,
             'last_scan_status' => $report['status'],
             'last_scan_report' => (string) json_encode($report),
-        ] + Connection::successValues((int) $report['status'], $this->now), [
-            'id' => $connectionId,
-        ]);
+        ] + Connection::successValues((int) $report['status'], $this->now));
     }
 }

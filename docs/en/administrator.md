@@ -808,6 +808,17 @@ nothing is renewed. The GLPI server must be able to reach these hosts.
 Neither the Traefik API nor Kubernetes secrets are read for this: the Traefik API does not expose
 certificates, and a TLS secret holds the private key.
 
+## Message when a connection stops answering
+
+At the first failed read of an active connection, the **Docker connection could not be read** notification gives its
+name, the reason, the date of the last successful read and the link to its form (never the platform address).
+
+- **Once per outage**: no other message while the connection keeps failing. After a successful read, even a partial
+  one, the next failure sends a message again.
+- **Recipients**: set at installation (profiles that can update the GLPI setup), adjustable in **Setup >
+  Notifications**. An account only gets the message if it can open the connection.
+- GLPI e-mail notifications must be active; to receive nothing, disable this one.
+
 ## Health score
 
 Each active service gets a grade from A to F, and each appliance the grade of its lowest-rated

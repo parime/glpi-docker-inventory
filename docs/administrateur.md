@@ -832,6 +832,17 @@ aucun identifiant, rien n'est renouvelé. Le serveur GLPI doit pouvoir joindre c
 Ni l'API de Traefik ni les secrets Kubernetes ne sont lus pour cela : l'API de Traefik ne donne pas
 les certificats, et un secret TLS contient la clé privée.
 
+## Message quand une connexion ne répond plus
+
+Au premier échec de lecture d'une connexion active, la notification **Lecture d’une connexion Docker en échec** donne
+son nom, la raison, la date de la dernière lecture réussie et le lien vers sa fiche (jamais l'adresse de la plateforme).
+
+- **Une seule fois par panne** : tant que la connexion reste en échec, aucun autre message. Après une lecture réussie,
+  même en partie, l'échec suivant prévient de nouveau.
+- **Destinataires** : créés à l'installation (profils qui modifient la configuration de GLPI), réglables dans
+  **Configuration > Notifications**. Un compte ne reçoit le message que s'il peut ouvrir la connexion.
+- Les notifications par courriel de GLPI doivent être actives ; pour ne rien recevoir, désactivez celle-ci.
+
 ## Score de santé
 
 Chaque service actif reçoit une note de A à F, et chaque application celle de son service le moins

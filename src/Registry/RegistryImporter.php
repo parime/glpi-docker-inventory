@@ -22,6 +22,7 @@ namespace GlpiPlugin\Dockerinventory\Registry;
 use DbUtils;
 use GlpiPlugin\Dockerinventory\Connection;
 use GlpiPlugin\Dockerinventory\ImageVersion;
+use GlpiPlugin\Dockerinventory\ReadFailure;
 use GlpiPlugin\Dockerinventory\Service;
 use GlpiPlugin\Dockerinventory\Ticket\UpdateTickets;
 use GlpiPlugin\Dockerinventory\Version\TagSelector;
@@ -476,8 +477,6 @@ final class RegistryImporter
      */
     private function saveHarborReports(array $harbors): void
     {
-        global $DB;
-
         foreach ($harbors as $id => $harbor) {
             $part = $this->harborReports[$id];
             $client = $this->clients['harbor:' . $id] ?? null;
@@ -488,11 +487,11 @@ final class RegistryImporter
                 count($errors) < $part['requests']   => Connection::STATUS_PARTIAL,
                 default                              => Connection::STATUS_ERROR,
             };
-            $DB->update(Connection::getTable(), [
+            ReadFailure::save($id, [
                 'last_import_date'   => $this->now,
                 'last_import_status' => $status,
                 'last_import_report' => (string) json_encode(['status' => $status] + $part),
-            ] + Connection::successValues($status, $this->now), ['id' => $id]);
+            ] + Connection::successValues($status, $this->now));
             $harbor->getFromDB($id);
         }
     }

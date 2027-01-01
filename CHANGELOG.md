@@ -5,6 +5,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+### Added
+
+- **Un message au premier échec de lecture d'une connexion**, avec la raison et la date de la dernière lecture réussie.
+  Une seule fois par panne : le suivant part après une lecture réussie, puis un nouvel échec. Destinataires et texte
+  dans **Configuration > Notifications** (« Lecture d’une connexion Docker en échec ») ; à l'installation, les profils
+  qui modifient la configuration de GLPI. Rien ne part si les notifications de GLPI sont désactivées.
+
 ## [0.37.0] - 2026-12-31
 
 - Publiée dans le catalogue de la marketplace GLPI (`dockerinventory.xml`).

@@ -21,6 +21,7 @@ namespace GlpiPlugin\Dockerinventory\Falco;
 
 use DbUtils;
 use GlpiPlugin\Dockerinventory\Connection;
+use GlpiPlugin\Dockerinventory\ReadFailure;
 use GlpiPlugin\Dockerinventory\RuntimeAlert;
 use GlpiPlugin\Dockerinventory\Service;
 
@@ -128,11 +129,11 @@ final class FalcoImporter
                 $report['status'] = Connection::STATUS_PARTIAL;
             }
             $report = self::link($connection) + $report;
-            $DB->update(Connection::getTable(), $values + [
+            ReadFailure::save($id, $values + [
                 'last_import_date'   => $now,
                 'last_import_status' => $report['status'],
                 'last_import_report' => (string) json_encode($report, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            ] + Connection::successValues((int) $report['status'], $now), ['id' => $id]);
+            ] + Connection::successValues((int) $report['status'], $now));
             $DB->commit();
         } catch (\Throwable $e) {
             $DB->rollBack();

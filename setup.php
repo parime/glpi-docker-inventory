@@ -62,7 +62,8 @@ function plugin_init_dockerinventory(): void
     Plugin::registerClass(ImageVersion::class, ['addtabon' => ['Appliance']]);
     Plugin::registerClass(Node::class, ['addtabon' => ['Computer']]);
     Plugin::registerClass(Profile::class, ['addtabon' => ['Profile']]);
-    Plugin::registerClass(Connection::class);
+    // Une connexion prévient au premier échec de lecture (ReadFailure).
+    Plugin::registerClass(Connection::class, ['notificationtemplates_types' => true]);
     Plugin::registerClass(LifecycleProduct::class);
     // Rappel avant l'expiration d'une exception de configuration (#99), réglable dans
     // Configuration > Notifications.
