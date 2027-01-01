@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions
 
 ## [Unreleased]
 
+## [0.38.0] - 2027-01-01
+
 ### Added
 
 - **Un message au premier échec de lecture d'une connexion**, avec la raison et la date de la dernière lecture réussie.
